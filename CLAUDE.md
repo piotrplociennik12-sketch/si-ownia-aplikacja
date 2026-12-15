@@ -21,11 +21,14 @@ Każda sesja zaczyna od zera. Zanim cokolwiek zmienisz, przeczytaj `docs/DECYZJE
 
 - `etap-1/src/app.js` to makieta aplikacji sterowana 20 decyzjami projektowymi. Ten sam kod napędza design mapę i prototyp, więc zmiana w makiecie zmienia oba.
 - `etap-1/src/decyzje.js` trzyma treść decyzji, a `dowody.js` ich podstawę dowodową. Trzymaj je osobno.
-- `etap-1/src/tokens.css` to kolory i kroje. Po każdej zmianie kolorów uruchom `node tools/kontrast.mjs`.
+- `etap-1/src/tokens.css` to kolory i kroje. Po każdej zmianie kolorów uruchom `node tools/kontrast.mjs`. Stan nigdy nie może być oddany samym kolorem: kratki siatki różnią się kształtem, a kontrolki z wypełnieniem mają obrys.
+- Kroje pisma są wbudowane w strony z plików `etap-1/src/kroje/` (przygotowuje je `tools/kroje.py`). Nie dodawaj odwołań do zewnętrznych arkuszy stylów ani krojów.
+- Słownik nazw jest w `docs/DECYZJE.md`: „wizyta”, „wersja skrócona”, „passa”, „ustawienie maszyny”. Nie wprowadzaj synonimów.
 - Strony w `etap-1/*.html` i `index.html` są wynikiem `node tools/build-etap1.mjs`. Nie edytuj ich ręcznie; zmieniaj źródła i buduj ponownie.
 
 ## Sprawdzanie zmian
 
-- `node tools/build-etap1.mjs`, potem otwórz strony w przeglądarce bez interfejsu (Playwright jest zainstalowany) i obejrzyj zrzuty ekranu w szerokości 440 px oraz na szerokim ekranie.
-- Przejdź w prototypie całą wizytę: start, bieżnia, każda seria, podsumowanie.
+- `node tools/build-etap1.mjs`, potem `node tools/kontrast.mjs` i `node tools/test-etap1.cjs`. Test regresji przechodzi całą wizytę i sprawdza zachowania, które wyłapała recenzja etapu 1; nowe zachowanie dostaje w nim własne sprawdzenie.
+- Obejrzyj zrzuty ekranu w szerokości 440 px oraz na szerokim ekranie (Playwright jest zainstalowany). Test kolorów sprawdza paletę, a nie to, czy została dobrze użyta, więc ekrany w trybie jasnym trzeba zobaczyć.
+- Sprawdź ciężary 37,5 i 102,5 kg oraz dzień pierwszy bez historii: tam najłatwiej o błąd układu.
 - Zachowania iPhone'a (stuknięcie, dźwięk przy grającej muzyce, blokada wygaszania ekranu, film w aplikacji z ekranu głównego) da się sprawdzić tylko na telefonie właściciela. Mów wprost, czego nie zweryfikowałeś.

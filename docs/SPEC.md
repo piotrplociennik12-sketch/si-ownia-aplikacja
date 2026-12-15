@@ -39,7 +39,7 @@ Zasady, które aplikacja stosuje sama:
 | Baza + 3 albo flaga | Sesja A/B: wersja skrócona. Wizyta lekka: 15–20 min bieżni albo odpoczynek. Dzień jest zaliczony. |
 | Podwójna progresja | Górna granica powtórzeń we wszystkich seriach przy zadanym RIR oznacza: następnym razem ciężar o jeden poziom wyżej, od dolnej granicy. |
 | Awans poziomu planu | Tylko gdy w tygodniu nie było flagi i zrobione zostały wszystkie ciężkie sesje. W przeciwnym razie tydzień się powtarza. |
-| Tryb minimum na żądanie | Najwyżej 2 dni w tygodniu. Dzień zaliczony, sesja A/B wraca do kolejki. |
+| Wersja skrócona na żądanie | Najwyżej 2 dni w tygodniu. Dzień zaliczony, sesja A/B wraca do kolejki. |
 | Po poziomie 4 | Przegląd 4 tygodni, potem powtarzanie poziomu 4 do czasu planu na dalsze tygodnie. |
 
 Aplikacja nie przechowuje rozpoznań ani leków. Nie zastępuje lekarza: komunikaty bezpieczeństwa przy objawach kierują do lekarza.
@@ -59,7 +59,7 @@ Aplikacja nie przechowuje rozpoznań ani leków. Nie zastępuje lekarza: komunik
 11. Komunikaty bezpieczeństwa w odpowiednich miejscach.
 12. Wybór wariantu i data startu.
 13. Kopia zapasowa: eksport i import JSON.
-14. Zadanie zero jako część pierwszej wizyty, razem z ustawieniami siedzisk i zdjęciami maszyn.
+14. Zadanie zero jako część pierwszej wizyty, razem z ustawieniami maszyn (numer otworu) i zdjęciami.
 
 Poza MVP: powiadomienia (osobny etap z Web Push), zdjęcia sylwetki (zostają w galerii telefonu), plan na tydzień 5 i dalej, eksport do arkusza, bieg zamiast części chodu.
 

@@ -6,7 +6,7 @@
   var HIG = function (p) { return 'https://developer.apple.com/design/human-interface-guidelines/' + p; };
   var Z = {
     4: {
-      dlaczego: 'Jako jedyna spełnia naraz oba warunki: jedna decyzja na ekranie i film jedno dotknięcie od otwarcia. Ekran prowadzi do wykonania, a nie do planowania: prawie połowa osób z zamiarem ćwiczeń nie ćwiczy, a samo zaplanowanie wizyt w dużym badaniu nie zwiększyło frekwencji.',
+      dlaczego: 'Jako jedyna łączy oba warunki: jedna decyzja na ekranie i film jedno dotknięcie od otwarcia. Wieczorem film pierwszego ćwiczenia mieści się na ekranie bez przewijania; rano, gdy u góry jest ocena poranna, trzeba przewinąć. Ekran prowadzi do wykonania, a nie do planowania: prawie połowa osób z zamiarem ćwiczeń nie ćwiczy, a samo zaplanowanie wizyt w dużym badaniu nie zwiększyło frekwencji.',
       sila: 'Mocny dowód dla zasady „projektuj pod wykonanie”; sam układ ekranu to hipoteza',
       zrodla: [{ t: 'Rhodes i de Bruijn 2013, metaanaliza luki między zamiarem a działaniem', u: PM(23480428) }, { t: 'Carrera i in. 2018, RCT planowania wizyt na siłowni', u: PM(30336306) }]
     },
@@ -19,17 +19,17 @@
       dlaczego: 'Zostawia furtkę dokładnie tam, gdzie zaczyna się rezygnacja, ale nie reklamuje skracania. Twój limit dwóch dni pokazuję jako rezerwę: w eksperymentach cel z jawną rezerwą awaryjną dawał większą wytrwałość, bo ludzie starają się jej nie zużyć.',
       uwaga: 'Ryzyko: w teście aplikacji do nauki języków łatwiejsza jednostka podniosła retencję, ale mniej osób robiło pełny cel. Dlatego podsumowanie tygodnia pokazuje proporcję wizyt pełnych do skróconych.',
       sila: 'Dowód umiarkowany z eksperymentów konsumenckich; przełożenie na siłownię to hipoteza',
-      zrodla: [{ t: 'Sharif i Shu 2017, rezerwa awaryjna w celach', u: 'https://doi.org/10.1509/jmr.15.0231' }, { t: 'Duolingo 2020, test minimalnej jednostki serii', u: 'https://blog.duolingo.com/improving-the-streak/' }]
+      zrodla: [{ t: 'Sharif i Shu 2017, rezerwa awaryjna w celach', u: 'https://doi.org/10.1509/jmr.15.0231' }, { t: 'Duolingo 2020, test minimalnej jednostki passy', u: 'https://blog.duolingo.com/improving-the-streak/' }]
     },
     5: {
       dlaczego: 'Plan liczy się tygodniami, więc tydzień powinien być wierszem. Siatka pokazuje miesiące, bo nawyk tworzy się miesiącami, a nie w 21 dni: mediana to ok. 66 dni dla prostych zachowań i 4–7 miesięcy dla chodzenia na siłownię.',
       sila: 'Mocny dowód, że zapisywanie postępu pomaga; forma siatki to hipoteza',
-      zrodla: [{ t: 'Harkin i in. 2016, metaanaliza monitorowania postępu', u: PM(26479070) }, { t: 'Lally i in. 2010', u: 'https://doi.org/10.1002/ejsp.674' }, { t: 'Buyalskaya i in. 2023, 30 tys. klubowiczów', u: PM(37068252) }, { t: 'Spring i in. 2021, przegląd studzący oczekiwania', u: PM(31973666) }, { t: 'Hevy, kalendarz i seria tygodniowa', u: 'https://www.hevyapp.com/features/gym-consistency/' }]
+      zrodla: [{ t: 'Harkin i in. 2016, metaanaliza monitorowania postępu', u: PM(26479070) }, { t: 'Lally i in. 2010', u: 'https://doi.org/10.1002/ejsp.674' }, { t: 'Buyalskaya i in. 2023, 30 tys. klubowiczów', u: PM(37068252) }, { t: 'Spring i in. 2021, przegląd studzący oczekiwania', u: PM(31973666) }, { t: 'Hevy, kalendarz i passa tygodniowa', u: 'https://www.hevyapp.com/features/gym-consistency/' }]
     },
     14: {
-      dlaczego: 'W serii eksperymentów pokazanie zerwanej serii zmniejszało chęć kontynuacji, najmocniej gdy przerwę przypisuje się sobie, a słabiej, gdy serię da się naprawić. Jedno opuszczenie nie szkodzi nawykowi; szkodzi rosnąca przerwa, bo im dłużej od ostatniej wizyty, tym mniejsza szansa kolejnej.',
-      sila: 'Dowód umiarkowany; dla „zamrażania” serii są tylko dane firmowe z innej dziedziny',
-      zrodla: [{ t: 'Silverman i Barasch 2023, zerwane serie', u: 'https://doi.org/10.1093/jcr/ucac029' }, { t: 'Lally i in. 2010, jedno opuszczenie', u: 'https://doi.org/10.1002/ejsp.674' }, { t: 'Buyalskaya i in. 2023, czas od ostatniej wizyty', u: PM(37068252) }]
+      dlaczego: 'W kilku eksperymentach pokazanie zerwanej passy zmniejszało chęć kontynuacji, najmocniej gdy przerwę przypisuje się sobie, a słabiej, gdy passę da się naprawić. Jedno opuszczenie nie szkodzi nawykowi; szkodzi rosnąca przerwa, bo im dłużej od ostatniej wizyty, tym mniejsza szansa kolejnej.',
+      sila: 'Dowód umiarkowany; dla „zamrażania” passy są tylko dane firmowe z innej dziedziny',
+      zrodla: [{ t: 'Silverman i Barasch 2023, zerwane passy', u: 'https://doi.org/10.1093/jcr/ucac029' }, { t: 'Lally i in. 2010, jedno opuszczenie', u: 'https://doi.org/10.1002/ejsp.674' }, { t: 'Buyalskaya i in. 2023, czas od ostatniej wizyty', u: PM(37068252) }]
     },
     11: {
       dlaczego: 'Kratka działa od pierwszego dnia, dowód dochodzi z czasem. Monitorowanie postępu zwiększa osiąganie celów, szczególnie gdy postęp jest fizycznie zapisany. Wizyta po przerwie dostaje własne wyróżnienie, bo powrót jest najlepiej popartą dźwignią.',
@@ -42,7 +42,7 @@
       zrodla: [{ t: 'Milkman i in. 2021', u: PM(34880497) }, { t: 'Dai i in. 2014, efekt nowego początku', u: 'https://doi.org/10.1287/mnsc.2014.1901' }]
     },
     10: {
-      dlaczego: 'Formalny, konkretny i bez obietnic bez pokrycia. Język wyboru i kompetencji wiąże się z trwalszym ćwiczeniem niż presja i wina, a efekt zerwanej serii jest silniejszy przy samoobwinianiu. Dlatego komunikat nazywa fakt i nie ocenia.',
+      dlaczego: 'Formalny, konkretny i bez obietnic bez pokrycia. Język wyboru i kompetencji wiąże się z trwalszym ćwiczeniem niż presja i wina, a efekt zerwanej passy jest silniejszy przy samoobwinianiu. Dlatego komunikat nazywa fakt i nie ocenia.',
       sila: 'Dowód umiarkowany dla kierunku; nikt nie testował konkretnych sformułowań w aplikacji',
       zrodla: [{ t: 'Teixeira i in. 2012, przegląd 66 badań', u: PM(22726453) }, { t: 'Ntoumanis i in. 2021, metaanaliza 73 badań', u: PM(31983293) }, { t: 'Silverman i Barasch 2023', u: 'https://doi.org/10.1093/jcr/ucac029' }]
     },
@@ -86,7 +86,7 @@
       zrodla: [{ t: 'Hevy Trainer, sugerowane zamienniki', u: 'https://www.hevyapp.com/features/workout-plan-generator/' }, { t: 'NN/g, arkusze dolne', u: 'https://www.nngroup.com/articles/bottom-sheet/' }]
     },
     18: {
-      dlaczego: 'Warunki w siłowni i w domu są różne, więc skala też może być różna. Minimum Apple to 44 pt, ale NN/g zaleca co najmniej 1 cm, a dla użycia w ruchu podaje przykład 2 cm.',
+      dlaczego: 'Warunki na siłowni i w domu są różne, więc skala też może być różna. Minimum Apple to 44 pt, ale NN/g zaleca co najmniej 1 cm, a dla użycia w ruchu podaje przykład 2 cm.',
       sila: 'Wytyczne platformy i badania użyteczności',
       zrodla: [{ t: 'NN/g, cele dotykowe', u: 'https://www.nngroup.com/articles/touch-target-size/' }, { t: 'Apple HIG, dostępność: rozmiary kontrolek', u: HIG('accessibility') }, { t: 'Apple HIG, treningi', u: HIG('workouts') }]
     }

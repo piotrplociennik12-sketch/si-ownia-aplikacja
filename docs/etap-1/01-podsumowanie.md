@@ -17,7 +17,7 @@ Aplikacja ma jedno zadanie: sprawić, żeby wieczorna wizyta na siłowni doszła
 | 2 | „Numer otworu” znaczy w planach dwie rzeczy: obciążenie na stosie i ustawienie siedziska. | Aplikacja zapisuje oba: obciążenie przy serii, ustawienie przy maszynie. |
 | 3 | Nie było reguły awansu, gdy tydzień został zrobiony tylko częściowo. | Twoja decyzja: awans wymaga wszystkich ciężkich sesji i braku flagi. |
 | 4 | Harmonogram jest sztywny (A, B, A), a reguła mówi o kolejce. | Kolejka: plany same piszą o „powrocie do najbliższej wizyty z kolejki”. |
-| 5 | Zamienniki są przypisane do modułów, a moduły bywają za szerokie: w „ramionach” triceps mógłby zamienić się w biceps. | W prototypie zamienniki są przypisane do ćwiczeń. **Do potwierdzenia.** |
+| 5 | Zamienniki są przypisane do modułów, a moduły bywają za szerokie: w „ramionach” triceps mógłby zamienić się w biceps. Plan nie mówi też, jakie serie i powtórzenia ma zamiennik. | Prototyp bierze zamienniki z tabeli modułów, ale w „ramionach” pilnuje funkcji. Zamiennik przejmuje liczbę serii i RIR z pozycji planu, a zakres powtórzeń i przerwę ma własne. **Do potwierdzenia.** |
 | 6 | Część filmów pokazuje inny sprzęt niż plan, a 7 linków to strony, nie filmy. | Tabela filmów w osobnym rozdziale raportu. |
 | 7 | „Zapis ustawień siedzisk” był na liście „później”, a wymaga go zadanie zero. | Przeniesione do MVP. |
 | 8 | Seria rozgrzewkowa „przed pierwszym ćwiczeniem danej partii” nie mówi, których partii dotyczy. | Założenie: pierwsze ćwiczenie sesji oraz klatki, pleców i nóg. |
@@ -38,4 +38,4 @@ Aplikacja ma jedno zadanie: sprawić, żeby wieczorna wizyta na siłowni doszła
 
 - Design mapa: 20 decyzji, 67 wariantów, podgląd na żywo, panel palety, kod wyboru.
 - Prototyp: Dziś, ćwiczenie z serią, timerem i filmem, Regularność; dodatkowo podsumowanie wizyty, ekran powrotu i 22 karty techniczne.
-- Raport: mapa barier, architektura informacji, ograniczenia iOS, tabela filmów, wnioski.
+- Raport: mapa barier, architektura informacji, ograniczenia iOS, tabela filmów, wnioski oraz wynik niezależnej recenzji i lista poprawek.

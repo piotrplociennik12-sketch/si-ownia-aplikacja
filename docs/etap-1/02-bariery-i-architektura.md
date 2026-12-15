@@ -4,7 +4,7 @@ Każda bariera ma przypisany mechanizm, ekran i źródło. Kolumna „siła” m
 
 ## Co badania zmieniły w projekcie
 
-- **Głównym przeciwnikiem jest wieczorne „nie mam siły”, a nie lęk przed siłownią.** U nowych klubowiczów brak czasu i energii był barierą numer jeden, a obawy typu „nie wiem, jak ćwiczyć” oceniano poniżej środka skali ([Gjestvang i in. 2020](https://pubmed.ncbi.nlm.nih.gov/32488898/)). Dlatego tryb minimum i wyjście z domu dostały więcej uwagi niż samouczki.
+- **Głównym przeciwnikiem jest wieczorne „nie mam siły”, a nie lęk przed siłownią.** U nowych klubowiczów brak czasu i energii był barierą numer jeden, a obawy typu „nie wiem, jak ćwiczyć” oceniano poniżej środka skali ([Gjestvang i in. 2020](https://pubmed.ncbi.nlm.nih.gov/32488898/)). Dlatego wersja skrócona na żądanie i wyjście z domu dostały więcej uwagi niż samouczki.
 - **Samo planowanie nie działa.** Wybranie dni i godzin wizyt nie zwiększyło frekwencji w badaniu z randomizacją na 877 osobach ([Carrera i in. 2018](https://pubmed.ncbi.nlm.nih.gov/30336306/)). Aplikacja prowadzi więc do wykonania, a nie do deklaracji.
 - **Jedno opuszczenie nie szkodzi, rosnąca przerwa tak.** Jedna opuszczona okazja nie wpłynęła na tworzenie nawyku ([Lally i in. 2010](https://doi.org/10.1002/ejsp.674)), ale u 76% klubowiczów im dłużej od ostatniej wizyty, tym mniejsza szansa kolejnej ([Buyalskaya i in. 2023](https://pubmed.ncbi.nlm.nih.gov/37068252/)).
 - **Powrót po przerwie jest najlepiej popartą dźwignią**, choć z zastrzeżeniami: nagroda za powrót wygrała z 52 innymi programami, ale była pieniężna, a autorzy uważają jej efekt za zawyżony ([Milkman i in. 2021](https://pubmed.ncbi.nlm.nih.gov/34880497/)).
@@ -17,9 +17,9 @@ Każda bariera ma przypisany mechanizm, ekran i źródło. Kolumna „siła” m
 | Bariera | Mechanizm w aplikacji | Ekran | Źródło | Siła |
 |---|---|---|---|---|
 | „Nie wiem, co dziś robić”, „muszę to najpierw ogarnąć” | Jedna wizyta wyliczona z kalendarza i kolejki, jeden przycisk. Żadnego planowania tygodnia. | Dziś | [Rhodes i de Bruijn 2013](https://pubmed.ncbi.nlm.nih.gov/23480428/): prawie połowa osób z zamiarem nie działa; [Carrera i in. 2018](https://pubmed.ncbi.nlm.nih.gov/30336306/); wzorzec: [Hevy](https://www.hevyapp.com/features/workout-plan-generator/), [Duolingo](https://blog.duolingo.com/new-duolingo-home-screen-design/) | Mocny dowód dla zasady; układ ekranu to hipoteza |
-| „Nie wiem, jak ustawić maszynę i jak to się robi” | Film jedno dotknięcie od listy i od ćwiczenia, trzy punkty kluczowe, numer otworu siedziska i zdjęcie maszyny zapisane przy pierwszej wizycie. | Dziś, sesja, arkusz filmu | [Davergne i in. 2023](https://pubmed.ncbi.nlm.nih.gov/37440300/): wideo ćwiczeń poprawia pewność wykonania (rehabilitacja); [Hevy](https://www.hevyapp.com/features/exercise-library/) | Hipoteza: nikt nie badał wpływu na frekwencję początkujących |
-| „Maszyna zajęta” | „Zajęta?”: zrób później albo odpowiednik przypisany do ćwiczenia. Zamiana nie wpływa na passę. | Sesja | [Hevy Trainer](https://www.hevyapp.com/features/workout-plan-generator/); [NN/g o arkuszach](https://www.nngroup.com/articles/bottom-sheet/) | Wzorzec z aplikacji |
-| „Nie mam dziś siły” | Wersja minimum pokazana jako rezerwa 2 dni w tygodniu. Dzień jest zaliczony, sesja wraca do kolejki. Ocena poranna skraca wizytę sama. | Dziś | [Gjestvang i in. 2020](https://pubmed.ncbi.nlm.nih.gov/32488898/); [Sharif i Shu 2017](https://doi.org/10.1509/jmr.15.0231): cel z rezerwą awaryjną daje większą wytrwałość; [Rhodes i Kates 2015](https://pubmed.ncbi.nlm.nih.gov/25921307/); [Duolingo 2020](https://blog.duolingo.com/improving-the-streak/) | Umiarkowany; przełożenie na siłownię to hipoteza |
+| „Nie wiem, jak ustawić maszynę i jak to się robi” | Film jedno dotknięcie od listy i od ćwiczenia, punkty kluczowe z karty, ustawienie maszyny (numer otworu) i zdjęcie zapisane przy pierwszej wizycie. | Dziś, sesja, arkusz filmu | [Davergne i in. 2023](https://pubmed.ncbi.nlm.nih.gov/37440300/): wideo ćwiczeń poprawia pewność wykonania (rehabilitacja); [Hevy](https://www.hevyapp.com/features/exercise-library/) | Hipoteza: nikt nie badał wpływu na frekwencję początkujących |
+| „Maszyna zajęta” | „Zajęta?”: zrób później albo odpowiednik z modułu planu. W przerwie przed następną maszyną przycisk dotyczy już tej maszyny. Zamiana nie wpływa na passę. | Sesja | [Hevy Trainer](https://www.hevyapp.com/features/workout-plan-generator/); [NN/g o arkuszach](https://www.nngroup.com/articles/bottom-sheet/) | Wzorzec z aplikacji |
+| „Nie mam dziś siły” | Wersja skrócona na żądanie pokazana jako rezerwa 2 dni w tygodniu. Dzień jest zaliczony, sesja wraca do kolejki. Ocena poranna skraca wizytę sama: lista i sesja zmieniają się od razu. | Dziś | [Gjestvang i in. 2020](https://pubmed.ncbi.nlm.nih.gov/32488898/); [Sharif i Shu 2017](https://doi.org/10.1509/jmr.15.0231): cel z rezerwą awaryjną daje większą wytrwałość; [Rhodes i Kates 2015](https://pubmed.ncbi.nlm.nih.gov/25921307/); [Duolingo 2020](https://blog.duolingo.com/improving-the-streak/) | Umiarkowany; przełożenie na siłownię to hipoteza |
 | „Opuściłem dwa dni, to i tak bez sensu” | Passa znosi jedno potknięcie i nigdy nie pokazuje „zerwania”. Ekran powrotu: cel, fakty, jeden przycisk. Wizyta po przerwie ma własny znacznik i wyróżnienie. | Powrót, Regularność, po wizycie | [Silverman i Barasch 2023](https://doi.org/10.1093/jcr/ucac029); [Milkman i in. 2021](https://pubmed.ncbi.nlm.nih.gov/34880497/); [Buyalskaya i in. 2023](https://pubmed.ncbi.nlm.nih.gov/37068252/) | Umiarkowany |
 | Tarcie przy zapisie serii | Wartości z poprzedniej sesji wpisane z góry, jeden duży przycisk, minus i plus przy powtórzeniach, przerwa rusza sama, RIR w czasie przerwy, „Cofnij”. | Sesja | [Hevy](https://www.hevyapp.com/features/track-exercises/); [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/entering-data); [NN/g o stepperach](https://www.nngroup.com/articles/input-steppers/); [NN/g o celach dotykowych](https://www.nngroup.com/articles/touch-target-size/) | Wzorzec i wytyczne |
 | Wyjście z domu | Odliczanie do 21:50, cztery rzeczy do odhaczenia, przewidywana godzina końca. Wizyta o innej porze liczy się tak samo. | Dziś | [Kaushal i in. 2017](https://pubmed.ncbi.nlm.nih.gov/28374463/): ćwiczenie przewidywał nawyk przygotowania; [Kaushal i in. 2017, RCT](https://pubmed.ncbi.nlm.nih.gov/28188586/); [Beshears i in. 2021](https://pubmed.ncbi.nlm.nih.gov/35001975/): nagradzanie tylko w sztywnym oknie szkodzi | Umiarkowany |
@@ -49,14 +49,19 @@ W trakcie sesji pasek kart znika, żeby na ekranie zostało tylko bieżące ćwi
 | Otwieram aplikację o 21:15 i jestem w trakcie 1. serii | „Zaczynam wizytę” (stoper bieżni rusza sam), „Bieżnia zrobiona”; ćwiczenie 1 ma już wpisane wartości | 2 |
 | Zapis serii takiej jak ostatnio | „Zrobione”; przerwa rusza sama | 1 |
 | Zapis serii z inną liczbą powtórzeń | plus albo minus, „Zrobione” | 2 |
-| Film z techniką z ekranu Dziś | przycisk filmu w wierszu ćwiczenia; film rusza sam, bez dźwięku | 1 |
+| Film z techniką z ekranu Dziś | przycisk filmu w wierszu ćwiczenia; film rusza sam, bez dźwięku. Wieczorem pierwszy przycisk widać bez przewijania, do kolejnych przewijasz listę | 1 |
 | Maszyna zajęta | „Zajęta?”, „Zrób później” | 2 |
 | Opuściłem 2 dni i wracam wieczorem | „Wracam do najbliższej wizyty” otwiera od razu bieżnię | 1 |
-| Dzień bez siły | „Nie mam dziś siły”, „Robię wersję minimum” | 2 |
+| Dzień bez siły | „Nie mam dziś siły”, „Robię wersję skróconą” | 2 |
+| Koniec wizyty | „Zakończ wizytę” na karcie po ostatniej serii | 1 |
 | Ocena poranna | dotknięcie liczby | 1 |
 
-Jednorazowo, przy pierwszym użyciu maszyny: ustawienie ciężaru (2 dotknięcia i kroki plus albo minus) oraz numer otworu siedziska (2 dotknięcia).
+Jednorazowo, przy pierwszym użyciu maszyny: ustawienie ciężaru (2 dotknięcia i kroki plus albo minus) oraz ustawienie maszyny, czyli numer otworu (2 dotknięcia).
 
-Co wyciąłem, żeby zejść do tych liczb: okna z pytaniem o potwierdzenie (zastąpione przez „Cofnij”), ręczny start przerwy, osobne pytanie o RIR przed zapisem serii i osobny ekran po powrocie z przerwy. Wieczorem przycisk powrotu zastępuje przycisk startu, więc powrót nie kosztuje ani jednego dotknięcia więcej niż zwykły dzień.
+Co wyciąłem, żeby zejść do tych liczb: okna z pytaniem o potwierdzenie przy zapisie serii (zastąpione przez „Cofnij”), ręczny start przerwy, osobne pytanie o RIR przed zapisem serii i osobny ekran po powrocie z przerwy. Wieczorem przycisk powrotu zastępuje przycisk startu, więc powrót nie kosztuje ani jednego dotknięcia więcej niż zwykły dzień.
 
-Czego nie wyciąłem: kroku „Bieżnia zrobiona”. Dałoby się wejść od razu w pierwsze ćwiczenie, ale wtedy znika pomiar rozgrzewki i przypomnienie o schłodzeniu marszem.
+Czego nie wyciąłem:
+
+- Kroku „Bieżnia zrobiona”. Dałoby się wejść od razu w pierwsze ćwiczenie, ale wtedy znika pomiar rozgrzewki i przypomnienie o schłodzeniu marszem.
+- Kroku „Zakończ wizytę” po ostatniej serii. Daje miejsce na RIR ostatniej serii i chroni przed zamknięciem wizyty, w której zostały niezrobione ćwiczenia.
+- Drugiego dotknięcia przy kasowaniu zapisu wizyty. To jedyne działanie, którego nie da się cofnąć.

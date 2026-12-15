@@ -9,7 +9,14 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const has = (p) => fs.existsSync(path.join(root, p));
 const json = (p) => JSON.parse(read(p));
 
-const FONTY = 'https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Big+Shoulders+Display:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap';
+// Kroje są wbudowane w strony (pliki z etap-1/src/kroje, przygotowane przez tools/kroje.py), więc strony nie pobierają
+// niczego z sieci poza filmem z YouTube po dotknięciu. Gdy katalogu z krojami nie ma, strony biorą je z Google Fonts.
+const FONTY = 'https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;600&family=Big+Shoulders+Display:wght@800&family=Instrument+Sans:wght@400;600&display=swap';
+const krojeLista = has('etap-1/src/kroje/kroje.json') ? json('etap-1/src/kroje/kroje.json') : null;
+const kroje = (rodziny) => !krojeLista ? `@import url("${FONTY}");`
+  : krojeLista.filter((k) => !rodziny || rodziny.includes(k.rodzina))
+    .map((k) => `@font-face{font-family:"${k.rodzina}";font-style:normal;font-weight:${k.grubosc};font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(root, 'etap-1/src/kroje', k.plik)).toString('base64')}) format("woff2");unicode-range:${k.zakres}}`).join('\n');
+const KROJE = kroje();
 const css = read('etap-1/src/tokens.css') + '\n' + read('etap-1/src/app.css');
 const filmy = has('data/filmy.json') ? json('data/filmy.json') : {};
 const dane = `window.PLAN=${JSON.stringify(json('data/plan.json'))};window.KARTY=${JSON.stringify(json('data/cwiczenia.json'))};window.FILMY=${JSON.stringify(filmy)};`;
@@ -21,7 +28,7 @@ const fill = (tpl, map) => Object.entries(map).reduce((s, [k, v]) => s.split(`/*
 const out = [];
 const build = (src, dest, extra = {}) => {
   if (!has(src)) return;
-  const html = fill(read(src), { FONTY, CSS: css, DANE: dane, APP: app, ...extra });
+  const html = fill(read(src), { KROJE, CSS: css, DANE: dane, APP: app, ...extra });
   fs.writeFileSync(path.join(root, dest), html);
   out.push(`${dest}  ${(html.length / 1024).toFixed(0)} KB`);
 };
@@ -36,7 +43,7 @@ if (has('etap-1/src/mapa.html')) {
 // Powstaje tylko, gdy podano ARTEFAKT_OUT; nie trafia do repozytorium.
 if (process.env.ARTEFAKT_OUT && has('etap-1/src/mapa.html')) {
   const meta = '<meta name="claude:search" content="Interaktywna mapa decyzji projektowych dla aplikacji treningowej na telefon. Wybiera się warianty wyglądu i działania, a podgląd makiety zmienia się na żywo; na końcu powstaje kod wyboru do skopiowania. Ciemna strona z ramką telefonu i listą dwudziestu decyzji. Inne nazwy: design mapa, konfigurator wariantów interfejsu.">';
-  const html = fill(read('etap-1/src/mapa.html'), { FONTY, CSS: css, DANE: dane + 'window.BEZ_OSADZANIA=true;', APP: app,
+  const html = fill(read('etap-1/src/mapa.html'), { KROJE, CSS: css, DANE: dane + 'window.BEZ_OSADZANIA=true;', APP: app,
     MAPACSS: read('etap-1/src/mapa.css') + '\n[data-proto]{display:none!important}', DECYZJE: read('etap-1/src/decyzje.js') + '\n' + read('etap-1/src/dowody.js'), MAPA: read('etap-1/src/mapa.js') })
     .replace('</title>', '</title>\n' + meta).replace('<meta name="robots" content="noindex">\n', '');
   fs.writeFileSync(process.env.ARTEFAKT_OUT, html);
@@ -81,15 +88,15 @@ function md(src, prefix = '') {
   return o.join('\n');
 }
 const strona = (dest, tytul, nav, tresc) => {
-  const html = fill(read('etap-1/src/raport.html'), { TYTUL: tytul, NAV: nav, TRESC: tresc });
+  const html = fill(read('etap-1/src/raport.html'), { KROJE: kroje(['Barlow', 'Barlow Condensed']), TYTUL: tytul, NAV: nav, TRESC: tresc });
   fs.writeFileSync(path.join(root, dest), html); out.push(`${dest}  ${(html.length / 1024).toFixed(0)} KB`);
 };
 const wspolne = (pre) => `<a class="home" href="${pre}index.html">Etap 1</a><a href="${pre}etap-1/design-mapa.html">Design mapa</a><a href="${pre}etap-1/prototyp.html">Prototyp</a><a href="${pre}etap-1/raport.html">Raport</a>`;
-const rozdzialy = [['01-podsumowanie.md', 'Podsumowanie'], ['02-bariery-i-architektura.md', 'Bariery i ekrany'], ['03-platforma-ios.md', 'iOS'], ['04-filmy.md', 'Filmy'], ['05-czego-sie-ucze.md', 'Wnioski']].filter(([f]) => has('docs/etap-1/' + f));
+const rozdzialy = [['01-podsumowanie.md', 'Podsumowanie'], ['02-bariery-i-architektura.md', 'Bariery i ekrany'], ['03-platforma-ios.md', 'iOS'], ['04-filmy.md', 'Filmy'], ['05-czego-sie-ucze.md', 'Wnioski'], ['06-recenzja.md', 'Recenzja']].filter(([f]) => has('docs/etap-1/' + f));
 strona('etap-1/raport.html', 'Raport etapu 1: aplikacja treningowa',
   `<a class="home" href="../index.html">Etap 1</a>` + rozdzialy.map(([f, t]) => `<a href="#r${f.slice(0, 2)}">${t}</a>`).join('') + `<a href="zrodla.html">Pełne źródła</a>`,
   rozdzialy.map(([f]) => `<section id="r${f.slice(0, 2)}">${md(read('docs/etap-1/' + f), `r${f.slice(0, 2)}-`)}</section>`).join('\n'));
-const zrodla = [['zrodla-badania.md', 'Badania'], ['zrodla-wzorce-i-platforma.md', 'Wzorce i platforma'], ['zrodla-filmy.md', 'Filmy']].filter(([f]) => has('docs/etap-1/' + f));
+const zrodla = [['zrodla-badania.md', 'Badania'], ['zrodla-wzorce-i-platforma.md', 'Wzorce i platforma'], ['zrodla-filmy.md', 'Filmy'], ['zrodla-recenzja.md', 'Recenzja']].filter(([f]) => has('docs/etap-1/' + f));
 strona('etap-1/zrodla.html', 'Pełne źródła etapu 1',
   `<a class="home" href="../index.html">Etap 1</a><a href="raport.html">Raport</a>` + zrodla.map(([f, t], n) => `<a href="#z${n}">${t}</a>`).join(''),
   zrodla.map(([f], n) => `<section id="z${n}">${md(read('docs/etap-1/' + f), `z${n}-`)}</section>`).join('\n'));
@@ -100,7 +107,7 @@ strona('index.html', 'Aplikacja treningowa: etap 1', wspolne(''), `
 <div class="cards">
 <a class="card main" href="etap-1/design-mapa.html"><b>Design mapa</b><span>20 decyzji, 67 wariantów, podgląd na żywo i kod wyboru do wklejenia w rozmowie.</span></a>
 <a class="card" href="etap-1/prototyp.html"><b>Prototyp</b><span>Klikalna wizyta od ekranu Dziś do podsumowania, z kartami wszystkich 22 ćwiczeń. Da się go użyć na pierwszej wizycie.</span></a>
-<a class="card" href="etap-1/raport.html"><b>Raport</b><span>Podsumowanie, mapa barier ze źródłami, ekrany i policzone dotknięcia, ograniczenia iOS, filmy, wnioski.</span></a>
+<a class="card" href="etap-1/raport.html"><b>Raport</b><span>Podsumowanie, mapa barier ze źródłami, ekrany i policzone dotknięcia, ograniczenia iOS, filmy, wnioski oraz recenzja z listą poprawek.</span></a>
 </div>
 <h2>Jak z tego skorzystać</h2>
 <ol class="steps">
@@ -114,7 +121,7 @@ strona('index.html', 'Aplikacja treningowa: etap 1', wspolne(''), `
 <li><span>Dotknij Udostępnij, potem „Do ekranu początkowego”, potem Dodaj.</span></li>
 <li><span>Otwieraj go już tylko z ikony. Zapis serii z ikony i z Safari to dwa osobne zestawy danych.</span></li>
 </ol>
-<p>Prototyp pamięta trwającą wizytę na tym telefonie, ale nie jest jeszcze aplikacją: nie ma kopii zapasowej ani historii. Po wizycie skopiuj zapis sesji do Notatek przyciskiem na ekranie podsumowania.</p>
+<p>Prototyp pamięta trwającą wizytę na tym telefonie, ale nie jest jeszcze aplikacją: nie ma kopii zapasowej ani historii. Po wizycie skopiuj zapis do Notatek przyciskiem na ekranie podsumowania. Zapis ostatniej skończonej wizyty da się też skopiować później, z narzędzi prototypu (ikona w prawym górnym rogu ekranu Dziś).</p>
 </section>`);
 console.log(out.join('\n'));
 

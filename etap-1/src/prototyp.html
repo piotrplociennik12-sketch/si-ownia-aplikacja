@@ -12,9 +12,9 @@
 <meta name="theme-color" content="#ECEDEF" media="(prefers-color-scheme: light)">
 <meta name="robots" content="noindex">
 <title>Prototyp: Dziś, ćwiczenie, regularność</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="/*FONTY*/">
+<style>
+/*KROJE*/
+</style>
 <style>
 html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: none; }
 @media (prefers-color-scheme: light) { html, body { background: #DADDE2; } }
@@ -28,14 +28,15 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
 <script>/*APP*/</script>
 <script>
 (function () {
-  var kod = decodeURIComponent(location.hash.slice(1)), v = {}, pal = null, akc = null, tlo = '#09080C', q = new URLSearchParams(location.search);
+  /* Kod wyboru z adresu: decyzje (np. 7D), akcent marki (P), tło ciemne (T) i tło jasne (J). */
+  var kod = decodeURIComponent(location.hash.slice(1)), v = {}, akc = null, tloDark = '#09080C', tloLight = '#FFFFFF', q = new URLSearchParams(location.search);
   kod.split(/[-\s]+/).forEach(function (c) {
     var m = /^(\d{1,2})([A-D])$/.exec(c); if (m) v[m[1]] = m[2];
-    var p = /^P([0-9A-Fa-f]{6})$/.exec(c); if (p) akc = '#' + p[1];
-    var t = /^T([0-9A-Fa-f]{6})$/.exec(c); if (t) tlo = '#' + t[1];
+    var p = /^P([0-9A-Fa-f]{6})$/.exec(c); if (p) akc = '#' + p[1].toUpperCase();
+    var t = /^T([0-9A-Fa-f]{6})$/.exec(c); if (t) tloDark = '#' + t[1].toUpperCase();
+    var j = /^J([0-9A-Fa-f]{6})$/.exec(c); if (j) tloLight = '#' + j[1].toUpperCase();
   });
-  if (akc && window.Paleta) pal = window.Paleta.z(akc, v[2] === 'B' ? '#FFFFFF' : tlo, v[2] === 'B' ? 'light' : 'dark');
-  var api = Makieta.mount(document.getElementById('app'), { tryb: 'proto', v: v, pal: pal, dane: q.get('dane') || 'start', pora: q.get('pora') || 'wieczor', bezOdtwarzania: !!(q.get('pokaz') || q.get('dane') || q.get('ekran')) });
+  var api = Makieta.mount(document.getElementById('app'), { tryb: 'proto', v: v, pal: akc ? { akcent: akc, tloDark: tloDark, tloLight: tloLight } : null, dane: q.get('dane') || 'start', pora: q.get('pora') || 'wieczor', bezOdtwarzania: !!(q.get('pokaz') || q.get('dane') || q.get('ekran')) });
   if (q.get('pokaz')) { api.state.tryb = 'mapa'; api.pokaz(Number(q.get('pokaz'))); }
   if (q.get('ekran')) api.ekran(q.get('ekran'));
   window.proto = api;

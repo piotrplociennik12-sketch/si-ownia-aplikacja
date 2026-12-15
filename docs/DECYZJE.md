@@ -11,7 +11,7 @@ Każda sesja pracy z kodem zaczyna się od zera i nie pamięta poprzednich rozm�
 | 3 | Powtórka tygodnia po fladze | Kalendarzowo: flaga w tygodniu N oznacza, że tydzień N+1 powtarza poziom N. |
 | 4 | Flaga w wariancie codziennym | Wizyty lekkie skrócone przez 4 dni i powtórka tygodnia; wariant zmienia się tylko ręcznie. |
 | 5 | Tydzień ukończony i awans | Licznik „tygodni ukończonych”: podstawowy co najmniej 2 z 3 ciężkich sesji, codzienny co najmniej 2 ciężkie i 5 z 7 wizyt. Awans na kolejny poziom planu: wszystkie ciężkie sesje i brak flagi. *Odczytanie odpowiedzi „AC”, do potwierdzenia.* |
-| 6 | Tryb minimum na żądanie | Limit 2 dni w tygodniu. |
+| 6 | Wersja skrócona na żądanie (wcześniej nazywana trybem minimum) | Limit 2 dni w tygodniu. |
 | 7 | Obwód ramienia i klatki | Co 4 tygodnie. |
 | 8 | Cele w aplikacji | Cel procesowy „10 z 12 tygodni ukończonych” i trend w T01, T03, T04, T09. Masa i obwody tylko jako wykresy. |
 | 9 | Przypomnienia o kreatynie i białku | Nie. |
@@ -26,13 +26,26 @@ Każda sesja pracy z kodem zaczyna się od zera i nie pamięta poprzednich rozm�
 
 Dane do projektu: iPhone 17 Pro Max, iPad Pro M4, bez zegarka; słuchawki z muzyką i YouTube Premium; zasięg na sali dobry; wyjście 21:50, na miejscu 22:10; zdanie celu na ekran powrotu ma przypominać o sylwetce do zdjęć i modelingu.
 
+## Czeka na potwierdzenie właściciela
+
+Te rzeczy prototyp już pokazuje, ale są moim odczytaniem albo propozycją, a nie decyzją. Do czasu potwierdzenia nie wolno ich traktować jako ustalonych.
+
+| Temat | Co jest w prototypie | Dlaczego wymaga decyzji |
+|---|---|---|
+| Start planu, awans tygodnia, rola Claude Design | Jak w wierszach 2, 5 i 17 powyżej. | To odczytania skrótowych odpowiedzi. |
+| Filmy z techniką | Makieta pokazuje filmy z `data/filmy.json` (wynik weryfikacji, `docs/etap-1/04-filmy.md`): 7 ćwiczeń ma film z planu, 8 ma inny, a 7 materiałów „nowy” zastąpiono filmami. Karty w `data/cwiczenia.json` zachowują odnośniki z dokumentu planu. | Dobór filmu jest częścią planu. 14 propozycji ma średnią pewność i wymaga obejrzenia. |
+| Skąd biorą się zamienniki | Z tabeli modułów w planie. W module „ramiona” zamiennik musi mieć tę samą funkcję (triceps nie zamienia się w biceps). | Plan przypisuje zamienniki do modułów, nie do ćwiczeń. |
+| Parametry zamiennika | Liczba serii i RIR z pozycji planu, którą zamiennik zastępuje; zakres powtórzeń i przerwa z własnego wiersza zamiennika w planie. Zamiennik suwnicy to para T13 + T14 po 1 serii, tak jak w Sesji B. | Plan mówi tylko „bierzesz zamiennik z tego samego modułu”. |
+| Przewidywany czas wizyty | Środek przedziału z planu (55–75 min, czyli 65 min); przy korekcie „−1 seria” pomniejszony o zdjęte serie (przerwa i ok. 45 s pracy na serię); wersja skrócona: ok. 25 min. | Plan codzienny nie podaje czasu sesji A i B, a 45 s na serię to moje założenie. W aplikacji zastąpi je średnia z własnych wizyt. |
+| Nowy sprzęt domowy | Brak zmian w Dom D. Propozycja: tylko T16 i T20 z kettlebellem. | Podciąganie i dipy to decyzja planu. |
+
 ## Założenia przyjęte bez sprzeciwu (15.12.2026)
 
 1. Ciężkie sesje idą kolejką A, B, A…; wizyty lekkie są przypisane do dni tygodnia i ich się nie nadrabia.
 2. Doba kończy się o 4:00. Osobno liczony jest tydzień kalendarzowy i poziom planu 1–4. Po poziomie 4 przegląd i powtarzanie poziomu 4.
 3. Baza oceny porannej to średnia z pierwszych 4 ocen, stała, z ręcznym „ustal od nowa”. Bez bazy lub wpisu plan idzie bez korekt.
 4. „−1 seria” nie schodzi poniżej jednej. Wersja skrócona to bieżnia 15–20 min i 1 seria pierwszego ćwiczenia brzucha z dzisiejszej wizyty. Odpoczynek wynikający z reguły zalicza dzień.
-5. Obciążenie w kg albo jako numer otworu, powtórzenia albo sekundy, RIR domyślnie z planu. Ustawienie siedziska i zdjęcie maszyny wchodzą do MVP.
+5. Obciążenie w kg albo jako numer otworu, powtórzenia albo sekundy, RIR domyślnie z planu. Ustawienie maszyny (numer otworu) i zdjęcie maszyny wchodzą do MVP.
 6. Warianty sprzętowe tego samego ćwiczenia mają osobną historię i progresję; film dobierany do wariantu.
 7. Podpowiedź progresji brzmi „o jeden poziom”. Dom D: tygodnie 1–2 dolna liczba serii i RIR 3, tygodnie 3–4 górna i RIR 2.
 8. Seria rozgrzewkowa to nieliczony krok przed pierwszym ćwiczeniem sesji oraz klatki, pleców i nóg.
@@ -42,6 +55,19 @@ Dane do projektu: iPhone 17 Pro Max, iPad Pro M4, bez zegarka; słuchawki z muzy
 12. Mechanika passy, kodowanie stanów dnia i moment pokazania ekranu powrotu są decyzjami w design mapie.
 13. iPad dostaje ten sam układ, bez synchronizacji.
 
+## Słownik
+
+Jedna rzecz ma jedną nazwę w interfejsie, w kodzie i w dokumentach.
+
+| Słowo | Znaczenie |
+|---|---|
+| wizyta | Jedno wyjście na siłownię albo trening w domu. Przyciski mówią „Zaczynam wizytę” i „Zakończ wizytę”. |
+| Sesja A, Sesja B, Wizyta L1, Wizyta L2, Dom D | Nazwy własne zestawów ćwiczeń z planu. |
+| wersja skrócona | Bieżnia 15–20 min i 1 seria pierwszego ćwiczenia brzucha. Uruchamia ją reguła oceny porannej albo właściciel (na żądanie, z rezerwą 2 dni w tygodniu). |
+| seria | Seria ćwiczenia. Ciąg zaliczonych dni to passa, nigdy „seria”. |
+| ustawienie maszyny | Numer otworu albo pozycji, zapisywany przy pierwszej wizycie. Obejmuje siedzisko, ale też wyciąg, który siedziska nie ma. |
+| poziom planu | Wiersz progresji 1–4. Tydzień kalendarzowy liczy się osobno, a wiersz 0 siatki to rozruch. |
+
 ## Decyzje techniczne etapu 1
 
 | Decyzja | Uzasadnienie |
@@ -49,6 +75,17 @@ Dane do projektu: iPhone 17 Pro Max, iPad Pro M4, bez zegarka; słuchawki z muzy
 | Design mapa i prototyp korzystają z jednego silnika makiety (`etap-1/src/app.js`). | Podgląd w mapie i prototyp nie mogą się rozjechać; wybrany zestaw wariantów od razu staje się klikalny. |
 | Strony etapu 1 są budowane skryptem do pojedynczych plików HTML. | Jeden plik da się otworzyć z dysku, wysłać i opublikować gdziekolwiek. |
 | Bez frameworka i bez zależności w etapie 1. | Mniej rzeczy do zrozumienia i utrzymania; wybór technologii aplikacji zapadnie w etapie 2. |
+| Kroje pisma są wbudowane w strony (`etap-1/src/kroje/`, przygotowuje je `tools/kroje.py`). | Strona nie pobiera niczego z sieci poza filmem po dotknięciu, więc wygląda tak samo bez zasięgu. Licencje: `etap-1/src/kroje/LICENCJE.md`. |
 | Kolory jako tokeny z automatycznym testem kontrastu (`tools/kontrast.mjs`). | Dostępność jest sprawdzana skryptem, a nie oceniana na oko. |
+| Stany dnia w siatce różnią się kształtem, nie samą barwą; każda kontrolka z wypełnieniem ma obrys. | Wymóg WCAG 1.4.1 i 1.4.11, potwierdzony pomiarem w recenzji. |
+| Zapis wizyty jest trzymany per pozycja planu, a każda seria pamięta swoje ćwiczenie, wariant, ciężar, powtórzenia i RIR. | To zalążek płaskiej tabeli serii pod eksport do arkusza; zamiana ćwiczenia w trakcie nie gubi ani nie dubluje serii. |
+| Po ostatniej serii ćwiczenia ekran od razu należy do następnego, a przerwa biegnie dalej. | „Zajęta?”, film i ustawienie mają dotyczyć maszyny, do której się idzie. |
+| Wizytę kończy świadomy krok „Zakończ wizytę”; stan „zrobione” liczy się z zapisanych serii, nie z pozycji na liście. | Niepełna wizyta nie może zostać pokazana jako zrobiona. |
+| Działanie, które kasuje zapis wizyty, wymaga drugiego dotknięcia; skończona wizyta zostawia tekstową kopię zapisu w pamięci telefonu. | To jedyne działania, których „Cofnij” nie odwróci. |
+| Test regresji w przeglądarce bez interfejsu (`tools/test-etap1.cjs`). | Zachowania wyłapane przez recenzję są sprawdzane automatycznie przy każdej zmianie. |
 | Karty ćwiczeń generowane skryptem z dokumentu planu. | Tekst kart nie jest przepisywany ręcznie, więc nie powstają różnice względem planu. |
 | Praca na gałęzi `claude/etap-1-design-mapa`. | Gałąź główna zmienia się dopiero po akceptacji właściciela. |
+
+## Recenzja etapu 1 (15.12.2026)
+
+Niezależna recenzja znalazła 7 problemów wysokiej wagi i kilkadziesiąt mniejszych. Opis, pomiary i lista poprawek są w `docs/etap-1/06-recenzja.md`, a pełny raport recenzenta w `docs/etap-1/zrodla-recenzja.md`.

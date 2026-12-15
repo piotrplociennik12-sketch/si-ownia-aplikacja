@@ -9,8 +9,9 @@
     {"id": "M4", "nazwa": "Bok barków", "pierwszyWybor": ["T06:maszyna"], "zamiennikSilownia": ["T06:wyciag", "T06:hantle"], "dom": ["T06:hantel-jednoracz"]},
     {"id": "M5", "nazwa": "Ramiona", "pierwszyWybor": ["T07:wyciag", "T08:maszyna"], "zamiennikSilownia": ["T22:asysta", "T08:modlitewnik", "T08:hantle"], "dom": ["T17:hantel", "T08:hantel-jednoracz"]},
     {"id": "M6", "nazwa": "Brzuch", "pierwszyWybor": ["T09:maszyna", "T10:podpor"], "zamiennikSilownia": ["T09:wyciag-kleczac", "T11:wyciag", "T19:mata"], "dom": ["T18:mata", "T19:mata"]},
-    {"id": "M7", "nazwa": "Nogi (utrzymanie)", "pierwszyWybor": ["T12:suwnica"], "zamiennikSilownia": ["T13:maszyna", "T14:maszyna"], "dom": ["T20:hantel"]}
+    {"id": "M7", "nazwa": "Nogi (utrzymanie)", "pierwszyWybor": ["T12:suwnica"], "zamiennikSilownia": ["T13:maszyna", "T14:maszyna"], "zamiennikRazem": true, "dom": ["T20:hantel"]}
   ],
+  "uwagaDoModulow": "T02 na bramie (M1) i T04 na wyciągu dolnym (M3) pochodzą z kart ćwiczeń w dokumencie planu, nie z tabeli modułów; do sprawdzenia na zadaniu zero.",
   "warianty": {
     "T01": [{"klucz": "maszyna", "nazwa": "maszyna na stos", "miejsce": "silownia"}, {"klucz": "talerze-skos", "nazwa": "maszyna na talerze, skos", "miejsce": "silownia"}],
     "T02": [{"klucz": "maszyna", "nazwa": "maszyna (butterfly)", "miejsce": "silownia"}, {"klucz": "brama", "nazwa": "brama", "miejsce": "silownia"}],
@@ -66,7 +67,7 @@
     },
     {
       "id": "CODZ_A", "wariant": "codzienny", "rodzaj": "ciezka", "nazwa": "Sesja A",
-      "akcent": "brzuch, klatka, najszerszy, bok barków, triceps", "czasMin": [55, 75],
+      "akcent": "brzuch, klatka, najszerszy, bok barków, triceps", "czasMin": [55, 75], "czasMinZrodlo": "przyjęte jak w planie podstawowym (te same ćwiczenia); plan codzienny nie podaje czasu sesji A i B",
       "rozgrzewka": {"co": "Bieżnia", "minuty": [10, 15], "predkoscKmh": [5, 6]},
       "pozycje": [
         {"modul": "M6", "cwiczenie": "T09", "wariant": "maszyna", "serie": [2, 2, 3, 3], "powt": [10, 15], "rir": [3, 3, 2, 2], "przerwaSek": [90, 90]},
@@ -79,7 +80,7 @@
     },
     {
       "id": "CODZ_B", "wariant": "codzienny", "rodzaj": "ciezka", "nazwa": "Sesja B",
-      "akcent": "brzuch, klatka, góra pleców, tył barków, biceps", "czasMin": [55, 75],
+      "akcent": "brzuch, klatka, góra pleców, tył barków, biceps", "czasMin": [55, 75], "czasMinZrodlo": "przyjęte jak w planie podstawowym (te same ćwiczenia); plan codzienny nie podaje czasu sesji A i B",
       "rozgrzewka": {"co": "Bieżnia", "minuty": [10, 15], "predkoscKmh": [5, 6]},
       "pozycje": [
         {"modul": "M6", "cwiczenie": "T10", "wariant": "podpor", "serie": [2, 2, 3, 3], "powt": [10, 15], "rir": [3, 3, 2, 2], "przerwaSek": [90, 90]},
@@ -122,12 +123,12 @@
       "uwagaKolejnosc": "W wariancie codziennym brzuch (T18 i T19) idzie jako pierwszy, a T18 ma 2–3 serie.",
       "pozycje": [
         {"modul": "M1", "cwiczenie": "T15", "wariant": "blat", "serieZakres": [2, 3], "powt": [6, 15], "rirOdDo": [3, 2], "przerwaSek": [90, 90], "progresja": "niższe podparcie, potem podłoga"},
-        {"modul": "M2", "cwiczenie": "T16", "wariant": "hantel", "serieZakres": [2, 3], "powt": [10, 15], "naStrone": true, "rirOdDo": [3, 2], "przerwaSek": [60, 60], "progresja": "powtórzenia, potem 3 s opuszczania"},
+        {"modul": "M2", "modulDodatkowy": "M3", "cwiczenie": "T16", "wariant": "hantel", "serieZakres": [2, 3], "powt": [10, 15], "naStrone": true, "rirOdDo": [3, 2], "przerwaSek": [60, 60], "progresja": "powtórzenia, potem 3 s opuszczania"},
         {"modul": "M4", "cwiczenie": "T06", "wariant": "hantel-jednoracz", "serieZakres": [2, 3], "powt": [12, 20], "naStrone": true, "rirOdDo": [3, 2], "przerwaSek": [60, 60], "progresja": "powtórzenia"},
         {"modul": "M5", "cwiczenie": "T08", "wariant": "hantel-jednoracz", "serieZakres": [2, 2], "powt": [10, 15], "naStrone": true, "rirOdDo": [3, 2], "przerwaSek": [60, 60], "progresja": "powtórzenia, potem wolniejsze opuszczanie"},
         {"modul": "M5", "cwiczenie": "T17", "wariant": "hantel", "serieZakres": [2, 2], "powt": [10, 15], "rirOdDo": [3, 2], "przerwaSek": [60, 60], "progresja": "powtórzenia"},
-        {"modul": "M6", "cwiczenie": "T18", "wariant": "mata", "serieZakres": [2, 2], "serieZakresCodzienny": [2, 3], "powt": [8, 10], "naStrone": true, "przerwaSek": [45, 45], "progresja": "wolniej"},
-        {"modul": "M6", "cwiczenie": "T19", "wariant": "mata", "serieZakres": [2, 2], "naStrone": true, "czasSek": [20, 40], "przerwaSek": [45, 45], "progresja": "dłuższe utrzymanie"},
+        {"modul": "M6", "cwiczenie": "T18", "wariant": "mata", "serieZakres": [2, 2], "serieZakresCodzienny": [2, 3], "powt": [8, 10], "naStrone": true, "przerwaSek": [45, 45], "progresja": "wolniej", "progresjaZrodlo": "plan codzienny podaje dla pary T18 + T19: wolniej, dłuższe utrzymanie"},
+        {"modul": "M6", "cwiczenie": "T19", "wariant": "mata", "serieZakres": [2, 2], "naStrone": true, "naStroneZrodlo": "odczytanie: w wizytach L serie T19 są na stronę; tabela Dom D tego nie zapisuje", "czasSek": [20, 40], "przerwaSek": [45, 45], "progresja": "dłuższe utrzymanie"},
         {"modul": "M7", "cwiczenie": "T20", "wariant": "hantel", "opcja": true, "serieZakres": [2, 2], "powt": [12, 20], "rir": [3, 3, 3, 3], "przerwaSek": [90, 90], "progresja": "powtórzenia"}
       ]
     },
@@ -170,12 +171,16 @@
     "10 min spokojnej bieżni.",
     "Zdjęcie każdej maszyny z modułów M1–M7 razem z tabliczką. W wariancie codziennym szczególnie: maszyna do spięć brzucha, stanowisko do unoszenia kolan, wyciąg.",
     "Ustawienie siedziska i zapis numeru otworu dla każdej użytej maszyny.",
-    "Sesja A w wersji z tygodnia 1."
+    "Sesja A w wersji z tygodnia 1.",
+    "Wysłanie zdjęć maszyn do czatu, żeby dopasować zamienniki do klubu."
   ],
   "reguly": {
     "tempo": "ok. 2 s opuszczania, bez pauzy, kontrolowane podnoszenie; brzuch: pauza 1 s w spięciu",
     "seriaRozgrzewkowa": "przed pierwszym ćwiczeniem danej partii 1 seria z ok. połową ciężaru",
     "upadekMiesniowy": "nie w tygodniach 1–4",
+    "opuszczonaSesjaAB": "następna ciężka sesja to kolejna w kolejności; nie robić dwóch naraz",
+    "opuszczonaWizytaL": "nic nie nadrabiać; następnego dnia to, co jest w planie",
+    "walkingPadRano": "opcjonalnie rano 20–30 min albo jako zamiennik wizyty L",
     "podwojnaProgresja": "gdy we wszystkich seriach osiągnięto górną granicę zakresu powtórzeń przy zadanym RIR, następna sesja: ciężar o jeden poziom wyżej, start od dolnej granicy zakresu",
     "ocenaPoranna": {
       "skala": [0, 10],
@@ -187,7 +192,8 @@
       "tabela": [
         {"rano": "w granicach bazy", "sesjaAB": "według planu", "wizytaL": "według planu", "podstawowy": "według planu"},
         {"rano": "baza + 2", "sesjaAB": "−1 seria w każdym ćwiczeniu, RIR +1", "wizytaL": "wersja skrócona L", "podstawowy": "−1 seria w każdym ćwiczeniu, RIR +1"},
-        {"rano": "baza + 3 lub więcej albo objawy pogorszenia po wysiłku", "sesjaAB": "zamiana na wersję skróconą L", "wizytaL": "15–20 min bieżni albo odpoczynek; dzień zaliczony", "podstawowy": "15–20 min walking padu albo odpoczynek; dzień zaliczony"}
+        {"rano": "baza + 3 lub więcej albo objawy pogorszenia po wysiłku", "sesjaAB": "zamiana na wersję skróconą L", "wizytaL": "15–20 min bieżni albo odpoczynek; dzień zaliczony", "podstawowy": "15–20 min walking padu albo odpoczynek; dzień zaliczony"},
+        {"rano": "pogorszenie po wysiłku w ciągu 72 h po sesji", "sesjaAB": "kolejny tydzień powtarza poprzedni", "wizytaL": "wizyty L w wersji skróconej przez 4 dni (decyzja właściciela; plan podaje 3–4 dni)", "podstawowy": "kolejny tydzień powtarza poprzedni"}
       ]
     },
     "decyzjeUzytkownika": {

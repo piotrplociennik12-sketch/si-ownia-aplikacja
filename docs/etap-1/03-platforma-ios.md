@@ -22,13 +22,14 @@ Stan na 15.12.2026. Wiersze oznaczone „potwierdzone” opierają się na dokum
 
 ## Co sprawdzić prototypem na telefonie
 
-Te pięć rzeczy rozstrzygnie się tylko na Twoim iPhonie. Prototyp jest do tego przygotowany.
+Te sześć rzeczy rozstrzygnie się tylko na Twoim iPhonie. Prototyp jest do tego przygotowany.
 
 1. Czy film w arkuszu rusza po jednym dotknięciu i czy nie przerywa muzyki.
 2. Czy koniec przerwy słychać w słuchawkach, gdy gra muzyka, przy telefonie wyciszonym i niewyciszonym.
 3. Czy przy „Zrobione” czuć stuknięcie.
 4. Czy ekran nie gaśnie w trakcie wizyty.
 5. Czy po przejściu do odtwarzacza muzyki i powrocie prototyp jest tam, gdzie go zostawiłeś.
+6. Czy wieczorem na ekranie Dziś widać przycisk filmu pierwszego ćwiczenia bez przewijania. Test w przeglądarce przyjmuje wcięcia ekranu 62 i 34 px; prawdziwe mogą być inne.
 
 ## Czy natywna aplikacja byłaby lepsza
 
