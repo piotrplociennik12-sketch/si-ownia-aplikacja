@@ -1,0 +1,141 @@
+/* Tokeny wyglądu makiety aplikacji.
+   Każdy kierunek (decyzja 1) ma dwa tryby (decyzja 2). Typografia to decyzja 3.
+   Kontrast par tekst/tło jest sprawdzany skryptem tools/kontrast.mjs. */
+
+.app {
+  --r-card: 22px; --r-ctl: 16px; --r-cell: 5px; --r-pill: 999px;
+  --pad: 20px;
+  --k: 1;                 /* skala elementów w trakcie sesji (decyzja 18) */
+  --num-k: 1;             /* korekta wielkości cyfr dla danego kroju */
+  --num-track: 0em;
+  --head-track: -0.01em;
+  --head-weight: 650;
+  --num-weight: 700;
+  --dur: 220ms;           /* czas przejść (decyzja 13) */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* ---------- 1A Nocna siłownia ---------- */
+.app[data-dir="A"][data-mode="dark"] {
+  --bg: #070B11; --bg2: #0C121A; --surface: #121A24; --surface2: #1B2634; --line: #263241; --edge: #5F7083;
+  --text: #F4F2EC; --text2: #B6C0CC; --text3: #8A98A8;
+  --accent: #FFD21F; --on-accent: #17130A; --accent-text: #FFD21F; --accent-soft: rgba(255, 210, 31, .13);
+  --second: #8DB4DA; --on-second: #0B1622;
+  --warn: #FFA06E; --cell: #18222F; --cell-mid: #B8961A;
+  --setting: #FFD21F; --on-setting: #17130A;
+  --fill: #FFD21F; --cta-edge: transparent;
+}
+.app[data-dir="A"][data-mode="light"] {
+  --bg: #ECEDEF; --bg2: #E2E4E8; --surface: #FFFFFF; --surface2: #F3F4F6; --line: #D2D6DC; --edge: #6B7582;
+  --text: #0E131A; --text2: #3D4754; --text3: #5C6673;
+  --accent: #FFD21F; --on-accent: #17130A; --accent-text: #6B5200; --accent-soft: rgba(255, 210, 31, .30);
+  --second: #3E6C9A; --on-second: #FFFFFF;
+  --warn: #A8431A; --cell: #DCDFE4; --cell-mid: #7A8491;
+  --setting: #FFD21F; --on-setting: #17130A;
+  --fill: #0E131A; --cta-edge: #0E131A;
+}
+.app[data-dir="A"] { --r-card: 22px; --r-ctl: 16px; --r-cell: 5px; }
+
+/* ---------- 1B Fiolet, biel, czerń (paleta strojona w panelu) ---------- */
+.app[data-dir="B"][data-mode="dark"] {
+  --bg: #09080C; --bg2: #100E15; --surface: #16131D; --surface2: #211D2C; --line: #302B3E; --edge: #7A7191;
+  --text: #FFFFFF; --text2: #C4BED2; --text3: #988FAD;
+  --accent: #7C3AED; --on-accent: #FFFFFF; --accent-text: #B9A0FF; --accent-soft: rgba(124, 58, 237, .22);
+  --second: #E7E2F4; --on-second: #15121C;
+  --warn: #FFA06E; --cell: #1B1824; --cell-mid: #5A32B0;
+  --setting: #FFFFFF; --on-setting: #15121C;
+  --fill: #8B5CF6; --cta-edge: transparent;
+}
+.app[data-dir="B"][data-mode="light"] {
+  --bg: #FFFFFF; --bg2: #F5F3FA; --surface: #F5F3FA; --surface2: #EBE7F5; --line: #DAD4E8; --edge: #6F6687;
+  --text: #0A090D; --text2: #423C52; --text3: #5F5873;
+  --accent: #7C3AED; --on-accent: #FFFFFF; --accent-text: #6027CF; --accent-soft: rgba(124, 58, 237, .12);
+  --second: #1B1727; --on-second: #FFFFFF;
+  --warn: #A8431A; --cell: #ECE8F4; --cell-mid: #B79CF7;
+  --setting: #0A090D; --on-setting: #FFFFFF;
+  --fill: #7C3AED; --cta-edge: transparent;
+}
+.app[data-dir="B"] { --r-card: 16px; --r-ctl: 12px; --r-cell: 4px; }
+
+/* ---------- 1C Sportowy minimalizm ---------- */
+.app[data-dir="C"][data-mode="dark"] {
+  --bg: #000000; --bg2: #0B0B0C; --surface: #151517; --surface2: #222226; --line: #2E2E33; --edge: #76767F;
+  --text: #FFFFFF; --text2: #BDBDC6; --text3: #92929C;
+  --accent: #B7F23A; --on-accent: #0D1700; --accent-text: #B7F23A; --accent-soft: rgba(183, 242, 58, .14);
+  --second: #53D6F2; --on-second: #001318;
+  --third: #FF5C86;
+  --warn: #FFA06E; --cell: #1A1A1D; --cell-mid: #7FA82A;
+  --setting: #53D6F2; --on-setting: #001318;
+  --fill: #B7F23A; --cta-edge: transparent;
+}
+.app[data-dir="C"][data-mode="light"] {
+  --bg: #F2F2F6; --bg2: #E8E8EE; --surface: #FFFFFF; --surface2: #F2F2F6; --line: #D8D8E0; --edge: #6C6C77;
+  --text: #09090B; --text2: #3F3F48; --text3: #5D5D68;
+  --accent: #B7F23A; --on-accent: #0D1700; --accent-text: #3D6600; --accent-soft: rgba(133, 190, 20, .22);
+  --second: #086E82; --on-second: #FFFFFF;
+  --third: #C81E4E;
+  --warn: #A8431A; --cell: #E2E2E9; --cell-mid: #8DB84A;
+  --setting: #086E82; --on-setting: #FFFFFF;
+  --fill: #3D6600; --cta-edge: #0D1700;
+}
+.app[data-dir="C"] { --r-card: 28px; --r-ctl: 22px; --r-cell: 999px; }
+
+/* ---------- 1D Kreda: tablica nocą, zeszyt w kratkę za dnia ---------- */
+.app[data-dir="D"][data-mode="dark"] {
+  --bg: #0F1F1A; --bg2: #0C1915; --surface: #16291F; --surface2: #1F392D; --line: #2C4A3D; --edge: #7C9A8B;
+  --text: #F3F0E4; --text2: #C3D0C4; --text3: #95AB9C;
+  --accent: #F6D55C; --on-accent: #1C1806; --accent-text: #F6D55C; --accent-soft: rgba(246, 213, 92, .14);
+  --second: #A6D8EC; --on-second: #0A1B22;
+  --warn: #F5AA9F; --cell: #1A3027; --cell-mid: #A99443;
+  --setting: #F6D55C; --on-setting: #1C1806;
+  --fill: #F6D55C; --cta-edge: transparent;
+  --paper-line: rgba(243, 240, 228, .045);
+}
+.app[data-dir="D"][data-mode="light"] {
+  --bg: #F6F4EC; --bg2: #EDEADF; --surface: #FFFFFF; --surface2: #F0EEE6; --line: #D5D2C6; --edge: #66708A;
+  --text: #17233F; --text2: #3C486A; --text3: #58637F;
+  --accent: #1F3A8A; --on-accent: #FFFFFF; --accent-text: #1F3A8A; --accent-soft: rgba(255, 224, 82, .55);
+  --second: #B9322B; --on-second: #FFFFFF;
+  --warn: #A1261F; --cell: #E6E3D8; --cell-mid: #7C8FC7;
+  --setting: #FFE052; --on-setting: #17233F;
+  --fill: #1F3A8A; --cta-edge: transparent;
+  --paper-line: rgba(31, 58, 138, .10);
+}
+.app[data-dir="D"] { --r-card: 8px; --r-ctl: 8px; --r-cell: 2px; }
+
+/* ---------- 3 Typografia ---------- */
+.app[data-type="A"] {
+  --f-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --f-head: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+  --f-num: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  --num-k: .96; --num-weight: 700; --head-weight: 700;
+}
+.app[data-type="B"] {
+  --f-text: "IBM Plex Sans", system-ui, sans-serif;
+  --f-head: "IBM Plex Sans", system-ui, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --num-k: .8; --num-weight: 600; --head-weight: 600; --num-track: -0.04em;
+}
+.app[data-type="C"] {
+  --f-text: "Barlow", system-ui, sans-serif;
+  --f-head: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-num: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --num-k: 1.16; --num-weight: 600; --head-weight: 600; --head-track: 0em; --head-k: 1.12;
+}
+.app[data-type="D"] {
+  --f-text: "Instrument Sans", system-ui, sans-serif;
+  --f-head: "Big Shoulders Display", "Arial Narrow", system-ui, sans-serif;
+  --f-num: "Big Shoulders Display", "Arial Narrow", system-ui, sans-serif;
+  --num-k: 1.24; --num-weight: 800; --head-weight: 800; --head-track: .005em; --head-k: 1.16;
+}
+
+/* ---------- 13 Animacja ---------- */
+.app[data-motion="A"] { --dur: 0ms; }
+.app[data-motion="B"] { --dur: 220ms; }
+.app[data-motion="C"] { --dur: 420ms; --ease: cubic-bezier(.34, 1.56, .64, 1); }
+@media (prefers-reduced-motion: reduce) { .app { --dur: 0ms !important; } }
+
+/* ---------- 18 Skala w sesji ---------- */
+.app[data-scale="A"] { --k: 1; }
+.app[data-scale="B"] .view-sesja, .app[data-scale="B"] .sheet-session { --k: 1.16; }
+.app[data-scale="C"] { --k: 1.16; }

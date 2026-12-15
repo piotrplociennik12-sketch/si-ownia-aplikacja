@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Siłownia">
+<meta name="theme-color" content="#070B11">
+<meta name="robots" content="noindex">
+<title>Prototyp: Dziś, ćwiczenie, regularność</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/*FONTY*/">
+<style>
+html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: none; }
+#app { position: fixed; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; --sat: max(env(safe-area-inset-top), 10px); --sab: env(safe-area-inset-bottom); }
+/*CSS*/
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>/*DANE*/</script>
+<script>/*APP*/</script>
+<script>
+(function () {
+  var kod = decodeURIComponent(location.hash.slice(1)), v = {}, pal = null, q = new URLSearchParams(location.search);
+  kod.split(/[-\s]+/).forEach(function (c) {
+    var m = /^(\d{1,2})([A-D])$/.exec(c); if (m) v[m[1]] = m[2];
+    var p = /^P([0-9A-Fa-f]{6})_([0-9A-Fa-f]{6})$/.exec(c); if (p && window.Paleta) pal = window.Paleta.z('#' + p[1], '#' + p[2], 'dark');
+  });
+  var api = Makieta.mount(document.getElementById('app'), { tryb: 'proto', v: v, pal: pal, dane: q.get('dane') || 'start', pora: q.get('pora') || 'wieczor' });
+  if (q.get('pokaz')) { api.state.tryb = 'mapa'; api.pokaz(Number(q.get('pokaz'))); }
+  if (q.get('ekran')) api.ekran(q.get('ekran'));
+  window.proto = api;
+})();
+</script>
+</body>
+</html>
