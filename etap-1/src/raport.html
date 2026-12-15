@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>/*TYTUL*/</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap">
+<style>
+:root { --bg: #F4F5F6; --panel: #FFFFFF; --text: #12151A; --text2: #454D57; --line: #D3D7DD; --edge: #6A7380; --mark: #FFD21F; --on-mark: #17130A; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #070B11; --panel: #121A24; --text: #F4F2EC; --text2: #B6C0CC; --line: #263241; --edge: #5F7083; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Barlow", -apple-system, system-ui, sans-serif; font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--edge); outline-offset: 2px; }
+.top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1.5px solid var(--line); padding: calc(env(safe-area-inset-top) + 8px) 16px 8px; }
+.top nav { display: flex; gap: 6px; overflow-x: auto; max-width: 1040px; margin: 0 auto; scrollbar-width: none; }
+.top nav::-webkit-scrollbar { display: none; }
+.top a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-weight: 600; font-size: 16px; white-space: nowrap; color: var(--text2); }
+.top a.home { background: var(--mark); color: var(--on-mark); }
+main { max-width: 1040px; margin: 0 auto; padding: 8px 16px calc(env(safe-area-inset-bottom) + 80px); }
+section { padding-top: 34px; }
+h1, h2, h3 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 600; line-height: 1.08; margin: 0; }
+h1 { font-size: clamp(40px, 7vw, 64px); margin-bottom: 18px; }
+h2 { font-size: 32px; margin: 38px 0 12px; }
+h3 { font-size: 24px; margin: 26px 0 8px; }
+p, ul, ol { margin: 0 0 14px; max-width: 74ch; }
+ul, ol { padding-left: 24px; }
+li { margin-bottom: 6px; }
+code { font-family: ui-monospace, Menlo, monospace; font-size: .88em; background: var(--panel); padding: 2px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+pre { background: var(--panel); padding: 14px; border-radius: 12px; overflow-x: auto; font-size: 15px; }
+pre code { background: none; padding: 0; }
+.tbl { overflow-x: auto; margin: 0 -16px 18px; padding: 0 16px; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 16px; line-height: 1.42; }
+.wide table { min-width: 1500px; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-top: 1.5px solid var(--line); }
+th { font-weight: 600; color: var(--text2); border-top: 0; white-space: nowrap; }
+tr:last-child td { border-bottom: 1.5px solid var(--line); }
+hr { border: 0; border-top: 1.5px solid var(--line); margin: 30px 0; }
+.lead { font-size: 21px; color: var(--text2); max-width: 60ch; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px; margin: 22px 0 8px; }
+.card { display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 20px; background: var(--panel); text-decoration: none; min-height: 168px; }
+.card b { font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 34px; line-height: 1; }
+.card span { color: var(--text2); font-size: 16px; }
+.card.main { background: var(--mark); color: var(--on-mark); }
+.card.main span { color: var(--on-mark); }
+.steps { counter-reset: s; list-style: none; padding: 0; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 6px; margin-bottom: 12px; }
+.steps li::before { content: counter(s); font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 30px; line-height: 1; }
+</style>
+</head>
+<body>
+<header class="top"><nav aria-label="Rozdziały">/*NAV*/</nav></header>
+<main>
+/*TRESC*/
+</main>
+</body>
+</html>

@@ -518,12 +518,18 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
 
 .toast { position: absolute; left: 50%; bottom: calc(var(--sab) + 92px); transform: translateX(-50%); z-index: 40; background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: var(--r-pill); font-size: 15px; font-weight: 600; white-space: nowrap; animation: up var(--dur) var(--ease); }
 .demo-tag { font-size: 12px; font-weight: 600; color: var(--text3); }
-.haptic { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.hapl { position: relative; cursor: pointer; }
+.hapi { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; margin: 0; }
+.timer .btn-quiet { margin-top: -4px; }
 
 /* 1C: trzy kolory niosą trzy miary */
 .app[data-dir="C"] .facts dd, .app[data-dir="C"] .tile:nth-child(2) .big, .app[data-dir="C"] .po-nums div:nth-child(2) .num { color: var(--second); }
 .app[data-dir="C"] .tile:first-child .big, .app[data-dir="C"] .po-nums div:first-child .num { color: var(--accent-text); }
 .app[data-dir="C"] .po-nums div:nth-child(3) .num, .app[data-dir="C"] .proof .v, .app[data-dir="C"] .proofline .v { color: var(--third); }
+
+/* powrót po przerwie: znacznik w rogu kratki */
+.cell.ret::before { content: ""; position: absolute; right: 3px; top: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 1.5px var(--text); }
+.legend .cell.ret::before { right: 2px; top: 2px; width: 5px; height: 5px; }
 
 </style>
 </head>
@@ -579,7 +585,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
     T09: ['T09:wyciag-kleczac', 'T10:podpor'], T01: ['T02:maszyna', 'T01:talerze-skos', 'T02:brama'], T03: ['T03:talerze'],
     T06: ['T06:wyciag', 'T06:hantle'], T07: ['T22:asysta'], T12: ['T13:maszyna']
   };
-  var REKOMENDACJA = { 1: 'A', 2: 'A', 3: 'C', 4: 'A', 5: 'D', 6: 'C', 7: 'D', 8: 'B', 9: 'C', 10: 'A', 11: 'D', 12: 'A', 13: 'B', 14: 'B', 15: 'B', 16: 'C', 17: 'B', 18: 'B', 19: 'A', 20: 'B' };
+  var REKOMENDACJA = { 1: 'A', 2: 'C', 3: 'C', 4: 'A', 5: 'D', 6: 'C', 7: 'D', 8: 'B', 9: 'C', 10: 'A', 11: 'D', 12: 'A', 13: 'B', 14: 'B', 15: 'B', 16: 'C', 17: 'B', 18: 'B', 19: 'A', 20: 'B' };
 
   var ICON = {
     play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
@@ -605,7 +611,9 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
     ext: '<path d="M14 5h5v5M19 5l-8 8M11 7H6v11h11v-5"/>',
     low: '<rect x="3" y="8" width="16" height="9" rx="2.5"/><path d="M21.2 11v3M6.5 11v3"/>',
     skip: '<path d="M6 5.5l9 6.5-9 6.5z"/><path d="M18.5 5.5v13"/>',
-    pin: '<path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 10-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'
+    pin: '<path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 10-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.6M12 17.9v2.6M3.5 12h2.6M17.9 12h2.6M6 6l1.8 1.8M16.2 16.2L18 18M6 18l1.8-1.8M16.2 7.8L18 6"/>',
+    undo: '<path d="M8 8H5V5"/><path d="M5.5 8a8 8 0 111.2 8.5"/>'
   };
   function ic(n, s) { s = s || 24; return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + '</svg>'; }
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -626,7 +634,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
       data: 'Poniedziałek, 4 stycznia', etykieta: 'Tydzień 3 planu', tydzien: 3, tydzienTxt: 'Tydzień 3', dodatek: null,
       zadanieZero: false, dzienIdx: 0, plan: 7,
       hist: { T09: { w: 30, r: [14, 13, 12] }, T01: { w: 35, r: [12, 11, 10] }, T03: { w: 40, r: [11, 10, 9] }, T06: { w: 15, r: [14, 13, 12] }, T07: { w: 20, r: [13, 12] }, T12: { w: 80, r: [13, 12] } },
-      siedzisko: { T09: '3', T01: '4', T03: '2', T06: '5', T12: '6' },
+      siedzisko: { T09: '3', T01: '4', T03: '2', T06: '5', T12: '6' }, powroty: { '1:4': true },
       weeks: [{ lab: '0', s: '--FSFWF' }, { lab: '1', s: 'FFPMWFZ' }, { lab: '2', s: 'FWRFWFR' }, { lab: '3', s: 'T......' }].concat(Array.apply(null, Array(9)).map(function (_, i) { return { lab: String(i + 4), s: '.......' }; })),
       dowody: [
         { t: 'Wyciskanie na maszynie', v: '30 → 35 kg', d: '+5 kg od pierwszej wizyty' },
@@ -676,7 +684,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
       var lista = cwiczenia();
       S.ses = { faza: 'bieznia', i: 0, set: 0, kolej: lista.map(function (_, i) { return i; }), lista: lista, log: {}, edit: {}, rest: null, rir: null, t0: Date.now(), siedzisko: Object.assign({}, scen().siedzisko || {}), koniecBiezni: false };
       S.screen = 'sesja'; S.sheet = null;
-      try { if (S.tryb === 'proto' && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {}); } catch (e) {}
+      blokadaEkranu();
       try { if (S.tryb === 'proto' && navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
     }
     function cur() { var x = S.ses; return x.lista[x.kolej[x.i]]; }
@@ -691,7 +699,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
       if (w.w == null) { S.sheet = { typ: 'korekta', pole: 'w' }; return; }
       (x.log[c.id] = x.log[c.id] || []).push({ w: w.w, r: w.r, rir: c.rir, jedn: w.jedn });
       x.edit = { w: w.w, jedn: w.jedn }; x.rir = c.rir;
-      haptic(); pingAudio();
+      pingAudio();
       x.set++;
       if (x.set < c.serie) x.rest = { end: Date.now() + c.przerwa * 1000, total: c.przerwa };
       else if (x.i + 1 < x.kolej.length) x.rest = { end: Date.now() + c.przerwa * 1000, total: c.przerwa, dalej: true };
@@ -716,7 +724,22 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
     }
     function zapamietaj() {
       if (S.tryb !== 'proto') return;
-      try { localStorage.setItem('etap1-proto-log', JSON.stringify({ data: scen().data, log: S.ses.log, siedzisko: S.ses.siedzisko })); } catch (e) {}
+      try { localStorage.setItem('etap1-proto-sesja', JSON.stringify({ ts: Date.now(), dane: S.dane, screen: S.screen, ses: S.ses, ocena: S.ocena, pre: S.pre })); } catch (e) {}
+    }
+    function odtworz() {
+      if (S.tryb !== 'proto') return;
+      try {
+        var z = JSON.parse(localStorage.getItem('etap1-proto-sesja'));
+        if (!z || Date.now() - z.ts > 8 * 3600 * 1000) return;
+        S.dane = z.dane || S.dane; S.ses = z.ses || null; S.ocena = z.ocena == null ? S.ocena : z.ocena; S.pre = z.pre || S.pre;
+        if (z.screen && S.ses) S.screen = z.screen;
+      } catch (e) {}
+    }
+    function blokadaEkranu() {
+      try {
+        if (S.tryb !== 'proto' || !navigator.wakeLock) return;
+        navigator.wakeLock.request('screen').then(function (w) { wake = w; S.wake = true; }, function () { S.wake = false; });
+      } catch (e) {}
     }
     function zapisTekst() {
       var x = S.ses, out = [scen().data + ', Sesja A'];
@@ -744,9 +767,11 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
         });
       } catch (e) {}
     }
-    function haptic() {
-      if (S.v[13] === 'A') return;
-      var l = root.querySelector('.haptic'); if (l) try { l.click(); } catch (e) {}
+    /* Stuknięcie na iOS da się wywołać tylko prawdziwym dotknięciem etykiety powiązanej z przełącznikiem
+       (input z atrybutem switch). Dlatego główny przycisk serii jest taką etykietą, gdy decyzja 13 to B albo C. */
+    function przyciskSerii(tresc) {
+      if (S.v[13] === 'A') return '<button class="btn btn-primary setbtn" data-act="seria">' + tresc + '</button>';
+      return '<label class="btn btn-primary setbtn hapl" data-act="seria" role="button" tabindex="0"><input type="checkbox" switch class="hapi" tabindex="-1" aria-hidden="true">' + tresc + '</label>';
     }
     function toast(t) { S.toast = t; clearTimeout(toastId); toastId = setTimeout(function () { S.toast = null; var el = root.querySelector('.toast'); if (el) el.remove(); }, 2200); }
 
@@ -754,7 +779,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
     function vDzis() {
       var sc = scen(), lista = cwiczenia(), v = S.v, h = [];
       var serii = lista.reduce(function (a, c) { return a + c.serie; }, 0);
-      h.push('<header class="pagehead"><div class="stack"><span class="t-sub">' + esc(sc.data) + '</span><span class="t-h3">' + esc(sc.etykieta) + '</span></div>' + (v[12] === 'B' ? '<div class="rowx" style="gap:8px"><button class="icon-btn" data-act="go" data-arg="regularnosc" aria-label="Regularność">' + ic('grid') + '</button><button class="icon-btn" data-act="go" data-arg="wiecej" aria-label="Ćwiczenia i ustawienia">' + ic('more') + '</button></div>' : (S.dane === 'przyklad' ? '<span class="demo-tag">dane przykładowe</span>' : '')) + '</header>');
+      h.push('<header class="pagehead"><div class="stack"><span class="t-sub">' + esc(sc.data) + '</span><span class="t-h3">' + esc(sc.etykieta) + '</span></div>' + '<div class="rowx" style="gap:8px">' + (v[12] === 'B' ? '<button class="icon-btn" data-act="go" data-arg="regularnosc" aria-label="Regularność">' + ic('grid') + '</button><button class="icon-btn" data-act="go" data-arg="wiecej" aria-label="Ćwiczenia">' + ic('book') + '</button>' : '') + '<button class="icon-btn" data-act="sheet" data-arg="narzedzia" aria-label="Ustawienia">' + ic('gear') + '</button></div></header>');
       if (v[19] === 'B' && S.powrot) h.push(powrotKarta());
       h.push(S.pora === 'rano' && S.ocena == null ? ocenaBlok() : ocenaStatus());
       var meta = lista.length + ' ćwiczeń, ' + serii + ' ' + seriePl(serii) + ', ok. 65 min';
@@ -885,7 +910,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
       var top = '<div class="target-top"><span class="t-label">Seria ' + (x.set + 1) + ' z ' + c.serie + ', cel ' + c.powt[0] + '–' + c.powt[1] + ' powt., RIR ' + c.rir + '</span></div>';
       var wBox = '<button class="numbox' + (w.w == null ? ' empty' : '') + '" data-act="korekta" data-arg="w" aria-label="Ciężar, dotknij, aby zmienić"><span class="lab">' + (jedn === 'nr' ? 'numer otworu' : 'ciężar') + '</span><span class="val num">' + fmtKg(w.w) + (jedn === 'kg' ? '<small>kg</small>' : '') + '</span></button>';
       var rBox = '<button class="numbox" data-act="korekta" data-arg="r" aria-label="Powtórzenia, dotknij, aby zmienić"><span class="lab">powtórzenia</span><span class="val num">' + w.r + '</span></button>';
-      var przycisk = function (txt) { return '<button class="btn btn-primary setbtn" data-act="seria">' + txt + '<small>przerwa ' + przerwaTxt(c.przerwa) + ' ruszy sama</small></button>'; };
+      var przycisk = function (txt) { return przyciskSerii(txt + '<small>przerwa ' + przerwaTxt(c.przerwa) + ' ruszy sama</small>'); };
       var body;
       if (v === 'A') body = '<div class="nums">' + wBox + '<span class="times num">×</span>' + rBox + '</div>' + przycisk('Zrobione');
       else if (v === 'B') body = '<div class="steprow"><span class="t-label">' + (jedn === 'nr' ? 'Numer otworu' : 'Ciężar') + '</span>' + stepper('w', fmtKg(w.w), jedn === 'kg' ? 'kg' : '') + '</div><div class="steprow"><span class="t-label">Powtórzenia</span>' + stepper('r', w.r, '') + '</div>' + przycisk('Zapisz serię ' + (x.set + 1));
@@ -905,17 +930,18 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
       if (x.set < c.serie) return 'potem seria ' + (x.set + 1) + ' z ' + c.serie;
       var n = x.lista[x.kolej[x.i + 1]]; return n ? 'potem: ' + NAZWY[n.id] : 'koniec sesji';
     }
+    function cofnijBtn() { return '<button class="btn-quiet" data-act="cofnij">' + ic('undo', 18) + '<u>Cofnij zapis serii</u></button>'; }
     function rirBlok() {
       var x = S.ses, c = cur();
       return '<div class="rir"><span class="t-label">Ile zostało w zapasie?</span><div class="rir-opts">' + [1, 2, 3, 4, 5].map(function (n) { return '<button class="num" data-act="rir" data-arg="' + n + '" aria-pressed="' + (x.rir === n) + '" aria-label="RIR ' + n + (n === 5 ? ' lub więcej' : '') + '">' + n + (n === 5 ? '+' : '') + '</button>'; }).join('') + '</div></div>';
     }
     function timerRing(c) {
       var x = S.ses;
-      return '<div class="timer"><div class="ring"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0" data-arc="down"/></svg><div class="ring-in"><span class="tval num" data-tval="down">' + mmss(x.rest.total) + '</span><span class="tsub">' + potem() + '</span></div></div>' + rirBlok() + '<div class="timer-actions"><button class="btn btn-second" data-act="plus15">+15 s</button><button class="btn btn-second" data-act="pomin">' + ic('skip', 20) + (x.rest.dalej ? 'Dalej' : 'Pomiń') + '</button></div></div>';
+      return '<div class="timer"><div class="ring"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0" data-arc="down"/></svg><div class="ring-in"><span class="tval num" data-tval="down">' + mmss(x.rest.total) + '</span><span class="tsub">' + potem() + '</span></div></div>' + rirBlok() + '<div class="timer-actions"><button class="btn btn-second" data-act="plus15">+15 s</button><button class="btn btn-second" data-act="pomin">' + ic('skip', 20) + (x.rest.dalej ? 'Dalej' : 'Pomiń') + '</button></div>' + cofnijBtn() + '</div>';
     }
     function timerPelny() {
       var x = S.ses, c = cur(), w = wart();
-      return '<div class="timer-full"><span class="t-label">Przerwa</span><span class="tval num" data-tval="down">' + mmss(x.rest.total) + '</span><div class="next"><p class="t-h3">' + potem().replace(/^p/, 'P') + '</p><p class="t-sub">' + (x.rest.dalej ? 'Masz czas, żeby przejść do następnej maszyny' : NAZWY[c.id] + ', ' + fmtKg(w.w) + ' kg, cel ' + c.powt[0] + '–' + c.powt[1]) + '</p></div>' + rirBlok() + '<div class="timer-actions"><button class="btn btn-second" data-act="plus15">+15 s</button><button class="btn btn-second" data-act="pomin">' + ic('skip', 20) + (x.rest.dalej ? 'Dalej' : 'Pomiń') + '</button></div></div>';
+      return '<div class="timer-full"><span class="t-label">Przerwa</span><span class="tval num" data-tval="down">' + mmss(x.rest.total) + '</span><div class="next"><p class="t-h3">' + potem().replace(/^p/, 'P') + '</p><p class="t-sub">' + (x.rest.dalej ? 'Masz czas, żeby przejść do następnej maszyny' : NAZWY[c.id] + ', ' + fmtKg(w.w) + ' kg, cel ' + c.powt[0] + '–' + c.powt[1]) + '</p></div>' + rirBlok() + '<div class="timer-actions"><button class="btn btn-second" data-act="plus15">+15 s</button><button class="btn btn-second" data-act="pomin">' + ic('skip', 20) + (x.rest.dalej ? 'Dalej' : 'Pomiń') + '</button></div>' + cofnijBtn() + '</div>';
     }
     function timerPasek() {
       var x = S.ses;
@@ -930,7 +956,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
     }
 
     function ramka(id, start, cicho) {
-      return '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0' + (cicho ? '&mute=1' : '') + '&start=' + (start || 0) + '" title="Film z techniką" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      return '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0' + (cicho ? '&mute=1' : '') + '&start=' + (start || 0) + '" title="Film z techniką" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
     }
 
     /* --- regularność --- */
@@ -947,14 +973,15 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
       }
       n = d.filter(zal).length; return { n: n, jedn: 'łącznie', opis: 'Wszystkie zaliczone dni od startu. Ten licznik nigdy nie maleje.' };
     }
-    function komorka(s, extra) { var c = s === '.' ? 'fut' : s === '-' ? 'pre' : s; return '<i class="cell s-' + c + (extra || '') + '" role="img" aria-label="' + STANY[s] + '"></i>'; }
+    function komorka(s, extra, powrot) { var c = s === '.' ? 'fut' : s === '-' ? 'pre' : s; return '<i class="cell s-' + c + (extra || '') + (powrot ? ' ret' : '') + '" role="img" aria-label="' + STANY[s] + (powrot ? ', powrót po przerwie' : '') + '"></i>'; }
+    function czyPowrot(tydz, dzien) { var p = scen().powroty; return !!(p && p[tydz + ':' + dzien]); }
     function siatka() {
       var w = scen().weeks, v = S.v[5], h = '', biez = 0;
       w.forEach(function (x, i) { if (x.s.indexOf('T') >= 0) biez = i; });
       if (v === 'A') {
         h = '<div class="g-gh" style="--cols:' + w.length + '">';
         h += '<span></span>' + w.map(function (x) { return '<span class="wk">' + x.lab + '</span>'; }).join('');
-        for (var d = 0; d < 7; d++) h += '<span class="lab">' + DNI[d] + '</span>' + w.map(function (x) { return komorka(x.s[d]); }).join('');
+        for (var d = 0; d < 7; d++) h += '<span class="lab">' + DNI[d] + '</span>' + w.map(function (x, wi) { return komorka(x.s[d], '', czyPowrot(wi, d)); }).join('');
         return h + '</div>';
       }
       if (v === 'B') {
@@ -972,7 +999,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
         return h;
       }
       h = '<div class="g-stack"><span></span>' + DNI.map(function (x) { return '<span class="lab">' + x + '</span>'; }).join('') + '<span></span>';
-      w.forEach(function (x, i) { h += '<span class="wk' + (i === biez ? ' cur' : '') + '">' + x.lab + '</span>' + x.s.split('').map(function (s) { return komorka(s); }).join('') + '<i class="pin' + (i === biez ? ' cur' : '') + '"></i>'; });
+      w.forEach(function (x, i) { h += '<span class="wk' + (i === biez ? ' cur' : '') + '">' + x.lab + '</span>' + x.s.split('').map(function (s, di) { return komorka(s, '', czyPowrot(i, di)); }).join('') + '<i class="pin' + (i === biez ? ' cur' : '') + '"></i>'; });
       return h + '</div>';
     }
     function vRegularnosc() {
@@ -980,9 +1007,9 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
       var zrob = tyd.s.split('').filter(function (s) { return 'FPSWZ'.indexOf(s) >= 0; }).length;
       var ukon = S.dane === 'przyklad' ? 2 : 0;
       var h = '<header class="pagehead"><h1 class="t-title">Regularność</h1>' + (S.v[12] === 'B' ? '<button class="icon-btn" data-act="go" data-arg="dzis" aria-label="Wróć do ekranu Dziś">' + ic('x') + '</button>' : (S.dane === 'przyklad' ? '<span class="demo-tag">dane przykładowe</span>' : '')) + '</header>';
-      h += '<div class="tiles"><div class="tile"><span class="t-label">' + sc.tydzienTxt + '</span><span class="big num">' + zrob + '<small> z ' + sc.plan + '</small></span><span class="t-cap">wizyt w tym tygodniu</span></div><div class="tile"><span class="t-label">Passa</span><span class="big num">' + p.n + '<small> ' + p.jedn + '</small></span><span class="t-cap">' + (S.v[14] === 'D' ? 'bez zerowania' : S.v[14] === 'C' ? 'liczona tygodniami' : S.v[14] === 'B' ? 'znosi jedno potknięcie' : 'dni z rzędu') + '</span></div></div>';
+      h += '<div class="tiles"><div class="tile"><span class="t-label">' + sc.tydzienTxt + '</span><span class="big num">' + zrob + '<small> z ' + sc.plan + '</small></span><span class="t-cap">' + (sc.plan === 7 ? 'wizyt, próg dobrego tygodnia: 5' : 'wizyt do niedzieli') + '</span></div><div class="tile"><span class="t-label">Passa</span><span class="big num">' + p.n + '<small> ' + p.jedn + '</small></span><span class="t-cap">' + (S.v[14] === 'D' ? 'bez zerowania' : S.v[14] === 'C' ? 'liczona tygodniami' : S.v[14] === 'B' ? 'znosi jedno potknięcie' : 'dni z rzędu') + '</span></div></div>';
       h += '<div class="weekstrip">' + tyd.s.split('').map(function (s, i) { return '<div class="wday' + (s === 'T' ? ' today' : '') + '">' + komorka(s) + DNI[i] + '</div>'; }).join('') + '</div>';
-      h += '<section class="gridwrap"><div class="listhead"><h2 class="t-h3">12 tygodni</h2><span class="t-cap">ukończone: ' + ukon + ', cel: 10 z 12</span></div>' + siatka() + '<div class="legend">' + [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'dom, walking pad'], ['R', 'wolne z planu'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona']].map(function (l) { return '<span>' + komorka(l[0]) + l[1] + '</span>'; }).join('') + '</div><p class="t-cap">' + p.opis + '</p></section>';
+      h += '<section class="gridwrap"><div class="listhead"><h2 class="t-h3">12 tygodni</h2><span class="t-cap">ukończone: ' + ukon + ', cel: 10 z 12</span></div>' + siatka() + '<div class="legend">' + [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'dom, walking pad'], ['R', 'wolne z planu'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona']].map(function (l) { return '<span>' + komorka(l[0]) + l[1] + '</span>'; }).join('') + '<span>' + komorka('F', '', true) + 'powrót po przerwie</span></div><p class="t-cap">' + p.opis + ' Rezerwa na ten tydzień: ' + S.minimumZostalo + ' z 2 dni w wersji minimum.</p></section>';
       h += '<section class="stack" style="gap:4px"><h2 class="t-h3">Dowody postępu</h2>' + (sc.dowody.length ? '<div class="proofs">' + sc.dowody.map(function (d) { return '<div class="proof"><span>' + d.t + '</span><span class="v num">' + d.v + '</span><small>' + d.d + '</small></div>'; }).join('') + '</div>' : '<p class="empty">Pierwsza kratka zapali się po dzisiejszej wizycie. Dowody postępu pojawią się, gdy to samo ćwiczenie zrobisz drugi raz.</p>') + '</section>';
       return '<section class="view">' + h + '</section>';
     }
@@ -997,6 +1024,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
       var nums = '<div class="po-nums"><div><span class="num">' + zrob + '</span><small>z ' + wszystkie + ' serii</small></div><div><span class="num">' + min + '</span><small>minut</small></div><div><span class="num">' + (x ? x.lista.length : 6) + '</span><small>ćwiczeń</small></div></div>';
       var kratka = '<div class="lit"><span class="burst"><i class="cell s-F pop"></i></span><div class="stack" style="gap:4px"><span class="t-h3">Kratka zapalona</span><span class="t-sub">' + (S.dane === 'przyklad' ? 'To 1. wizyta w tygodniu 3.' : 'To pierwsza kratka w siatce.') + '</span></div></div>';
       var dowod = S.dane === 'przyklad' ? '<div class="proofline"><span class="t-label">Dowód postępu</span><span class="v num">+1 powt.</span><span class="t-sub">w wyciskaniu względem ostatniej sesji: 35 kg × 12, 12, 11</span></div>' : '<div class="proofline"><span class="t-label">Punkt odniesienia zapisany</span><span class="v num">' + zrob + ' ' + seriePl(zrob) + '</span><span class="t-sub">Od następnej Sesji A zobaczysz tu różnicę względem dziś.</span></div>';
+      if (S.wrocil) dowod = '<div class="proofline"><span class="t-label">Powrót po przerwie</span><span class="v num">2 dni</span><span class="t-sub">przerwy zakończone dzisiejszą wizytą. Ta kratka dostaje znacznik powrotu.</span></div>';
       h = '<div class="stack" style="gap:8px"><span class="t-label">' + esc(sc.data) + '</span><h1 class="t-title">Sesja A zrobiona</h1></div>';
       if (v === 'A') h += nums;
       else if (v === 'B') h += kratka;
@@ -1009,7 +1037,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
 
     /* --- powrót --- */
     var TON = {
-      A: { cel: 'Cel się nie zmienił: sylwetka do zdjęć i modelingu w ok. 6 miesięcy.', fakt: 'Dwa dni bez wizyty.', dalej: 'Najbliższa wizyta jest dziś: Sesja A wraca z poniedziałku.', btn: 'Wracam do najbliższej wizyty' },
+      A: { cel: 'Cel się nie zmienił: sylwetka do zdjęć i modelingu w ok. 6 miesięcy.', fakt: 'Dwa dni od ostatniej wizyty.', dalej: 'Najbliższa wizyta jest dziś: Sesja A wraca z poniedziałku.', btn: 'Wracam do najbliższej wizyty' },
       B: { cel: 'Chciałeś sylwetki do zdjęć i modelingu. To dalej jest w zasięgu.', fakt: 'Poniedziałek i wtorek wypadły. Zdarza się, plan to przewiduje.', dalej: 'Nic nie nadrabiasz. Dziś po prostu robisz Sesję A.', btn: 'Wracam, dziś Sesja A' },
       C: { cel: 'Cel: zdjęcia i modeling, ok. 6 mies.', fakt: '2 dni przerwy.', dalej: 'Dziś: Sesja A.', btn: 'Wracam' }
     };
@@ -1030,9 +1058,8 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
 
     /* --- pozostałe karty prototypu --- */
     function vWiecej() {
-      var h = '<header class="pagehead"><h1 class="t-title">' + (S.v[12] === 'C' ? 'Ćwiczenia' : 'Więcej') + '</h1>' + (S.v[12] === 'B' ? '<button class="icon-btn" data-act="go" data-arg="dzis" aria-label="Wróć do ekranu Dziś">' + ic('x') + '</button>' : '') + '</header>';
-      if (S.tryb === 'proto') h += '<section class="stack" style="gap:8px"><h2 class="t-h3">Narzędzia prototypu</h2><button class="opt" data-act="dane"><span class="grow"><b>Dane: ' + (S.dane === 'start' ? 'dzień pierwszy' : 'przykład z tygodnia 3') + '</b><small>Przełącz, żeby zobaczyć wypełnioną siatkę i gotowe ciężary</small></span>' + ic('swap') + '</button><button class="opt" data-act="symuluj"><span class="grow"><b>Symuluj dwa opuszczone dni</b><small>Pokazuje ekran powrotu</small></span>' + ic('right') + '</button><button class="opt" data-act="porarano"><span class="grow"><b>Pora: ' + (S.pora === 'rano' ? 'rano' : 'wieczór') + '</b><small>Rano pojawia się ocena poranna</small></span>' + ic('swap') + '</button><button class="opt" data-act="kopiuj"><span class="grow"><b>Kopiuj zapis sesji</b><small>Tekst gotowy do wklejenia w Notatki</small></span>' + ic('right') + '</button></section>';
-      h += '<section class="stack" style="gap:6px"><h2 class="t-h3">Karty techniczne</h2><ol class="exlist">' + Object.keys(NAZWY).map(function (id) { return '<li class="exrow"><button class="exrow-main" data-act="karta" data-arg="' + id + '" style="grid-template-columns:44px 1fr"><span class="exrow-n num" style="font-size:16px">' + id + '</span><span class="exrow-t"><b>' + NAZWY[id] + '</b><small>' + KARTY[id].muscles.join(', ').toLowerCase() + '</small></span></button>' + filmBtn(id) + '</li>'; }).join('') + '</ol></section>';
+      var h = '<header class="pagehead"><h1 class="t-title">Ćwiczenia</h1>' + (S.v[12] === 'B' ? '<button class="icon-btn" data-act="go" data-arg="dzis" aria-label="Wróć do ekranu Dziś">' + ic('x') + '</button>' : '') + '</header>';
+      h += '<ol class="exlist">' + Object.keys(NAZWY).map(function (id) { return '<li class="exrow"><button class="exrow-main" data-act="karta" data-arg="' + id + '" style="grid-template-columns:44px 1fr"><span class="exrow-n num" style="font-size:16px">' + id + '</span><span class="exrow-t"><b>' + NAZWY[id] + '</b><small>' + KARTY[id].muscles.join(', ').toLowerCase() + '</small></span></button>' + filmBtn(id) + '</li>'; }).join('') + '</ol>';
       return '<section class="view">' + h + '</section>';
     }
     function vPostep() {
@@ -1066,7 +1093,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
         h = '<div class="sheet-head"><h2 class="t-h2">Sesja A</h2><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div><ol class="exlist">' + x.kolej.map(function (idx, kk) { var e = x.lista[idx]; return '<li class="exrow' + (kk < x.i ? ' done' : kk === x.i ? ' cur' : '') + '"><button class="exrow-main" data-act="skocz" data-arg="' + kk + '"><span class="exrow-n num">' + (kk + 1) + '</span><span class="exrow-t"><b>' + NAZWY[e.id] + '</b><small>' + (kk < x.i ? 'zrobione' : kk === x.i ? 'teraz' : e.serie + ' ' + seriePl(e.serie) + ', ' + e.powt[0] + '–' + e.powt[1] + ' powt.') + '</small></span></button>' + filmBtn(e.id) + '</li>'; }).join('') + '</ol>';
       } else if (a.typ === 'minimum') {
         var zost = S.minimumZostalo;
-        h = '<div class="sheet-head"><h2 class="t-h2">Wersja minimum</h2><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div><p>Bieżnia 15–20 min i 1 seria spięć brzucha. Dzień jest zaliczony, a Sesja A wraca do kolejki na piątek.</p><p class="t-sub">W tym tygodniu możesz tak zrobić jeszcze ' + zost + ' ' + (zost === 1 ? 'raz' : 'razy') + '. Limit to 2 dni w tygodniu.</p><button class="btn btn-primary" data-act="minimumok"' + (zost ? '' : ' disabled') + '>Robię wersję minimum</button><button class="btn btn-second" data-act="start">Jednak pełna wizyta</button>';
+        h = '<div class="sheet-head"><h2 class="t-h2">Wersja minimum</h2><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div><p>Bieżnia 15–20 min i 1 seria spięć brzucha. Dzień jest zaliczony, a Sesja A wraca do kolejki na piątek.</p><p class="t-sub">Rezerwa na ten tydzień: ' + zost + ' z 2. Rezerwa jest na dni, w których inaczej nie byłoby wizyty.</p><button class="btn btn-primary" data-act="minimumok"' + (zost ? '' : ' disabled') + '>Robię wersję minimum</button><button class="btn btn-second" data-act="start">Jednak pełna wizyta</button>';
       } else if (a.typ === 'korekta') {
         var w = wart(), pole = a.pole, jest = pole === 'w';
         h = '<div class="sheet-head"><h2 class="t-h2">' + (jest ? 'Ciężar' : 'Powtórzenia') + '</h2><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div>';
@@ -1077,6 +1104,10 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
       } else if (a.typ === 'siedzisko') {
         var cc = cur(), val = x.siedzisko[cc.id] || '';
         h = '<div class="sheet-head"><div class="stack" style="gap:2px"><h2 class="t-h2">Ustawienie maszyny</h2><span class="t-sub">' + NAZWY[cc.id] + '</span></div><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div><p class="t-sub">Elementy do regulacji na maszynach są zwykle żółte. Zapisz numer otworu, przy którym ' + esc(KARTY[cc.id].setup.split('.')[0]) + '.</p><div class="score-grid">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return '<button class="num" data-act="siedz" data-arg="' + n + '" aria-pressed="' + (String(n) === String(val)) + '">' + n + '</button>'; }).join('') + '</div><div class="photo-slot">' + ic('cam') + '<span>Zdjęcie maszyny zrób dziś aparatem telefonu. W aplikacji przypniesz je do ćwiczenia.</span></div>';
+      } else if (a.typ === 'narzedzia') {
+        h = '<div class="sheet-head"><h2 class="t-h2">' + (S.tryb === 'proto' ? 'Narzędzia prototypu' : 'Ustawienia') + '</h2><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div>';
+        if (S.tryb === 'proto') h += '<div class="opts"><button class="opt" data-act="dane"><span class="grow"><b>Dane: ' + (S.dane === 'start' ? 'dzień pierwszy' : 'przykład z tygodnia 3') + '</b><small>Przełącz, żeby zobaczyć wypełnioną siatkę i gotowe ciężary</small></span>' + ic('swap') + '</button><button class="opt" data-act="porarano"><span class="grow"><b>Pora: ' + (S.pora === 'rano' ? 'rano' : 'wieczór') + '</b><small>Rano pojawia się ocena poranna</small></span>' + ic('swap') + '</button><button class="opt" data-act="symuluj"><span class="grow"><b>Symuluj dwa opuszczone dni</b><small>Pokazuje ekran powrotu</small></span>' + ic('right') + '</button><button class="opt" data-act="kopiuj"><span class="grow"><b>Kopiuj zapis sesji</b><small>Tekst gotowy do wklejenia w Notatki</small></span>' + ic('right') + '</button><button class="opt" data-act="wyczysc"><span class="grow"><b>Zacznij wizytę od nowa</b><small>Usuwa zapis dzisiejszej sesji z tego telefonu</small></span>' + ic('x') + '</button></div><p class="t-cap">' + (S.wake === true ? 'Ekran pozostaje włączony w trakcie wizyty.' : S.wake === false ? 'Telefon nie pozwolił utrzymać włączonego ekranu, więc może on zgasnąć.' : 'Blokada wygaszania ekranu włącza się po rozpoczęciu wizyty.') + '</p>';
+        else h += '<p class="t-sub">W aplikacji znajdą się tu: wariant planu i data startu, godzina wyjścia, kopia zapasowa oraz stałe zasady bezpieczeństwa.</p>';
       } else if (a.typ === 'ocena') {
         var b = ''; for (var i = 0; i <= 10; i++) b += '<button class="num" data-act="ocena" data-arg="' + i + '">' + i + '</button>';
         h = '<div class="sheet-head"><h2 class="t-h2">Ocena poranna</h2><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div><div class="score-grid">' + b + '</div><div class="score-ends"><span class="t-cap">0 świetnie</span><span class="t-cap">10 nie da się funkcjonować</span></div>';
@@ -1087,7 +1118,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
       var v = S.v[12];
       if (S.screen === 'sesja' || S.screen === 'po' || (S.screen === 'powrot' && S.v[19] !== 'B')) return '<div class="nav-none"></div>';
       if (v === 'B') return '<div class="nav-none"></div>';
-      var karty = v === 'A' ? [['dzis', 'today', 'Dziś'], ['regularnosc', 'grid', 'Regularność'], ['postep', 'chart', 'Postęp'], ['wiecej', 'more', 'Więcej']] : [['dzis', 'today', 'Dziś'], ['regularnosc', 'grid', 'Regularność'], ['wiecej', 'book', 'Ćwiczenia']];
+      var karty = v === 'A' ? [['dzis', 'today', 'Dziś'], ['regularnosc', 'grid', 'Regularność'], ['postep', 'chart', 'Postęp'], ['wiecej', 'book', 'Ćwiczenia']] : [['dzis', 'today', 'Dziś'], ['regularnosc', 'grid', 'Regularność'], ['wiecej', 'book', 'Ćwiczenia']];
       var akt = S.screen === 'powrot' ? 'dzis' : S.screen;
       return '<nav class="tabbar" aria-label="Główna nawigacja">' + karty.map(function (k) { return '<button class="tab" data-act="go" data-arg="' + k[0] + '"' + (akt === k[0] ? ' aria-current="page"' : '') + '><span class="tab-ic">' + ic(k[1], 26) + '</span>' + k[2] + '</button>'; }).join('') + '</nav>';
     }
@@ -1106,7 +1137,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
       var body = S.screen === 'dzis' ? vDzis() : S.screen === 'sesja' ? vSesja() : S.screen === 'regularnosc' ? vRegularnosc() : S.screen === 'po' ? vPo() : S.screen === 'powrot' ? vPowrot() : S.screen === 'postep' ? vPostep() : vWiecej();
       var x = S.ses, nak = '';
       if (S.screen === 'sesja' && x && x.rest && x.faza === 'cw') nak = S.v[9] === 'A' ? timerPelny() : S.v[9] === 'B' ? timerPasek() : '';
-      root.innerHTML = '<div class="scr" data-screen="' + S.screen + '">' + body + '</div>' + (S.v[9] === 'B' ? nak : '') + pasek() + (S.v[9] === 'A' ? nak : '') + arkusz() + (S.toast ? '<div class="toast" role="status">' + esc(S.toast) + '</div>' : '') + '<label class="haptic" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>';
+      root.innerHTML = '<div class="scr" data-screen="' + S.screen + '">' + body + '</div>' + (S.v[9] === 'B' ? nak : '') + pasek() + (S.v[9] === 'A' ? nak : '') + arkusz() + (S.toast ? '<div class="toast" role="status">' + esc(S.toast) + '</div>' : '');
       var n = root.querySelector('.scr'); if (n && ten === S.screen) n.scrollTop = top;
       root.querySelectorAll('.wheel').forEach(function (w) {
         var s = w.querySelector('.sel'); if (s) w.scrollTop = s.offsetTop - w.offsetTop - (w.clientHeight - s.offsetHeight) / 2;
@@ -1121,6 +1152,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
         }, { passive: true });
       });
       tick();
+      if (S.ses) zapamietaj();
       listeners.forEach(function (f) { f(S); });
     }
     function tick() {
@@ -1156,6 +1188,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
       jedn: function (a) { S.ses.edit.jedn = a; },
       rir: function (a) { var x = S.ses, c = cur(), l = x.log[c.id]; x.rir = Number(a); if (l && l.length) l[l.length - 1].rir = x.rir; zapamietaj(); },
       plus15: function () { var r = S.ses.rest; if (r) { r.end += 15000; r.total += 15; } },
+      cofnij: function () { var x = S.ses, c = cur(), l = x.log[c.id]; if (!l || !l.length) return; var o = l.pop(); x.set = l.length; x.rest = null; x.edit = { w: o.w, r: o.r, jedn: o.jedn }; zapamietaj(); toast('Cofnięto zapis serii'); },
       pomin: function () { var x = S.ses; if (!x) return; if (x.rest && x.rest.dalej || (!x.rest && x.set >= cur().serie)) nastepne(); x.rest = null; },
       poprz: function () { var x = S.ses; if (x.i > 0) { x.i--; x.set = (x.log[cur().id] || []).length; x.edit = {}; x.rest = null; } },
       nast: function () { var x = S.ses; if (x.i + 1 < x.kolej.length) { x.i++; x.set = (x.log[cur().id] || []).length; x.edit = {}; x.rest = null; } },
@@ -1174,8 +1207,9 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
       peek: function () { S.peek = !S.peek; },
       minimumok: function () { S.minimumZostalo = Math.max(0, S.minimumZostalo - 1); S.sheet = null; toast('Wersja minimum: bieżnia 15–20 min i 1 seria'); },
       przeszkoda: function (a) { S.przeszkoda = S.przeszkoda === a ? null : a; },
-      wracam: function () { S.powrot = false; if (S.pora === 'wieczor' && S.v[19] !== 'B') { startSesji(); pingAudio(); } else S.screen = 'dzis'; },
-      dane: function () { S.dane = S.dane === 'start' ? 'przyklad' : 'start'; S.ses = null; },
+      wracam: function () { S.powrot = false; S.wrocil = true; if (S.pora === 'wieczor' && S.v[19] !== 'B') { startSesji(); pingAudio(); } else S.screen = 'dzis'; },
+      dane: function () { S.dane = S.dane === 'start' ? 'przyklad' : 'start'; S.ses = null; S.sheet = null; S.screen = 'dzis'; zapamietaj(); },
+      wyczysc: function () { S.ses = null; S.sheet = null; S.screen = 'dzis'; try { localStorage.removeItem('etap1-proto-sesja'); } catch (e) {} toast('Zapis dzisiejszej sesji usunięty'); },
       symuluj: function () { S.powrot = true; S.screen = 'powrot'; },
       porarano: function () { S.pora = S.pora === 'rano' ? 'wieczor' : 'rano'; if (S.pora === 'rano') S.ocena = null; S.screen = 'dzis'; },
       toast: function (a) { toast(a); },
@@ -1193,16 +1227,24 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
     root.addEventListener('click', function (ev) {
       var el = ev.target.closest('[data-act]'); if (!el || !root.contains(el)) return;
       if (el.disabled) return;
+      if (el.classList.contains('hapl')) return;            /* akcję wykona zdarzenie change przełącznika */
       var f = AKCJE[el.dataset.act]; if (!f) return;
       var wynik = f(el.dataset.arg, el);
-      if (S.v[13] === 'C') haptic();
       if (wynik !== 'stop') render();
+    });
+    root.addEventListener('change', function (ev) {
+      if (!ev.target.classList || !ev.target.classList.contains('hapi')) return;
+      var el = ev.target.closest('[data-act]'), f = el && AKCJE[el.dataset.act];
+      if (f && f(el.dataset.arg, el) !== 'stop') render();
+    });
+    root.addEventListener('keydown', function (ev) {
+      if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && ev.target.classList.contains('hapl')) { ev.preventDefault(); var f = AKCJE[ev.target.dataset.act]; if (f && f(ev.target.dataset.arg, ev.target) !== 'stop') render(); }
     });
     root.addEventListener('input', function (ev) {
       if (ev.target.dataset.inp === 'ocena') { S.ocenaTmp = Number(ev.target.value); render(); }
     });
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') { tick(); try { if (S.ses && S.ses.faza !== 'koniec' && S.tryb === 'proto' && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {}); } catch (e) {} }
+      if (document.visibilityState === 'visible') { tick(); if (S.ses && S.ses.faza !== 'koniec') blokadaEkranu(); }
     });
 
     /* ---------- API dla design mapy ---------- */
@@ -1235,6 +1277,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
     };
     if (opts.pora) S.pora = opts.pora;
     if (S.pora === 'wieczor' && S.tryb === 'mapa') S.ocena = 3;
+    if (!opts.bezOdtwarzania) odtworz();
     render();
     return api;
   }
@@ -1249,7 +1292,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
     var m = /^(\d{1,2})([A-D])$/.exec(c); if (m) v[m[1]] = m[2];
     var p = /^P([0-9A-Fa-f]{6})_([0-9A-Fa-f]{6})$/.exec(c); if (p && window.Paleta) pal = window.Paleta.z('#' + p[1], '#' + p[2], 'dark');
   });
-  var api = Makieta.mount(document.getElementById('app'), { tryb: 'proto', v: v, pal: pal, dane: q.get('dane') || 'start', pora: q.get('pora') || 'wieczor' });
+  var api = Makieta.mount(document.getElementById('app'), { tryb: 'proto', v: v, pal: pal, dane: q.get('dane') || 'start', pora: q.get('pora') || 'wieczor', bezOdtwarzania: !!(q.get('pokaz') || q.get('dane') || q.get('ekran')) });
   if (q.get('pokaz')) { api.state.tryb = 'mapa'; api.pokaz(Number(q.get('pokaz'))); }
   if (q.get('ekran')) api.ekran(q.get('ekran'));
   window.proto = api;

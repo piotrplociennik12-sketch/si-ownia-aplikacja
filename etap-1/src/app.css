@@ -358,9 +358,15 @@
 
 .toast { position: absolute; left: 50%; bottom: calc(var(--sab) + 92px); transform: translateX(-50%); z-index: 40; background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: var(--r-pill); font-size: 15px; font-weight: 600; white-space: nowrap; animation: up var(--dur) var(--ease); }
 .demo-tag { font-size: 12px; font-weight: 600; color: var(--text3); }
-.haptic { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.hapl { position: relative; cursor: pointer; }
+.hapi { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; margin: 0; }
+.timer .btn-quiet { margin-top: -4px; }
 
 /* 1C: trzy kolory niosą trzy miary */
 .app[data-dir="C"] .facts dd, .app[data-dir="C"] .tile:nth-child(2) .big, .app[data-dir="C"] .po-nums div:nth-child(2) .num { color: var(--second); }
 .app[data-dir="C"] .tile:first-child .big, .app[data-dir="C"] .po-nums div:first-child .num { color: var(--accent-text); }
 .app[data-dir="C"] .po-nums div:nth-child(3) .num, .app[data-dir="C"] .proof .v, .app[data-dir="C"] .proofline .v { color: var(--third); }
+
+/* powrót po przerwie: znacznik w rogu kratki */
+.cell.ret::before { content: ""; position: absolute; right: 3px; top: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 1.5px var(--text); }
+.legend .cell.ret::before { right: 2px; top: 2px; width: 5px; height: 5px; }

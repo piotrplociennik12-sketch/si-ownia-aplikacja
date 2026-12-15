@@ -30,7 +30,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
     var m = /^(\d{1,2})([A-D])$/.exec(c); if (m) v[m[1]] = m[2];
     var p = /^P([0-9A-Fa-f]{6})_([0-9A-Fa-f]{6})$/.exec(c); if (p && window.Paleta) pal = window.Paleta.z('#' + p[1], '#' + p[2], 'dark');
   });
-  var api = Makieta.mount(document.getElementById('app'), { tryb: 'proto', v: v, pal: pal, dane: q.get('dane') || 'start', pora: q.get('pora') || 'wieczor' });
+  var api = Makieta.mount(document.getElementById('app'), { tryb: 'proto', v: v, pal: pal, dane: q.get('dane') || 'start', pora: q.get('pora') || 'wieczor', bezOdtwarzania: !!(q.get('pokaz') || q.get('dane') || q.get('ekran')) });
   if (q.get('pokaz')) { api.state.tryb = 'mapa'; api.pokaz(Number(q.get('pokaz'))); }
   if (q.get('ekran')) api.ekran(q.get('ekran'));
   window.proto = api;

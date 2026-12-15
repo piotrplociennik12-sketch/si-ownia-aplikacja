@@ -511,12 +511,18 @@
 
 .toast { position: absolute; left: 50%; bottom: calc(var(--sab) + 92px); transform: translateX(-50%); z-index: 40; background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: var(--r-pill); font-size: 15px; font-weight: 600; white-space: nowrap; animation: up var(--dur) var(--ease); }
 .demo-tag { font-size: 12px; font-weight: 600; color: var(--text3); }
-.haptic { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.hapl { position: relative; cursor: pointer; }
+.hapi { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; margin: 0; }
+.timer .btn-quiet { margin-top: -4px; }
 
 /* 1C: trzy kolory niosą trzy miary */
 .app[data-dir="C"] .facts dd, .app[data-dir="C"] .tile:nth-child(2) .big, .app[data-dir="C"] .po-nums div:nth-child(2) .num { color: var(--second); }
 .app[data-dir="C"] .tile:first-child .big, .app[data-dir="C"] .po-nums div:first-child .num { color: var(--accent-text); }
 .app[data-dir="C"] .po-nums div:nth-child(3) .num, .app[data-dir="C"] .proof .v, .app[data-dir="C"] .proofline .v { color: var(--third); }
+
+/* powrót po przerwie: znacznik w rogu kratki */
+.cell.ret::before { content: ""; position: absolute; right: 3px; top: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 1.5px var(--text); }
+.legend .cell.ret::before { right: 2px; top: 2px; width: 5px; height: 5px; }
 
 /* Design mapa: obudowa wokół podglądu. Celowo spokojna, żeby nie konkurować z makietą. */
 :root {
@@ -724,7 +730,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
     T09: ['T09:wyciag-kleczac', 'T10:podpor'], T01: ['T02:maszyna', 'T01:talerze-skos', 'T02:brama'], T03: ['T03:talerze'],
     T06: ['T06:wyciag', 'T06:hantle'], T07: ['T22:asysta'], T12: ['T13:maszyna']
   };
-  var REKOMENDACJA = { 1: 'A', 2: 'A', 3: 'C', 4: 'A', 5: 'D', 6: 'C', 7: 'D', 8: 'B', 9: 'C', 10: 'A', 11: 'D', 12: 'A', 13: 'B', 14: 'B', 15: 'B', 16: 'C', 17: 'B', 18: 'B', 19: 'A', 20: 'B' };
+  var REKOMENDACJA = { 1: 'A', 2: 'C', 3: 'C', 4: 'A', 5: 'D', 6: 'C', 7: 'D', 8: 'B', 9: 'C', 10: 'A', 11: 'D', 12: 'A', 13: 'B', 14: 'B', 15: 'B', 16: 'C', 17: 'B', 18: 'B', 19: 'A', 20: 'B' };
 
   var ICON = {
     play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
@@ -750,7 +756,9 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
     ext: '<path d="M14 5h5v5M19 5l-8 8M11 7H6v11h11v-5"/>',
     low: '<rect x="3" y="8" width="16" height="9" rx="2.5"/><path d="M21.2 11v3M6.5 11v3"/>',
     skip: '<path d="M6 5.5l9 6.5-9 6.5z"/><path d="M18.5 5.5v13"/>',
-    pin: '<path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 10-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'
+    pin: '<path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 10-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.6M12 17.9v2.6M3.5 12h2.6M17.9 12h2.6M6 6l1.8 1.8M16.2 16.2L18 18M6 18l1.8-1.8M16.2 7.8L18 6"/>',
+    undo: '<path d="M8 8H5V5"/><path d="M5.5 8a8 8 0 111.2 8.5"/>'
   };
   function ic(n, s) { s = s || 24; return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + '</svg>'; }
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -771,7 +779,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       data: 'Poniedziałek, 4 stycznia', etykieta: 'Tydzień 3 planu', tydzien: 3, tydzienTxt: 'Tydzień 3', dodatek: null,
       zadanieZero: false, dzienIdx: 0, plan: 7,
       hist: { T09: { w: 30, r: [14, 13, 12] }, T01: { w: 35, r: [12, 11, 10] }, T03: { w: 40, r: [11, 10, 9] }, T06: { w: 15, r: [14, 13, 12] }, T07: { w: 20, r: [13, 12] }, T12: { w: 80, r: [13, 12] } },
-      siedzisko: { T09: '3', T01: '4', T03: '2', T06: '5', T12: '6' },
+      siedzisko: { T09: '3', T01: '4', T03: '2', T06: '5', T12: '6' }, powroty: { '1:4': true },
       weeks: [{ lab: '0', s: '--FSFWF' }, { lab: '1', s: 'FFPMWFZ' }, { lab: '2', s: 'FWRFWFR' }, { lab: '3', s: 'T......' }].concat(Array.apply(null, Array(9)).map(function (_, i) { return { lab: String(i + 4), s: '.......' }; })),
       dowody: [
         { t: 'Wyciskanie na maszynie', v: '30 → 35 kg', d: '+5 kg od pierwszej wizyty' },
@@ -821,7 +829,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       var lista = cwiczenia();
       S.ses = { faza: 'bieznia', i: 0, set: 0, kolej: lista.map(function (_, i) { return i; }), lista: lista, log: {}, edit: {}, rest: null, rir: null, t0: Date.now(), siedzisko: Object.assign({}, scen().siedzisko || {}), koniecBiezni: false };
       S.screen = 'sesja'; S.sheet = null;
-      try { if (S.tryb === 'proto' && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {}); } catch (e) {}
+      blokadaEkranu();
       try { if (S.tryb === 'proto' && navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
     }
     function cur() { var x = S.ses; return x.lista[x.kolej[x.i]]; }
@@ -836,7 +844,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       if (w.w == null) { S.sheet = { typ: 'korekta', pole: 'w' }; return; }
       (x.log[c.id] = x.log[c.id] || []).push({ w: w.w, r: w.r, rir: c.rir, jedn: w.jedn });
       x.edit = { w: w.w, jedn: w.jedn }; x.rir = c.rir;
-      haptic(); pingAudio();
+      pingAudio();
       x.set++;
       if (x.set < c.serie) x.rest = { end: Date.now() + c.przerwa * 1000, total: c.przerwa };
       else if (x.i + 1 < x.kolej.length) x.rest = { end: Date.now() + c.przerwa * 1000, total: c.przerwa, dalej: true };
@@ -861,7 +869,22 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
     }
     function zapamietaj() {
       if (S.tryb !== 'proto') return;
-      try { localStorage.setItem('etap1-proto-log', JSON.stringify({ data: scen().data, log: S.ses.log, siedzisko: S.ses.siedzisko })); } catch (e) {}
+      try { localStorage.setItem('etap1-proto-sesja', JSON.stringify({ ts: Date.now(), dane: S.dane, screen: S.screen, ses: S.ses, ocena: S.ocena, pre: S.pre })); } catch (e) {}
+    }
+    function odtworz() {
+      if (S.tryb !== 'proto') return;
+      try {
+        var z = JSON.parse(localStorage.getItem('etap1-proto-sesja'));
+        if (!z || Date.now() - z.ts > 8 * 3600 * 1000) return;
+        S.dane = z.dane || S.dane; S.ses = z.ses || null; S.ocena = z.ocena == null ? S.ocena : z.ocena; S.pre = z.pre || S.pre;
+        if (z.screen && S.ses) S.screen = z.screen;
+      } catch (e) {}
+    }
+    function blokadaEkranu() {
+      try {
+        if (S.tryb !== 'proto' || !navigator.wakeLock) return;
+        navigator.wakeLock.request('screen').then(function (w) { wake = w; S.wake = true; }, function () { S.wake = false; });
+      } catch (e) {}
     }
     function zapisTekst() {
       var x = S.ses, out = [scen().data + ', Sesja A'];
@@ -889,9 +912,11 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
         });
       } catch (e) {}
     }
-    function haptic() {
-      if (S.v[13] === 'A') return;
-      var l = root.querySelector('.haptic'); if (l) try { l.click(); } catch (e) {}
+    /* Stuknięcie na iOS da się wywołać tylko prawdziwym dotknięciem etykiety powiązanej z przełącznikiem
+       (input z atrybutem switch). Dlatego główny przycisk serii jest taką etykietą, gdy decyzja 13 to B albo C. */
+    function przyciskSerii(tresc) {
+      if (S.v[13] === 'A') return '<button class="btn btn-primary setbtn" data-act="seria">' + tresc + '</button>';
+      return '<label class="btn btn-primary setbtn hapl" data-act="seria" role="button" tabindex="0"><input type="checkbox" switch class="hapi" tabindex="-1" aria-hidden="true">' + tresc + '</label>';
     }
     function toast(t) { S.toast = t; clearTimeout(toastId); toastId = setTimeout(function () { S.toast = null; var el = root.querySelector('.toast'); if (el) el.remove(); }, 2200); }
 
@@ -899,7 +924,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
     function vDzis() {
       var sc = scen(), lista = cwiczenia(), v = S.v, h = [];
       var serii = lista.reduce(function (a, c) { return a + c.serie; }, 0);
-      h.push('<header class="pagehead"><div class="stack"><span class="t-sub">' + esc(sc.data) + '</span><span class="t-h3">' + esc(sc.etykieta) + '</span></div>' + (v[12] === 'B' ? '<div class="rowx" style="gap:8px"><button class="icon-btn" data-act="go" data-arg="regularnosc" aria-label="Regularność">' + ic('grid') + '</button><button class="icon-btn" data-act="go" data-arg="wiecej" aria-label="Ćwiczenia i ustawienia">' + ic('more') + '</button></div>' : (S.dane === 'przyklad' ? '<span class="demo-tag">dane przykładowe</span>' : '')) + '</header>');
+      h.push('<header class="pagehead"><div class="stack"><span class="t-sub">' + esc(sc.data) + '</span><span class="t-h3">' + esc(sc.etykieta) + '</span></div>' + '<div class="rowx" style="gap:8px">' + (v[12] === 'B' ? '<button class="icon-btn" data-act="go" data-arg="regularnosc" aria-label="Regularność">' + ic('grid') + '</button><button class="icon-btn" data-act="go" data-arg="wiecej" aria-label="Ćwiczenia">' + ic('book') + '</button>' : '') + '<button class="icon-btn" data-act="sheet" data-arg="narzedzia" aria-label="Ustawienia">' + ic('gear') + '</button></div></header>');
       if (v[19] === 'B' && S.powrot) h.push(powrotKarta());
       h.push(S.pora === 'rano' && S.ocena == null ? ocenaBlok() : ocenaStatus());
       var meta = lista.length + ' ćwiczeń, ' + serii + ' ' + seriePl(serii) + ', ok. 65 min';
@@ -1030,7 +1055,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       var top = '<div class="target-top"><span class="t-label">Seria ' + (x.set + 1) + ' z ' + c.serie + ', cel ' + c.powt[0] + '–' + c.powt[1] + ' powt., RIR ' + c.rir + '</span></div>';
       var wBox = '<button class="numbox' + (w.w == null ? ' empty' : '') + '" data-act="korekta" data-arg="w" aria-label="Ciężar, dotknij, aby zmienić"><span class="lab">' + (jedn === 'nr' ? 'numer otworu' : 'ciężar') + '</span><span class="val num">' + fmtKg(w.w) + (jedn === 'kg' ? '<small>kg</small>' : '') + '</span></button>';
       var rBox = '<button class="numbox" data-act="korekta" data-arg="r" aria-label="Powtórzenia, dotknij, aby zmienić"><span class="lab">powtórzenia</span><span class="val num">' + w.r + '</span></button>';
-      var przycisk = function (txt) { return '<button class="btn btn-primary setbtn" data-act="seria">' + txt + '<small>przerwa ' + przerwaTxt(c.przerwa) + ' ruszy sama</small></button>'; };
+      var przycisk = function (txt) { return przyciskSerii(txt + '<small>przerwa ' + przerwaTxt(c.przerwa) + ' ruszy sama</small>'); };
       var body;
       if (v === 'A') body = '<div class="nums">' + wBox + '<span class="times num">×</span>' + rBox + '</div>' + przycisk('Zrobione');
       else if (v === 'B') body = '<div class="steprow"><span class="t-label">' + (jedn === 'nr' ? 'Numer otworu' : 'Ciężar') + '</span>' + stepper('w', fmtKg(w.w), jedn === 'kg' ? 'kg' : '') + '</div><div class="steprow"><span class="t-label">Powtórzenia</span>' + stepper('r', w.r, '') + '</div>' + przycisk('Zapisz serię ' + (x.set + 1));
@@ -1050,17 +1075,18 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       if (x.set < c.serie) return 'potem seria ' + (x.set + 1) + ' z ' + c.serie;
       var n = x.lista[x.kolej[x.i + 1]]; return n ? 'potem: ' + NAZWY[n.id] : 'koniec sesji';
     }
+    function cofnijBtn() { return '<button class="btn-quiet" data-act="cofnij">' + ic('undo', 18) + '<u>Cofnij zapis serii</u></button>'; }
     function rirBlok() {
       var x = S.ses, c = cur();
       return '<div class="rir"><span class="t-label">Ile zostało w zapasie?</span><div class="rir-opts">' + [1, 2, 3, 4, 5].map(function (n) { return '<button class="num" data-act="rir" data-arg="' + n + '" aria-pressed="' + (x.rir === n) + '" aria-label="RIR ' + n + (n === 5 ? ' lub więcej' : '') + '">' + n + (n === 5 ? '+' : '') + '</button>'; }).join('') + '</div></div>';
     }
     function timerRing(c) {
       var x = S.ses;
-      return '<div class="timer"><div class="ring"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0" data-arc="down"/></svg><div class="ring-in"><span class="tval num" data-tval="down">' + mmss(x.rest.total) + '</span><span class="tsub">' + potem() + '</span></div></div>' + rirBlok() + '<div class="timer-actions"><button class="btn btn-second" data-act="plus15">+15 s</button><button class="btn btn-second" data-act="pomin">' + ic('skip', 20) + (x.rest.dalej ? 'Dalej' : 'Pomiń') + '</button></div></div>';
+      return '<div class="timer"><div class="ring"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0" data-arc="down"/></svg><div class="ring-in"><span class="tval num" data-tval="down">' + mmss(x.rest.total) + '</span><span class="tsub">' + potem() + '</span></div></div>' + rirBlok() + '<div class="timer-actions"><button class="btn btn-second" data-act="plus15">+15 s</button><button class="btn btn-second" data-act="pomin">' + ic('skip', 20) + (x.rest.dalej ? 'Dalej' : 'Pomiń') + '</button></div>' + cofnijBtn() + '</div>';
     }
     function timerPelny() {
       var x = S.ses, c = cur(), w = wart();
-      return '<div class="timer-full"><span class="t-label">Przerwa</span><span class="tval num" data-tval="down">' + mmss(x.rest.total) + '</span><div class="next"><p class="t-h3">' + potem().replace(/^p/, 'P') + '</p><p class="t-sub">' + (x.rest.dalej ? 'Masz czas, żeby przejść do następnej maszyny' : NAZWY[c.id] + ', ' + fmtKg(w.w) + ' kg, cel ' + c.powt[0] + '–' + c.powt[1]) + '</p></div>' + rirBlok() + '<div class="timer-actions"><button class="btn btn-second" data-act="plus15">+15 s</button><button class="btn btn-second" data-act="pomin">' + ic('skip', 20) + (x.rest.dalej ? 'Dalej' : 'Pomiń') + '</button></div></div>';
+      return '<div class="timer-full"><span class="t-label">Przerwa</span><span class="tval num" data-tval="down">' + mmss(x.rest.total) + '</span><div class="next"><p class="t-h3">' + potem().replace(/^p/, 'P') + '</p><p class="t-sub">' + (x.rest.dalej ? 'Masz czas, żeby przejść do następnej maszyny' : NAZWY[c.id] + ', ' + fmtKg(w.w) + ' kg, cel ' + c.powt[0] + '–' + c.powt[1]) + '</p></div>' + rirBlok() + '<div class="timer-actions"><button class="btn btn-second" data-act="plus15">+15 s</button><button class="btn btn-second" data-act="pomin">' + ic('skip', 20) + (x.rest.dalej ? 'Dalej' : 'Pomiń') + '</button></div>' + cofnijBtn() + '</div>';
     }
     function timerPasek() {
       var x = S.ses;
@@ -1075,7 +1101,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
     }
 
     function ramka(id, start, cicho) {
-      return '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0' + (cicho ? '&mute=1' : '') + '&start=' + (start || 0) + '" title="Film z techniką" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      return '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0' + (cicho ? '&mute=1' : '') + '&start=' + (start || 0) + '" title="Film z techniką" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
     }
 
     /* --- regularność --- */
@@ -1092,14 +1118,15 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       }
       n = d.filter(zal).length; return { n: n, jedn: 'łącznie', opis: 'Wszystkie zaliczone dni od startu. Ten licznik nigdy nie maleje.' };
     }
-    function komorka(s, extra) { var c = s === '.' ? 'fut' : s === '-' ? 'pre' : s; return '<i class="cell s-' + c + (extra || '') + '" role="img" aria-label="' + STANY[s] + '"></i>'; }
+    function komorka(s, extra, powrot) { var c = s === '.' ? 'fut' : s === '-' ? 'pre' : s; return '<i class="cell s-' + c + (extra || '') + (powrot ? ' ret' : '') + '" role="img" aria-label="' + STANY[s] + (powrot ? ', powrót po przerwie' : '') + '"></i>'; }
+    function czyPowrot(tydz, dzien) { var p = scen().powroty; return !!(p && p[tydz + ':' + dzien]); }
     function siatka() {
       var w = scen().weeks, v = S.v[5], h = '', biez = 0;
       w.forEach(function (x, i) { if (x.s.indexOf('T') >= 0) biez = i; });
       if (v === 'A') {
         h = '<div class="g-gh" style="--cols:' + w.length + '">';
         h += '<span></span>' + w.map(function (x) { return '<span class="wk">' + x.lab + '</span>'; }).join('');
-        for (var d = 0; d < 7; d++) h += '<span class="lab">' + DNI[d] + '</span>' + w.map(function (x) { return komorka(x.s[d]); }).join('');
+        for (var d = 0; d < 7; d++) h += '<span class="lab">' + DNI[d] + '</span>' + w.map(function (x, wi) { return komorka(x.s[d], '', czyPowrot(wi, d)); }).join('');
         return h + '</div>';
       }
       if (v === 'B') {
@@ -1117,7 +1144,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
         return h;
       }
       h = '<div class="g-stack"><span></span>' + DNI.map(function (x) { return '<span class="lab">' + x + '</span>'; }).join('') + '<span></span>';
-      w.forEach(function (x, i) { h += '<span class="wk' + (i === biez ? ' cur' : '') + '">' + x.lab + '</span>' + x.s.split('').map(function (s) { return komorka(s); }).join('') + '<i class="pin' + (i === biez ? ' cur' : '') + '"></i>'; });
+      w.forEach(function (x, i) { h += '<span class="wk' + (i === biez ? ' cur' : '') + '">' + x.lab + '</span>' + x.s.split('').map(function (s, di) { return komorka(s, '', czyPowrot(i, di)); }).join('') + '<i class="pin' + (i === biez ? ' cur' : '') + '"></i>'; });
       return h + '</div>';
     }
     function vRegularnosc() {
@@ -1125,9 +1152,9 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       var zrob = tyd.s.split('').filter(function (s) { return 'FPSWZ'.indexOf(s) >= 0; }).length;
       var ukon = S.dane === 'przyklad' ? 2 : 0;
       var h = '<header class="pagehead"><h1 class="t-title">Regularność</h1>' + (S.v[12] === 'B' ? '<button class="icon-btn" data-act="go" data-arg="dzis" aria-label="Wróć do ekranu Dziś">' + ic('x') + '</button>' : (S.dane === 'przyklad' ? '<span class="demo-tag">dane przykładowe</span>' : '')) + '</header>';
-      h += '<div class="tiles"><div class="tile"><span class="t-label">' + sc.tydzienTxt + '</span><span class="big num">' + zrob + '<small> z ' + sc.plan + '</small></span><span class="t-cap">wizyt w tym tygodniu</span></div><div class="tile"><span class="t-label">Passa</span><span class="big num">' + p.n + '<small> ' + p.jedn + '</small></span><span class="t-cap">' + (S.v[14] === 'D' ? 'bez zerowania' : S.v[14] === 'C' ? 'liczona tygodniami' : S.v[14] === 'B' ? 'znosi jedno potknięcie' : 'dni z rzędu') + '</span></div></div>';
+      h += '<div class="tiles"><div class="tile"><span class="t-label">' + sc.tydzienTxt + '</span><span class="big num">' + zrob + '<small> z ' + sc.plan + '</small></span><span class="t-cap">' + (sc.plan === 7 ? 'wizyt, próg dobrego tygodnia: 5' : 'wizyt do niedzieli') + '</span></div><div class="tile"><span class="t-label">Passa</span><span class="big num">' + p.n + '<small> ' + p.jedn + '</small></span><span class="t-cap">' + (S.v[14] === 'D' ? 'bez zerowania' : S.v[14] === 'C' ? 'liczona tygodniami' : S.v[14] === 'B' ? 'znosi jedno potknięcie' : 'dni z rzędu') + '</span></div></div>';
       h += '<div class="weekstrip">' + tyd.s.split('').map(function (s, i) { return '<div class="wday' + (s === 'T' ? ' today' : '') + '">' + komorka(s) + DNI[i] + '</div>'; }).join('') + '</div>';
-      h += '<section class="gridwrap"><div class="listhead"><h2 class="t-h3">12 tygodni</h2><span class="t-cap">ukończone: ' + ukon + ', cel: 10 z 12</span></div>' + siatka() + '<div class="legend">' + [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'dom, walking pad'], ['R', 'wolne z planu'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona']].map(function (l) { return '<span>' + komorka(l[0]) + l[1] + '</span>'; }).join('') + '</div><p class="t-cap">' + p.opis + '</p></section>';
+      h += '<section class="gridwrap"><div class="listhead"><h2 class="t-h3">12 tygodni</h2><span class="t-cap">ukończone: ' + ukon + ', cel: 10 z 12</span></div>' + siatka() + '<div class="legend">' + [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'dom, walking pad'], ['R', 'wolne z planu'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona']].map(function (l) { return '<span>' + komorka(l[0]) + l[1] + '</span>'; }).join('') + '<span>' + komorka('F', '', true) + 'powrót po przerwie</span></div><p class="t-cap">' + p.opis + ' Rezerwa na ten tydzień: ' + S.minimumZostalo + ' z 2 dni w wersji minimum.</p></section>';
       h += '<section class="stack" style="gap:4px"><h2 class="t-h3">Dowody postępu</h2>' + (sc.dowody.length ? '<div class="proofs">' + sc.dowody.map(function (d) { return '<div class="proof"><span>' + d.t + '</span><span class="v num">' + d.v + '</span><small>' + d.d + '</small></div>'; }).join('') + '</div>' : '<p class="empty">Pierwsza kratka zapali się po dzisiejszej wizycie. Dowody postępu pojawią się, gdy to samo ćwiczenie zrobisz drugi raz.</p>') + '</section>';
       return '<section class="view">' + h + '</section>';
     }
@@ -1142,6 +1169,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       var nums = '<div class="po-nums"><div><span class="num">' + zrob + '</span><small>z ' + wszystkie + ' serii</small></div><div><span class="num">' + min + '</span><small>minut</small></div><div><span class="num">' + (x ? x.lista.length : 6) + '</span><small>ćwiczeń</small></div></div>';
       var kratka = '<div class="lit"><span class="burst"><i class="cell s-F pop"></i></span><div class="stack" style="gap:4px"><span class="t-h3">Kratka zapalona</span><span class="t-sub">' + (S.dane === 'przyklad' ? 'To 1. wizyta w tygodniu 3.' : 'To pierwsza kratka w siatce.') + '</span></div></div>';
       var dowod = S.dane === 'przyklad' ? '<div class="proofline"><span class="t-label">Dowód postępu</span><span class="v num">+1 powt.</span><span class="t-sub">w wyciskaniu względem ostatniej sesji: 35 kg × 12, 12, 11</span></div>' : '<div class="proofline"><span class="t-label">Punkt odniesienia zapisany</span><span class="v num">' + zrob + ' ' + seriePl(zrob) + '</span><span class="t-sub">Od następnej Sesji A zobaczysz tu różnicę względem dziś.</span></div>';
+      if (S.wrocil) dowod = '<div class="proofline"><span class="t-label">Powrót po przerwie</span><span class="v num">2 dni</span><span class="t-sub">przerwy zakończone dzisiejszą wizytą. Ta kratka dostaje znacznik powrotu.</span></div>';
       h = '<div class="stack" style="gap:8px"><span class="t-label">' + esc(sc.data) + '</span><h1 class="t-title">Sesja A zrobiona</h1></div>';
       if (v === 'A') h += nums;
       else if (v === 'B') h += kratka;
@@ -1154,7 +1182,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
 
     /* --- powrót --- */
     var TON = {
-      A: { cel: 'Cel się nie zmienił: sylwetka do zdjęć i modelingu w ok. 6 miesięcy.', fakt: 'Dwa dni bez wizyty.', dalej: 'Najbliższa wizyta jest dziś: Sesja A wraca z poniedziałku.', btn: 'Wracam do najbliższej wizyty' },
+      A: { cel: 'Cel się nie zmienił: sylwetka do zdjęć i modelingu w ok. 6 miesięcy.', fakt: 'Dwa dni od ostatniej wizyty.', dalej: 'Najbliższa wizyta jest dziś: Sesja A wraca z poniedziałku.', btn: 'Wracam do najbliższej wizyty' },
       B: { cel: 'Chciałeś sylwetki do zdjęć i modelingu. To dalej jest w zasięgu.', fakt: 'Poniedziałek i wtorek wypadły. Zdarza się, plan to przewiduje.', dalej: 'Nic nie nadrabiasz. Dziś po prostu robisz Sesję A.', btn: 'Wracam, dziś Sesja A' },
       C: { cel: 'Cel: zdjęcia i modeling, ok. 6 mies.', fakt: '2 dni przerwy.', dalej: 'Dziś: Sesja A.', btn: 'Wracam' }
     };
@@ -1175,9 +1203,8 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
 
     /* --- pozostałe karty prototypu --- */
     function vWiecej() {
-      var h = '<header class="pagehead"><h1 class="t-title">' + (S.v[12] === 'C' ? 'Ćwiczenia' : 'Więcej') + '</h1>' + (S.v[12] === 'B' ? '<button class="icon-btn" data-act="go" data-arg="dzis" aria-label="Wróć do ekranu Dziś">' + ic('x') + '</button>' : '') + '</header>';
-      if (S.tryb === 'proto') h += '<section class="stack" style="gap:8px"><h2 class="t-h3">Narzędzia prototypu</h2><button class="opt" data-act="dane"><span class="grow"><b>Dane: ' + (S.dane === 'start' ? 'dzień pierwszy' : 'przykład z tygodnia 3') + '</b><small>Przełącz, żeby zobaczyć wypełnioną siatkę i gotowe ciężary</small></span>' + ic('swap') + '</button><button class="opt" data-act="symuluj"><span class="grow"><b>Symuluj dwa opuszczone dni</b><small>Pokazuje ekran powrotu</small></span>' + ic('right') + '</button><button class="opt" data-act="porarano"><span class="grow"><b>Pora: ' + (S.pora === 'rano' ? 'rano' : 'wieczór') + '</b><small>Rano pojawia się ocena poranna</small></span>' + ic('swap') + '</button><button class="opt" data-act="kopiuj"><span class="grow"><b>Kopiuj zapis sesji</b><small>Tekst gotowy do wklejenia w Notatki</small></span>' + ic('right') + '</button></section>';
-      h += '<section class="stack" style="gap:6px"><h2 class="t-h3">Karty techniczne</h2><ol class="exlist">' + Object.keys(NAZWY).map(function (id) { return '<li class="exrow"><button class="exrow-main" data-act="karta" data-arg="' + id + '" style="grid-template-columns:44px 1fr"><span class="exrow-n num" style="font-size:16px">' + id + '</span><span class="exrow-t"><b>' + NAZWY[id] + '</b><small>' + KARTY[id].muscles.join(', ').toLowerCase() + '</small></span></button>' + filmBtn(id) + '</li>'; }).join('') + '</ol></section>';
+      var h = '<header class="pagehead"><h1 class="t-title">Ćwiczenia</h1>' + (S.v[12] === 'B' ? '<button class="icon-btn" data-act="go" data-arg="dzis" aria-label="Wróć do ekranu Dziś">' + ic('x') + '</button>' : '') + '</header>';
+      h += '<ol class="exlist">' + Object.keys(NAZWY).map(function (id) { return '<li class="exrow"><button class="exrow-main" data-act="karta" data-arg="' + id + '" style="grid-template-columns:44px 1fr"><span class="exrow-n num" style="font-size:16px">' + id + '</span><span class="exrow-t"><b>' + NAZWY[id] + '</b><small>' + KARTY[id].muscles.join(', ').toLowerCase() + '</small></span></button>' + filmBtn(id) + '</li>'; }).join('') + '</ol>';
       return '<section class="view">' + h + '</section>';
     }
     function vPostep() {
@@ -1211,7 +1238,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
         h = '<div class="sheet-head"><h2 class="t-h2">Sesja A</h2><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div><ol class="exlist">' + x.kolej.map(function (idx, kk) { var e = x.lista[idx]; return '<li class="exrow' + (kk < x.i ? ' done' : kk === x.i ? ' cur' : '') + '"><button class="exrow-main" data-act="skocz" data-arg="' + kk + '"><span class="exrow-n num">' + (kk + 1) + '</span><span class="exrow-t"><b>' + NAZWY[e.id] + '</b><small>' + (kk < x.i ? 'zrobione' : kk === x.i ? 'teraz' : e.serie + ' ' + seriePl(e.serie) + ', ' + e.powt[0] + '–' + e.powt[1] + ' powt.') + '</small></span></button>' + filmBtn(e.id) + '</li>'; }).join('') + '</ol>';
       } else if (a.typ === 'minimum') {
         var zost = S.minimumZostalo;
-        h = '<div class="sheet-head"><h2 class="t-h2">Wersja minimum</h2><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div><p>Bieżnia 15–20 min i 1 seria spięć brzucha. Dzień jest zaliczony, a Sesja A wraca do kolejki na piątek.</p><p class="t-sub">W tym tygodniu możesz tak zrobić jeszcze ' + zost + ' ' + (zost === 1 ? 'raz' : 'razy') + '. Limit to 2 dni w tygodniu.</p><button class="btn btn-primary" data-act="minimumok"' + (zost ? '' : ' disabled') + '>Robię wersję minimum</button><button class="btn btn-second" data-act="start">Jednak pełna wizyta</button>';
+        h = '<div class="sheet-head"><h2 class="t-h2">Wersja minimum</h2><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div><p>Bieżnia 15–20 min i 1 seria spięć brzucha. Dzień jest zaliczony, a Sesja A wraca do kolejki na piątek.</p><p class="t-sub">Rezerwa na ten tydzień: ' + zost + ' z 2. Rezerwa jest na dni, w których inaczej nie byłoby wizyty.</p><button class="btn btn-primary" data-act="minimumok"' + (zost ? '' : ' disabled') + '>Robię wersję minimum</button><button class="btn btn-second" data-act="start">Jednak pełna wizyta</button>';
       } else if (a.typ === 'korekta') {
         var w = wart(), pole = a.pole, jest = pole === 'w';
         h = '<div class="sheet-head"><h2 class="t-h2">' + (jest ? 'Ciężar' : 'Powtórzenia') + '</h2><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div>';
@@ -1222,6 +1249,10 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       } else if (a.typ === 'siedzisko') {
         var cc = cur(), val = x.siedzisko[cc.id] || '';
         h = '<div class="sheet-head"><div class="stack" style="gap:2px"><h2 class="t-h2">Ustawienie maszyny</h2><span class="t-sub">' + NAZWY[cc.id] + '</span></div><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div><p class="t-sub">Elementy do regulacji na maszynach są zwykle żółte. Zapisz numer otworu, przy którym ' + esc(KARTY[cc.id].setup.split('.')[0]) + '.</p><div class="score-grid">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return '<button class="num" data-act="siedz" data-arg="' + n + '" aria-pressed="' + (String(n) === String(val)) + '">' + n + '</button>'; }).join('') + '</div><div class="photo-slot">' + ic('cam') + '<span>Zdjęcie maszyny zrób dziś aparatem telefonu. W aplikacji przypniesz je do ćwiczenia.</span></div>';
+      } else if (a.typ === 'narzedzia') {
+        h = '<div class="sheet-head"><h2 class="t-h2">' + (S.tryb === 'proto' ? 'Narzędzia prototypu' : 'Ustawienia') + '</h2><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div>';
+        if (S.tryb === 'proto') h += '<div class="opts"><button class="opt" data-act="dane"><span class="grow"><b>Dane: ' + (S.dane === 'start' ? 'dzień pierwszy' : 'przykład z tygodnia 3') + '</b><small>Przełącz, żeby zobaczyć wypełnioną siatkę i gotowe ciężary</small></span>' + ic('swap') + '</button><button class="opt" data-act="porarano"><span class="grow"><b>Pora: ' + (S.pora === 'rano' ? 'rano' : 'wieczór') + '</b><small>Rano pojawia się ocena poranna</small></span>' + ic('swap') + '</button><button class="opt" data-act="symuluj"><span class="grow"><b>Symuluj dwa opuszczone dni</b><small>Pokazuje ekran powrotu</small></span>' + ic('right') + '</button><button class="opt" data-act="kopiuj"><span class="grow"><b>Kopiuj zapis sesji</b><small>Tekst gotowy do wklejenia w Notatki</small></span>' + ic('right') + '</button><button class="opt" data-act="wyczysc"><span class="grow"><b>Zacznij wizytę od nowa</b><small>Usuwa zapis dzisiejszej sesji z tego telefonu</small></span>' + ic('x') + '</button></div><p class="t-cap">' + (S.wake === true ? 'Ekran pozostaje włączony w trakcie wizyty.' : S.wake === false ? 'Telefon nie pozwolił utrzymać włączonego ekranu, więc może on zgasnąć.' : 'Blokada wygaszania ekranu włącza się po rozpoczęciu wizyty.') + '</p>';
+        else h += '<p class="t-sub">W aplikacji znajdą się tu: wariant planu i data startu, godzina wyjścia, kopia zapasowa oraz stałe zasady bezpieczeństwa.</p>';
       } else if (a.typ === 'ocena') {
         var b = ''; for (var i = 0; i <= 10; i++) b += '<button class="num" data-act="ocena" data-arg="' + i + '">' + i + '</button>';
         h = '<div class="sheet-head"><h2 class="t-h2">Ocena poranna</h2><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div><div class="score-grid">' + b + '</div><div class="score-ends"><span class="t-cap">0 świetnie</span><span class="t-cap">10 nie da się funkcjonować</span></div>';
@@ -1232,7 +1263,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       var v = S.v[12];
       if (S.screen === 'sesja' || S.screen === 'po' || (S.screen === 'powrot' && S.v[19] !== 'B')) return '<div class="nav-none"></div>';
       if (v === 'B') return '<div class="nav-none"></div>';
-      var karty = v === 'A' ? [['dzis', 'today', 'Dziś'], ['regularnosc', 'grid', 'Regularność'], ['postep', 'chart', 'Postęp'], ['wiecej', 'more', 'Więcej']] : [['dzis', 'today', 'Dziś'], ['regularnosc', 'grid', 'Regularność'], ['wiecej', 'book', 'Ćwiczenia']];
+      var karty = v === 'A' ? [['dzis', 'today', 'Dziś'], ['regularnosc', 'grid', 'Regularność'], ['postep', 'chart', 'Postęp'], ['wiecej', 'book', 'Ćwiczenia']] : [['dzis', 'today', 'Dziś'], ['regularnosc', 'grid', 'Regularność'], ['wiecej', 'book', 'Ćwiczenia']];
       var akt = S.screen === 'powrot' ? 'dzis' : S.screen;
       return '<nav class="tabbar" aria-label="Główna nawigacja">' + karty.map(function (k) { return '<button class="tab" data-act="go" data-arg="' + k[0] + '"' + (akt === k[0] ? ' aria-current="page"' : '') + '><span class="tab-ic">' + ic(k[1], 26) + '</span>' + k[2] + '</button>'; }).join('') + '</nav>';
     }
@@ -1251,7 +1282,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       var body = S.screen === 'dzis' ? vDzis() : S.screen === 'sesja' ? vSesja() : S.screen === 'regularnosc' ? vRegularnosc() : S.screen === 'po' ? vPo() : S.screen === 'powrot' ? vPowrot() : S.screen === 'postep' ? vPostep() : vWiecej();
       var x = S.ses, nak = '';
       if (S.screen === 'sesja' && x && x.rest && x.faza === 'cw') nak = S.v[9] === 'A' ? timerPelny() : S.v[9] === 'B' ? timerPasek() : '';
-      root.innerHTML = '<div class="scr" data-screen="' + S.screen + '">' + body + '</div>' + (S.v[9] === 'B' ? nak : '') + pasek() + (S.v[9] === 'A' ? nak : '') + arkusz() + (S.toast ? '<div class="toast" role="status">' + esc(S.toast) + '</div>' : '') + '<label class="haptic" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>';
+      root.innerHTML = '<div class="scr" data-screen="' + S.screen + '">' + body + '</div>' + (S.v[9] === 'B' ? nak : '') + pasek() + (S.v[9] === 'A' ? nak : '') + arkusz() + (S.toast ? '<div class="toast" role="status">' + esc(S.toast) + '</div>' : '');
       var n = root.querySelector('.scr'); if (n && ten === S.screen) n.scrollTop = top;
       root.querySelectorAll('.wheel').forEach(function (w) {
         var s = w.querySelector('.sel'); if (s) w.scrollTop = s.offsetTop - w.offsetTop - (w.clientHeight - s.offsetHeight) / 2;
@@ -1266,6 +1297,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
         }, { passive: true });
       });
       tick();
+      if (S.ses) zapamietaj();
       listeners.forEach(function (f) { f(S); });
     }
     function tick() {
@@ -1301,6 +1333,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       jedn: function (a) { S.ses.edit.jedn = a; },
       rir: function (a) { var x = S.ses, c = cur(), l = x.log[c.id]; x.rir = Number(a); if (l && l.length) l[l.length - 1].rir = x.rir; zapamietaj(); },
       plus15: function () { var r = S.ses.rest; if (r) { r.end += 15000; r.total += 15; } },
+      cofnij: function () { var x = S.ses, c = cur(), l = x.log[c.id]; if (!l || !l.length) return; var o = l.pop(); x.set = l.length; x.rest = null; x.edit = { w: o.w, r: o.r, jedn: o.jedn }; zapamietaj(); toast('Cofnięto zapis serii'); },
       pomin: function () { var x = S.ses; if (!x) return; if (x.rest && x.rest.dalej || (!x.rest && x.set >= cur().serie)) nastepne(); x.rest = null; },
       poprz: function () { var x = S.ses; if (x.i > 0) { x.i--; x.set = (x.log[cur().id] || []).length; x.edit = {}; x.rest = null; } },
       nast: function () { var x = S.ses; if (x.i + 1 < x.kolej.length) { x.i++; x.set = (x.log[cur().id] || []).length; x.edit = {}; x.rest = null; } },
@@ -1319,8 +1352,9 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       peek: function () { S.peek = !S.peek; },
       minimumok: function () { S.minimumZostalo = Math.max(0, S.minimumZostalo - 1); S.sheet = null; toast('Wersja minimum: bieżnia 15–20 min i 1 seria'); },
       przeszkoda: function (a) { S.przeszkoda = S.przeszkoda === a ? null : a; },
-      wracam: function () { S.powrot = false; if (S.pora === 'wieczor' && S.v[19] !== 'B') { startSesji(); pingAudio(); } else S.screen = 'dzis'; },
-      dane: function () { S.dane = S.dane === 'start' ? 'przyklad' : 'start'; S.ses = null; },
+      wracam: function () { S.powrot = false; S.wrocil = true; if (S.pora === 'wieczor' && S.v[19] !== 'B') { startSesji(); pingAudio(); } else S.screen = 'dzis'; },
+      dane: function () { S.dane = S.dane === 'start' ? 'przyklad' : 'start'; S.ses = null; S.sheet = null; S.screen = 'dzis'; zapamietaj(); },
+      wyczysc: function () { S.ses = null; S.sheet = null; S.screen = 'dzis'; try { localStorage.removeItem('etap1-proto-sesja'); } catch (e) {} toast('Zapis dzisiejszej sesji usunięty'); },
       symuluj: function () { S.powrot = true; S.screen = 'powrot'; },
       porarano: function () { S.pora = S.pora === 'rano' ? 'wieczor' : 'rano'; if (S.pora === 'rano') S.ocena = null; S.screen = 'dzis'; },
       toast: function (a) { toast(a); },
@@ -1338,16 +1372,24 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
     root.addEventListener('click', function (ev) {
       var el = ev.target.closest('[data-act]'); if (!el || !root.contains(el)) return;
       if (el.disabled) return;
+      if (el.classList.contains('hapl')) return;            /* akcję wykona zdarzenie change przełącznika */
       var f = AKCJE[el.dataset.act]; if (!f) return;
       var wynik = f(el.dataset.arg, el);
-      if (S.v[13] === 'C') haptic();
       if (wynik !== 'stop') render();
+    });
+    root.addEventListener('change', function (ev) {
+      if (!ev.target.classList || !ev.target.classList.contains('hapi')) return;
+      var el = ev.target.closest('[data-act]'), f = el && AKCJE[el.dataset.act];
+      if (f && f(el.dataset.arg, el) !== 'stop') render();
+    });
+    root.addEventListener('keydown', function (ev) {
+      if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && ev.target.classList.contains('hapl')) { ev.preventDefault(); var f = AKCJE[ev.target.dataset.act]; if (f && f(ev.target.dataset.arg, ev.target) !== 'stop') render(); }
     });
     root.addEventListener('input', function (ev) {
       if (ev.target.dataset.inp === 'ocena') { S.ocenaTmp = Number(ev.target.value); render(); }
     });
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') { tick(); try { if (S.ses && S.ses.faza !== 'koniec' && S.tryb === 'proto' && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {}); } catch (e) {} }
+      if (document.visibilityState === 'visible') { tick(); if (S.ses && S.ses.faza !== 'koniec') blokadaEkranu(); }
     });
 
     /* ---------- API dla design mapy ---------- */
@@ -1380,6 +1422,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
     };
     if (opts.pora) S.pora = opts.pora;
     if (S.pora === 'wieczor' && S.tryb === 'mapa') S.ocena = 3;
+    if (!opts.bezOdtwarzania) odtworz();
     render();
     return api;
   }
@@ -1406,12 +1449,12 @@ window.DECYZJE = [
   {
     nr: 2, grupa: 'Wygląd', tytul: 'Tryb kolorów', pyt: 'Ciemny, jasny czy zgodny z telefonem?',
     warianty: [
-      { k: 'A', nazwa: 'Ciemny zawsze', krotko: 'Ciemny', opis: 'Aplikacja jest ciemna niezależnie od ustawień telefonu.', za: 'Trenujesz po 22:00: ciemny ekran nie razi i nie świeci na pół sali. Kolory siatki są zawsze te same.', przeciw: 'Rano przy oknie ciemny ekran odbija światło.' },
+      { k: 'A', nazwa: 'Ciemny zawsze', krotko: 'Ciemny', opis: 'Aplikacja jest ciemna niezależnie od ustawień telefonu.', za: 'Gwarantuje ciemny ekran o 22:00, a kolory siatki są zawsze te same.', przeciw: 'W jasnym świetle, także na dobrze oświetlonej sali, jasny tryb czyta się lepiej. Wymaga własnego przełącznika, którego wytyczne Apple odradzają.' },
       { k: 'B', nazwa: 'Jasny zawsze', krotko: 'Jasny', opis: 'Aplikacja jest jasna niezależnie od ustawień telefonu.', za: 'Najlepsza czytelność w dziennym świetle.', przeciw: 'Wieczorem w półmroku razi, a żółty lub limonkowy przycisk na jasnym tle potrzebuje ciemnego obrysu.' },
       { k: 'C', nazwa: 'Jak w telefonie', krotko: 'Auto', opis: 'Aplikacja idzie za systemowym wyglądem iPhone’a. Podgląd idzie teraz za Twoim urządzeniem.', za: 'Rano jasna, wieczorem ciemna, bez Twojej decyzji, jeśli iPhone przełącza wygląd sam.', przeciw: 'Jeśli telefon stale jest w jednym trybie, nic nie zyskujesz, a każdy ekran trzeba utrzymywać w dwóch wersjach.' }
     ],
-    rek: 'A', dlaczego: 'Gwarantuje ciemny ekran w siłowni niezależnie od ustawień telefonu. Ręczny przełącznik zostaje w ustawieniach.',
-    sila: 'Hipoteza projektowa', zrodla: []
+    rek: 'C', dlaczego: 'Wytyczne Apple odradzają własny przełącznik motywu i każą iść za ustawieniem systemu, a badania czytelności nie potwierdzają przewagi trybu ciemnego. Jeśli Twój iPhone ma wygląd ustawiony na „Automatycznie”, o 22:00 i tak będzie ciemno. Jeśli trzymasz telefon stale w trybie jasnym, wybierz A.',
+    sila: 'Wytyczne platformy', zrodla: []
   },
   {
     nr: 3, grupa: 'Wygląd', tytul: 'Typografia', pyt: 'Jakim krojem pisać, a jakim pokazywać duże liczby?',
@@ -1494,7 +1537,7 @@ window.DECYZJE = [
       { k: 'D', nazwa: 'Aplikacja YouTube', krotko: 'YouTube', opis: 'Przycisk otwiera film w aplikacji YouTube od zadanej sekundy.', za: 'Działa Twoje Premium, czyli brak reklam, i pełny ekran.', przeciw: 'Wychodzisz z aplikacji i musisz wrócić, a bez zasięgu nie zobaczysz nic.' }
     ],
     rek: 'B', dlaczego: 'Spełnia zasadę jednego dotknięcia z obu miejsc. W arkuszu jest też przycisk do aplikacji YouTube, więc Premium nie przepada.',
-    uwaga: 'Osadzony odtwarzacz nie jest zalogowany na Twoje konto, więc może pokazać reklamę. Moment startu filmu ustawisz sam, bo nie potrafię filmu obejrzeć.',
+    uwaga: 'Film w arkuszu rusza sam i bez dźwięku, żeby nie przerywać muzyki. Osadzony odtwarzacz nie jest zalogowany na Twoje konto, więc może pokazać reklamę. Nie jest potwierdzone, jak zachowuje się w aplikacji dodanej do ekranu głównego (są zgłoszenia błędów na iOS 26), dlatego w arkuszu zawsze jest przycisk do aplikacji YouTube. Sprawdzisz to prototypem na swoim telefonie.',
     sila: 'Ograniczenie platformy i hipoteza projektowa', zrodla: []
   },
   {
@@ -1505,8 +1548,8 @@ window.DECYZJE = [
       { k: 'C', nazwa: 'W miejscu przycisku', krotko: 'Pierścień', opis: 'Przycisk serii zamienia się w duże odliczanie z pierścieniem i wraca, gdy przerwa się skończy.', za: 'Wzrok zostaje w jednym miejscu, cyfry są duże, a technika dalej pod spodem.', przeciw: 'W czasie przerwy następną serię zapiszesz dopiero po „Pomiń przerwę”.' }
     ],
     rek: 'C', dlaczego: 'Duże cyfry bez utraty ekranu. Przerwa rusza sama po zapisaniu serii, więc nie wymaga dotknięcia.',
-    uwaga: 'Koniec przerwy to błysk ekranu i dźwięk w słuchawkach, który nie przerywa muzyki. Wibracji nie będzie: iOS nie udostępnia jej stronom. Ekran nie gaśnie w trakcie sesji.',
-    sila: 'Ograniczenie platformy i hipoteza projektowa', zrodla: []
+    uwaga: 'Podstawowym sygnałem końca przerwy jest obraz: ekran nie gaśnie w trakcie sesji (iOS 18.4 i nowsze), a po zerze wraca duży przycisk następnej serii. Dźwięk w słuchawkach nie przerywa muzyki, ale milknie, gdy telefon jest wyciszony. Wibracji i alarmu przy zablokowanym ekranie nie będzie, bo iOS nie udostępnia ich aplikacjom webowym. Zapis serii da się cofnąć jednym dotknięciem.',
+    sila: 'Ograniczenie platformy', zrodla: []
   },
   {
     nr: 17, grupa: 'Sesja', tytul: 'Maszyna zajęta', pyt: 'Co robisz, gdy ktoś siedzi na Twojej maszynie?',
@@ -1584,15 +1627,15 @@ window.DECYZJE = [
     tony: [
       { kiedy: 'Przed wyjściem', A: 'Sesja A, 6 ćwiczeń, ok. 65 min. Wyjście 21:50, koniec ok. 23:15.', B: 'Dziś Sesja A. Wszystko jest przygotowane, wystarczy wyjść o 21:50.', C: 'Sesja A, 21:50–23:15' },
       { kiedy: 'Po wizycie skróconej', A: 'Wizyta skrócona zaliczona: bieżnia 18 min i 1 seria. Sesja A wraca do kolejki na piątek.', B: 'Zrobiłeś wersję skróconą i to na dziś wystarczy. Sesja A poczeka do piątku.', C: 'Zaliczone, wersja skrócona. Sesja A: piątek.' },
-      { kiedy: 'Po dwóch opuszczonych dniach', A: 'Cel się nie zmienił: sylwetka do zdjęć i modelingu w ok. 6 miesięcy. Dwa dni bez wizyty. Najbliższa wizyta jest dziś: Sesja A wraca z poniedziałku.', B: 'Chciałeś sylwetki do zdjęć i modelingu. To dalej jest w zasięgu. Poniedziałek i wtorek wypadły; plan to przewiduje. Dziś po prostu robisz Sesję A.', C: 'Cel: zdjęcia i modeling, ok. 6 mies. 2 dni przerwy. Dziś: Sesja A.' }
+      { kiedy: 'Po dwóch opuszczonych dniach', A: 'Cel się nie zmienił: sylwetka do zdjęć i modelingu w ok. 6 miesięcy. Dwa dni od ostatniej wizyty. Najbliższa wizyta jest dziś: Sesja A wraca z poniedziałku.', B: 'Chciałeś sylwetki do zdjęć i modelingu. To dalej jest w zasięgu. Poniedziałek i wtorek wypadły; plan to przewiduje. Dziś po prostu robisz Sesję A.', C: 'Cel: zdjęcia i modeling, ok. 6 mies. 2 dni przerwy. Dziś: Sesja A.' }
     ],
     sila: 'Do uzupełnienia po badaniu', zrodla: []
   },
   {
     nr: 12, grupa: 'Całość', tytul: 'Nawigacja', pyt: 'Jak poruszasz się między ekranami?',
     warianty: [
-      { k: 'A', nazwa: 'Pasek czterech kart', krotko: '4 karty', opis: 'Dziś, Regularność, Postęp, Więcej. W trakcie sesji pasek znika.', za: 'Standard iOS, wszystko jedno dotknięcie od kciuka.', przeciw: 'Zajmuje stały pas ekranu, a karta Postęp przez pierwsze tygodnie jest prawie pusta.' },
-      { k: 'B', nazwa: 'Jeden ekran', krotko: '1 ekran', opis: 'Aplikacja to ekran Dziś; reszta otwiera się z dołu tego ekranu.', za: 'Zawsze trafiasz na Dziś i nic nie odciąga.', przeciw: 'Regularność, główny motywator, jest schowana o poziom niżej.' },
+      { k: 'A', nazwa: 'Pasek czterech kart', krotko: '4 karty', opis: 'Dziś, Regularność, Postęp, Ćwiczenia. Ustawienia są pod ikoną na ekranie Dziś. W trakcie sesji pasek znika.', za: 'Standard iOS, wszystko jedno dotknięcie od kciuka.', przeciw: 'Zajmuje stały pas ekranu, a karta Postęp przez pierwsze tygodnie jest prawie pusta.' },
+      { k: 'B', nazwa: 'Jeden ekran', krotko: '1 ekran', opis: 'Aplikacja to ekran Dziś; reszta otwiera się z ikon w jego nagłówku.', za: 'Zawsze trafiasz na Dziś i nic nie odciąga.', przeciw: 'Regularność, główny motywator, jest schowana za ikoną, a w badaniach ukryta nawigacja była znajdowana prawie o połowę rzadziej.' },
       { k: 'C', nazwa: 'Pasek trzech kart', krotko: '3 karty', opis: 'Dziś, Regularność, Ćwiczenia.', za: 'Mniej pozycji i większe cele dotyku.', przeciw: 'Wykresy postępu trzeba zmieścić w Regularności, a ustawienia schować pod ikoną.' }
     ],
     rek: 'A', dlaczego: 'Regularność zasługuje na stałe miejsce pod kciukiem, a w sesji pasek i tak znika.',
@@ -1602,15 +1645,112 @@ window.DECYZJE = [
     nr: 13, grupa: 'Całość', tytul: 'Animacja i haptyka', pyt: 'Ile ruchu i stuknięć?',
     warianty: [
       { k: 'A', nazwa: 'Minimalna', krotko: 'Min.', opis: 'Bez animacji i bez stuknięć.', za: 'Najszybsza i najmniej rozpraszająca.', przeciw: 'Zapis serii nie daje potwierdzenia poza zmianą ekranu.' },
-      { k: 'B', nazwa: 'Umiarkowana', krotko: 'Umiark.', opis: 'Krótkie przejścia arkuszy, zapalenie kratki, pierścień timera i stuknięcie przy zapisie serii.', za: 'Ruch tylko tam, gdzie potwierdza Twoje działanie.', przeciw: 'Stuknięcie działa wyłącznie na nowszych wersjach iOS i tylko w odpowiedzi na dotknięcie.' },
+      { k: 'B', nazwa: 'Umiarkowana', krotko: 'Umiark.', opis: 'Krótkie przejścia arkuszy, zapalenie kratki, pierścień timera i stuknięcie przy zapisie serii.', za: 'Ruch tylko tam, gdzie potwierdza Twoje działanie.', przeciw: 'Stuknięcie działa tylko przy prawdziwym dotknięciu przycisku i może zniknąć w kolejnej wersji iOS.' },
       { k: 'C', nazwa: 'Bogata', krotko: 'Bogata', opis: 'Sprężyste przejścia, rozbłysk przy kratce i stuknięcie przy każdym przycisku.', za: 'Najwięcej nagrody za każdy krok.', przeciw: 'Opóźnia obsługę między seriami i szybko powszednieje.' }
     ],
     rek: 'B', dlaczego: 'Jedna wyraźna nagroda, czyli zapalenie kratki, robi więcej niż ruch na każdym ekranie.',
-    uwaga: 'Safari na iOS nie ma interfejsu wibracji. Stuknięcie da się wywołać tylko pośrednio i tylko w reakcji na dotknięcie, więc koniec przerwy sygnalizuje obraz i dźwięk. Aplikacja uszanuje systemowe „Ogranicz ruch”.',
-    sila: 'Ograniczenie platformy i hipoteza projektowa', zrodla: []
+    uwaga: 'Safari na iOS nie ma interfejsu wibracji. Stuknięcie da się uzyskać tylko pośrednio, przez systemowy przełącznik ukryty pod przyciskiem, i tylko wtedy, gdy naprawdę dotkniesz ekranu. Końca przerwy nie da się więc zasygnalizować stuknięciem. Aplikacja uszanuje systemowe „Ogranicz ruch”.',
+    sila: 'Ograniczenie platformy', zrodla: []
   }
 ];
 window.GRUPY = ['Wygląd', 'Dziś i wyjście z domu', 'Sesja', 'Motywacja', 'Całość'];
+
+/* Podstawa rekomendacji: siła dowodu i źródła dla decyzji z design mapy.
+   Trzymane osobno od treści decyzji, żeby dało się je aktualizować po kolejnych przeglądach badań.
+   Pełna tabela dowodów: docs/etap-1/zrodla-badania.md. */
+(function () {
+  var PM = function (id) { return 'https://pubmed.ncbi.nlm.nih.gov/' + id + '/'; };
+  var HIG = function (p) { return 'https://developer.apple.com/design/human-interface-guidelines/' + p; };
+  var Z = {
+    4: {
+      dlaczego: 'Jako jedyna spełnia naraz oba warunki: jedna decyzja na ekranie i film jedno dotknięcie od otwarcia. Ekran prowadzi do wykonania, a nie do planowania: prawie połowa osób z zamiarem ćwiczeń nie ćwiczy, a samo zaplanowanie wizyt w dużym badaniu nie zwiększyło frekwencji.',
+      sila: 'Mocny dowód dla zasady „projektuj pod wykonanie”; sam układ ekranu to hipoteza',
+      zrodla: [{ t: 'Rhodes i de Bruijn 2013, metaanaliza luki między zamiarem a działaniem', u: PM(23480428) }, { t: 'Carrera i in. 2018, RCT planowania wizyt na siłowni', u: PM(30336306) }]
+    },
+    16: {
+      dlaczego: 'U nowych klubowiczów ćwiczenie przewidywał nawyk przygotowania i stała pora, a nie nawyk samego treningu. Samo wybranie godziny w dużym badaniu nie dało nic, dlatego lista jest do wykonania, a nie do zadeklarowania.',
+      sila: 'Dowód umiarkowany: badania podłużne i jedno małe RCT u nowych klubowiczów',
+      zrodla: [{ t: 'Kaushal i in. 2017, nawyk przygotowania', u: PM(28374463) }, { t: 'Kaushal i in. 2017, RCT interwencji nawykowej', u: PM(28188586) }, { t: 'Carrera i in. 2018', u: PM(30336306) }]
+    },
+    20: {
+      dlaczego: 'Zostawia furtkę dokładnie tam, gdzie zaczyna się rezygnacja, ale nie reklamuje skracania. Twój limit dwóch dni pokazuję jako rezerwę: w eksperymentach cel z jawną rezerwą awaryjną dawał większą wytrwałość, bo ludzie starają się jej nie zużyć.',
+      uwaga: 'Ryzyko: w teście aplikacji do nauki języków łatwiejsza jednostka podniosła retencję, ale mniej osób robiło pełny cel. Dlatego podsumowanie tygodnia pokazuje proporcję wizyt pełnych do skróconych.',
+      sila: 'Dowód umiarkowany z eksperymentów konsumenckich; przełożenie na siłownię to hipoteza',
+      zrodla: [{ t: 'Sharif i Shu 2017, rezerwa awaryjna w celach', u: 'https://doi.org/10.1509/jmr.15.0231' }, { t: 'Duolingo 2020, test minimalnej jednostki serii', u: 'https://blog.duolingo.com/improving-the-streak/' }]
+    },
+    5: {
+      dlaczego: 'Plan liczy się tygodniami, więc tydzień powinien być wierszem. Siatka pokazuje miesiące, bo nawyk tworzy się miesiącami, a nie w 21 dni: mediana to ok. 66 dni dla prostych zachowań i 4–7 miesięcy dla chodzenia na siłownię.',
+      sila: 'Mocny dowód, że zapisywanie postępu pomaga; forma siatki to hipoteza',
+      zrodla: [{ t: 'Harkin i in. 2016, metaanaliza monitorowania postępu', u: PM(26479070) }, { t: 'Lally i in. 2010', u: 'https://doi.org/10.1002/ejsp.674' }, { t: 'Buyalskaya i in. 2023, 30 tys. klubowiczów', u: PM(37068252) }, { t: 'Spring i in. 2021, przegląd studzący oczekiwania', u: PM(31973666) }, { t: 'Hevy, kalendarz i seria tygodniowa', u: 'https://www.hevyapp.com/features/gym-consistency/' }]
+    },
+    14: {
+      dlaczego: 'W serii eksperymentów pokazanie zerwanej serii zmniejszało chęć kontynuacji, najmocniej gdy przerwę przypisuje się sobie, a słabiej, gdy serię da się naprawić. Jedno opuszczenie nie szkodzi nawykowi; szkodzi rosnąca przerwa, bo im dłużej od ostatniej wizyty, tym mniejsza szansa kolejnej.',
+      sila: 'Dowód umiarkowany; dla „zamrażania” serii są tylko dane firmowe z innej dziedziny',
+      zrodla: [{ t: 'Silverman i Barasch 2023, zerwane serie', u: 'https://doi.org/10.1093/jcr/ucac029' }, { t: 'Lally i in. 2010, jedno opuszczenie', u: 'https://doi.org/10.1002/ejsp.674' }, { t: 'Buyalskaya i in. 2023, czas od ostatniej wizyty', u: PM(37068252) }]
+    },
+    11: {
+      dlaczego: 'Kratka działa od pierwszego dnia, dowód dochodzi z czasem. Monitorowanie postępu zwiększa osiąganie celów, szczególnie gdy postęp jest fizycznie zapisany. Wizyta po przerwie dostaje własne wyróżnienie, bo powrót jest najlepiej popartą dźwignią.',
+      sila: 'Mocny dowód dla monitorowania postępu; wybór formy to hipoteza',
+      zrodla: [{ t: 'Harkin i in. 2016', u: PM(26479070) }, { t: 'Milkman i in. 2021, megabadanie frekwencji', u: PM(34880497) }]
+    },
+    19: {
+      dlaczego: 'W megabadaniu na 61 tys. klubowiczów najlepszy z 53 programów nagradzał powrót po opuszczonym treningu. Nagroda była pieniężna, a jej efekt jest zdaniem autorów zawyżony, więc wersja symboliczna to ekstrapolacja. Pytanie o przeszkodę lepiej zadać w niedzielnym check-inie.',
+      sila: 'Dowód umiarkowany: mocne badanie, ale z bodźcem pieniężnym i w innej populacji',
+      zrodla: [{ t: 'Milkman i in. 2021', u: PM(34880497) }, { t: 'Dai i in. 2014, efekt nowego początku', u: 'https://doi.org/10.1287/mnsc.2014.1901' }]
+    },
+    10: {
+      dlaczego: 'Formalny, konkretny i bez obietnic bez pokrycia. Język wyboru i kompetencji wiąże się z trwalszym ćwiczeniem niż presja i wina, a efekt zerwanej serii jest silniejszy przy samoobwinianiu. Dlatego komunikat nazywa fakt i nie ocenia.',
+      sila: 'Dowód umiarkowany dla kierunku; nikt nie testował konkretnych sformułowań w aplikacji',
+      zrodla: [{ t: 'Teixeira i in. 2012, przegląd 66 badań', u: PM(22726453) }, { t: 'Ntoumanis i in. 2021, metaanaliza 73 badań', u: PM(31983293) }, { t: 'Silverman i Barasch 2023', u: 'https://doi.org/10.1093/jcr/ucac029' }]
+    },
+    8: {
+      sila: 'Hipoteza i ograniczenie platformy; wideo z ćwiczeniami poprawiało pewność wykonania w rehabilitacji, ale nikt nie badał wpływu na frekwencję początkujących',
+      zrodla: [{ t: 'Davergne i in. 2023, metaanaliza aplikacji z wideo ćwiczeń', u: PM(37440300) }, { t: 'Williams i French 2011, instrukcja a samoskuteczność', u: PM(21321008) }]
+    },
+    15: { sila: 'Hipoteza projektowa: brak badań porównujących sposoby wpisu takiej oceny' },
+    1: {
+      sila: 'Wytyczne dostępności; wybór kierunku to decyzja estetyczna',
+      zrodla: [{ t: 'Apple HIG, tryb ciemny: kontrast co najmniej 4,5:1', u: HIG('dark-mode') }, { t: 'Apple HIG, kolor: informacja nigdy samym kolorem', u: HIG('color') }, { t: 'WCAG 2.2, kontrast tekstu', u: 'https://www.w3.org/TR/WCAG22/#contrast-minimum' }, { t: 'WCAG 2.2, kontrast elementów graficznych', u: 'https://www.w3.org/TR/WCAG22/#non-text-contrast' }]
+    },
+    2: {
+      sila: 'Wytyczne platformy i jedno podsumowanie badań czytelności',
+      zrodla: [{ t: 'Apple HIG, tryb ciemny', u: HIG('dark-mode') }, { t: 'NN/g, tryb ciemny a jasny', u: 'https://www.nngroup.com/articles/dark-mode/' }]
+    },
+    3: {
+      sila: 'Wytyczne platformy dla rozmiarów; wybór kroju to decyzja estetyczna',
+      zrodla: [{ t: 'Apple HIG, typografia: tekst domyślnie 17 pt, nie mniej niż 11 pt', u: HIG('typography') }, { t: 'Apple HIG, treningi: duże fonty i wysoki kontrast', u: HIG('workouts') }]
+    },
+    6: {
+      sila: 'Wzorzec z aplikacji i wytyczne platformy; brak badań porównawczych',
+      zrodla: [{ t: 'Duolingo 2022, ścieżka z jednym następnym krokiem', u: 'https://blog.duolingo.com/new-duolingo-home-screen-design/' }, { t: 'Apple HIG, treningi', u: HIG('workouts') }]
+    },
+    7: {
+      sila: 'Wzorzec z aplikacji i wytyczne; liczba dotknięć policzona w prototypie',
+      zrodla: [{ t: 'Hevy, wartości z poprzedniej sesji', u: 'https://www.hevyapp.com/features/track-exercises/' }, { t: 'Apple HIG, wprowadzanie danych: rozsądne wartości domyślne', u: HIG('entering-data') }, { t: 'NN/g, steppery', u: 'https://www.nngroup.com/articles/input-steppers/' }, { t: 'NN/g, „Cofnij” zamiast pytania o potwierdzenie', u: 'https://www.nngroup.com/articles/user-control-and-freedom/' }]
+    },
+    9: {
+      zrodla: [{ t: 'Hevy, automatyczny timer przerwy', u: 'https://www.hevyapp.com/features/workout-rest-timer/' }, { t: 'WebKit, Safari 18.4: blokada wygaszania ekranu w aplikacjach z ekranu głównego', u: 'https://webkit.org/blog/16574/webkit-features-in-safari-18-4/' }, { t: 'MDN, Audio Session API', u: 'https://developer.mozilla.org/en-US/docs/Web/API/Audio_Session_API' }, { t: 'Apple HIG, dźwięk a muzyka innych aplikacji', u: HIG('playing-audio') }]
+    },
+    12: {
+      sila: 'Wytyczne platformy i badanie użyteczności',
+      zrodla: [{ t: 'Apple HIG, pasek kart: tylko nawigacja, bez karty „More”', u: HIG('tab-bars') }, { t: 'NN/g, wzorce nawigacji mobilnej', u: 'https://www.nngroup.com/articles/mobile-navigation-patterns/' }, { t: 'NN/g, ukryta nawigacja: badanie 179 osób', u: 'https://www.nngroup.com/articles/hamburger-menus/' }]
+    },
+    13: {
+      zrodla: [{ t: 'WebKit, Safari 18.0: stuknięcie przełącznika', u: 'https://webkit.org/blog/15865/webkit-features-in-safari-18-0/' }, { t: 'Apple HIG, haptyka: oszczędnie i zgodnie ze znaczeniem', u: HIG('playing-haptics') }, { t: 'Apple HIG, informacja zwrotna', u: HIG('feedback') }]
+    },
+    17: {
+      sila: 'Wzorzec z aplikacji; brak badań',
+      zrodla: [{ t: 'Hevy Trainer, sugerowane zamienniki', u: 'https://www.hevyapp.com/features/workout-plan-generator/' }, { t: 'NN/g, arkusze dolne', u: 'https://www.nngroup.com/articles/bottom-sheet/' }]
+    },
+    18: {
+      dlaczego: 'Warunki w siłowni i w domu są różne, więc skala też może być różna. Minimum Apple to 44 pt, ale NN/g zaleca co najmniej 1 cm, a dla użycia w ruchu podaje przykład 2 cm.',
+      sila: 'Wytyczne platformy i badania użyteczności',
+      zrodla: [{ t: 'NN/g, cele dotykowe', u: 'https://www.nngroup.com/articles/touch-target-size/' }, { t: 'Apple HIG, dostępność: rozmiary kontrolek', u: HIG('accessibility') }, { t: 'Apple HIG, treningi', u: HIG('workouts') }]
+    }
+  };
+  window.DECYZJE.forEach(function (d) { if (Z[d.nr]) Object.keys(Z[d.nr]).forEach(function (k) { d[k] = Z[d.nr][k]; }); });
+  window.DOWODY = Z;
+})();
 </script>
 <script>/* Design mapa: panel decyzji, dok na telefonie, panel palety i kod wyboru. */
 (function () {

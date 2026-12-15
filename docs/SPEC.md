@@ -1,0 +1,111 @@
+# Specyfikacja aplikacji treningowej
+
+Wersja do repozytorium. Powstała z dokumentu przekazania z 14.12.2026, z którego usunięto dane osobowe i zdrowotne. Pełny dokument zostaje u właściciela projektu i nie trafia do repozytorium.
+
+## 1. Cel
+
+Prywatna aplikacja na iPhone'a (PWA) dla jednej osoby, początkującej na siłowni. Aplikacja ma obniżyć próg wejścia i usunąć decyzje przed treningiem: sama pokazuje, co jest dziś do zrobienia, prowadzi przez ćwiczenia z opisem techniki i filmem, zapisuje serie, pilnuje stopniowej progresji, pokazuje regularność i zbiera cotygodniowy check-in.
+
+Kolejność ważności:
+
+1. Trening ma dochodzić do skutku. Każdą funkcję ocenia pytanie: czy zwiększa szansę, że dziś wieczorem dojdzie do wizyty?
+2. Zero decyzji przed treningiem. Od otwarcia aplikacji do filmu z techniką najwyżej jedno dotknięcie.
+3. Regularność widoczna jak siatka aktywności, z passą odporną na potknięcie.
+4. Dane w strukturze, którą da się później wyeksportować do arkusza (płaska tabela serii).
+5. Wygląd i proces projektowy na poziomie, który da się przenieść na aplikację komercyjną.
+
+## 2. Warunki użycia
+
+- iPhone 17 Pro Max, aplikacja dodana do ekranu głównego. iPad tylko przy okazji, bez osobnego projektu i bez synchronizacji.
+- Siłownia otwarta całą dobę, wizyty wieczorem: wyjście ok. 21:50, na miejscu ok. 22:10. Zasięg na sali jest dobry, ale aplikacja ma działać bez sieci.
+- Na treningu słuchawki z muzyką z innej aplikacji.
+- Na start maszyny; wolne ciężary dopiero od tygodnia 5.
+- W domu: walking pad z bieżnią, hantle regulowane do 10 kg każdy, regulowany kettlebell do 18 kg; wkrótce poręcze z drążkiem i taśmy oporowe. Wpływ nowego sprzętu na sesję domową jest pytaniem otwartym (sekcja 8).
+
+## 3. Plan treningowy
+
+Plan na tygodnie 1–4 w dwóch wariantach (podstawowy i codzienny) jest zapisany jako dane:
+
+- `data/plan.json`: moduły, warianty sprzętowe, sesje, harmonogramy, zadanie zero, reguły, komunikaty bezpieczeństwa;
+- `data/cwiczenia.json`: 22 karty techniczne (ustawienie, wykonanie, „dobrze, jeśli”, błąd i korekta, materiał wideo).
+
+Zasady, które aplikacja stosuje sama:
+
+| Zasada | Treść |
+|---|---|
+| Kolejka sesji | Ciężkie sesje idą kolejką A, B, A…; dzień tygodnia wyznacza tylko typ dnia. Lekkich wizyt się nie nadrabia. |
+| Ocena poranna | Jedna liczba 0–10 i przełącznik „objawy pogorszenia po wysiłku”. Baza to średnia z pierwszych 4 ocen. |
+| Baza + 2 | Sesja A/B: o 1 serię mniej w każdym ćwiczeniu (nie mniej niż 1) i RIR +1. Wizyta lekka: wersja skrócona. |
+| Baza + 3 albo flaga | Sesja A/B: wersja skrócona. Wizyta lekka: 15–20 min bieżni albo odpoczynek. Dzień jest zaliczony. |
+| Podwójna progresja | Górna granica powtórzeń we wszystkich seriach przy zadanym RIR oznacza: następnym razem ciężar o jeden poziom wyżej, od dolnej granicy. |
+| Awans poziomu planu | Tylko gdy w tygodniu nie było flagi i zrobione zostały wszystkie ciężkie sesje. W przeciwnym razie tydzień się powtarza. |
+| Tryb minimum na żądanie | Najwyżej 2 dni w tygodniu. Dzień zaliczony, sesja A/B wraca do kolejki. |
+| Po poziomie 4 | Przegląd 4 tygodni, potem powtarzanie poziomu 4 do czasu planu na dalsze tygodnie. |
+
+Aplikacja nie przechowuje rozpoznań ani leków. Nie zastępuje lekarza: komunikaty bezpieczeństwa przy objawach kierują do lekarza.
+
+## 4. Zakres MVP
+
+1. Ekran „Dziś”: wizyta wyliczona z wariantu, daty startu i tygodnia, z listą ćwiczeń i liczbami dla bieżącego tygodnia.
+2. Ocena poranna z automatyczną korektą wizyty.
+3. Prowadzenie sesji: zapis każdej serii (ciężar albo numer otworu, powtórzenia, RIR) i timer przerwy z planu.
+4. Karty techniczne T01–T22 z filmem.
+5. Zamienniki z tego samego modułu.
+6. Podpowiedź progresji z poprzedniej sesji.
+7. Blokada awansu tygodnia.
+8. Tracker regularności: siatka, passa, licznik tygodnia.
+9. Niedzielny check-in: masa, wizyty, najwyższa ocena, talia, uwagi.
+10. Ekran powrotu po przerwie: cel, rzeczowe nazwanie przerwy, jeden przycisk.
+11. Komunikaty bezpieczeństwa w odpowiednich miejscach.
+12. Wybór wariantu i data startu.
+13. Kopia zapasowa: eksport i import JSON.
+14. Zadanie zero jako część pierwszej wizyty, razem z ustawieniami siedzisk i zdjęciami maszyn.
+
+Poza MVP: powiadomienia (osobny etap z Web Push), zdjęcia sylwetki (zostają w galerii telefonu), plan na tydzień 5 i dalej, eksport do arkusza, bieg zamiast części chodu.
+
+## 5. Monitoring
+
+| Metryka | Częstotliwość | Wizualizacja |
+|---|---|---|
+| Ocena poranna i flaga | codziennie | wykres z linią bazy i progami +2 i +3 |
+| Wizyty zrobione i zaplanowane | na bieżąco | siatka, passa, licznik tygodnia |
+| Ciężar, powtórzenia, RIR | każda sesja | wykres na ćwiczenie, szczególnie T01, T03, T04, T09 |
+| Serie tygodniowo na partię | tygodniowo | słupki względem planu |
+| Masa ciała | kilka pomiarów rano w tygodniu | średnia tygodniowa |
+| Obwód talii | co tydzień (codzienny) albo co 2 tygodnie (podstawowy) | wykres |
+| Obwód ramienia i klatki | co 4 tygodnie | wykres |
+
+Aplikacja pokazuje dane i reguły przeglądu po 2 i 4 tygodniach, ale poza zasadami z sekcji 3 nie zmienia planu sama.
+
+## 6. Ograniczenia techniczne
+
+- Bez kont, logowania i serwera. Dane zostają na urządzeniu (IndexedDB), z eksportem i importem JSON.
+- Działanie bez sieci.
+- Koszt 0 zł. Hosting: GitHub Pages.
+- Dane planu w osobnych plikach JSON, żeby dało się je zmienić bez programowania.
+- Praca małymi, sprawdzalnymi etapami; większa zmiana zaczyna się od planu i struktury plików.
+
+## 7. Kryteria akceptacji MVP
+
+1. Aplikacja otwiera się z ekranu głównego iPhone'a i działa w trybie samolotowym.
+2. Po wybraniu wariantu i daty startu ekran „Dziś” pokazuje właściwą wizytę (np. codzienny, tydzień 1, środa: Sesja B; podstawowy, tydzień 2, czwartek: Sesja A).
+3. Liczby serii, zakres powtórzeń, RIR i przerwy zgadzają się z planem (np. T01 w tygodniu 3: 3 serie, 8–12 powtórzeń, RIR 3, przerwa 2 min).
+4. Ocena poranna o 2 powyżej bazy i o 3 powyżej bazy albo flaga zmieniają wizytę dokładnie według tabeli.
+5. Flaga w tygodniu blokuje awans na kolejny poziom.
+6. Każdą serię da się zapisać, a przy następnej sesji widać poprzedni wynik i podpowiedź zwiększenia ciężaru, gdy warunek jest spełniony.
+7. Każde z 22 ćwiczeń ma kartę z działającym materiałem; „zamień” pokazuje odpowiedniki.
+8. Wizyta skrócona liczy się jako dzień zaliczony; siatka pokazuje passę i licznik tygodnia.
+9. Check-in zapisuje się i pojawia na wykresach masy i talii.
+10. Eksport i import JSON na czystej instalacji odtwarzają wszystkie dane.
+11. Dane przetrwają zamknięcie aplikacji i restart telefonu.
+12. Właściciel bez pomocy uruchamia aplikację, instaluje ją i robi kopię zapasową według krótkiej instrukcji.
+
+## 8. Pytania otwarte
+
+- Dokładna wersja iOS na telefonie.
+- Paleta marki (fiolet, biel, czerń): kolory do potwierdzenia w panelu design mapy.
+- Lista maszyn w klubie po zadaniu zero i ewentualne zmiany zamienników.
+- Zamienniki przypisane do konkretnych ćwiczeń, a nie do całych modułów (w module „ramiona” triceps nie może zamienić się w biceps).
+- Nowy sprzęt domowy a sesja Dom D.
+- Plan na tydzień 5 i dalej.
+- Sposób wysyłania powiadomień w osobnym etapie (GitHub Pages nie uruchamia kodu po stronie serwera).

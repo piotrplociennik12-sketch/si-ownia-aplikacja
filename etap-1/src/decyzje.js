@@ -17,12 +17,12 @@ window.DECYZJE = [
   {
     nr: 2, grupa: 'Wygląd', tytul: 'Tryb kolorów', pyt: 'Ciemny, jasny czy zgodny z telefonem?',
     warianty: [
-      { k: 'A', nazwa: 'Ciemny zawsze', krotko: 'Ciemny', opis: 'Aplikacja jest ciemna niezależnie od ustawień telefonu.', za: 'Trenujesz po 22:00: ciemny ekran nie razi i nie świeci na pół sali. Kolory siatki są zawsze te same.', przeciw: 'Rano przy oknie ciemny ekran odbija światło.' },
+      { k: 'A', nazwa: 'Ciemny zawsze', krotko: 'Ciemny', opis: 'Aplikacja jest ciemna niezależnie od ustawień telefonu.', za: 'Gwarantuje ciemny ekran o 22:00, a kolory siatki są zawsze te same.', przeciw: 'W jasnym świetle, także na dobrze oświetlonej sali, jasny tryb czyta się lepiej. Wymaga własnego przełącznika, którego wytyczne Apple odradzają.' },
       { k: 'B', nazwa: 'Jasny zawsze', krotko: 'Jasny', opis: 'Aplikacja jest jasna niezależnie od ustawień telefonu.', za: 'Najlepsza czytelność w dziennym świetle.', przeciw: 'Wieczorem w półmroku razi, a żółty lub limonkowy przycisk na jasnym tle potrzebuje ciemnego obrysu.' },
       { k: 'C', nazwa: 'Jak w telefonie', krotko: 'Auto', opis: 'Aplikacja idzie za systemowym wyglądem iPhone’a. Podgląd idzie teraz za Twoim urządzeniem.', za: 'Rano jasna, wieczorem ciemna, bez Twojej decyzji, jeśli iPhone przełącza wygląd sam.', przeciw: 'Jeśli telefon stale jest w jednym trybie, nic nie zyskujesz, a każdy ekran trzeba utrzymywać w dwóch wersjach.' }
     ],
-    rek: 'A', dlaczego: 'Gwarantuje ciemny ekran w siłowni niezależnie od ustawień telefonu. Ręczny przełącznik zostaje w ustawieniach.',
-    sila: 'Hipoteza projektowa', zrodla: []
+    rek: 'C', dlaczego: 'Wytyczne Apple odradzają własny przełącznik motywu i każą iść za ustawieniem systemu, a badania czytelności nie potwierdzają przewagi trybu ciemnego. Jeśli Twój iPhone ma wygląd ustawiony na „Automatycznie”, o 22:00 i tak będzie ciemno. Jeśli trzymasz telefon stale w trybie jasnym, wybierz A.',
+    sila: 'Wytyczne platformy', zrodla: []
   },
   {
     nr: 3, grupa: 'Wygląd', tytul: 'Typografia', pyt: 'Jakim krojem pisać, a jakim pokazywać duże liczby?',
@@ -105,7 +105,7 @@ window.DECYZJE = [
       { k: 'D', nazwa: 'Aplikacja YouTube', krotko: 'YouTube', opis: 'Przycisk otwiera film w aplikacji YouTube od zadanej sekundy.', za: 'Działa Twoje Premium, czyli brak reklam, i pełny ekran.', przeciw: 'Wychodzisz z aplikacji i musisz wrócić, a bez zasięgu nie zobaczysz nic.' }
     ],
     rek: 'B', dlaczego: 'Spełnia zasadę jednego dotknięcia z obu miejsc. W arkuszu jest też przycisk do aplikacji YouTube, więc Premium nie przepada.',
-    uwaga: 'Osadzony odtwarzacz nie jest zalogowany na Twoje konto, więc może pokazać reklamę. Moment startu filmu ustawisz sam, bo nie potrafię filmu obejrzeć.',
+    uwaga: 'Film w arkuszu rusza sam i bez dźwięku, żeby nie przerywać muzyki. Osadzony odtwarzacz nie jest zalogowany na Twoje konto, więc może pokazać reklamę. Nie jest potwierdzone, jak zachowuje się w aplikacji dodanej do ekranu głównego (są zgłoszenia błędów na iOS 26), dlatego w arkuszu zawsze jest przycisk do aplikacji YouTube. Sprawdzisz to prototypem na swoim telefonie.',
     sila: 'Ograniczenie platformy i hipoteza projektowa', zrodla: []
   },
   {
@@ -116,8 +116,8 @@ window.DECYZJE = [
       { k: 'C', nazwa: 'W miejscu przycisku', krotko: 'Pierścień', opis: 'Przycisk serii zamienia się w duże odliczanie z pierścieniem i wraca, gdy przerwa się skończy.', za: 'Wzrok zostaje w jednym miejscu, cyfry są duże, a technika dalej pod spodem.', przeciw: 'W czasie przerwy następną serię zapiszesz dopiero po „Pomiń przerwę”.' }
     ],
     rek: 'C', dlaczego: 'Duże cyfry bez utraty ekranu. Przerwa rusza sama po zapisaniu serii, więc nie wymaga dotknięcia.',
-    uwaga: 'Koniec przerwy to błysk ekranu i dźwięk w słuchawkach, który nie przerywa muzyki. Wibracji nie będzie: iOS nie udostępnia jej stronom. Ekran nie gaśnie w trakcie sesji.',
-    sila: 'Ograniczenie platformy i hipoteza projektowa', zrodla: []
+    uwaga: 'Podstawowym sygnałem końca przerwy jest obraz: ekran nie gaśnie w trakcie sesji (iOS 18.4 i nowsze), a po zerze wraca duży przycisk następnej serii. Dźwięk w słuchawkach nie przerywa muzyki, ale milknie, gdy telefon jest wyciszony. Wibracji i alarmu przy zablokowanym ekranie nie będzie, bo iOS nie udostępnia ich aplikacjom webowym. Zapis serii da się cofnąć jednym dotknięciem.',
+    sila: 'Ograniczenie platformy', zrodla: []
   },
   {
     nr: 17, grupa: 'Sesja', tytul: 'Maszyna zajęta', pyt: 'Co robisz, gdy ktoś siedzi na Twojej maszynie?',
@@ -195,15 +195,15 @@ window.DECYZJE = [
     tony: [
       { kiedy: 'Przed wyjściem', A: 'Sesja A, 6 ćwiczeń, ok. 65 min. Wyjście 21:50, koniec ok. 23:15.', B: 'Dziś Sesja A. Wszystko jest przygotowane, wystarczy wyjść o 21:50.', C: 'Sesja A, 21:50–23:15' },
       { kiedy: 'Po wizycie skróconej', A: 'Wizyta skrócona zaliczona: bieżnia 18 min i 1 seria. Sesja A wraca do kolejki na piątek.', B: 'Zrobiłeś wersję skróconą i to na dziś wystarczy. Sesja A poczeka do piątku.', C: 'Zaliczone, wersja skrócona. Sesja A: piątek.' },
-      { kiedy: 'Po dwóch opuszczonych dniach', A: 'Cel się nie zmienił: sylwetka do zdjęć i modelingu w ok. 6 miesięcy. Dwa dni bez wizyty. Najbliższa wizyta jest dziś: Sesja A wraca z poniedziałku.', B: 'Chciałeś sylwetki do zdjęć i modelingu. To dalej jest w zasięgu. Poniedziałek i wtorek wypadły; plan to przewiduje. Dziś po prostu robisz Sesję A.', C: 'Cel: zdjęcia i modeling, ok. 6 mies. 2 dni przerwy. Dziś: Sesja A.' }
+      { kiedy: 'Po dwóch opuszczonych dniach', A: 'Cel się nie zmienił: sylwetka do zdjęć i modelingu w ok. 6 miesięcy. Dwa dni od ostatniej wizyty. Najbliższa wizyta jest dziś: Sesja A wraca z poniedziałku.', B: 'Chciałeś sylwetki do zdjęć i modelingu. To dalej jest w zasięgu. Poniedziałek i wtorek wypadły; plan to przewiduje. Dziś po prostu robisz Sesję A.', C: 'Cel: zdjęcia i modeling, ok. 6 mies. 2 dni przerwy. Dziś: Sesja A.' }
     ],
     sila: 'Do uzupełnienia po badaniu', zrodla: []
   },
   {
     nr: 12, grupa: 'Całość', tytul: 'Nawigacja', pyt: 'Jak poruszasz się między ekranami?',
     warianty: [
-      { k: 'A', nazwa: 'Pasek czterech kart', krotko: '4 karty', opis: 'Dziś, Regularność, Postęp, Więcej. W trakcie sesji pasek znika.', za: 'Standard iOS, wszystko jedno dotknięcie od kciuka.', przeciw: 'Zajmuje stały pas ekranu, a karta Postęp przez pierwsze tygodnie jest prawie pusta.' },
-      { k: 'B', nazwa: 'Jeden ekran', krotko: '1 ekran', opis: 'Aplikacja to ekran Dziś; reszta otwiera się z dołu tego ekranu.', za: 'Zawsze trafiasz na Dziś i nic nie odciąga.', przeciw: 'Regularność, główny motywator, jest schowana o poziom niżej.' },
+      { k: 'A', nazwa: 'Pasek czterech kart', krotko: '4 karty', opis: 'Dziś, Regularność, Postęp, Ćwiczenia. Ustawienia są pod ikoną na ekranie Dziś. W trakcie sesji pasek znika.', za: 'Standard iOS, wszystko jedno dotknięcie od kciuka.', przeciw: 'Zajmuje stały pas ekranu, a karta Postęp przez pierwsze tygodnie jest prawie pusta.' },
+      { k: 'B', nazwa: 'Jeden ekran', krotko: '1 ekran', opis: 'Aplikacja to ekran Dziś; reszta otwiera się z ikon w jego nagłówku.', za: 'Zawsze trafiasz na Dziś i nic nie odciąga.', przeciw: 'Regularność, główny motywator, jest schowana za ikoną, a w badaniach ukryta nawigacja była znajdowana prawie o połowę rzadziej.' },
       { k: 'C', nazwa: 'Pasek trzech kart', krotko: '3 karty', opis: 'Dziś, Regularność, Ćwiczenia.', za: 'Mniej pozycji i większe cele dotyku.', przeciw: 'Wykresy postępu trzeba zmieścić w Regularności, a ustawienia schować pod ikoną.' }
     ],
     rek: 'A', dlaczego: 'Regularność zasługuje na stałe miejsce pod kciukiem, a w sesji pasek i tak znika.',
@@ -213,12 +213,12 @@ window.DECYZJE = [
     nr: 13, grupa: 'Całość', tytul: 'Animacja i haptyka', pyt: 'Ile ruchu i stuknięć?',
     warianty: [
       { k: 'A', nazwa: 'Minimalna', krotko: 'Min.', opis: 'Bez animacji i bez stuknięć.', za: 'Najszybsza i najmniej rozpraszająca.', przeciw: 'Zapis serii nie daje potwierdzenia poza zmianą ekranu.' },
-      { k: 'B', nazwa: 'Umiarkowana', krotko: 'Umiark.', opis: 'Krótkie przejścia arkuszy, zapalenie kratki, pierścień timera i stuknięcie przy zapisie serii.', za: 'Ruch tylko tam, gdzie potwierdza Twoje działanie.', przeciw: 'Stuknięcie działa wyłącznie na nowszych wersjach iOS i tylko w odpowiedzi na dotknięcie.' },
+      { k: 'B', nazwa: 'Umiarkowana', krotko: 'Umiark.', opis: 'Krótkie przejścia arkuszy, zapalenie kratki, pierścień timera i stuknięcie przy zapisie serii.', za: 'Ruch tylko tam, gdzie potwierdza Twoje działanie.', przeciw: 'Stuknięcie działa tylko przy prawdziwym dotknięciu przycisku i może zniknąć w kolejnej wersji iOS.' },
       { k: 'C', nazwa: 'Bogata', krotko: 'Bogata', opis: 'Sprężyste przejścia, rozbłysk przy kratce i stuknięcie przy każdym przycisku.', za: 'Najwięcej nagrody za każdy krok.', przeciw: 'Opóźnia obsługę między seriami i szybko powszednieje.' }
     ],
     rek: 'B', dlaczego: 'Jedna wyraźna nagroda, czyli zapalenie kratki, robi więcej niż ruch na każdym ekranie.',
-    uwaga: 'Safari na iOS nie ma interfejsu wibracji. Stuknięcie da się wywołać tylko pośrednio i tylko w reakcji na dotknięcie, więc koniec przerwy sygnalizuje obraz i dźwięk. Aplikacja uszanuje systemowe „Ogranicz ruch”.',
-    sila: 'Ograniczenie platformy i hipoteza projektowa', zrodla: []
+    uwaga: 'Safari na iOS nie ma interfejsu wibracji. Stuknięcie da się uzyskać tylko pośrednio, przez systemowy przełącznik ukryty pod przyciskiem, i tylko wtedy, gdy naprawdę dotkniesz ekranu. Końca przerwy nie da się więc zasygnalizować stuknięciem. Aplikacja uszanuje systemowe „Ogranicz ruch”.',
+    sila: 'Ograniczenie platformy', zrodla: []
   }
 ];
 window.GRUPY = ['Wygląd', 'Dziś i wyjście z domu', 'Sesja', 'Motywacja', 'Całość'];
