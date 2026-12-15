@@ -5,13 +5,13 @@ window.DECYZJE = [
   {
     nr: 1, grupa: 'Wygląd', tytul: 'Kierunek wizualny', pyt: 'Jak ma wyglądać aplikacja o 22:00 w siłowni?',
     warianty: [
-      { k: 'A', nazwa: 'Nocna siłownia', krotko: 'Nocna', opis: 'Granatowa czerń, stalowe powierzchnie i jeden akcent: żółty, jakim na maszynach oznacza się elementy regulacji.', za: 'Najwyższy kontrast przy słabym świetle. Żółty znaczy w aplikacji to samo co na maszynie: tu dotykasz.', przeciw: 'Ciemne tło z jednym jaskrawym akcentem to popularna konwencja, więc sam kolor nie wyróżni aplikacji.' },
+      { k: 'A', nazwa: 'Nocna siłownia', krotko: 'Nocna', opis: 'Granatowa czerń, stalowe powierzchnie i jeden akcent: żółty, jakim wielu producentów maszyn oznacza elementy regulacji.', za: 'Najwyższy kontrast przy słabym świetle. Żółty znaczy w aplikacji to samo co na maszynie: tu dotykasz.', przeciw: 'Ciemne tło z jednym jaskrawym akcentem to popularna konwencja, więc sam kolor nie wyróżni aplikacji.' },
       { k: 'B', nazwa: 'Fiolet, biel, czerń', krotko: 'Marka', opis: 'Paleta Twojej marki. Akcent i tło ustawiasz w panelu poniżej, a kontrast liczy się na bieżąco.', za: 'Spójność z marką przenosi się na przyszłą aplikację komercyjną.', przeciw: 'Fiolet jest z natury ciemny: na czerni tekst w kolorze akcentu trzeba rozjaśnić, a przycisk świeci słabiej niż żółty.' },
       { k: 'C', nazwa: 'Sportowy minimalizm', krotko: 'Sport', opis: 'Czysta czerń, duże cyfry i trzy żywe kolory przypisane do trzech miar: regularności, czasu i pracy.', za: 'Sportowe skojarzenie jest natychmiastowe, a kolor niesie znaczenie.', przeciw: 'Trzy akcenty konkurują z jednym najważniejszym przyciskiem. To kierunek najbliższy istniejącym aplikacjom.' },
       { k: 'D', nazwa: 'Kreda', krotko: 'Kreda', opis: 'Tablica i kreda wieczorem, zeszyt w kratkę za dnia. Kratki regularności zamalowujesz jak w zeszycie.', za: 'Jedyny kierunek, który wynika z Ciebie: matematyka i magnezja. Kratka w tle porządkuje liczby.', przeciw: 'Zielonkawa tablica daje nieco niższy kontrast niż czerń, a wyrazisty motyw może się opatrzyć.' }
     ],
     rek: 'A', dlaczego: 'O 22:00 liczy się czytelność z odległości ręki, a charakter i tak nadaje siatka. Jeśli ważniejsza jest tożsamość, drugim wyborem jest D.',
-    uwaga: 'Wszystkie osiem zestawów kolorów (4 kierunki × 2 tryby) przechodzi automatyczny test kontrastu: tekst co najmniej 4,5:1, elementy graficzne co najmniej 3:1.',
+    uwaga: 'Wszystkie osiem zestawów kolorów (4 kierunki × 2 tryby) przechodzi automatyczny test kontrastu: tekst co najmniej 4,5:1, elementy graficzne co najmniej 3:1. Żółte elementy regulacji to konwencja, którą znam z maszyn kilku producentów; na zadaniu zero sprawdzisz, czy dotyczy Twojego klubu.',
     sila: 'Wytyczne dostępności i hipoteza projektowa', zrodla: []
   },
   {
@@ -29,7 +29,7 @@ window.DECYZJE = [
     warianty: [
       { k: 'A', nazwa: 'Systemowa', krotko: 'System', opis: 'SF Pro, a cyfry w zaokrąglonym SF Rounded.', za: 'Nic się nie pobiera, wygląda natywnie i respektuje ustawienie wielkości tekstu w iOS.', przeciw: 'Wygląda jak każda aplikacja systemowa. Poza urządzeniami Apple zobaczysz krój zastępczy.' },
       { k: 'B', nazwa: 'Laboratoryjna', krotko: 'Lab', opis: 'IBM Plex Sans, a cyfry w IBM Plex Mono.', za: 'Cyfry o stałej szerokości: kolumny serii i timer nie skaczą. Charakter protokołu z pomiarów.', przeciw: 'Szerokie cyfry zajmują więcej miejsca, więc ciężar i timer są mniejsze niż w wariancie C.' },
-      { k: 'C', nazwa: 'Tablica wyników', krotko: 'Tablica', opis: 'Barlow Condensed w liczbach i nagłówkach, Barlow w tekście.', za: 'Wąskie cyfry pozwalają na największy stopień pisma: „42,5 kg” widać z półtora metra.', przeciw: 'Wąskie litery męczą w dłuższym tekście, dlatego opisy techniki są w zwykłym Barlow.' },
+      { k: 'C', nazwa: 'Tablica wyników', krotko: 'Tablica', opis: 'Barlow Condensed w liczbach i nagłówkach, Barlow w tekście.', za: 'Wąskie cyfry pozwalają na największy stopień pisma: „42,5 kg” mieści się w jednym wierszu bardzo dużymi cyframi.', przeciw: 'Wąskie litery męczą w dłuższym tekście, dlatego opisy techniki są w zwykłym Barlow.' },
       { k: 'D', nazwa: 'Plakatowa', krotko: 'Plakat', opis: 'Big Shoulders w liczbach i nagłówkach, Instrument Sans w tekście.', za: 'Najbardziej wyrazista, z przemysłowym charakterem.', przeciw: 'Bardzo ciasne cyfry: przy małych rozmiarach łatwiej pomylić 3 z 8 albo 1 z 7.' }
     ],
     rek: 'C', dlaczego: 'Największe cyfry przy tej samej szerokości ekranu, a to one są czytane z daleka. Wszystkie cztery zestawy mają polskie znaki i wolną licencję, więc da się je trzymać w aplikacji bez sieci.',
@@ -105,13 +105,13 @@ window.DECYZJE = [
       { k: 'D', nazwa: 'Aplikacja YouTube', krotko: 'YouTube', opis: 'Przycisk otwiera film w aplikacji YouTube od zadanej sekundy.', za: 'Działa Twoje Premium, czyli brak reklam, i pełny ekran.', przeciw: 'Wychodzisz z aplikacji i musisz wrócić, a bez zasięgu nie zobaczysz nic.' }
     ],
     rek: 'B', dlaczego: 'Spełnia zasadę jednego dotknięcia z obu miejsc. W arkuszu jest też przycisk do aplikacji YouTube, więc Premium nie przepada.',
-    uwaga: 'Film w arkuszu rusza sam i bez dźwięku, żeby nie przerywać muzyki. Osadzony odtwarzacz nie jest zalogowany na Twoje konto, więc może pokazać reklamę. Nie jest potwierdzone, jak zachowuje się w aplikacji dodanej do ekranu głównego (są zgłoszenia błędów na iOS 26), dlatego w arkuszu zawsze jest przycisk do aplikacji YouTube. Sprawdzisz to prototypem na swoim telefonie.',
+    uwaga: 'Film w arkuszu rusza sam i bez dźwięku, żeby nie przerywać muzyki. Osadzony odtwarzacz nie jest zalogowany na Twoje konto, więc może pokazać reklamę. Nie jest potwierdzone, jak zachowuje się w aplikacji dodanej do ekranu głównego (są niezweryfikowane zgłoszenia błędów na iOS 26), dlatego w arkuszu zawsze jest przycisk do aplikacji YouTube. Sprawdzisz to prototypem na swoim telefonie.',
     sila: 'Ograniczenie platformy i hipoteza projektowa', zrodla: []
   },
   {
     nr: 9, grupa: 'Sesja', tytul: 'Timer przerwy', pyt: 'Gdzie jest odliczanie między seriami?',
     warianty: [
-      { k: 'A', nazwa: 'Pełny ekran', krotko: 'Pełny', opis: 'Po zapisaniu serii cały ekran to odliczanie.', za: 'Cyfry czytelne z dwóch metrów, gdy telefon leży na maszynie.', przeciw: 'Zasłania technikę i następną serię; trzeba go zamykać.' },
+      { k: 'A', nazwa: 'Pełny ekran', krotko: 'Pełny', opis: 'Po zapisaniu serii cały ekran to odliczanie.', za: 'Największe cyfry, czytelne także wtedy, gdy telefon leży na maszynie.', przeciw: 'Zasłania technikę i następną serię; trzeba go zamykać.' },
       { k: 'B', nazwa: 'Pasek na dole', krotko: 'Pasek', opis: 'Wąski pasek z odliczaniem, reszta ekranu działa.', za: 'Niczego nie zasłania.', przeciw: 'Małe cyfry, łatwo przeoczyć koniec przerwy.' },
       { k: 'C', nazwa: 'W miejscu przycisku', krotko: 'Pierścień', opis: 'Przycisk serii zamienia się w duże odliczanie z pierścieniem i wraca, gdy przerwa się skończy.', za: 'Wzrok zostaje w jednym miejscu, cyfry są duże, a technika dalej pod spodem.', przeciw: 'W czasie przerwy następną serię zapiszesz dopiero po „Pomiń przerwę”.' }
     ],

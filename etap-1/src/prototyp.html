@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Siłownia">
-<meta name="theme-color" content="#070B11">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#070B11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ECEDEF" media="(prefers-color-scheme: light)">
 <meta name="robots" content="noindex">
 <title>Prototyp: Dziś, ćwiczenie, regularność</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +17,7 @@
 <link rel="stylesheet" href="/*FONTY*/">
 <style>
 html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: none; }
+@media (prefers-color-scheme: light) { html, body { background: #DADDE2; } }
 #app { position: fixed; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; --sat: max(env(safe-area-inset-top), 10px); --sab: env(safe-area-inset-bottom); }
 /*CSS*/
 </style>

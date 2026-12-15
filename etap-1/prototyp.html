@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Siłownia">
-<meta name="theme-color" content="#070B11">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#070B11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ECEDEF" media="(prefers-color-scheme: light)">
 <meta name="robots" content="noindex">
 <title>Prototyp: Dziś, ćwiczenie, regularność</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Big+Shoulders+Display:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
 html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: none; }
+@media (prefers-color-scheme: light) { html, body { background: #DADDE2; } }
 #app { position: fixed; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; --sat: max(env(safe-area-inset-top), 10px); --sab: env(safe-area-inset-bottom); }
 /* Tokeny wyglądu makiety aplikacji.
    Każdy kierunek (decyzja 1) ma dwa tryby (decyzja 2). Typografia to decyzja 3.
@@ -168,7 +171,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
   background: var(--bg); color: var(--text);
   font-family: var(--f-text); font-size: 17px; line-height: 1.42;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation;
 }
 .app[data-dir="D"] {
   background-image: linear-gradient(var(--paper-line) 1px, transparent 1px), linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);

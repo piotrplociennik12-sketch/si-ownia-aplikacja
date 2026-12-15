@@ -94,7 +94,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
 /* ---------- kod wyboru ---------- */
 .kod { position: fixed; right: 0; bottom: 0; left: 46%; z-index: 60; background: var(--m-panel); border-top: 1px solid var(--m-line); padding: 12px clamp(18px, 3vw, 40px) calc(12px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr auto auto; gap: 8px 10px; align-items: center; }
 .kod label { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--m-text2); display: flex; justify-content: space-between; gap: 10px; }
-.kod output { display: block; min-height: 44px; padding: 10px 12px; border-radius: 10px; background: var(--m-soft); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; word-spacing: .12em; overflow-x: auto; white-space: nowrap; user-select: all; -webkit-user-select: all; }
+.kod output { display: block; min-height: 44px; padding: 10px 12px; border-radius: 10px; background: var(--m-soft); font-size: 14px; line-height: 1.5; font-weight: 600; font-variant-numeric: tabular-nums; word-spacing: .12em; user-select: all; -webkit-user-select: all; }
 
 /* ---------- telefon: podgląd na całą szerokość i dok z bieżącą decyzją ---------- */
 .dock, .ekrany-m, .pelny-wroc { display: none; }

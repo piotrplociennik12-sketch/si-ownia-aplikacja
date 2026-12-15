@@ -8,7 +8,7 @@
   background: var(--bg); color: var(--text);
   font-family: var(--f-text); font-size: 17px; line-height: 1.42;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation;
 }
 .app[data-dir="D"] {
   background-image: linear-gradient(var(--paper-line) 1px, transparent 1px), linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
