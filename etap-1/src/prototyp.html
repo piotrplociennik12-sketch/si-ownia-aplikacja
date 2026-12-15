@@ -25,11 +25,13 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
 <script>/*APP*/</script>
 <script>
 (function () {
-  var kod = decodeURIComponent(location.hash.slice(1)), v = {}, pal = null, q = new URLSearchParams(location.search);
+  var kod = decodeURIComponent(location.hash.slice(1)), v = {}, pal = null, akc = null, tlo = '#09080C', q = new URLSearchParams(location.search);
   kod.split(/[-\s]+/).forEach(function (c) {
     var m = /^(\d{1,2})([A-D])$/.exec(c); if (m) v[m[1]] = m[2];
-    var p = /^P([0-9A-Fa-f]{6})_([0-9A-Fa-f]{6})$/.exec(c); if (p && window.Paleta) pal = window.Paleta.z('#' + p[1], '#' + p[2], 'dark');
+    var p = /^P([0-9A-Fa-f]{6})$/.exec(c); if (p) akc = '#' + p[1];
+    var t = /^T([0-9A-Fa-f]{6})$/.exec(c); if (t) tlo = '#' + t[1];
   });
+  if (akc && window.Paleta) pal = window.Paleta.z(akc, v[2] === 'B' ? '#FFFFFF' : tlo, v[2] === 'B' ? 'light' : 'dark');
   var api = Makieta.mount(document.getElementById('app'), { tryb: 'proto', v: v, pal: pal, dane: q.get('dane') || 'start', pora: q.get('pora') || 'wieczor', bezOdtwarzania: !!(q.get('pokaz') || q.get('dane') || q.get('ekran')) });
   if (q.get('pokaz')) { api.state.tryb = 'mapa'; api.pokaz(Number(q.get('pokaz'))); }
   if (q.get('ekran')) api.ekran(q.get('ekran'));

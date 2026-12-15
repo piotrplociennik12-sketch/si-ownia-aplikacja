@@ -91,8 +91,9 @@
     var w = (PLAN.warianty[id] || []).filter(function (x) { return x.klucz === klucz; })[0];
     return w ? w.nazwa : '';
   }
-  function film(id) {
-    if (FILMY[id] && FILMY[id].videoId) return FILMY[id];
+  function film(id, wariant) {
+    var f = (wariant && FILMY[id + ':' + wariant]) || FILMY[id];
+    if (f && f.videoId) return { videoId: f.videoId, start: f.start || 0, title: f.title + (f.kanal ? ', ' + f.kanal : '') };
     var k = KARTY[id], m = k && k.media.filter(function (x) { return x.kind === 'youtube' && x.role === 'Film'; })[0];
     return m ? { videoId: m.videoId, start: 0, title: m.label } : null;
   }
@@ -113,6 +114,11 @@
     root.classList.add('app');
 
     function scen() { return SCEN[S.dane]; }
+    function wariantDla(id) {
+      var l = (S.ses ? S.ses.lista : cwiczenia()).filter(function (c) { return c.id === id; })[0];
+      return l ? l.wariant : null;
+    }
+    function filmDla(id) { var w = wariantDla(id); return film(id, w === 'maszyna' || w === 'wyciag' || w === 'suwnica' || w === 'podpor' ? null : w); }
     function cwiczenia() { return sesjaDnia(scen().tydzien); }
 
     /* --- sesja --- */
@@ -252,7 +258,7 @@
       return '<section class="stack" style="gap:6px"><div class="listhead"><h2 class="t-h3">Plan wizyty</h2><span class="t-cap">film jednym dotknięciem</span></div><ol class="exlist">' + rows.join('') + '</ol></section>';
     }
     function filmBtn(id, gdzie) {
-      var f = film(id), lab = 'Film: ' + NAZWY[id];
+      var f = filmDla(id), lab = 'Film: ' + NAZWY[id];
       if (S.v[8] === 'D' && f) return '<a class="icon-btn film" href="https://youtu.be/' + f.videoId + (f.start ? '?t=' + f.start : '') + '" target="_blank" rel="noopener" aria-label="' + lab + ' w aplikacji YouTube">' + ic('ext', 22) + '</a>';
       return '<button class="icon-btn film" data-act="film" data-arg="' + id + '" aria-label="' + lab + '">' + ic('play', 22) + '</button>';
     }
@@ -316,7 +322,7 @@
         '<button class="btn btn-primary" data-act="biezniaok">Bieżnia zrobiona</button></section>';
     }
     function cwBlok(c, wLiscie) {
-      var x = S.ses, v = S.v, w = wart(), logi = x.log[c.id] || [], h = [], f = film(c.id), wn = wariantNazwa(c.id, c.wariant);
+      var x = S.ses, v = S.v, w = wart(), logi = x.log[c.id] || [], h = [], f = filmDla(c.id), wn = wariantNazwa(c.id, c.wariant);
       var k = KARTY[c.id], pierwszy = scen().zadanieZero && !x.siedzisko[c.id];
       if (v[8] === 'A') h.push(player(c.id, false));
       if (v[8] === 'C') h.push('<button class="player loop" data-act="film" data-arg="' + c.id + '" aria-label="Film: ' + NAZWY[c.id] + '"><span class="player-poster"><span class="t-h3">' + NAZWY[c.id] + '</span><small>podgląd w pętli, symulacja. Dotknij, aby otworzyć film</small></span><i class="bar"></i></button>');
@@ -384,8 +390,9 @@
       return '<div class="timer-bar"><i class="fillbar" data-bar="down" style="width:100%"></i>' + ic('timer') + '<span class="tval num" data-tval="down">' + mmss(x.rest.total) + '</span><span class="t-sub grow">przerwa</span><button class="chip" data-act="plus15">+15 s</button><button class="chip" data-act="pomin">Pomiń</button></div>';
     }
     function player(id, auto) {
-      var f = film(id);
+      var f = filmDla(id);
       if (!f) return '<div class="photo-slot">' + ic('play') + '<span>Film do tego ćwiczenia jest w trakcie doboru. Poniżej punkty kluczowe.</span></div>';
+      if (global.BEZ_OSADZANIA) return '<div class="photo-slot">' + ic('play') + '<span>W tym podglądzie film się nie osadza. W wersji na GitHub Pages rusza tu sam, bez dźwięku.</span></div>';
       if (auto && navigator.onLine !== false) return '<div class="player">' + ramka(f.videoId, f.start, true) + '</div>';
       if (auto) return '<div class="photo-slot">' + ic('info') + '<span>Brak połączenia, więc film się nie wczyta. Punkty kluczowe są poniżej.</span></div>';
       return '<div class="player" data-player="' + f.videoId + '" data-start="' + (f.start || 0) + '"><button class="player-poster" data-act="odtworz" aria-label="Odtwórz film: ' + NAZWY[id] + '"><span class="play">' + ic('play', 30) + '</span><small>' + esc(f.title || NAZWY[id]) + '</small></button></div>';
@@ -507,7 +514,7 @@
       var a = S.sheet, h = '', x = S.ses;
       if (!a) return '';
       if (a.typ === 'film' || a.typ === 'karta') {
-        var id = a.id, k = KARTY[id], f = film(id), zF = a.typ === 'film' || S.v[8] === 'A';
+        var id = a.id, k = KARTY[id], f = filmDla(id), zF = a.typ === 'film' || S.v[8] === 'A';
         h = '<div class="sheet-head"><div class="stack" style="gap:2px"><h2 class="t-h2">' + NAZWY[id] + '</h2><span class="t-sub">' + k.muscles.join(', ').toLowerCase() + '</span></div><button class="icon-btn" data-act="zamknij" aria-label="Zamknij">' + ic('x') + '</button></div>';
         if (zF) h += player(id, a.auto);
         if (zF && f) h += '<a class="btn btn-second" href="https://youtu.be/' + f.videoId + (f.start ? '?t=' + f.start : '') + '" target="_blank" rel="noopener">' + ic('ext', 20) + 'Otwórz w aplikacji YouTube</a>';

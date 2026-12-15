@@ -13,7 +13,8 @@
   (function zHasha() {
     decodeURIComponent(location.hash.slice(1)).split(/[-\s]+/).forEach(function (c) {
       var m = /^(\d{1,2})([A-D])$/.exec(c); if (m && REK[m[1]]) stan.v[m[1]] = m[2];
-      var p = /^P([0-9A-Fa-f]{6})_([0-9A-Fa-f]{6})$/.exec(c); if (p) { stan.pal.akcent = '#' + p[1].toUpperCase(); stan.pal.tloDark = '#' + p[2].toUpperCase(); }
+      var p = /^P([0-9A-Fa-f]{6})$/.exec(c); if (p) stan.pal.akcent = '#' + p[1].toUpperCase();
+      var tl = /^T([0-9A-Fa-f]{6})$/.exec(c); if (tl) stan.pal.tloDark = '#' + tl[1].toUpperCase();
     });
   })();
 
@@ -28,7 +29,7 @@
   function kod(sep) {
     sep = sep || ' ';
     var t = numery().map(function (n) { return n + stan.v[n]; }).join(sep);
-    if (stan.v[1] === 'B') t += sep + (sep === ' ' ? 'P' + stan.pal.akcent + '/' + tlo() : 'P' + stan.pal.akcent.slice(1) + '_' + stan.pal.tloDark.slice(1));
+    if (stan.v[1] === 'B') t += sep + (sep === ' ' ? 'P' + stan.pal.akcent + '/' + tlo() : 'P' + stan.pal.akcent.slice(1) + '-T' + stan.pal.tloDark.slice(1));
     return t;
   }
   function roznice() { return numery().filter(function (n) { return stan.v[n] !== REK[n]; }); }

@@ -100,7 +100,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
 .dock, .ekrany-m, .pelny-wroc { display: none; }
 @media (max-width: 899px) {
   .uklad { display: block; }
-  .stage { position: fixed; inset: 0 0 var(--dock) 0; height: auto; padding: 6px 8px 8px; gap: 6px; justify-content: flex-start; }
+  .stage { position: fixed; inset: 0 0 var(--dock) 0; height: auto; padding: calc(env(safe-area-inset-top) + 6px) 8px 8px; gap: 6px; justify-content: flex-start; }
   .stage-bar { display: none; }
   .ekrany-m { display: flex; width: 100%; justify-content: center; }
   .ekrany-m .seg button { padding: 0 8px; font-size: 13px; min-height: 44px; }
@@ -109,7 +109,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
   .phone-screen { border-radius: 30px; }
   .phone-screen .app { --sat: 6px; --sab: 4px; }
   .island, .homebar { display: none; }
-  .panel { display: none; position: fixed; inset: 0; z-index: 80; overflow-y: auto; background: var(--m-bg); padding: 16px 14px 40px; max-width: none; }
+  .panel { display: none; position: fixed; inset: 0; z-index: 80; overflow-y: auto; background: var(--m-bg); padding: calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 40px); max-width: none; }
   body.lista .panel { display: block; }
   .kod { display: none; }
   .kod.kod-m { display: grid; grid-template-columns: 1fr auto; }

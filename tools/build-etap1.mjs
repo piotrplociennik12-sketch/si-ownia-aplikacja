@@ -32,6 +32,17 @@ if (has('etap-1/src/mapa.html')) {
   });
 }
 
+// Wariant mapy do podglądu w aplikacji Claude: bez osadzania filmu i bez linku do drugiego pliku.
+// Powstaje tylko, gdy podano ARTEFAKT_OUT; nie trafia do repozytorium.
+if (process.env.ARTEFAKT_OUT && has('etap-1/src/mapa.html')) {
+  const meta = '<meta name="claude:search" content="Interaktywna mapa decyzji projektowych dla aplikacji treningowej na telefon. Wybiera się warianty wyglądu i działania, a podgląd makiety zmienia się na żywo; na końcu powstaje kod wyboru do skopiowania. Ciemna strona z ramką telefonu i listą dwudziestu decyzji. Inne nazwy: design mapa, konfigurator wariantów interfejsu.">';
+  const html = fill(read('etap-1/src/mapa.html'), { FONTY, CSS: css, DANE: dane + 'window.BEZ_OSADZANIA=true;', APP: app,
+    MAPACSS: read('etap-1/src/mapa.css') + '\n[data-proto]{display:none!important}', DECYZJE: read('etap-1/src/decyzje.js') + '\n' + read('etap-1/src/dowody.js'), MAPA: read('etap-1/src/mapa.js') })
+    .replace('</title>', '</title>\n' + meta).replace('<meta name="robots" content="noindex">\n', '');
+  fs.writeFileSync(process.env.ARTEFAKT_OUT, html);
+  out.push(`${process.env.ARTEFAKT_OUT}  ${(html.length / 1024).toFixed(0)} KB (wariant do podglądu w aplikacji Claude)`);
+}
+
 // ---------- raport i strona startowa: markdown -> HTML (bez zależności) ----------
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const inline = (t) => {
@@ -78,7 +89,7 @@ const rozdzialy = [['01-podsumowanie.md', 'Podsumowanie'], ['02-bariery-i-archit
 strona('etap-1/raport.html', 'Raport etapu 1: aplikacja treningowa',
   `<a class="home" href="../index.html">Etap 1</a>` + rozdzialy.map(([f, t]) => `<a href="#r${f.slice(0, 2)}">${t}</a>`).join('') + `<a href="zrodla.html">Pełne źródła</a>`,
   rozdzialy.map(([f]) => `<section id="r${f.slice(0, 2)}">${md(read('docs/etap-1/' + f), `r${f.slice(0, 2)}-`)}</section>`).join('\n'));
-const zrodla = [['zrodla-badania.md', 'Badania'], ['zrodla-wzorce-i-platforma.md', 'Wzorce i platforma']].filter(([f]) => has('docs/etap-1/' + f));
+const zrodla = [['zrodla-badania.md', 'Badania'], ['zrodla-wzorce-i-platforma.md', 'Wzorce i platforma'], ['zrodla-filmy.md', 'Filmy']].filter(([f]) => has('docs/etap-1/' + f));
 strona('etap-1/zrodla.html', 'Pełne źródła etapu 1',
   `<a class="home" href="../index.html">Etap 1</a><a href="raport.html">Raport</a>` + zrodla.map(([f, t], n) => `<a href="#z${n}">${t}</a>`).join(''),
   zrodla.map(([f], n) => `<section id="z${n}">${md(read('docs/etap-1/' + f), `z${n}-`)}</section>`).join('\n'));

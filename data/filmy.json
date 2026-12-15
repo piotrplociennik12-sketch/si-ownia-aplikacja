@@ -1,0 +1,706 @@
+{
+ "T01": {
+  "videoId": "sYEmpwEMHOE",
+  "start": 0,
+  "title": "Wyciskanie na klatkę piersiową na maszynie",
+  "kanal": "Trener MH",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "sqNwDkUU_Ps",
+    "title": "How To Use The Chest Press Machine",
+    "kanal": "PureGym"
+   },
+   {
+    "videoId": "7aRlJZCXdeo",
+    "title": "Ultra Series | Chest Press | Setup & Movements | Matrix Fitness",
+    "kanal": "Matrix Fitness"
+   },
+   {
+    "videoId": "pjtr4KoKyTg",
+    "title": "Maszyna do wyciskania na klatkę piersiową",
+    "kanal": "Karta MultiSport"
+   }
+  ]
+ },
+ "T02": {
+  "videoId": "GmabWM9MR58",
+  "start": 0,
+  "title": "Maszyna do rozpiętek (butterfly)",
+  "kanal": "Karta MultiSport",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "eGjt4lk6g34",
+    "title": "How To Use The Chest Fly Machine",
+    "kanal": "PureGym"
+   },
+   {
+    "videoId": "3N5WxWd0hUI",
+    "title": "Rozpiętki przy użyciu maszyny Butterfly",
+    "kanal": "budujmase.pl"
+   },
+   {
+    "videoId": "GaW4gkjj-dU",
+    "title": "Rozpiętki na maszynie - instrukcja obsługi maszyny",
+    "kanal": "Teraz Sport"
+   }
+  ]
+ },
+ "T02:brama": {
+  "videoId": "yGA0E4wk8fo",
+  "start": 0,
+  "title": "Rozpiętki na bramie #shorts",
+  "kanal": "Dawid Czechowicz",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": []
+ },
+ "T03": {
+  "videoId": "kildLZv7ncs",
+  "start": 0,
+  "title": "Jak wykonać ściąganie drążka wyciągu górnego do klatki szerokim nachwytem #siłownia #trening",
+  "kanal": "trener_oliwer",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "JGeRYIZdojU",
+    "title": "How To Do A Lat Pulldown",
+    "kanal": "PureGym"
+   },
+   {
+    "videoId": "QOD5Nj3t6hc",
+    "title": "Ultra Series | Lat Pulldown | Setup & Movements | Matrix Fitness",
+    "kanal": "Matrix Fitness"
+   }
+  ]
+ },
+ "T04": {
+  "videoId": "CgbK2p6Ss0U",
+  "start": 0,
+  "title": "Wiosłowanie na maszynie - instrukcja obsługi maszyny",
+  "kanal": "Teraz Sport",
+  "short": true,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "TeFo51Q_Nsc",
+    "title": "How To Use The Seated Row Machine",
+    "kanal": "PureGym"
+   },
+   {
+    "videoId": "TXPefiUFMvw",
+    "title": "SEATED ROW MACHINE 💪🏼 // Pull and your back with this exercise. #backworkout #planetfitness",
+    "kanal": "KevTheTrainer"
+   },
+   {
+    "videoId": "E3S7cIOYrdg",
+    "title": "Ultra Series | Seated Row | Setup & Movements | Matrix Fitness",
+    "kanal": "Matrix Fitness"
+   }
+  ]
+ },
+ "T04:wyciag-dolny": {
+  "videoId": "zFfCwRgiuds",
+  "start": 0,
+  "title": "Jak poprawnie wiosłować na wyciągu dolnym. Trening pleców. #exercise #gym #fitness #gymtips #gymlife",
+  "kanal": "bartek_sm",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "EgWYoYCJb10",
+    "title": "TAK TEGO NIE RÓB - Przyciąganie linki wyciągu dolnego siedząc #shorts",
+    "kanal": "Piotr 'Szmexy' Tomaszewski"
+   }
+  ]
+ },
+ "T05": {
+  "videoId": "5b-oMMoTLzE",
+  "start": 0,
+  "title": "Maszyna do odwrotnych rozpiętek (reverse fly)",
+  "kanal": "Karta MultiSport",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "ePjds8o0syg",
+    "title": "Odwrotne rozpiętki przy użyciu maszyny Butterfly",
+    "kanal": "budujmase.pl"
+   },
+   {
+    "videoId": "H_GE_MCfWZc",
+    "title": "Odwrotne rozpiętki na maszynie   technika",
+    "kanal": "Uniwersalny Trening Siłowy "
+   },
+   {
+    "videoId": "SKAGfGvTnyE",
+    "title": "Ultra Series | Pec Fly / Rear Delt | Setup & Movements | Matrix Fitness",
+    "kanal": "Matrix Fitness"
+   }
+  ]
+ },
+ "T06": {
+  "videoId": "siazAOww2Tc",
+  "start": 0,
+  "title": "Life Fitness Pro2 Lateral Raise Instructions",
+  "kanal": "Life Fitness / Hammer Strength",
+  "short": false,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "qvoEg2dVoOs",
+    "title": "Ultra Series | Lateral Raise | Setup & Movements | Matrix Fitness",
+    "kanal": "Matrix Fitness"
+   },
+   {
+    "videoId": "ziDF4cKoy2Q",
+    "title": "Wznosy w bok na maszynie, LATERAL RAISE. Maszyny Fabryki Formy, poprawna technika.",
+    "kanal": "Po prostu trening - czyli trening dla każdego"
+   },
+   {
+    "videoId": "pEleWAwLHTU",
+    "title": "How to use the Seated Lateral Raise Machine",
+    "kanal": "YMCA Calgary"
+   }
+  ]
+ },
+ "T06:wyciag": {
+  "videoId": "f_OGBg2KxgY",
+  "start": 0,
+  "title": "Stop Messing Up Lateral Raises (Easy Fix)",
+  "kanal": "Jeff Nippard",
+  "short": true,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "wou8FwbretY",
+    "title": "Single Arm Behind Back Cable Lateral Raise",
+    "kanal": "Rachel Gregory"
+   },
+   {
+    "videoId": "-wICgEt29F8",
+    "title": "Wznosy bokiem na wyciągu, Unoszenie ramienia bokiem z wyciągu dolnego  - Atlas ćwiczeń DWS 59",
+    "kanal": "Dietetyk Jakub Piotrowski"
+   },
+   {
+    "videoId": "oBnlhLf6sxM",
+    "title": "CABLE LATERAL RAISE TUTORIAL 💪🏼 //  Even a lighter weight can feel heavy doing these!",
+    "kanal": "KevTheTrainer"
+   }
+  ]
+ },
+ "T06:hantle": {
+  "videoId": "l7BWYbkkEyc",
+  "start": 0,
+  "title": "TAK TEGO NIE RÓB - Wznosy Bokiem #shorts",
+  "kanal": "Piotr 'Szmexy' Tomaszewski",
+  "short": true,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "gTZD8fV-Tnk",
+    "title": "Wznosy hantli bokiem (lateral raise)",
+    "kanal": "Karta MultiSport"
+   },
+   {
+    "videoId": "HTBnjE4c-Iw",
+    "title": "Unoszenie bokiem jednorącz - technika",
+    "kanal": "Uniwersalny Trening Siłowy "
+   }
+  ]
+ },
+ "T06:hantel-jednoracz": {
+  "videoId": "l7BWYbkkEyc",
+  "start": 0,
+  "title": "TAK TEGO NIE RÓB - Wznosy Bokiem #shorts",
+  "kanal": "Piotr 'Szmexy' Tomaszewski",
+  "short": true,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "gTZD8fV-Tnk",
+    "title": "Wznosy hantli bokiem (lateral raise)",
+    "kanal": "Karta MultiSport"
+   },
+   {
+    "videoId": "HTBnjE4c-Iw",
+    "title": "Unoszenie bokiem jednorącz - technika",
+    "kanal": "Uniwersalny Trening Siłowy "
+   }
+  ]
+ },
+ "T07": {
+  "videoId": "xehvGF5FKZM",
+  "start": 0,
+  "title": "Ściąganie warkoczy na triceps | Prostowanie ramion na wyciągu",
+  "kanal": "Alan Szulc",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "-XZngvMRB3E",
+    "title": "TAK TEGO NIE RÓB - Prostowanie Przedramion Na Wyciągu Górnym #shorts",
+    "kanal": "Piotr 'Szmexy' Tomaszewski"
+   }
+  ]
+ },
+ "T08": {
+  "videoId": "SNXQgmxpkXo",
+  "start": 0,
+  "title": "How To Use The Preacher Curl In 4 Simple Steps",
+  "kanal": "TheGymGroup",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "LyQUwIZOLrA",
+    "title": "Life Fitness Optima Series Bicep Curl Instructions",
+    "kanal": "Life Fitness / Hammer Strength"
+   },
+   {
+    "videoId": "XFAYzZgcbSc",
+    "title": "BICEP CURL MACHINE TUTORIAL 💪🏼 // Use this machine to build arm strength! #workout #planetfitness",
+    "kanal": "KevTheTrainer"
+   },
+   {
+    "videoId": "h4I1-rrnBDs",
+    "title": "Ultra Series | Biceps Curl | Setup & Movements | Matrix Fitness",
+    "kanal": "Matrix Fitness"
+   }
+  ]
+ },
+ "T08:modlitewnik": {
+  "videoId": "ksmR4V6_Up8",
+  "start": 0,
+  "title": "TAK TEGO NIE RÓB - Uginanie Ramion Na Modlitewniku #shorts",
+  "kanal": "Piotr 'Szmexy' Tomaszewski",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "SNXQgmxpkXo",
+    "title": "How To Use The Preacher Curl In 4 Simple Steps",
+    "kanal": "TheGymGroup"
+   },
+   {
+    "videoId": "3fTuQ887Z_Y",
+    "title": "Uginanie ramion z gryfem EZ na modlitewniku (Biceps EZ Bar Preacher Curl) – jak wykonać to ćwiczenie",
+    "kanal": "Jacek Lewiński"
+   }
+  ]
+ },
+ "T08:hantle": {
+  "videoId": "6bUUpL3aszU",
+  "start": 0,
+  "title": "TAK TEGO NIE RÓB - Uginanie Przedramion Z Hantlami #shorts",
+  "kanal": "Piotr 'Szmexy' Tomaszewski",
+  "short": true,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "MHT0hcXBgTE",
+    "title": "Trening bicepsów - uginanie przedramion ze sztangielkami z supinacją, stojąc - Atlas Ćwiczeń SFD",
+    "kanal": "PoTreningu"
+   },
+   {
+    "videoId": "-kZ32mBluUc",
+    "title": "UGINANIE RAMION Z HANTLAMI Z SUPINACJĄ STOJĄC",
+    "kanal": "Agnieszka Sobczyk"
+   }
+  ]
+ },
+ "T08:hantel-jednoracz": {
+  "videoId": "6bUUpL3aszU",
+  "start": 0,
+  "title": "TAK TEGO NIE RÓB - Uginanie Przedramion Z Hantlami #shorts",
+  "kanal": "Piotr 'Szmexy' Tomaszewski",
+  "short": true,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "MHT0hcXBgTE",
+    "title": "Trening bicepsów - uginanie przedramion ze sztangielkami z supinacją, stojąc - Atlas Ćwiczeń SFD",
+    "kanal": "PoTreningu"
+   },
+   {
+    "videoId": "-kZ32mBluUc",
+    "title": "UGINANIE RAMION Z HANTLAMI Z SUPINACJĄ STOJĄC",
+    "kanal": "Agnieszka Sobczyk"
+   }
+  ]
+ },
+ "T09": {
+  "videoId": "mjn6TvJzj1w",
+  "start": 0,
+  "title": "Maszyna do mięśni brzucha",
+  "kanal": "Karta MultiSport",
+  "short": true,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "HFspzTiRX5w",
+    "title": "Ultra Series | Abdominal Crunch | Setup & Movements | Matrix Fitness",
+    "kanal": "Matrix Fitness"
+   },
+   {
+    "videoId": "NpjB_rp756Y",
+    "title": "Life Fitness Circuit Series Ab Crunch Instructions",
+    "kanal": "Life Fitness / Hammer Strength"
+   },
+   {
+    "videoId": "DQL7lNfwHbM",
+    "title": "Spięcia brzucha na maszynie, ABDOMINAL CRUNCH. Maszyny Fabryki Formy, poprawna technika.",
+    "kanal": "Po prostu trening - czyli trening dla każdego"
+   }
+  ]
+ },
+ "T09:wyciag-kleczac": {
+  "videoId": "ObH3qQNJobQ",
+  "start": 0,
+  "title": "ALLAHY Cable Crunch na wyciąguSpięcia brzucha na wyciągu",
+  "kanal": "Jacek Lewiński",
+  "short": true,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "AAQRVXSHlbs",
+    "title": "Trening brzucha - spięcia brzucha na wyciągu, klęcząc - \"Allahy\" - Atlas Ćwiczeń SFD",
+    "kanal": "PoTreningu"
+   },
+   {
+    "videoId": "d3O-bSFwOQ0",
+    "title": "BRZUCH ĆWICZENIA - Spięcia z liną górnego wyciągu | Podstawy dla początkujących | M. Karmowski",
+    "kanal": "ZapytajTrenera.pl"
+   },
+   {
+    "videoId": "6xrGRvP2m5g",
+    "title": "Cable Crunch Mistakes You Need to Fix!",
+    "kanal": "Andrew Kwong (DeltaBolic)"
+   }
+  ]
+ },
+ "T10": {
+  "videoId": "0AQ4j5vu2Cw",
+  "start": 0,
+  "title": "CAPTAIN'S CHAIR FOR KNEE RAISES & LEG RAISES TUTORIAL 💪🏼 // Try this out. #abworkout #planetfitness",
+  "kanal": "KevTheTrainer",
+  "short": true,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "7KDDZtaUaxw",
+    "title": "How To Do A CAPTAIN'S CHAIR KNEE RAISE | Exercise Demonstration Video and Guide",
+    "kanal": "Live Lean TV Daily Exercises"
+   },
+   {
+    "videoId": "ZbIdzC-QkdA",
+    "title": "Captain's Chair Knee Raise - HASfit Abdominal Exercises - Ab Exercises - Abs Exercise",
+    "kanal": "HASfit"
+   },
+   {
+    "videoId": "9APysM090aI",
+    "title": "Captains Chair Knee Raises - Proper Form",
+    "kanal": "Germain Craddock's EVA"
+   }
+  ]
+ },
+ "T11": {
+  "videoId": "6q2n6pxG7jE",
+  "start": 0,
+  "title": "HOW TO: PALLOF PRESS",
+  "kanal": "Gold's Gym Newburgh/Middletown",
+  "short": true,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "ZfyrfA0OX7U",
+    "title": "Pallof Press Form: Build Real Core Strength",
+    "kanal": "connor meyler"
+   },
+   {
+    "videoId": "u4XcUc_3F5s",
+    "title": "How To Perform The Standing Cable Pallof Press",
+    "kanal": "Exercise Healthcare Australia"
+   },
+   {
+    "videoId": "xeFp4MXad98",
+    "title": "Cable Pallof Press | Proper Form Tutorial for Core Stability",
+    "kanal": "FIT.nl"
+   }
+  ]
+ },
+ "T12": {
+  "videoId": "nDh_BlnLCGc",
+  "start": 0,
+  "title": "How To Leg Press With Perfect Technique",
+  "kanal": "Jeff Nippard",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "s9MaydlpQq4",
+    "title": "Suwnica do mięśni nóg",
+    "kanal": "Karta MultiSport"
+   },
+   {
+    "videoId": "sp5lOlwj0mI",
+    "title": "Ultra Series | Leg Press | Setup & Movements | Matrix Fitness",
+    "kanal": "Matrix Fitness"
+   }
+  ]
+ },
+ "T13": {
+  "videoId": "5drkPVjlnko",
+  "start": 0,
+  "title": "Prostowanie nóg na maszynie – poprawna technika #gym #trening #siłownia #training #sport #legday",
+  "kanal": "trener_oliwer",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "R0Kb9alH2RU",
+    "title": "Maszyna do prostowania kolan",
+    "kanal": "Karta MultiSport"
+   },
+   {
+    "videoId": "Mt9vLhDYlfw",
+    "title": "Ultra Series | Leg Extension | Setup & Movements | Matrix Fitness",
+    "kanal": "Matrix Fitness"
+   }
+  ]
+ },
+ "T14": {
+  "videoId": "E9yRNzZ4R2k",
+  "start": 0,
+  "title": "Jak wykonać uginanie nóg na maszynie leżąc #siłownia #ćwiczenia #trenerpersonalny",
+  "kanal": "Marcin Wójcik Trener Personalny",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "9aYvNNyzQHo",
+    "title": "Maszyna do uginania kolan",
+    "kanal": "Karta MultiSport"
+   },
+   {
+    "videoId": "QjNFk4F5dAs",
+    "title": "How To Use The Prone Leg Curl Machine",
+    "kanal": "PureGym"
+   }
+  ]
+ },
+ "T14:siedzac": {
+  "videoId": "wdVQr3BWHEs",
+  "start": 0,
+  "title": "Uginanie nóg na maszynie siedząc - instrukcja obsługi maszyny",
+  "kanal": "Teraz Sport",
+  "short": true,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "5Ztx5SfwiVM",
+    "title": "Ultra Series | Seated Leg Curl | Setup and Movements | Matrix Fitness",
+    "kanal": "Matrix Fitness"
+   }
+  ]
+ },
+ "T15": {
+  "videoId": "Gvm5Q29UHbk",
+  "start": 0,
+  "title": "How to do an Incline Push-Up",
+  "kanal": "National Academy of Sports Medicine (NASM)",
+  "short": false,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "mf2KBpY2qAA",
+    "title": "Master the Incline Pushup with DJ | Beginner-Friendly Workout",
+    "kanal": "White Lion Strong-Gym"
+   },
+   {
+    "videoId": "NR4gnnrHbiE",
+    "title": "How To Do Knee Height Incline Push-Ups | Correct Form",
+    "kanal": "Calixpert"
+   },
+   {
+    "videoId": "L-Yd2YpIDkI",
+    "title": "You CAN Do Pushups",
+    "kanal": "Hybrid Calisthenics"
+   }
+  ]
+ },
+ "T16": {
+  "videoId": "A9Qs1wxEztY",
+  "start": 0,
+  "title": "Wiosłowanie hantlem",
+  "kanal": "Karta MultiSport",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "bY3UIv9My9s",
+    "title": "TAK TEGO NIE RÓB - Wiosłowanie Hantlem #shorts",
+    "kanal": "Piotr 'Szmexy' Tomaszewski"
+   },
+   {
+    "videoId": "ZRSGpBUVcNw",
+    "title": "How To Do Single Arm Dumbbell Rows",
+    "kanal": "PureGym"
+   },
+   {
+    "videoId": "pYcpY20QaE8",
+    "title": "How To: Dumbbell Bent-Over Row (Single-Arm)",
+    "kanal": "ScottHermanFitness"
+   }
+  ]
+ },
+ "T17": {
+  "videoId": "Tb2ojZnHYbc",
+  "start": 0,
+  "title": "Francuskie wyciskanie hantla oburącz za głowę #gym #siłownia #trening #triceps",
+  "kanal": "trener_oliwer",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "b_r_LW4HEcM",
+    "title": "✅ The PERFECT Overhead DB Tricep Extension",
+    "kanal": "Andrew Kwong (DeltaBolic)"
+   },
+   {
+    "videoId": "hPEd0bGWMj8",
+    "title": "Overhead Dumbbell Triceps Extension - NIe pomijaj tego ćwiczenia!",
+    "kanal": "THORN FIT"
+   }
+  ]
+ },
+ "T18": {
+  "videoId": "AIuf6LGHUJ8",
+  "start": 0,
+  "title": "Ćwiczenia kręgosłupa- martwy robak (dead bug).",
+  "kanal": "Nowacki Chiropraktyka",
+  "short": false,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "xtTIb6dC-vI",
+    "title": "How to Do a Dead Bug Exercise | 30 Seconds | Physical Therapy | MedBridge",
+    "kanal": "Medbridge"
+   },
+   {
+    "videoId": "c0hPg8Sv47U",
+    "title": "DEAD BUG - Martwy Robak",
+    "kanal": "Przygotowanie Motoryczne"
+   },
+   {
+    "videoId": "bxn9FBrt4-A",
+    "title": "How to do a Dead Bug | Proper Form & Technique | NASM",
+    "kanal": "National Academy of Sports Medicine (NASM)"
+   }
+  ]
+ },
+ "T19": {
+  "videoId": "G3Jm3SUJzqI",
+  "start": 0,
+  "title": "Deska boczna - jak wykonać side plank?",
+  "kanal": "Medicover GO",
+  "short": false,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "Oe9Tp9SvTCE",
+    "title": "How To Do A Side Plank",
+    "kanal": "PureGym"
+   },
+   {
+    "videoId": "OFZOaz5cNBc",
+    "title": "Deska boczna na kolanie / Side plank on knee",
+    "kanal": "Body Condition Center - Trening Personalny"
+   },
+   {
+    "videoId": "cSIWldRoKTo",
+    "title": "Side plank - Ultimate Guide",
+    "kanal": "Cali Hoss | Calisthenics "
+   }
+  ]
+ },
+ "T20": {
+  "videoId": "ESeQVOgVORc",
+  "start": 0,
+  "title": "Przysiad z hantlem (goblet squat)",
+  "kanal": "Karta MultiSport",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "JkUGIU1f67o",
+    "title": "GOBLET SQUAT- idealny przysiad dla osób początkujących | zbuduj silne nogi | najczęstsze błędy",
+    "kanal": "Klinika Dietetyki i Treningu"
+   },
+   {
+    "videoId": "zBV3ceGyAxw",
+    "title": "How To Do A Goblet squat",
+    "kanal": "PureGym"
+   },
+   {
+    "videoId": "OmPAYXdeRAo",
+    "title": "How to do a Goblet Squat",
+    "kanal": "MuscleWiki"
+   }
+  ]
+ },
+ "T21": {
+  "videoId": "NdTbWMjTBRg",
+  "start": 0,
+  "title": "Face pull",
+  "kanal": "Karta MultiSport",
+  "short": true,
+  "pewnosc": "wysoka",
+  "alternatywy": [
+   {
+    "videoId": "foz3Le39glE",
+    "title": "FACEPULL - DLACZEGO WSZYSCY ROBIĄ TO ŹLE?",
+    "kanal": "Szymon Moszny"
+   },
+   {
+    "videoId": "0Po47vvj9g4",
+    "title": "How To Do Cable Face Pulls",
+    "kanal": "PureGym"
+   },
+   {
+    "videoId": "pUPG1QE8q0U",
+    "title": "How to do Face Pulls",
+    "kanal": "MuscleWiki"
+   }
+  ]
+ },
+ "T22": {
+  "videoId": "WpRIU25XY48",
+  "start": 0,
+  "title": "How to Effectively Use Our Assisted Dip/Chin Machine",
+  "kanal": "Life Fitness Australia",
+  "short": true,
+  "pewnosc": "średnia",
+  "alternatywy": [
+   {
+    "videoId": "kbmVlw-i0Vs",
+    "title": "Exercise Tutorial: Assisted Dips",
+    "kanal": "Travis Tarrant"
+   },
+   {
+    "videoId": "I3Tq13KAAZw",
+    "title": "How to Use the Assisted Dip & Pull-Up for Stronger Reps",
+    "kanal": "Life Fitness Australia"
+   },
+   {
+    "videoId": "JcGwiiGyYFA",
+    "title": "ASSISTED PULL-UP/CHIN-UP/DIP MACHINE TUTORIAL 💪🏼 // Work your lats/biceps/triceps. #planetfitness",
+    "kanal": "KevTheTrainer"
+   }
+  ]
+ }
+}
