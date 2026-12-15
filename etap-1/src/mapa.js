@@ -8,22 +8,29 @@
   var EKRANY = [['dzis', 'Dziś'], ['sesja', 'Ćwiczenie'], ['regularnosc', 'Regularność'], ['po', 'Po wizycie'], ['powrot', 'Powrót']];
   var DANE = [['przyklad', 'Dane przykładowe'], ['start', 'Dzień pierwszy']];
   var HEX = /^#[0-9A-Fa-f]{6}$/;
-  var stan = { v: Object.assign({}, REK), widziane: {}, pal: { akcent: '#7C3AED', tloDark: '#09080C', tloLight: '#FFFFFF' }, i: 0, opis: false };
+  /* Odcienie do wyboru: w kierunku A czerwienie od karminu po burgund (i poprzedni żółty do porównania), w kierunku B fiolety. */
+  var ODCIENIE = {
+    A: [['#E11D48', 'Karmin'], ['#DC2626', 'Czerwień'], ['#D7263D', 'Amarant'], ['#F43F5E', 'Jasny karmin'], ['#BE123C', 'Malina'], ['#9F1239', 'Bordo'], ['#881337', 'Burgund'], ['#FFD21F', 'Żółty, poprzedni']],
+    B: [['#7C3AED', 'Fiolet'], ['#8B5CF6', 'Jasny fiolet'], ['#6D28D9', 'Ciemny fiolet'], ['#A855F7', 'Purpura'], ['#5B21B6', 'Głęboki fiolet'], ['#9333EA', 'Ametyst'], ['#4F46E5', 'Indygo']]
+  };
+  var stan = { v: Object.assign({}, REK), widziane: {}, pal: { akcent: '#7C3AED', tloDark: '#09080C', tloLight: '#FFFFFF' }, akcentA: Makieta.AKCENT_A, i: 0, opis: false };
 
   /* Wczytanie zapisanego wyboru i kodu z adresu. Litery spoza zakresu decyzji są pomijane. */
   try {
     var z = JSON.parse(localStorage.getItem(KLUCZ));
-    if (z && z.v) { Object.assign(stan.v, Makieta.czyste(z.v)); stan.widziane = z.widziane || {}; ['akcent', 'tloDark', 'tloLight'].forEach(function (k) { if (z.pal && HEX.test(z.pal[k])) stan.pal[k] = z.pal[k].toUpperCase(); }); }
+    if (z && z.v) { Object.assign(stan.v, Makieta.czyste(z.v)); stan.widziane = z.widziane || {}; ['akcent', 'tloDark', 'tloLight'].forEach(function (k) { if (z.pal && HEX.test(z.pal[k])) stan.pal[k] = z.pal[k].toUpperCase(); }); if (HEX.test(z.akcentA)) stan.akcentA = z.akcentA.toUpperCase(); }
   } catch (e) {}
   (function zHasha() {
-    var v = {};
+    var v = {}, akc = null;
     decodeURIComponent(location.hash.slice(1)).split(/[-\s]+/).forEach(function (c) {
       var m = /^(\d{1,2})([A-D])$/.exec(c); if (m) v[m[1]] = m[2];
-      var p = /^P([0-9A-Fa-f]{6})$/.exec(c); if (p) stan.pal.akcent = '#' + p[1].toUpperCase();
+      var p = /^P([0-9A-Fa-f]{6})$/.exec(c); if (p) akc = '#' + p[1].toUpperCase();
       var tl = /^T([0-9A-Fa-f]{6})$/.exec(c); if (tl) stan.pal.tloDark = '#' + tl[1].toUpperCase();
       var j = /^J([0-9A-Fa-f]{6})$/.exec(c); if (j) stan.pal.tloLight = '#' + j[1].toUpperCase();
     });
     Object.assign(stan.v, Makieta.czyste(v));
+    /* Litera P niesie akcent kierunku, który jest w kodzie: w 1B akcent marki, w 1A odcień czerwieni. */
+    if (akc) { if (stan.v[1] === 'B') stan.pal.akcent = akc; else stan.akcentA = akc; }
   })();
 
   /* Tabela tonów (decyzja 10): wiersz o powrocie pochodzi z tych samych tekstów, które pokazuje makieta. */
@@ -37,23 +44,25 @@
 
   function tryb() { return api.trybKoloru(); }
   function tlo() { return tryb() === 'light' ? stan.pal.tloLight : stan.pal.tloDark; }
-  function zapisz() { try { localStorage.setItem(KLUCZ, JSON.stringify({ v: stan.v, widziane: stan.widziane, pal: stan.pal })); } catch (e) {} }
-  function paleta() { api.paleta(stan.v[1] === 'B' ? stan.pal : null); }
+  function zapisz() { try { localStorage.setItem(KLUCZ, JSON.stringify({ v: stan.v, widziane: stan.widziane, pal: stan.pal, akcentA: stan.akcentA })); } catch (e) {} }
+  function paleta() { api.state.akcentA = stan.v[1] === 'A' ? stan.akcentA : null; api.paleta(stan.v[1] === 'B' ? stan.pal : null); }
   function numery() { return D.map(function (d) { return d.nr; }).sort(function (a, b) { return a - b; }); }
-  /* Kod wyboru: decyzje, a przy kierunku 1B także akcent oraz oba tła (ciemne i jasne). */
+  /* Kod wyboru: decyzje i kolory. Przy kierunku 1A akcent (P), przy 1B akcent oraz oba tła (P/ciemne/jasne). */
   function kod(sep) {
     sep = sep || ' ';
     var t = numery().map(function (n) { return n + stan.v[n]; }).join(sep), p = stan.pal;
     if (stan.v[1] === 'B') t += sep + (sep === ' ' ? 'P' + p.akcent + '/' + p.tloDark + '/' + p.tloLight : 'P' + p.akcent.slice(1) + '-T' + p.tloDark.slice(1) + '-J' + p.tloLight.slice(1));
+    if (stan.v[1] === 'A') t += sep + 'P' + (sep === ' ' ? stan.akcentA : stan.akcentA.slice(1));
     return t;
   }
   function roznice() { return numery().filter(function (n) { return stan.v[n] !== REK[n]; }); }
+  function nazwaOdcienia() { var o = ODCIENIE.A.filter(function (x) { return x[0] === stan.akcentA; })[0]; return o ? o[1].toLowerCase() + ' ' + stan.akcentA : stan.akcentA; }
   function decyzja(nr) { return D.filter(function (d) { return d.nr === Number(nr); })[0]; }
 
   /* ---------- HTML ---------- */
   function paletaHTML() {
-    return '<div class="paleta" hidden><div class="pal-row"><label class="pal-pole">Akcent<span class="pal-in"><input type="color" data-pal="akcent" aria-label="Kolor akcentu"><input type="text" data-palt="akcent" maxlength="7" aria-label="Kod koloru akcentu" autocomplete="off" spellcheck="false"></span></label><label class="pal-pole"><span data-tlo-lab>Tło</span><span class="pal-in"><input type="color" data-pal="tlo" aria-label="Kolor tła"><input type="text" data-palt="tlo" maxlength="7" aria-label="Kod koloru tła" autocomplete="off" spellcheck="false"></span></label></div>' +
-      '<div class="pal-pre" role="group" aria-label="Gotowe odcienie fioletu">' + ['#7C3AED', '#8B5CF6', '#6D28D9', '#A855F7', '#5B21B6', '#9333EA', '#4F46E5'].map(function (c) { return '<button style="background:' + c + '" data-akcent="' + c + '" aria-label="Akcent ' + c + '"></button>'; }).join('') + '</div><dl class="pal-wyn"></dl><p class="pal-uw">Tło ustawiasz osobno dla trybu ciemnego i jasnego; panel pokazuje ten, który jest teraz w podglądzie. Kolory tekstu i wskaźników aplikacja dobiera sama tak, żeby mieściły się w normie.</p></div>';
+    return '<div class="paleta" hidden><div class="pal-row"><label class="pal-pole"><span data-akc-lab>Akcent</span><span class="pal-in"><input type="color" data-pal="akcent" aria-label="Kolor akcentu"><input type="text" data-palt="akcent" maxlength="7" aria-label="Kod koloru akcentu" autocomplete="off" spellcheck="false"></span></label><label class="pal-pole" data-pole-tlo><span data-tlo-lab>Tło</span><span class="pal-in"><input type="color" data-pal="tlo" aria-label="Kolor tła"><input type="text" data-palt="tlo" maxlength="7" aria-label="Kod koloru tła" autocomplete="off" spellcheck="false"></span></label></div>' +
+      '<div class="pal-pre" role="group" aria-label="Gotowe odcienie"></div><p class="pal-wyb" data-wybrany></p><dl class="pal-wyn"></dl><p class="pal-uw"></p></div>';
   }
   function tonyHTML(d) {
     return '<div class="tony-wrap"><table class="tony"><thead><tr><th>Sytuacja</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>' + d.tony.map(function (t) { return '<tr><th>' + t.kiedy + '</th><td>' + t.A + '</td><td>' + t.B + '</td><td>' + t.C + '</td></tr>'; }).join('') + '</tbody></table></div>';
@@ -87,6 +96,8 @@
     var d = D[stan.i], w = stan.v[d.nr], wyb = d.warianty.filter(function (x) { return x.k === w; })[0];
     $('#dock').innerHTML = '<div class="dock-nav"><button data-d="-1" aria-label="Poprzednia decyzja">‹</button><button class="dock-t" data-d="lista"><span>' + d.nr + '. ' + d.tytul + '</span><small>' + (stan.i + 1) + ' z ' + D.length + ', dotknij po listę i kod</small></button><button data-d="1" aria-label="Następna decyzja">›</button></div>' +
       '<div class="dock-vars" role="radiogroup" aria-label="' + d.tytul + '">' + d.warianty.map(function (x) { return '<button role="radio" aria-checked="' + (x.k === w) + '"' + (x.k === d.rek ? ' class="rek"' : '') + ' data-nr="' + d.nr + '" data-k="' + x.k + '"><b>' + x.k + '</b>' + x.krotko + '</button>'; }).join('') + '</div>' +
+      /* Odcienie akcentu od razu w doku, żeby przy ich zmianie było widać cały podgląd (pełny panel z kontrastem jest w opisie). */
+      (d.nr === 1 && ODCIENIE[w] && !stan.opis ? '<div class="pal-pre dock-pre" role="group" aria-label="Odcień akcentu">' + ODCIENIE[w].map(function (o) { return '<button style="background:' + o[0] + '" data-akcent="' + o[0] + '" aria-pressed="false" aria-label="' + o[1] + ' ' + o[0] + '" title="' + o[1] + '"></button>'; }).join('') + '</div>' : '') +
       '<div class="dock-akcje"><button class="mbtn" data-d="opis" aria-expanded="' + stan.opis + '">' + (stan.opis ? 'Zwiń opis' : 'Za i przeciw') + '</button><button class="mbtn" data-d="pelny">Pełny ekran 1:1</button><button class="mbtn primary" data-d="lista">Kod wyboru</button></div>' +
       '<div class="dock-opis"' + (stan.opis ? '' : ' hidden') + '><div class="dec" data-nr="' + d.nr + '"><p class="dock-wyb"><b>' + w + '. ' + wyb.nazwa + '.</b> ' + wyb.opis + '</p>' + trescHTML(d) + '</div></div>';
     odswiezPalete();
@@ -99,24 +110,52 @@
 
   /* ---------- odświeżanie ---------- */
   function odswiezPalete() {
-    var t = tryb(), bg = tlo(), tok = Paleta.z(stan.pal.akcent, bg, t), K = Paleta.kontrast;
+    var kier = stan.v[1], t = tryb(), K = Paleta.kontrast, bg, tok, akc, wiersze, uwaga;
     var fmt = function (r) { return r.toFixed(1).replace('.', ',') + ' : 1'; };
-    var wiersze = [
-      ['Napis na głównym przycisku', K(tok['--on-accent'], tok['--accent']), 4.5],
-      ['Zwykły tekst na tle', K(tok['--text'], bg), 4.5],
-      ['Tekst pomocniczy na przycisku', K(tok['--text2'], tok['--surface2']), 4.5],
-      ['Tekst trzeciego rzędu na karcie', K(tok['--text3'], tok['--surface']), 4.5],
-      ['Tekst w kolorze akcentu' + (tok['--accent-text'] !== tok['--accent'] ? ', dociągnięty do ' + tok['--accent-text'] : ''), K(tok['--accent-text'], tok['--surface2']), 4.5],
-      ['Kratka pełna obok pustej' + (tok['--fill'] !== tok['--accent'] ? ', dociągnięta do ' + tok['--fill'] : ''), K(tok['--fill'], tok['--cell']), 3],
-      ['Główny przycisk na tle' + (tok['--cta-edge'] !== 'transparent' ? ', z obrysem' : ''), K(tok['--cta-edge'] !== 'transparent' ? tok['--cta-edge'] : tok['--accent'], bg), 3]
-    ];
+    if (kier === 'A') {
+      /* Kierunek A: powierzchnie są stałe (czytane z podglądu), zmienia się tylko odcień akcentu. */
+      var cs = getComputedStyle(podglad), g = function (n) { return cs.getPropertyValue(n).trim(); };
+      var b = { bg: g('--bg'), surface: g('--surface'), surface2: g('--surface2'), cell: g('--cell'), text: g('--text') };
+      akc = stan.akcentA; bg = b.bg; tok = Paleta.akcent(akc, b);
+      var obrys = tok['--cta-edge'] !== 'transparent';
+      wiersze = [
+        ['Napis na głównym przycisku', K(tok['--on-accent'], akc), 4.5],
+        ['Główny przycisk na karcie' + (obrys ? ': sam kolor ma ' + fmt(K(akc, b.surface)) + ', dlatego dostaje jasny obrys' : ''), K(obrys ? tok['--cta-edge'] : akc, b.surface), 3],
+        ['Tekst w kolorze akcentu' + (tok['--accent-text'] !== tok['--accent'] ? ', dociągnięty do ' + tok['--accent-text'] : ''), K(tok['--accent-text'], b.surface2), 4.5],
+        ['Kratka pełna obok pustej' + (tok['--fill'] !== tok['--accent'] ? ', dociągnięta do ' + tok['--fill'] : ''), K(tok['--fill'], b.cell), 3]
+      ];
+      uwaga = 'Powierzchnie kierunku A zostają bez zmian, a ostrzeżenia są bursztynowe, żeby nie myliły się z czerwienią. Rekomenduję karmin: leży pośrodku wąskiego przedziału, w którym czerwień na granatowej czerni spełnia naraz oba warunki (biały napis co najmniej 4,5 : 1 i sam przycisk co najmniej 3 : 1 do kart). Ciemniejsze odcienie, czyli malina, bordo i burgund, w trybie ciemnym giną na tle, więc przycisk dostaje jasny obrys, a kratki i tekst są rozjaśniane. W trybie jasnym wszystkie odcienie mieszczą się bez poprawek.';
+    } else if (kier === 'B') {
+      akc = stan.pal.akcent; bg = tlo(); tok = Paleta.z(akc, bg, t);
+      wiersze = [
+        ['Napis na głównym przycisku', K(tok['--on-accent'], tok['--accent']), 4.5],
+        ['Zwykły tekst na tle', K(tok['--text'], bg), 4.5],
+        ['Tekst pomocniczy na przycisku', K(tok['--text2'], tok['--surface2']), 4.5],
+        ['Tekst trzeciego rzędu na karcie', K(tok['--text3'], tok['--surface']), 4.5],
+        ['Tekst w kolorze akcentu' + (tok['--accent-text'] !== tok['--accent'] ? ', dociągnięty do ' + tok['--accent-text'] : ''), K(tok['--accent-text'], tok['--surface2']), 4.5],
+        ['Kratka pełna obok pustej' + (tok['--fill'] !== tok['--accent'] ? ', dociągnięta do ' + tok['--fill'] : ''), K(tok['--fill'], tok['--cell']), 3],
+        ['Główny przycisk na tle' + (tok['--cta-edge'] !== 'transparent' ? ', z obrysem' : ''), K(tok['--cta-edge'] !== 'transparent' ? tok['--cta-edge'] : tok['--accent'], bg), 3]
+      ];
+      uwaga = 'Tło ustawiasz osobno dla trybu ciemnego i jasnego; panel pokazuje ten, który jest teraz w podglądzie. Kolory tekstu i wskaźników aplikacja dobiera sama tak, żeby mieściły się w normie.';
+    }
+    $$('.dock-pre button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.akcent === akc)); });
     $$('.paleta').forEach(function (p) {
-      p.hidden = stan.v[1] !== 'B';
-      $('[data-pal="akcent"]', p).value = stan.pal.akcent; $('[data-pal="tlo"]', p).value = bg;
-      $('[data-tlo-lab]', p).textContent = t === 'light' ? 'Tło w trybie jasnym' : 'Tło w trybie ciemnym';
-      var a = $('[data-palt="akcent"]', p), b = $('[data-palt="tlo"]', p);
-      if (document.activeElement !== a) a.value = stan.pal.akcent; if (document.activeElement !== b) b.value = bg;
+      p.hidden = !wiersze;
+      if (!wiersze) return;
+      var lista = ODCIENIE[kier], wybrany = lista.filter(function (o) { return o[0] === akc; })[0];
+      $('[data-pole-tlo]', p).hidden = kier !== 'B';
+      $('[data-akc-lab]', p).textContent = kier === 'A' ? 'Odcień akcentu' : 'Akcent';
+      $('[data-pal="akcent"]', p).value = akc;
+      var a = $('[data-palt="akcent"]', p); if (document.activeElement !== a) a.value = akc;
+      if (kier === 'B') {
+        $('[data-pal="tlo"]', p).value = bg;
+        $('[data-tlo-lab]', p).textContent = t === 'light' ? 'Tło w trybie jasnym' : 'Tło w trybie ciemnym';
+        var c = $('[data-palt="tlo"]', p); if (document.activeElement !== c) c.value = bg;
+      }
+      $('.pal-pre', p).innerHTML = lista.map(function (o) { return '<button style="background:' + o[0] + '" data-akcent="' + o[0] + '" aria-pressed="' + (o[0] === akc) + '" aria-label="' + o[1] + ' ' + o[0] + '" title="' + o[1] + '"></button>'; }).join('');
+      $('[data-wybrany]', p).innerHTML = 'Wybrany odcień: <b>' + (wybrany ? wybrany[1] : 'własny') + '</b> ' + akc + (t === 'light' ? ' (podgląd w trybie jasnym)' : ' (podgląd w trybie ciemnym)');
       $('.pal-wyn', p).innerHTML = wiersze.map(function (w) { var ok = w[1] >= w[2]; return '<div class="' + (ok ? 'dobrze' : 'zle') + '"><dt>' + w[0] + '</dt><dd>' + fmt(w[1]) + (ok ? ', w normie' : ', za mało, potrzeba ' + String(w[2]).replace('.', ',') + ' : 1') + '</dd></div>'; }).join('');
+      $('.pal-uw', p).textContent = uwaga;
     });
   }
   function odswiez() {
@@ -124,12 +163,14 @@
     $$('.panel .dec').forEach(function (c) {
       var nr = c.dataset.nr, d = decyzja(nr), s = $('.dec-stan', c);
       c.classList.toggle('akt', D[stan.i].nr === Number(nr));
-      s.textContent = stan.v[nr] !== d.rek ? 'Twój wybór: ' + stan.v[nr] : stan.widziane[nr] ? 'przejrzane' : '';
-      s.classList.toggle('ok', stan.v[nr] !== d.rek);
+      var odcien = Number(nr) === 1 && stan.v[1] === 'A' && stan.akcentA !== Makieta.AKCENT_A;
+      s.textContent = stan.v[nr] !== d.rek ? 'Twój wybór: ' + stan.v[nr] : odcien ? 'Twój odcień: ' + nazwaOdcienia() : stan.widziane[nr] ? 'przejrzane' : '';
+      s.classList.toggle('ok', stan.v[nr] !== d.rek || odcien);
     });
-    var r = roznice(), k = kod(' ');
+    var r = roznice().map(function (n) { return n + stan.v[n]; }), k = kod(' ');
+    if (stan.v[1] === 'A' && stan.akcentA !== Makieta.AKCENT_A) r.push('odcień akcentu: ' + nazwaOdcienia());
     $$('[data-kod]').forEach(function (o) { o.textContent = k; });
-    $$('[data-roznice]').forEach(function (o) { o.textContent = r.length ? 'zmienione względem rekomendacji: ' + r.map(function (n) { return n + stan.v[n]; }).join(', ') : 'same rekomendacje'; });
+    $$('[data-roznice]').forEach(function (o) { o.textContent = r.length ? 'zmienione względem rekomendacji: ' + r.join(', ') : 'same rekomendacje'; });
     $$('[data-proto]').forEach(function (a) { a.href = 'prototyp.html#' + kod('-'); });
     $$('[data-licznik]').forEach(function (o) { o.textContent = 'Przejrzane: ' + Object.keys(stan.widziane).length + ' z ' + D.length; });
     odswiezPalete();
@@ -145,7 +186,7 @@
   /* Wysokość doku bez rozwiniętego opisu: opis nakłada się na dół podglądu, zamiast go zmniejszać. */
   function bazaDoku() {
     var d = $('#dock'), cs = getComputedStyle(d), h = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), n = 0;
-    ['.dock-nav', '.dock-vars', '.dock-akcje'].forEach(function (q) { var e = $(q, d); if (e) { h += e.offsetHeight; n++; } });
+    ['.dock-nav', '.dock-vars', '.dock-pre', '.dock-akcje'].forEach(function (q) { var e = $(q, d); if (e) { h += e.offsetHeight; n++; } });
     return Math.round(h + Math.max(0, n - 1) * 8);
   }
   function skala() {
@@ -185,9 +226,9 @@
     if ((b = t.closest('[data-ekran]'))) { api.ekran(b.dataset.ekran); return; }
     if ((b = t.closest('[data-dane]'))) { api.dane(b.dataset.dane); return; }
     if (t.closest('[data-kopiuj]')) return kopiuj();
-    if (t.closest('[data-rek]')) { stan.v = Object.assign({}, REK); api.setAll(stan.v); paleta(); if (wask.matches) rysujDock(); return odswiez(); }
+    if (t.closest('[data-rek]')) { stan.v = Object.assign({}, REK); stan.akcentA = Makieta.AKCENT_A; api.setAll(stan.v); paleta(); if (wask.matches) rysujDock(); return odswiez(); }
     if (t.closest('[data-zamknij]')) { document.body.classList.remove('lista'); return; }
-    if ((b = t.closest('[data-akcent]'))) { stan.pal.akcent = b.dataset.akcent; paleta(); return odswiez(); }
+    if ((b = t.closest('[data-akcent]'))) { if (stan.v[1] === 'A') stan.akcentA = b.dataset.akcent; else stan.pal.akcent = b.dataset.akcent; paleta(); return odswiez(); }
     if (t.closest('[data-pelny]')) return pelny(!document.body.classList.contains('pelny'));
     if ((b = t.closest('[data-d]'))) {
       var a = b.dataset.d;
@@ -204,7 +245,7 @@
     var t = ev.target, pole = t.dataset.pal || t.dataset.palt; if (!pole) return;
     var val = t.value.trim(); if (!HEX.test(val)) return;
     val = val.toUpperCase();
-    if (pole === 'akcent') stan.pal.akcent = val; else if (tryb() === 'light') stan.pal.tloLight = val; else stan.pal.tloDark = val;
+    if (pole === 'akcent') { if (stan.v[1] === 'A') stan.akcentA = val; else stan.pal.akcent = val; } else if (tryb() === 'light') stan.pal.tloLight = val; else stan.pal.tloDark = val;
     paleta(); odswiez();
   });
   api.onChange(odswiezSeg);

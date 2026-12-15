@@ -200,6 +200,20 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   test('paleta marki na telefonie w trybie jasnym: jasne tło i czytelny tekst', tok.tryb === 'light' && kontrast(tok.text, tok.bg) >= 7 && kontrast(tok.text2, tok.s2) >= 4.5, JSON.stringify(tok));
   await ctx.close();
 
+  sekcja('Odcienie akcentu w kierunku A');
+  ({ ctx, page } = await kontekst(browser));
+  const slabe = [];
+  for (const akc of ['E11D48', 'DC2626', 'D7263D', 'F43F5E', 'BE123C', '9F1239', '881337', 'FFD21F']) for (const tryb of ['A', 'B']) {
+    await proto(page, { hash: `1A-2${tryb}-P${akc}`, query: 'pokaz=7' });
+    const k = await page.evaluate(() => { const cs = getComputedStyle(document.querySelector('#app')), g = (n) => cs.getPropertyValue(n).trim(); return { akcent: g('--accent'), na: g('--on-accent'), tekst: g('--accent-text'), fill: g('--fill'), naFill: g('--on-fill'), obrys: g('--cta-edge'), bg: g('--bg'), karta: g('--surface'), s2: g('--surface2'), cell: g('--cell') }; });
+    const cta = k.obrys && k.obrys !== 'transparent' ? k.obrys : k.akcent;
+    const pary = [['napis na przycisku', k.na, k.akcent, 4.5], ['znak na wypełnieniu', k.naFill, k.fill, 4.5], ['tekst akcentu na przycisku', k.tekst, k.s2, 4.5], ['tekst akcentu na tle', k.tekst, k.bg, 4.5], ['kratka pełna obok pustej', k.fill, k.cell, 3], ['wypełnienie na tle', k.fill, k.bg, 3], ['przycisk na karcie', cta, k.karta, 3], ['przycisk na tle', cta, k.bg, 3]];
+    if (k.akcent.toUpperCase() !== '#' + akc) slabe.push(`#${akc} tryb ${tryb}: akcent w prototypie to ${k.akcent}`);
+    pary.forEach(([nazwa, f, g2, min]) => { const r = kontrast(f, g2); if (r < min - .005) slabe.push(`#${akc} tryb ${tryb === 'A' ? 'ciemny' : 'jasny'}: ${nazwa} ${r.toFixed(2)}`); });
+  }
+  test('każdy z 8 odcieni spełnia progi kontrastu w trybie ciemnym i jasnym (128 par)', !slabe.length, slabe.slice(0, 5).join(' | '));
+  await ctx.close();
+
   sekcja('Ograniczenie ruchu');
   ({ ctx, page } = await kontekst(browser, { reducedMotion: 'reduce' }));
   await proto(page, { query: 'pokaz=11', hash: '13C' });
@@ -231,6 +245,13 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   await page.evaluate(() => document.querySelector('.panel .var[data-nr="1"][data-k="B"]').click());
   const kod = await page.evaluate(() => ({ kod: document.querySelector('#kod [data-kod]').textContent, link: document.querySelector('#kod [data-proto]').getAttribute('href') }));
   test('kod wyboru przy 1B niesie akcent i oba tła', /P#7C3AED\/#09080C\/#FFFFFF$/.test(kod.kod) && /-P7C3AED-T09080C-JFFFFFF$/.test(kod.link), JSON.stringify(kod));
+  await page.evaluate(() => document.querySelector('.panel .var[data-nr="1"][data-k="A"]').click());
+  const kodA = await page.evaluate(() => document.querySelector('#kod [data-kod]').textContent);
+  await page.evaluate(() => document.querySelector('#d1 .paleta [data-akcent="#9F1239"]').click());
+  const kodBordo = await page.evaluate(() => ({ kod: document.querySelector('#kod [data-kod]').textContent, link: document.querySelector('#kod [data-proto]').getAttribute('href'), roznice: document.querySelector('#kod [data-roznice]').textContent, akcent: getComputedStyle(document.querySelector('#podglad')).getPropertyValue('--accent').trim() }));
+  test('kod wyboru przy 1A niesie odcień akcentu, a podgląd go pokazuje', /P#E11D48$/.test(kodA) && /P#9F1239$/.test(kodBordo.kod) && /-P9F1239$/.test(kodBordo.link) && /bordo/.test(kodBordo.roznice) && kodBordo.akcent === '#9F1239', JSON.stringify({ kodA, kodBordo }));
+  await page.evaluate(() => document.querySelector('[data-rek]').click());
+  test('„Przywróć rekomendacje” wraca do karminu', await page.evaluate(() => /P#E11D48$/.test(document.querySelector('#kod [data-kod]').textContent) && !document.querySelector('#podglad').style.getPropertyValue('--accent')));
   const tony = await page.evaluate(() => { const w = [...document.querySelectorAll('#d10 .tony tbody tr')].pop(); return w ? w.textContent : ''; });
   test('tabela tonów bierze tekst powrotu z makiety', /Dwa dni od ostatniej wizyty/.test(tony) && /Poniedziałek i wtorek wypadły/.test(tony), tony.slice(0, 160));
   await ctx.close();

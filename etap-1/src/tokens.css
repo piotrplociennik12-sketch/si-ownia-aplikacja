@@ -15,23 +15,26 @@
 }
 
 /* ---------- 1A Nocna siłownia ---------- */
+/* Akcent: karmin #E11D48 (wybór właściciela: czerwień albo bordo zamiast żółtego). Odcień da się zmienić w panelu
+   design mapy; wtedy tokeny akcentu poniżej nadpisuje Paleta.akcent(). Wartości tutaj to jej wynik dla karminu.
+   Ostrzeżenia są bursztynowe, żeby nie myliły się z czerwonym akcentem. */
 .app[data-dir="A"][data-mode="dark"] {
   --bg: #070B11; --bg2: #0C121A; --surface: #121A24; --surface2: #1B2634; --line: #263241; --edge: #5F7083;
   --text: #F4F2EC; --text2: #B6C0CC; --text3: #8A98A8;
-  --accent: #FFD21F; --on-accent: #17130A; --accent-text: #FFD21F; --accent-soft: rgba(255, 210, 31, .13);
+  --accent: #E11D48; --on-accent: #FFFFFF; --accent-text: #E7617C; --accent-soft: rgba(225, 29, 72, .2);
   --second: #8DB4DA; --on-second: #0B1622;
-  --warn: #FFA06E; --cell: #18222F;
-  --setting: #FFD21F; --on-setting: #17130A; --setting-edge: transparent;
-  --fill: #FFD21F; --on-fill: #17130A; --cta-edge: transparent;
+  --warn: #FFD21F; --cell: #18222F;
+  --setting: #F4F2EC; --on-setting: #17130A; --setting-edge: transparent;
+  --fill: #E11D48; --on-fill: #FFFFFF; --cta-edge: transparent;
 }
 .app[data-dir="A"][data-mode="light"] {
   --bg: #ECEDEF; --bg2: #E2E4E8; --surface: #FFFFFF; --surface2: #F3F4F6; --line: #D2D6DC; --edge: #6B7582;
   --text: #0E131A; --text2: #3D4754; --text3: #5C6673;
-  --accent: #FFD21F; --on-accent: #17130A; --accent-text: #6B5200; --accent-soft: rgba(255, 210, 31, .30);
+  --accent: #E11D48; --on-accent: #FFFFFF; --accent-text: #B71B3F; --accent-soft: rgba(225, 29, 72, .12);
   --second: #3E6C9A; --on-second: #FFFFFF;
-  --warn: #A8431A; --cell: #DCDFE4;
-  --setting: #FFD21F; --on-setting: #17130A; --setting-edge: #17130A;
-  --fill: #0E131A; --on-fill: #FFFFFF; --cta-edge: #0E131A;
+  --warn: #7A5600; --cell: #DCDFE4;
+  --setting: #0E131A; --on-setting: #FFFFFF; --setting-edge: transparent;
+  --fill: #E11D48; --on-fill: #FFFFFF; --cta-edge: transparent;
 }
 .app[data-dir="A"] { --r-card: 22px; --r-ctl: 16px; --r-cell: 5px; }
 

@@ -35,6 +35,8 @@
   /* Ćwiczenia bez dokładanego ciężaru. W aplikacji to pole trafi do danych ćwiczenia; tu wystarcza prototypowi. */
   var BEZ_OBC = { T10: true, T15: true, T18: true, T19: true };
   var REKOMENDACJA = { 1: 'A', 2: 'C', 3: 'C', 4: 'A', 5: 'D', 6: 'C', 7: 'D', 8: 'B', 9: 'C', 10: 'A', 11: 'D', 12: 'A', 13: 'B', 14: 'B', 15: 'B', 16: 'C', 17: 'B', 18: 'B', 19: 'A', 20: 'B' };
+  /* Akcent kierunku 1A zapisany w tokens.css (karmin). Inny odcień przychodzi z panelu design mapy albo z kodu wyboru. */
+  var AKCENT_A = '#E11D48';
   /* Litery wariantów, które makieta faktycznie obsługuje. Kod wyboru z inną literą jest pomijany. */
   var LITERY = { 1: 'ABCD', 2: 'ABC', 3: 'ABCD', 4: 'ABC', 5: 'ABCD', 6: 'ABC', 7: 'ABCD', 8: 'ABCD', 9: 'ABC', 10: 'ABC', 11: 'ABCD', 12: 'ABC', 13: 'ABC', 14: 'ABCD', 15: 'ABC', 16: 'ABC', 17: 'ABC', 18: 'ABC', 19: 'ABC', 20: 'ABC' };
   function czyste(v) { var o = {}; Object.keys(v || {}).forEach(function (k) { if (LITERY[k] && LITERY[k].indexOf(v[k]) >= 0) o[k] = v[k]; }); return o; }
@@ -164,7 +166,8 @@
     opts = opts || {};
     var S = {
       v: Object.assign({}, REKOMENDACJA, czyste(opts.v)),
-      pal: opts.pal || null,                       /* paleta marki: { akcent, tloDark, tloLight } albo null */
+      pal: opts.pal || null,                       /* paleta marki (1B): { akcent, tloDark, tloLight } albo null */
+      akcentA: opts.akcentA || null,               /* własny odcień akcentu w kierunku 1A albo null (wtedy karmin z tokens.css) */
       tryb: opts.tryb || 'mapa',
       screen: 'dzis', pora: 'wieczor', dane: SCEN[opts.dane] ? opts.dane : 'start',
       ocena: null, ocenaEdycja: false, flaga: false, rezerwa: 2, skrot: false,
@@ -832,11 +835,16 @@
       var v = S.v, tryb = trybKoloru();
       root.dataset.dir = v[1]; root.dataset.mode = tryb; root.dataset.type = v[3]; root.dataset.motion = v[13]; root.dataset.scale = v[18];
       palKlucze.forEach(function (p) { root.style.removeProperty(p); }); palKlucze = [];
+      var tok = null;
       /* Paleta marki liczona zawsze dla trybu, który faktycznie widać, z tłem przypisanym do tego trybu. */
-      if (v[1] === 'B' && S.pal && global.Paleta) {
-        var tok = global.Paleta.z(S.pal.akcent, tryb === 'light' ? S.pal.tloLight : S.pal.tloDark, tryb);
-        Object.keys(tok).forEach(function (p) { root.style.setProperty(p, tok[p]); palKlucze.push(p); });
+      if (v[1] === 'B' && S.pal && global.Paleta) tok = global.Paleta.z(S.pal.akcent, tryb === 'light' ? S.pal.tloLight : S.pal.tloDark, tryb);
+      /* Kierunek A z własnym odcieniem akcentu: powierzchnie zostają z tokens.css, a odcienie akcentu
+         (napis na przycisku, tekst, wypełnienia, obrys) są dobierane do nich tak, żeby mieściły się w normie. */
+      if (v[1] === 'A' && S.akcentA && S.akcentA !== AKCENT_A && global.Paleta) {
+        var cs = getComputedStyle(root), g = function (n) { return cs.getPropertyValue(n).trim(); };
+        tok = global.Paleta.akcent(S.akcentA, { bg: g('--bg'), surface: g('--surface'), surface2: g('--surface2'), cell: g('--cell'), text: g('--text') });
       }
+      if (tok) Object.keys(tok).forEach(function (p) { root.style.setProperty(p, tok[p]); palKlucze.push(p); });
     }
     /* Duże liczby (ciężar, powtórzenia, timer) zmniejszają się, gdy nie mieszczą się w swoim polu,
        np. 102,5 kg albo krój zastępczy. Nic nie wychodzi poza ekran. */
@@ -1053,6 +1061,7 @@
       set: function (nr, w) { if (LITERY[nr] && LITERY[nr].indexOf(w) >= 0) S.v[nr] = w; render(); },
       setAll: function (v) { S.v = Object.assign({}, REKOMENDACJA, czyste(v)); render(); },
       paleta: function (p) { S.pal = p; render(); },
+      akcentA: function (h) { S.akcentA = h || null; render(); },
       pokaz: pokaz,
       ekran: function (e) {
         S.sheet = null; S.ocenaEdycja = false;
@@ -1080,7 +1089,7 @@
   }
 
   global.Makieta = {
-    mount: mount, REKOMENDACJA: REKOMENDACJA, LITERY: LITERY, NAZWY: NAZWY, czyste: czyste,
+    mount: mount, REKOMENDACJA: REKOMENDACJA, LITERY: LITERY, NAZWY: NAZWY, czyste: czyste, AKCENT_A: AKCENT_A,
     /* Komunikaty powrotu w trzech tonach, policzone z danych scenariusza powrotu (dla tabeli w design mapie). */
     tonyPowrotu: function () { return tonyZ(przerwaZ(SCEN.powrot, plaskieZ(SCEN.powrot.weeks))); }
   };

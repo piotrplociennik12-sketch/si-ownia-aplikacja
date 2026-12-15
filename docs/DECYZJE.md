@@ -24,6 +24,16 @@ Każda sesja pracy z kodem zaczyna się od zera i nie pamięta poprzednich rozm�
 | 16 | Dostęp sieciowy środowiska | Konkretna lista hostów (YouTube, PubMed, dokumentacja platform). |
 | 17 | Forma design mapy | Strona HTML ze składanym podglądem i kodem wyboru, projektowana według zasad Claude Design. Kanwa i Design System w Claude Design po kodzie wyboru. *Odczytanie odpowiedzi, do potwierdzenia.* |
 
+## Wybór z design mapy (15.12.2026, w toku)
+
+| Decyzja | Odpowiedź właściciela | Stan |
+|---|---|---|
+| 1. Kierunek wizualny | „Pewnie” A, Nocna siłownia. | Skłonność, nie ostateczny wybór. |
+| Akcent kierunku A | Czerwony albo bordowy zamiast żółtego, w odcieniach. | Wdrożone w makiecie: domyślnie karmin `#E11D48`, osiem odcieni do wyboru w panelu mapy (od karminu po burgund, plus poprzedni żółty do porównania). Kod wyboru niesie odcień po literze P. Konkretny odcień czeka na wybór. |
+| 2–20 | Brak odpowiedzi. | Czeka na kod wyboru. |
+
+Co wynika z pomiaru i warto pamiętać przy wyborze odcienia: na granatowej czerni kierunku A czerwień spełnia naraz oba progi (biały napis na przycisku co najmniej 4,5:1 i sam przycisk co najmniej 3:1 do kart) tylko w wąskim przedziale jasności, w którym leżą karmin, czerwień i amarant. Malina, bordo i burgund są na ciemnym tle za ciemne, więc przycisk dostaje jasny obrys, a kratki i tekst są rozjaśniane. W trybie jasnym wszystkie odcienie mieszczą się bez poprawek. Ostrzeżenia w kierunku A są bursztynowe, żeby nie myliły się z akcentem.
+
 Dane do projektu: iPhone 17 Pro Max, iPad Pro M4, bez zegarka; słuchawki z muzyką i YouTube Premium; zasięg na sali dobry; wyjście 21:50, na miejscu 22:10; zdanie celu na ekran powrotu ma przypominać o sylwetce do zdjęć i modelingu.
 
 ## Czeka na potwierdzenie właściciela
@@ -78,6 +88,7 @@ Jedna rzecz ma jedną nazwę w interfejsie, w kodzie i w dokumentach.
 | Kroje pisma są wbudowane w strony (`etap-1/src/kroje/`, przygotowuje je `tools/kroje.py`). | Strona nie pobiera niczego z sieci poza filmem po dotknięciu, więc wygląda tak samo bez zasięgu. Licencje: `etap-1/src/kroje/LICENCJE.md`. |
 | Kolory jako tokeny z automatycznym testem kontrastu (`tools/kontrast.mjs`). | Dostępność jest sprawdzana skryptem, a nie oceniana na oko. |
 | Stany dnia w siatce różnią się kształtem, nie samą barwą; każda kontrolka z wypełnieniem ma obrys. | Wymóg WCAG 1.4.1 i 1.4.11, potwierdzony pomiarem w recenzji. |
+| Odcienie akcentu (napis na przycisku, tekst, wypełnienia, obrys) wylicza z jednego koloru funkcja `Paleta.akcent` w `etap-1/src/paleta.js`. | Właściciel wybiera jeden kolor, a normy kontrastu są spełnione z konstrukcji w obu trybach; test sprawdza wszystkie odcienie z panelu. |
 | Zapis wizyty jest trzymany per pozycja planu, a każda seria pamięta swoje ćwiczenie, wariant, ciężar, powtórzenia i RIR. | To zalążek płaskiej tabeli serii pod eksport do arkusza; zamiana ćwiczenia w trakcie nie gubi ani nie dubluje serii. |
 | Po ostatniej serii ćwiczenia ekran od razu należy do następnego, a przerwa biegnie dalej. | „Zajęta?”, film i ustawienie mają dotyczyć maszyny, do której się idzie. |
 | Wizytę kończy świadomy krok „Zakończ wizytę”; stan „zrobione” liczy się z zapisanych serii, nie z pozycji na liście. | Niepełna wizyta nie może zostać pokazana jako zrobiona. |

@@ -53,7 +53,7 @@
     15: { sila: 'Hipoteza projektowa: brak badań porównujących sposoby wpisu takiej oceny' },
     1: {
       sila: 'Wytyczne dostępności; wybór kierunku to decyzja estetyczna',
-      zrodla: [{ t: 'Apple HIG, tryb ciemny: kontrast co najmniej 4,5:1', u: HIG('dark-mode') }, { t: 'Apple HIG, kolor: informacja nigdy samym kolorem', u: HIG('color') }, { t: 'WCAG 2.2, kontrast tekstu', u: 'https://www.w3.org/TR/WCAG22/#contrast-minimum' }, { t: 'WCAG 2.2, kontrast elementów graficznych', u: 'https://www.w3.org/TR/WCAG22/#non-text-contrast' }]
+      zrodla: [{ t: 'Apple HIG, tryb ciemny: kontrast co najmniej 4,5:1', u: HIG('dark-mode') }, { t: 'Apple HIG, kolor: informacja nigdy samym kolorem; czerwień bywa odczytywana jako zagrożenie', u: HIG('color') }, { t: 'Apple HIG, przyciski: główny ma kolor akcentu aplikacji, a nieodwracalny systemową czerwień', u: HIG('buttons') }, { t: 'WCAG 2.2, kontrast tekstu', u: 'https://www.w3.org/TR/WCAG22/#contrast-minimum' }, { t: 'WCAG 2.2, kontrast elementów graficznych', u: 'https://www.w3.org/TR/WCAG22/#non-text-contrast' }]
     },
     2: {
       sila: 'Wytyczne platformy i jedno podsumowanie badań czytelności',
