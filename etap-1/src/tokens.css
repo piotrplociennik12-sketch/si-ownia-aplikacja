@@ -135,7 +135,7 @@
 /* Systemowe „Ogranicz ruch” wyłącza przejścia i wszystkie animacje ozdobne, także rozbłysk i pętlę podglądu. */
 @media (prefers-reduced-motion: reduce) {
   .app { --dur: 0ms !important; }
-  .app .burst::before, .app .burst::after, .app .player.loop .bar, .app .lit .cell.pop, .app .flash, .app .scrim, .app .sheet, .app .toast, .app .timer-full { animation: none !important; }
+  .app .burst::before, .app .burst::after, .app .player.loop .bar, .app .lit .cell.pop, .app .flash, .app .wchodzi, .app .wchodzi .scrim, .app .wchodzi .sheet { animation: none !important; }
 }
 
 /* ---------- 18 Skala w sesji ---------- */

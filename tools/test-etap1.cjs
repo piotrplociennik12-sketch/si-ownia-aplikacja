@@ -11,6 +11,8 @@ const PROTO = 'file://' + ROOT + '/etap-1/prototyp.html';
 const MAPA = 'file://' + ROOT + '/etap-1/design-mapa.html';
 const wyniki = [];
 let bledyKonsoli = [];
+let sekcjaTeraz = '';
+const sekcja = (nazwa) => { sekcjaTeraz = nazwa; console.log(nazwa); };
 const test = (nazwa, ok, szczegoly) => { wyniki.push({ nazwa, ok: !!ok, szczegoly }); console.log((ok ? '  ok    ' : '  BŁĄD  ') + nazwa + (ok || !szczegoly ? '' : '\n          ' + szczegoly)); };
 const lum = (hex) => { const n = parseInt(hex.replace('#', ''), 16); const c = [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const kontrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
@@ -56,14 +58,14 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   const browser = await chromium.launch();
   let { ctx, page } = await kontekst(browser);
 
-  console.log('Ekran Dziś');
+  sekcja('Ekran Dziś');
   for (const dane of ['start', 'przyklad']) {
     await proto(page, { query: 'dane=' + dane });
     const f = await page.evaluate(() => { const b = document.querySelector('.exrow .icon-btn.film'), s = document.querySelector('.scr'); if (!b) return null; const r = b.getBoundingClientRect(), o = s.getBoundingClientRect(); return { dol: Math.round(r.bottom), okno: Math.round(o.bottom) }; });
     test(`film pierwszego ćwiczenia widoczny bez przewijania (${dane})`, f && f.dol <= f.okno, JSON.stringify(f));
   }
 
-  console.log('Zapis serii: długie ciężary');
+  sekcja('Zapis serii: długie ciężary');
   const zle = [];
   for (const v7 of ['D', 'A', 'B', 'C']) for (const v3 of ['C', 'B', 'D']) for (const v18 of ['B', 'A', 'C']) {
     await proto(page, { query: 'pokaz=7', hash: `7${v7}-3${v3}-18${v18}` });
@@ -75,7 +77,7 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   }
   test('ciężary 35, 37,5 i 102,5 kg mieszczą się na ekranie (36 układów × 3 ciężary)', !zle.length, zle.slice(0, 4).join(' | '));
 
-  console.log('Wizyta od początku do końca');
+  sekcja('Wizyta od początku do końca');
   await proto(page, { query: '' });
   test('wizyta w dniu pierwszym dochodzi do podsumowania', await przejdzWizyte(page));
   let s = await serie(page), st = await stan(page);
@@ -97,7 +99,7 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   await page.click('[data-act="wyczysc"]');
   test('drugie dotknięcie usuwa zapis', (await serie(page)).length === 0);
 
-  console.log('Przerwa przed następną maszyną i „Zajęta?”');
+  sekcja('Przerwa przed następną maszyną i „Zajęta?”');
   await proto(page, { query: 'dane=przyklad' });
   await page.click('[data-act="start"]'); await page.click('[data-act="biezniaok"]');
   for (let k = 0; k < 3; k++) { await page.click('.setbtn'); if (k < 2) await page.click('[data-act="pomin"]'); }
@@ -113,11 +115,16 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   s = await serie(page);
   test('przesunięte ćwiczenie jest na końcu i żadne nie zostało pominięte (16 z 16)', s[s.length - 1].id === 'T01' && s.every((c) => c.zrobione === c.plan) && s.reduce((a, c) => a + c.zrobione, 0) === 16, JSON.stringify(s));
 
-  console.log('Zapis do notatki');
+  sekcja('Zapis do notatki');
   await proto(page, { query: 'dane=przyklad' });
   await page.click('[data-act="start"]'); await page.click('[data-act="biezniaok"]');
   await page.click('.setbtn'); await page.click('[data-act="rir"][data-arg="2"]'); await page.click('[data-act="pomin"]');
-  await page.click('.numbox[data-arg="w"]'); await ustawCiezar(page, 1); await page.click('.setbtn'); await page.click('[data-act="rir"][data-arg="1"]'); await page.click('[data-act="pomin"]');
+  await page.click('.numbox[data-arg="w"]');
+  const wejscie = await page.evaluate(() => document.querySelector('.sheet-wrap').classList.contains('wchodzi'));
+  await page.click('.sheet .stepper [data-arg="w:1"]');
+  const ponownie = await page.evaluate(() => document.querySelector('.sheet-wrap').classList.contains('wchodzi'));
+  test('arkusz animuje się przy otwarciu, ale nie po każdym dotknięciu w środku', wejscie && !ponownie, JSON.stringify({ wejscie, ponownie }));
+  await page.click('.sheet .btn-primary[data-act="zamknij"]'); await page.click('.setbtn'); await page.click('[data-act="rir"][data-arg="1"]'); await page.click('[data-act="pomin"]');
   await page.click('.numbox[data-arg="w"]'); await ustawCiezar(page, 1); await page.click('.setbtn'); await page.click('[data-act="rir"][data-arg="4"]');
   const tekst = await page.evaluate(() => window.proto.zapisTekst());
   test('każda seria ma w zapisie własny ciężar i RIR', /30 kg × 14, RIR 2/.test(tekst) && /32,5 kg × 13, RIR 1/.test(tekst) && /35 kg × 12, RIR 4/.test(tekst), tekst.replace(/\n/g, ' / '));
@@ -125,7 +132,7 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   st = await stan(page); s = await serie(page);
   test('cofnięcie w przerwie przejściowej wraca do poprzedniego ćwiczenia', /Spięcia/.test(st.tytul) && s[0].zrobione === 2 && !st.rest, JSON.stringify({ st, s: s[0] }));
 
-  console.log('Lista sesji i wcześniejsze zakończenie');
+  sekcja('Lista sesji i wcześniejsze zakończenie');
   await proto(page, { query: 'dane=przyklad' });
   await page.click('[data-act="start"]'); await page.click('[data-act="biezniaok"]'); await page.click('.setbtn'); await page.click('[data-act="pomin"]');
   await page.click('.prog'); await page.click('.sheet [data-act="skocz"][data-arg="3"]');
@@ -137,7 +144,7 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   test('wcześniejsze zakończenie daje „Sesja A: 1 z 16 serii”, nie „zrobiona”', /1 z 16 serii/.test(st.tytul), st.tytul);
   test('kratka dostaje stan „niepełna”', await page.evaluate(() => /s-P/.test(document.querySelector('.lit .cell').className)));
 
-  console.log('Ocena poranna zmienia plan');
+  sekcja('Ocena poranna zmienia plan');
   const plan = () => page.evaluate(() => ({ wiersze: [...document.querySelectorAll('.view-dzis .exlist .exrow small')].map((e) => e.textContent), pasek: (document.querySelector('.status') || {}).textContent || '', tytul: document.querySelector('.hero h1').textContent }));
   const sumaSerii = (p) => p.wiersze.reduce((a, t) => a + Number(/^(\d+)/.exec(t)[1]), 0);
   await proto(page, { query: 'dane=przyklad&pora=rano' });
@@ -159,14 +166,14 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   await page.click('[data-act="ocena"][data-arg="7"]'); p = await plan();
   test('dzień pierwszy: bez bazy ocena niczego nie zmienia (12 serii)', sumaSerii(p) === 12 && /baza powstanie/.test(p.pasek), p.pasek);
 
-  console.log('Wersja skrócona na żądanie');
+  sekcja('Wersja skrócona na żądanie');
   await proto(page, { query: 'dane=przyklad' });
   await page.click('[data-act="sheet"][data-arg="skrot"]'); await page.click('[data-act="skrotok"]'); p = await plan();
   test('„Robię wersję skróconą” zmienia plan dnia i zużywa rezerwę', sumaSerii(p) === 1 && await page.evaluate(() => window.proto.state.rezerwa === 1));
   await page.click('[data-act="pelna"]'); p = await plan();
   test('„Jednak pełna wizyta” przywraca plan i rezerwę', sumaSerii(p) === 16 && await page.evaluate(() => window.proto.state.rezerwa === 2));
 
-  console.log('Zamienniki');
+  sekcja('Zamienniki');
   await proto(page, { query: 'pokaz=17' });
   await page.click('.sheet [data-act="zamienna"][data-arg="T02:maszyna"]');
   let c = await page.evaluate(() => { const x = window.proto.state.ses, c = x.lista[x.kolej[x.i]]; return { id: c.id, serie: c.serie, powt: c.powt, przerwa: c.przerwa, rir: c.rir, cel: document.querySelector('.target-top').textContent }; });
@@ -176,14 +183,14 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   s = await serie(page);
   test('zamiennik suwnicy to para T13 + T14 po 1 serii', s.length === 7 && s[5].id === 'T13' && s[6].id === 'T14' && s[5].plan === 1 && s[6].plan === 1, JSON.stringify(s.slice(5)));
 
-  console.log('Ekran powrotu');
+  sekcja('Ekran powrotu');
   await proto(page, { query: 'pokaz=19' });
   const pow = await page.evaluate(() => ({ data: window.proto.state.dane, fakty: [...document.querySelectorAll('.back-facts li')].map((e) => e.textContent), tekst: document.querySelector('.view-powrot').textContent }));
   await page.evaluate(() => { window.proto.state.screen = 'regularnosc'; window.proto.render(); });
   const opuszczone = await page.evaluate(() => [...document.querySelectorAll('.weekstrip .cell')].map((e) => /s-M/.test(e.className)));
   test('fakty na ekranie powrotu zgadzają się z siatką (poniedziałek i wtorek opuszczone)', pow.fakty.length === 2 && /Poniedziałek, Sesja A/.test(pow.fakty[0]) && /Wtorek, wizyta L1/.test(pow.fakty[1]) && opuszczone[0] && opuszczone[1] && !opuszczone[2], JSON.stringify({ pow: pow.fakty, opuszczone }));
 
-  console.log('Kod wyboru i paleta marki');
+  sekcja('Kod wyboru i paleta marki');
   for (const kod of ['10D', '2D', '99A-1Z']) { await proto(page, { hash: kod, query: 'pokaz=19' }); }
   test('kod z literą spoza zakresu nie psuje prototypu', !bledyKonsoli.length, bledyKonsoli.slice(0, 2).join(' | '));
   await ctx.close();
@@ -193,7 +200,7 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   test('paleta marki na telefonie w trybie jasnym: jasne tło i czytelny tekst', tok.tryb === 'light' && kontrast(tok.text, tok.bg) >= 7 && kontrast(tok.text2, tok.s2) >= 4.5, JSON.stringify(tok));
   await ctx.close();
 
-  console.log('Ograniczenie ruchu');
+  sekcja('Ograniczenie ruchu');
   ({ ctx, page } = await kontekst(browser, { reducedMotion: 'reduce' }));
   await proto(page, { query: 'pokaz=11', hash: '13C' });
   await page.waitForTimeout(300);
@@ -201,7 +208,7 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   test('przy „Ogranicz ruch” nie biegnie żadna animacja (wariant 13C)', anim === 0, 'animacji: ' + anim);
   await ctx.close();
 
-  console.log('Cele dotyku');
+  sekcja('Cele dotyku');
   ({ ctx, page } = await kontekst(browser));
   const male = [];
   for (const q of ['dane=przyklad', 'pokaz=7', 'pokaz=9', 'pokaz=5', 'pokaz=11', 'pokaz=19', 'pokaz=17', 'pokaz=15']) {
@@ -213,7 +220,7 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   test('prototyp: brak błędów w konsoli', !bledyKonsoli.length, bledyKonsoli.slice(0, 3).join(' | '));
   await ctx.close();
 
-  console.log('Design mapa');
+  sekcja('Design mapa');
   bledyKonsoli = [];
   ({ ctx, page } = await kontekst(browser, { viewport: { width: 1500, height: 1000 }, hasTouch: false }));
   await page.goto(MAPA); await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} }); await page.goto(MAPA + '#2D-10D');
@@ -244,4 +251,8 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   const zleW = wyniki.filter((w) => !w.ok);
   console.log(`\n${wyniki.length - zleW.length} z ${wyniki.length} sprawdzeń w porządku.` + (zleW.length ? ' Nie przeszły: ' + zleW.map((w) => w.nazwa).join('; ') : ''));
   process.exit(zleW.length ? 1 : 0);
-})().catch((e) => { console.error(e); process.exit(2); });
+})().catch((e) => {
+  console.error(`\nTest przerwany w sekcji „${sekcjaTeraz}”, po sprawdzeniu: ${wyniki.length ? wyniki[wyniki.length - 1].nazwa : '(żadnym)'}`);
+  console.error(e);
+  process.exit(2);
+});

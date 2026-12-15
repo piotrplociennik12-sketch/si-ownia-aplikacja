@@ -10,7 +10,7 @@ Na koniec etapu 1 osobny recenzent, który nie brał udziału w projektowaniu, s
 
 | Co zmierzono po poprawkach | Wynik | Przed poprawkami |
 |---|---|---|
-| Test regresji (`tools/test-etap1.cjs`) | 46 z 46 sprawdzeń w porządku | testu nie było |
+| Test regresji (`tools/test-etap1.cjs`) | 47 z 47 sprawdzeń w porządku | testu nie było |
 | Test par kolorów (`tools/kontrast.mjs`) | 32 pary × 8 zestawów, wszystkie w normie | 21 par; nie obejmował wskaźników w trybie jasnym |
 | Kontrast tekstu, skrypt recenzenta: 328 stanów, 9 864 napisy | 0 poniżej progu | poniżej progu m.in. mały napis na przycisku serii w 1B, numery dni w wariancie 5B, karty zrobione w 6A |
 | Układ zapisu serii, skrypt recenzenta: 288 pomiarów (4 warianty zapisu × 4 kroje × 3 skale × 6 ciężarów) | 0 wyjść poza ekran | od 37,5 kg przycisk „+” wychodził poza ekran |
@@ -45,7 +45,8 @@ Zmiana nr 2 pociągnęła dwie następne. Wizytę kończy teraz świadomy krok �
 
 **Design mapa**
 
-- Przy podglądzie jest podana jego skala (np. 76%), a przycisk „Rzeczywisty rozmiar” pokazuje makietę 1:1 także na komputerze.
+- Przy podglądzie jest podana jego skala, a przycisk „Pokaż 1:1” pokazuje makietę w rzeczywistym rozmiarze także na komputerze.
+- W niskim, szerokim oknie (laptop, podgląd w aplikacji Claude) przełączniki stoją obok telefonu, a nie pod nim, więc podgląd jest większy: przy oknie 1366 × 768 ma 76% zamiast 63%.
 - Pełny ekran na telefonie wypełnia okno pod wąskim paskiem powrotu; nic nie jest ucięte ani zasłonięte.
 - Panel palety mieści się na telefonie i sprawdza siedem par kolorów zamiast czterech.
 - Rozwinięty opis decyzji nakłada się na dół podglądu, zamiast zmniejszać go do 30%.
@@ -66,6 +67,7 @@ Zmiana nr 2 pociągnęła dwie następne. Wizytę kończy teraz świadomy krok �
 - Przy włączonym systemowym „Ogranicz ruch” nie biegnie żadna animacja.
 - Kod wyboru z literą spoza zakresu jest pomijany, zamiast wywoływać błąd.
 - Komunikaty pojawiają się u góry ekranu i nie przechwytują dotyku.
+- Arkusz wysuwa się raz, przy otwarciu. Wcześniej animował się od nowa po każdym dotknięciu w środku, np. przy „+” w korekcie ciężaru.
 
 ## Czego nie zmieniłem i dlaczego
 

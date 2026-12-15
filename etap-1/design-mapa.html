@@ -163,7 +163,7 @@
 /* Systemowe „Ogranicz ruch” wyłącza przejścia i wszystkie animacje ozdobne, także rozbłysk i pętlę podglądu. */
 @media (prefers-reduced-motion: reduce) {
   .app { --dur: 0ms !important; }
-  .app .burst::before, .app .burst::after, .app .player.loop .bar, .app .lit .cell.pop, .app .flash, .app .scrim, .app .sheet, .app .toast, .app .timer-full { animation: none !important; }
+  .app .burst::before, .app .burst::after, .app .player.loop .bar, .app .lit .cell.pop, .app .flash, .app .wchodzi, .app .wchodzi .scrim, .app .wchodzi .sheet { animation: none !important; }
 }
 
 /* ---------- 18 Skala w sesji ---------- */
@@ -336,12 +336,15 @@
 
 /* ---------- arkusze ---------- */
 .sheet-wrap { position: absolute; inset: 0; z-index: 30; display: flex; align-items: flex-end; }
-.scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .58); animation: fade var(--dur) linear; }
-.sheet { position: relative; width: 100%; max-height: 90%; overflow-y: auto; background: var(--surface); color: var(--text); border-radius: 28px 28px 0 0; padding: 10px var(--pad) calc(var(--sab) + 20px); display: flex; flex-direction: column; gap: 16px; animation: up var(--dur) var(--ease); scrollbar-width: none; }
+.scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .58); }
+.sheet { position: relative; width: 100%; max-height: 90%; overflow-y: auto; background: var(--surface); color: var(--text); border-radius: 28px 28px 0 0; padding: 10px var(--pad) calc(var(--sab) + 20px); display: flex; flex-direction: column; gap: 16px; scrollbar-width: none; }
 .app[data-dir="D"] .sheet { border-radius: 14px 14px 0 0; box-shadow: inset 0 1.5px 0 var(--edge); }
 .sheet::-webkit-scrollbar { display: none; }
 .sheet-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--edge); margin: 0 auto 2px; flex: none; }
 .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+/* Wejście animuje się raz, przy pojawieniu się; skrypt dodaje klasę .wchodzi tylko wtedy. */
+.sheet-wrap.wchodzi .scrim, .timer-full.wchodzi, .toast.wchodzi { animation: fade var(--dur) linear; }
+.sheet-wrap.wchodzi .sheet { animation: up var(--dur) var(--ease); }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
 
@@ -433,7 +436,7 @@
 .rir-opts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .rir-opts button { min-height: 48px; border-radius: var(--r-ctl); background: var(--surface2); font-size: 20px; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--edge); }
 .rir-opts button[aria-pressed="true"] { background: var(--text); color: var(--bg); box-shadow: none; }
-.timer-full { position: absolute; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: calc(var(--sat) + 20px) var(--pad) calc(var(--sab) + 24px); animation: fade var(--dur) linear; }
+.timer-full { position: absolute; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: calc(var(--sat) + 20px) var(--pad) calc(var(--sab) + 24px); }
 .timer-full .tval { display: block; width: 100%; text-align: center; font-size: calc(190px * var(--num-k)); line-height: .9; }
 .timer-full .next { text-align: center; }
 .timer-bar { flex: none; display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px var(--pad); background: var(--surface2); border-top: 1.5px solid var(--line); position: relative; }
@@ -558,7 +561,7 @@
 .obst button { min-height: 48px; padding: 0 14px; border-radius: var(--r-pill); background: var(--surface2); font-size: 15px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--edge); }
 .obst button[aria-pressed="true"] { background: var(--text); color: var(--bg); box-shadow: none; }
 
-.toast { position: absolute; left: 50%; top: calc(var(--sat) + 8px); transform: translateX(-50%); z-index: 40; background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: var(--r-pill); font-size: 15px; font-weight: 600; width: max-content; max-width: calc(100% - 32px); text-align: center; animation: fade var(--dur) linear; pointer-events: none; }
+.toast { position: absolute; left: 50%; top: calc(var(--sat) + 8px); transform: translateX(-50%); z-index: 40; background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: var(--r-pill); font-size: 15px; font-weight: 600; width: max-content; max-width: calc(100% - 32px); text-align: center; pointer-events: none; }
 .demo-tag { font-size: 13px; font-weight: 600; color: var(--text3); }
 .hapl { position: relative; cursor: pointer; }
 .hapi { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; margin: 0; }
@@ -683,6 +686,15 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
 @media (min-width: 900px) {
   body.pelny .stage { overflow-y: auto; justify-content: flex-start; padding-bottom: 0; }
   body.pelny .stage-bar { position: sticky; bottom: 0; z-index: 2; width: 100%; padding: 10px 0; background: var(--m-bg); }
+}
+/* niskie, szerokie okno (laptop, podgląd w aplikacji Claude): przełączniki stoją obok telefonu,
+   bo pod nim zabierałyby wysokość, od której zależy skala podglądu */
+@media (min-width: 1080px) and (max-height: 1139px) {
+  body:not(.pelny) .stage { flex-direction: row; gap: 18px; padding: 14px; }
+  body:not(.pelny) .stage-bar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; flex: none; width: 176px; }
+  body:not(.pelny) .stage-bar .seg { flex-direction: column; overflow: visible; }
+  body:not(.pelny) .stage-bar .seg button { text-align: left; padding: 0 12px; }
+  body:not(.pelny) .skala-d { flex-direction: column; align-items: stretch; text-align: center; }
 }
 @media (max-width: 899px) {
   .uklad { display: block; }
@@ -972,7 +984,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       ses: null, sheet: null, toast: null, przeszkoda: null, peek: false, powrot: false, wrocil: false, potw: null
     };
     var KLUCZ_SES = 'etap1-proto-sesja-v2', KLUCZ_OST = 'etap1-proto-ostatni';
-    var listeners = [], tickId = null, audio = null, wake = null, toastId = null, flashId = null, palKlucze = [], arkuszByl = null;
+    var listeners = [], tickId = null, audio = null, wake = null, toastId = null, flashId = null, palKlucze = [], arkuszByl = null, przerwaByla = false, toastByl = null;
     var mq = global.matchMedia ? global.matchMedia('(prefers-color-scheme: light)') : null;
     root.classList.add('app');
 
@@ -1072,7 +1084,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       flashId = setTimeout(function () { if (S.ses) S.ses.flash = false; var el = root.querySelector('.view-sesja'); if (el) el.classList.remove('flash'); }, 3000);
       toast('Koniec przerwy');
       /* Przy otwartym filmie ekranu nie przerysowujemy, bo odtwarzacz zacząłby od nowa. */
-      if (S.sheet && (S.sheet.typ === 'film' || S.sheet.typ === 'karta')) { var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = 'Koniec przerwy'; root.appendChild(t); zapamietaj(); return; }
+      if (S.sheet && (S.sheet.typ === 'film' || S.sheet.typ === 'karta')) { var t = document.createElement('div'); t.className = 'toast wchodzi'; t.setAttribute('role', 'status'); t.textContent = 'Koniec przerwy'; root.appendChild(t); zapamietaj(); return; }
       render();
     }
     function zapamietaj() {
@@ -1655,6 +1667,14 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       if (S.screen === 'sesja' && x && x.rest && x.faza === 'cw') nak = S.v[9] === 'A' ? timerPelny() : S.v[9] === 'B' ? timerPasek() : '';
       root.innerHTML = '<div class="scr" data-screen="' + S.screen + '">' + body + '</div>' + (S.v[9] === 'B' ? nak : '') + pasek() + (S.v[9] === 'A' ? nak : '') + arkusz() + (S.toast ? '<div class="toast" role="status">' + esc(S.toast) + '</div>' : '');
       var n = root.querySelector('.scr'); if (n && ten === S.screen) n.scrollTop = top;
+      /* Animacja wejścia tylko wtedy, gdy arkusz, pełny timer albo komunikat właśnie się pojawił.
+         Ponowne narysowanie ekranu (np. po dotknięciu „+” w arkuszu) nie może jej powtarzać. */
+      var klucz = S.sheet ? S.sheet.typ + ':' + (S.sheet.id || S.sheet.pole || '') : null, nowyArkusz = !!klucz && klucz !== arkuszByl;
+      var sw = root.querySelector('.sheet-wrap'), tf = root.querySelector('.timer-full'), to = root.querySelector('.toast');
+      if (sw && nowyArkusz) sw.classList.add('wchodzi');
+      if (tf && !przerwaByla) tf.classList.add('wchodzi');
+      if (to && S.toast !== toastByl) to.classList.add('wchodzi');
+      arkuszByl = klucz; przerwaByla = !!tf; toastByl = S.toast;
       root.querySelectorAll('.wheel').forEach(function (w) {
         var s = w.querySelector('.sel'); if (s) w.scrollTop = s.offsetTop - w.offsetTop - (w.clientHeight - s.offsetHeight) / 2;
         var tm; w.addEventListener('scroll', function () {
@@ -1670,9 +1690,7 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
       dopasuj();
       tick();
       /* Fokus wchodzi do arkusza tylko w prototypie; w design mapie zostaje przy liście decyzji. */
-      var klucz = S.sheet ? S.sheet.typ + ':' + (S.sheet.id || S.sheet.pole || '') : null;
-      if (klucz && klucz !== arkuszByl && S.tryb === 'proto') { var sh = root.querySelector('.sheet'); if (sh) try { sh.focus({ preventScroll: true }); } catch (e) {} }
-      arkuszByl = klucz;
+      if (nowyArkusz && S.tryb === 'proto') { var sh = root.querySelector('.sheet'); if (sh) try { sh.focus({ preventScroll: true }); } catch (e) {} }
       if (!S.sheet) S.potw = null;
       if (S.tryb === 'proto') { var bg = getComputedStyle(root).getPropertyValue('--bg').trim(); if (bg) document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', bg); }); }
       if (S.ses) zapamietaj();
@@ -2360,13 +2378,17 @@ window.GRUPY = ['Wygląd', 'Dziś i wyjście z domu', 'Sesja', 'Motywacja', 'Ca�
     var st = $('.stage'), s, rect = st.getBoundingClientRect(), pelny = document.body.classList.contains('pelny'), dok = wask.matches && !pelny ? bazaDoku() : 0;
     if (pelny) s = 1;
     else if (wask.matches) { var g = $('.ekrany-m').offsetHeight; s = Math.min((rect.width - 16) / 440, (window.innerHeight - dok - rect.top - g - 22) / 956); }
-    else { var b = $('.stage-bar').offsetHeight; s = Math.min(1, (rect.height - b - 50) / 980, (rect.width - 32) / 464); }
+    else {
+      /* Na szerokim ekranie przełączniki stoją pod telefonem albo, w niskim oknie, obok niego (decyduje o tym CSS). */
+      var bar = $('.stage-bar'), obok = getComputedStyle(st).flexDirection === 'row';
+      s = obok ? Math.min(1, (rect.height - 28) / 980, (rect.width - 28 - bar.offsetWidth - 18) / 464) : Math.min(1, (rect.height - bar.offsetHeight - 50) / 980, (rect.width - 32) / 464);
+    }
     s = Math.max(.3, s);
     document.documentElement.style.setProperty('--s', String(s));
     document.documentElement.style.setProperty('--dock', dok + 'px');
     var pct = Math.round(s * 100);
-    $$('[data-skala]').forEach(function (o) { o.textContent = pelny ? 'Podgląd w rzeczywistym rozmiarze' : pct >= 99 ? 'Podgląd w skali 100%' : 'Podgląd w skali ' + pct + '%'; o.classList.toggle('mala', !pelny && pct < 99); });
-    $$('[data-pelny-txt]').forEach(function (o) { o.textContent = pelny ? 'Dopasuj do okna' : 'Rzeczywisty rozmiar'; o.closest('button').hidden = !pelny && pct >= 99; });
+    $$('[data-skala]').forEach(function (o) { o.textContent = pelny ? 'Podgląd w rzeczywistym rozmiarze' : 'Podgląd w skali ' + Math.min(100, pct) + '%'; o.classList.toggle('mala', !pelny && pct < 99); });
+    $$('[data-pelny-txt]').forEach(function (o) { o.textContent = pelny ? 'Dopasuj do okna' : 'Pokaż 1:1'; var p = o.closest('button'); p.hidden = !pelny && pct >= 99; p.setAttribute('aria-label', pelny ? 'Dopasuj podgląd do okna' : 'Pokaż podgląd w rzeczywistym rozmiarze'); });
   }
 
   /* ---------- akcje ---------- */

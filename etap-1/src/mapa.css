@@ -109,6 +109,15 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
   body.pelny .stage { overflow-y: auto; justify-content: flex-start; padding-bottom: 0; }
   body.pelny .stage-bar { position: sticky; bottom: 0; z-index: 2; width: 100%; padding: 10px 0; background: var(--m-bg); }
 }
+/* niskie, szerokie okno (laptop, podgląd w aplikacji Claude): przełączniki stoją obok telefonu,
+   bo pod nim zabierałyby wysokość, od której zależy skala podglądu */
+@media (min-width: 1080px) and (max-height: 1139px) {
+  body:not(.pelny) .stage { flex-direction: row; gap: 18px; padding: 14px; }
+  body:not(.pelny) .stage-bar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; flex: none; width: 176px; }
+  body:not(.pelny) .stage-bar .seg { flex-direction: column; overflow: visible; }
+  body:not(.pelny) .stage-bar .seg button { text-align: left; padding: 0 12px; }
+  body:not(.pelny) .skala-d { flex-direction: column; align-items: stretch; text-align: center; }
+}
 @media (max-width: 899px) {
   .uklad { display: block; }
   .stage { position: fixed; inset: 0 0 var(--dock) 0; height: auto; padding: calc(env(safe-area-inset-top) + 6px) 8px 8px; gap: 6px; justify-content: flex-start; }

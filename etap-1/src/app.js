@@ -172,7 +172,7 @@
       ses: null, sheet: null, toast: null, przeszkoda: null, peek: false, powrot: false, wrocil: false, potw: null
     };
     var KLUCZ_SES = 'etap1-proto-sesja-v2', KLUCZ_OST = 'etap1-proto-ostatni';
-    var listeners = [], tickId = null, audio = null, wake = null, toastId = null, flashId = null, palKlucze = [], arkuszByl = null;
+    var listeners = [], tickId = null, audio = null, wake = null, toastId = null, flashId = null, palKlucze = [], arkuszByl = null, przerwaByla = false, toastByl = null;
     var mq = global.matchMedia ? global.matchMedia('(prefers-color-scheme: light)') : null;
     root.classList.add('app');
 
@@ -272,7 +272,7 @@
       flashId = setTimeout(function () { if (S.ses) S.ses.flash = false; var el = root.querySelector('.view-sesja'); if (el) el.classList.remove('flash'); }, 3000);
       toast('Koniec przerwy');
       /* Przy otwartym filmie ekranu nie przerysowujemy, bo odtwarzacz zacząłby od nowa. */
-      if (S.sheet && (S.sheet.typ === 'film' || S.sheet.typ === 'karta')) { var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = 'Koniec przerwy'; root.appendChild(t); zapamietaj(); return; }
+      if (S.sheet && (S.sheet.typ === 'film' || S.sheet.typ === 'karta')) { var t = document.createElement('div'); t.className = 'toast wchodzi'; t.setAttribute('role', 'status'); t.textContent = 'Koniec przerwy'; root.appendChild(t); zapamietaj(); return; }
       render();
     }
     function zapamietaj() {
@@ -855,6 +855,14 @@
       if (S.screen === 'sesja' && x && x.rest && x.faza === 'cw') nak = S.v[9] === 'A' ? timerPelny() : S.v[9] === 'B' ? timerPasek() : '';
       root.innerHTML = '<div class="scr" data-screen="' + S.screen + '">' + body + '</div>' + (S.v[9] === 'B' ? nak : '') + pasek() + (S.v[9] === 'A' ? nak : '') + arkusz() + (S.toast ? '<div class="toast" role="status">' + esc(S.toast) + '</div>' : '');
       var n = root.querySelector('.scr'); if (n && ten === S.screen) n.scrollTop = top;
+      /* Animacja wejścia tylko wtedy, gdy arkusz, pełny timer albo komunikat właśnie się pojawił.
+         Ponowne narysowanie ekranu (np. po dotknięciu „+” w arkuszu) nie może jej powtarzać. */
+      var klucz = S.sheet ? S.sheet.typ + ':' + (S.sheet.id || S.sheet.pole || '') : null, nowyArkusz = !!klucz && klucz !== arkuszByl;
+      var sw = root.querySelector('.sheet-wrap'), tf = root.querySelector('.timer-full'), to = root.querySelector('.toast');
+      if (sw && nowyArkusz) sw.classList.add('wchodzi');
+      if (tf && !przerwaByla) tf.classList.add('wchodzi');
+      if (to && S.toast !== toastByl) to.classList.add('wchodzi');
+      arkuszByl = klucz; przerwaByla = !!tf; toastByl = S.toast;
       root.querySelectorAll('.wheel').forEach(function (w) {
         var s = w.querySelector('.sel'); if (s) w.scrollTop = s.offsetTop - w.offsetTop - (w.clientHeight - s.offsetHeight) / 2;
         var tm; w.addEventListener('scroll', function () {
@@ -870,9 +878,7 @@
       dopasuj();
       tick();
       /* Fokus wchodzi do arkusza tylko w prototypie; w design mapie zostaje przy liście decyzji. */
-      var klucz = S.sheet ? S.sheet.typ + ':' + (S.sheet.id || S.sheet.pole || '') : null;
-      if (klucz && klucz !== arkuszByl && S.tryb === 'proto') { var sh = root.querySelector('.sheet'); if (sh) try { sh.focus({ preventScroll: true }); } catch (e) {} }
-      arkuszByl = klucz;
+      if (nowyArkusz && S.tryb === 'proto') { var sh = root.querySelector('.sheet'); if (sh) try { sh.focus({ preventScroll: true }); } catch (e) {} }
       if (!S.sheet) S.potw = null;
       if (S.tryb === 'proto') { var bg = getComputedStyle(root).getPropertyValue('--bg').trim(); if (bg) document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', bg); }); }
       if (S.ses) zapamietaj();

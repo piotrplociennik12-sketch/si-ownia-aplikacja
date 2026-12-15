@@ -152,13 +152,17 @@
     var st = $('.stage'), s, rect = st.getBoundingClientRect(), pelny = document.body.classList.contains('pelny'), dok = wask.matches && !pelny ? bazaDoku() : 0;
     if (pelny) s = 1;
     else if (wask.matches) { var g = $('.ekrany-m').offsetHeight; s = Math.min((rect.width - 16) / 440, (window.innerHeight - dok - rect.top - g - 22) / 956); }
-    else { var b = $('.stage-bar').offsetHeight; s = Math.min(1, (rect.height - b - 50) / 980, (rect.width - 32) / 464); }
+    else {
+      /* Na szerokim ekranie przełączniki stoją pod telefonem albo, w niskim oknie, obok niego (decyduje o tym CSS). */
+      var bar = $('.stage-bar'), obok = getComputedStyle(st).flexDirection === 'row';
+      s = obok ? Math.min(1, (rect.height - 28) / 980, (rect.width - 28 - bar.offsetWidth - 18) / 464) : Math.min(1, (rect.height - bar.offsetHeight - 50) / 980, (rect.width - 32) / 464);
+    }
     s = Math.max(.3, s);
     document.documentElement.style.setProperty('--s', String(s));
     document.documentElement.style.setProperty('--dock', dok + 'px');
     var pct = Math.round(s * 100);
-    $$('[data-skala]').forEach(function (o) { o.textContent = pelny ? 'Podgląd w rzeczywistym rozmiarze' : pct >= 99 ? 'Podgląd w skali 100%' : 'Podgląd w skali ' + pct + '%'; o.classList.toggle('mala', !pelny && pct < 99); });
-    $$('[data-pelny-txt]').forEach(function (o) { o.textContent = pelny ? 'Dopasuj do okna' : 'Rzeczywisty rozmiar'; o.closest('button').hidden = !pelny && pct >= 99; });
+    $$('[data-skala]').forEach(function (o) { o.textContent = pelny ? 'Podgląd w rzeczywistym rozmiarze' : 'Podgląd w skali ' + Math.min(100, pct) + '%'; o.classList.toggle('mala', !pelny && pct < 99); });
+    $$('[data-pelny-txt]').forEach(function (o) { o.textContent = pelny ? 'Dopasuj do okna' : 'Pokaż 1:1'; var p = o.closest('button'); p.hidden = !pelny && pct >= 99; p.setAttribute('aria-label', pelny ? 'Dopasuj podgląd do okna' : 'Pokaż podgląd w rzeczywistym rozmiarze'); });
   }
 
   /* ---------- akcje ---------- */
