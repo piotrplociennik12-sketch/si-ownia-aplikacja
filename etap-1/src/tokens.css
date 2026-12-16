@@ -15,26 +15,28 @@
 }
 
 /* ---------- 1A Nocna siłownia ---------- */
-/* Akcent: karmin #E11D48 (wybór właściciela: czerwień albo bordo zamiast żółtego). Odcień da się zmienić w panelu
-   design mapy; wtedy tokeny akcentu poniżej nadpisuje Paleta.akcent(). Wartości tutaj to jej wynik dla karminu.
+/* Akcent: bordo #9F1239, wybrany przez właściciela 16.12.2026 (wcześniej karmin, a przed nim żółty). Inny odcień da się
+   podejrzeć w panelu design mapy; wtedy tokeny akcentu poniżej nadpisuje Paleta.akcent(). Wartości tutaj to jej wynik dla bordo.
+   Bordo jest na granatowej czerni za ciemne (2,5:1 do tła), dlatego w trybie ciemnym główny przycisk ma obrys w kolorze tekstu,
+   a tekst i wypełnienia dostają jaśniejszą czerwień tej samej barwy. W trybie jasnym bordo zostaje bez zmian.
    Ostrzeżenia są bursztynowe, żeby nie myliły się z czerwonym akcentem. */
 .app[data-dir="A"][data-mode="dark"] {
   --bg: #070B11; --bg2: #0C121A; --surface: #121A24; --surface2: #1B2634; --line: #263241; --edge: #5F7083;
   --text: #F4F2EC; --text2: #B6C0CC; --text3: #8A98A8;
-  --accent: #E11D48; --on-accent: #FFFFFF; --accent-text: #E7617C; --accent-soft: rgba(225, 29, 72, .2);
+  --accent: #9F1239; --on-accent: #FFFFFF; --accent-text: #E85E73; --accent-soft: rgba(159, 18, 57, .2);
   --second: #8DB4DA; --on-second: #0B1622;
   --warn: #FFD21F; --cell: #18222F;
   --setting: #F4F2EC; --on-setting: #17130A; --setting-edge: transparent;
-  --fill: #E11D48; --on-fill: #FFFFFF; --cta-edge: transparent;
+  --fill: #C53D56; --on-fill: #FFFFFF; --cta-edge: #F4F2EC;
 }
 .app[data-dir="A"][data-mode="light"] {
   --bg: #ECEDEF; --bg2: #E2E4E8; --surface: #FFFFFF; --surface2: #F3F4F6; --line: #D2D6DC; --edge: #6B7582;
   --text: #0E131A; --text2: #3D4754; --text3: #5C6673;
-  --accent: #E11D48; --on-accent: #FFFFFF; --accent-text: #B71B3F; --accent-soft: rgba(225, 29, 72, .12);
+  --accent: #9F1239; --on-accent: #FFFFFF; --accent-text: #9F1239; --accent-soft: rgba(159, 18, 57, .12);
   --second: #3E6C9A; --on-second: #FFFFFF;
   --warn: #7A5600; --cell: #DCDFE4;
   --setting: #0E131A; --on-setting: #FFFFFF; --setting-edge: transparent;
-  --fill: #E11D48; --on-fill: #FFFFFF; --cta-edge: transparent;
+  --fill: #9F1239; --on-fill: #FFFFFF; --cta-edge: transparent;
 }
 .app[data-dir="A"] { --r-card: 22px; --r-ctl: 16px; --r-cell: 5px; }
 

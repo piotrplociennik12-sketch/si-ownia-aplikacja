@@ -10,7 +10,7 @@ Na koniec etapu 1 osobny recenzent, który nie brał udziału w projektowaniu, s
 
 | Co zmierzono po poprawkach | Wynik | Przed poprawkami |
 |---|---|---|
-| Test regresji (`tools/test-etap1.cjs`) | 50 z 50 sprawdzeń w porządku | testu nie było |
+| Test regresji (`tools/test-etap1.cjs`) | 52 z 52 sprawdzeń w porządku | testu nie było |
 | Test par kolorów (`tools/kontrast.mjs`) | 32 pary × 8 zestawów, wszystkie w normie | 21 par; nie obejmował wskaźników w trybie jasnym |
 | Kontrast tekstu, skrypt recenzenta: 328 stanów, 9 864 napisy | 0 poniżej progu | poniżej progu m.in. mały napis na przycisku serii w 1B, numery dni w wariancie 5B, karty zrobione w 6A |
 | Układ zapisu serii, skrypt recenzenta: 288 pomiarów (4 warianty zapisu × 4 kroje × 3 skale × 6 ciężarów) | 0 wyjść poza ekran | od 37,5 kg przycisk „+” wychodził poza ekran |

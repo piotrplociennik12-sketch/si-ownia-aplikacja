@@ -53,26 +53,28 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
 }
 
 /* ---------- 1A Nocna siłownia ---------- */
-/* Akcent: karmin #E11D48 (wybór właściciela: czerwień albo bordo zamiast żółtego). Odcień da się zmienić w panelu
-   design mapy; wtedy tokeny akcentu poniżej nadpisuje Paleta.akcent(). Wartości tutaj to jej wynik dla karminu.
+/* Akcent: bordo #9F1239, wybrany przez właściciela 16.12.2026 (wcześniej karmin, a przed nim żółty). Inny odcień da się
+   podejrzeć w panelu design mapy; wtedy tokeny akcentu poniżej nadpisuje Paleta.akcent(). Wartości tutaj to jej wynik dla bordo.
+   Bordo jest na granatowej czerni za ciemne (2,5:1 do tła), dlatego w trybie ciemnym główny przycisk ma obrys w kolorze tekstu,
+   a tekst i wypełnienia dostają jaśniejszą czerwień tej samej barwy. W trybie jasnym bordo zostaje bez zmian.
    Ostrzeżenia są bursztynowe, żeby nie myliły się z czerwonym akcentem. */
 .app[data-dir="A"][data-mode="dark"] {
   --bg: #070B11; --bg2: #0C121A; --surface: #121A24; --surface2: #1B2634; --line: #263241; --edge: #5F7083;
   --text: #F4F2EC; --text2: #B6C0CC; --text3: #8A98A8;
-  --accent: #E11D48; --on-accent: #FFFFFF; --accent-text: #E7617C; --accent-soft: rgba(225, 29, 72, .2);
+  --accent: #9F1239; --on-accent: #FFFFFF; --accent-text: #E85E73; --accent-soft: rgba(159, 18, 57, .2);
   --second: #8DB4DA; --on-second: #0B1622;
   --warn: #FFD21F; --cell: #18222F;
   --setting: #F4F2EC; --on-setting: #17130A; --setting-edge: transparent;
-  --fill: #E11D48; --on-fill: #FFFFFF; --cta-edge: transparent;
+  --fill: #C53D56; --on-fill: #FFFFFF; --cta-edge: #F4F2EC;
 }
 .app[data-dir="A"][data-mode="light"] {
   --bg: #ECEDEF; --bg2: #E2E4E8; --surface: #FFFFFF; --surface2: #F3F4F6; --line: #D2D6DC; --edge: #6B7582;
   --text: #0E131A; --text2: #3D4754; --text3: #5C6673;
-  --accent: #E11D48; --on-accent: #FFFFFF; --accent-text: #B71B3F; --accent-soft: rgba(225, 29, 72, .12);
+  --accent: #9F1239; --on-accent: #FFFFFF; --accent-text: #9F1239; --accent-soft: rgba(159, 18, 57, .12);
   --second: #3E6C9A; --on-second: #FFFFFF;
   --warn: #7A5600; --cell: #DCDFE4;
   --setting: #0E131A; --on-setting: #FFFFFF; --setting-edge: transparent;
-  --fill: #E11D48; --on-fill: #FFFFFF; --cta-edge: transparent;
+  --fill: #9F1239; --on-fill: #FFFFFF; --cta-edge: transparent;
 }
 .app[data-dir="A"] { --r-card: 22px; --r-ctl: 16px; --r-cell: 5px; }
 
@@ -364,9 +366,9 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
 .player { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-ctl); overflow: hidden; background: #000; color: #fff; display: grid; place-items: center; }
 .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .player-poster { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #0b0f14; color: #fff; width: 100%; text-align: center; padding: 0 20px; }
-.player-poster .play { width: 68px; height: 68px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+.player-poster .play { width: 68px; height: 68px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .9); }
 .player-poster small { font-size: 13px; color: #c9d1d9; }
-.player.loop .bar { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent); animation: loopbar 4s linear infinite; }
+.player.loop .bar { position: absolute; left: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .9); animation: loopbar 4s linear infinite; }
 @keyframes loopbar { from { width: 0; } to { width: 100%; } }
 .cues { display: flex; flex-direction: column; gap: 10px; counter-reset: cue; }
 .cues li { display: grid; grid-template-columns: 30px 1fr; gap: 8px; font-size: 17px; line-height: 1.32; counter-increment: cue; }
@@ -608,14 +610,43 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
   function kontrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
   function mix(a, b, t) { var p = rgb(a), q = rgb(b); return hex([0, 1, 2].map(function (i) { return p[i] + (q[i] - p[i]) * t; })); }
   function najgorszy(k, tla) { return Math.min.apply(null, tla.map(function (t) { return kontrast(k, t); })); }
-  /* Przesuwa kolor w stronę „ku”, aż osiągnie zadany kontrast z każdym z podanych teł. */
+  /* Przesuwa kolor w stronę „ku”, aż osiągnie zadany kontrast z każdym z podanych teł. Dla szarości i tonów pomocniczych. */
   function dociagnij(kolor, tla, min, ku) { var k = kolor, t = 0; while (najgorszy(k, tla) < min && t < 1) { t = Math.min(1, t + .04); k = mix(kolor, ku, t); } return k; }
+
+  /* Odcienie akcentu są rozjaśniane albo przyciemniane w przestrzeni OKLCH: zmienia się jasność, a barwa i nasycenie zostają
+     (nasycenie maleje tylko tyle, ile wymaga zakres ekranu). Mieszanie z bielą dawało z bordo przygaszony róż; tak wychodzi
+     jaśniejsza czerwień tej samej barwy. Wzory: Björn Ottosson, „A perceptual color space for image processing” (OKLab), grudzień 2020;
+     tę samą przestrzeń opisuje specyfikacja W3C CSS Color 4 (funkcje oklab i oklch). Zgodność pilnuje tools/test-paleta.cjs. */
+  function lin(v) { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }
+  function gam(v) { v = Math.max(0, Math.min(1, v)); return (v <= .0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - .055) * 255; }
+  function oklch(h) {
+    var c = rgb(h).map(lin);
+    var l = Math.cbrt(.4122214708 * c[0] + .5363325363 * c[1] + .0514459929 * c[2]), m = Math.cbrt(.2119034982 * c[0] + .6806995451 * c[1] + .1073969566 * c[2]), s = Math.cbrt(.0883024619 * c[0] + .2817188376 * c[1] + .6299787005 * c[2]);
+    var a = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, b = .0259040371 * l + .7827717662 * m - .808675766 * s;
+    return [.2104542553 * l + .793617785 * m - .0040720468 * s, Math.sqrt(a * a + b * b), Math.atan2(b, a)];
+  }
+  function zOklab(L, a, b) {
+    var l = Math.pow(L + .3963377774 * a + .2158037573 * b, 3), m = Math.pow(L - .1055613458 * a - .0638541728 * b, 3), s = Math.pow(L - .0894841775 * a - 1.291485548 * b, 3);
+    return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
+  }
+  function zOklch(L, C, h) {
+    for (var i = 0, c = C, v; i < 80; i++, c *= .96) { v = zOklab(L, c * Math.cos(h), c * Math.sin(h)); if (v.every(function (x) { return x >= -1e-4 && x <= 1.0001; })) return hex(v.map(gam)); }
+    return hex(zOklab(L, 0, 0).map(gam));
+  }
+  /* Zmienia jasność koloru w stronę jasności „ku” (kolor tekstu: jasny na ciemnym tle, ciemny na jasnym), aż kolor
+     osiągnie zadany kontrast z każdym z podanych teł. Barwa zostaje ta sama. */
+  function odcien(kolor, tla, min, ku) {
+    if (najgorszy(kolor, tla) >= min) return String(kolor).toUpperCase();
+    var p = oklch(kolor), krok = lum(ku) >= lum(kolor) ? .004 : -.004, L = p[0], k = kolor;
+    while (najgorszy(k, tla) < min && (krok > 0 ? L < 1 : L > 0)) { L = Math.max(0, Math.min(1, L + krok)); k = zOklch(L, p[1], p[2]); }
+    return k;
+  }
   /* Napis na kolorze: biały albo prawie czarny; przy kolorze o średniej jasności dopiero czysta czerń daje 4,5:1. */
   function na(k) { var b = kontrast('#FFFFFF', k), c = kontrast('#15121C', k); return b >= c ? (b >= 4.5 || b >= kontrast('#000000', k) ? '#FFFFFF' : '#000000') : (c >= 4.5 ? '#15121C' : '#000000'); }
 
   /* Odcienie jednego akcentu dla danych powierzchni: b = { bg, surface, surface2, cell, text }.
      - przycisk główny zostaje w wybranym kolorze; gdy ginie na tle albo na karcie (poniżej 3:1), dostaje obrys w kolorze tekstu,
-     - tekst w kolorze akcentu jest rozjaśniany albo przyciemniany do 4,5:1,
+     - tekst w kolorze akcentu jest rozjaśniany albo przyciemniany do 4,5:1 (ta sama barwa, inna jasność),
      - wypełnienie kratek i łuku timera do 3:1,
      - półprzezroczyste tło przycisku filmu słabnie, dopóki tekst akcentu nie ma na nim 4,5:1. */
   function akcent(akc, b) {
@@ -623,10 +654,10 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
     for (var i = 0; i < proby.length; i++) {
       a = Math.round(a0 * proby[i] * 100) / 100;
       var tla = [b.bg, b.surface, b.surface2, mix(b.bg, akc, a), mix(b.surface, akc, a)];
-      accentText = dociagnij(akc, tla, 4.5, b.text);
+      accentText = odcien(akc, tla, 4.5, b.text);
       if (najgorszy(accentText, tla) >= 4.5) break;
     }
-    var fill = dociagnij(akc, [b.bg, b.surface, b.surface2, b.cell], 3, b.text), c = rgb(akc);
+    var fill = odcien(akc, [b.bg, b.surface, b.surface2, b.cell], 3, b.text), c = rgb(akc);
     return {
       '--accent': String(akc).toUpperCase(), '--on-accent': na(akc), '--accent-text': accentText, '--accent-soft': 'rgba(' + c.join(', ') + ', ' + a + ')',
       '--fill': fill, '--on-fill': na(fill),
@@ -656,7 +687,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
     Object.keys(od).forEach(function (k) { tok[k] = od[k]; });
     return tok;
   }
-  global.Paleta = { z: z, akcent: akcent, kontrast: kontrast, mix: mix, lum: lum };
+  global.Paleta = { z: z, akcent: akcent, kontrast: kontrast, mix: mix, lum: lum, oklch: oklch, zOklch: zOklch };
 })(window);
 
 /* Makieta aplikacji sterowana wariantami decyzji.
@@ -696,8 +727,9 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
   /* Ćwiczenia bez dokładanego ciężaru. W aplikacji to pole trafi do danych ćwiczenia; tu wystarcza prototypowi. */
   var BEZ_OBC = { T10: true, T15: true, T18: true, T19: true };
   var REKOMENDACJA = { 1: 'A', 2: 'C', 3: 'C', 4: 'A', 5: 'D', 6: 'C', 7: 'D', 8: 'B', 9: 'C', 10: 'A', 11: 'D', 12: 'A', 13: 'B', 14: 'B', 15: 'B', 16: 'C', 17: 'B', 18: 'B', 19: 'A', 20: 'B' };
-  /* Akcent kierunku 1A zapisany w tokens.css (karmin). Inny odcień przychodzi z panelu design mapy albo z kodu wyboru. */
-  var AKCENT_A = '#E11D48';
+  /* Akcent kierunku 1A zapisany w tokens.css: bordo, wybór właściciela z 16.12.2026. Inny odcień przychodzi z panelu design mapy
+     albo z kodu wyboru i służy tylko do porównania. */
+  var AKCENT_A = '#9F1239';
   /* Litery wariantów, które makieta faktycznie obsługuje. Kod wyboru z inną literą jest pomijany. */
   var LITERY = { 1: 'ABCD', 2: 'ABC', 3: 'ABCD', 4: 'ABC', 5: 'ABCD', 6: 'ABC', 7: 'ABCD', 8: 'ABCD', 9: 'ABC', 10: 'ABC', 11: 'ABCD', 12: 'ABC', 13: 'ABC', 14: 'ABCD', 15: 'ABC', 16: 'ABC', 17: 'ABC', 18: 'ABC', 19: 'ABC', 20: 'ABC' };
   function czyste(v) { var o = {}; Object.keys(v || {}).forEach(function (k) { if (LITERY[k] && LITERY[k].indexOf(v[k]) >= 0) o[k] = v[k]; }); return o; }
@@ -828,7 +860,7 @@ html, body { margin: 0; height: 100%; background: #05070A; overscroll-behavior: 
     var S = {
       v: Object.assign({}, REKOMENDACJA, czyste(opts.v)),
       pal: opts.pal || null,                       /* paleta marki (1B): { akcent, tloDark, tloLight } albo null */
-      akcentA: opts.akcentA || null,               /* własny odcień akcentu w kierunku 1A albo null (wtedy karmin z tokens.css) */
+      akcentA: opts.akcentA || null,               /* inny odcień akcentu w kierunku 1A albo null (wtedy bordo z tokens.css) */
       tryb: opts.tryb || 'mapa',
       screen: 'dzis', pora: 'wieczor', dane: SCEN[opts.dane] ? opts.dane : 'start',
       ocena: null, ocenaEdycja: false, flaga: false, rezerwa: 2, skrot: false,

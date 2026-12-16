@@ -24,15 +24,21 @@ Każda sesja pracy z kodem zaczyna się od zera i nie pamięta poprzednich rozm�
 | 16 | Dostęp sieciowy środowiska | Konkretna lista hostów (YouTube, PubMed, dokumentacja platform). |
 | 17 | Forma design mapy | Strona HTML ze składanym podglądem i kodem wyboru, projektowana według zasad Claude Design. Kanwa i Design System w Claude Design po kodzie wyboru. *Odczytanie odpowiedzi, do potwierdzenia.* |
 
-## Wybór z design mapy (15.12.2026, w toku)
+## Wybór z design mapy (od 15.12.2026, w toku)
 
 | Decyzja | Odpowiedź właściciela | Stan |
 |---|---|---|
-| 1. Kierunek wizualny | „Pewnie” A, Nocna siłownia. | Skłonność, nie ostateczny wybór. |
-| Akcent kierunku A | Czerwony albo bordowy zamiast żółtego, w odcieniach. | Wdrożone w makiecie: domyślnie karmin `#E11D48`, osiem odcieni do wyboru w panelu mapy (od karminu po burgund, plus poprzedni żółty do porównania). Kod wyboru niesie odcień po literze P. Konkretny odcień czeka na wybór. |
+| 1. Kierunek wizualny | 15.12: „pewnie” A, Nocna siłownia. 16.12: wybór odcienia w panelu kierunku A. | Wybrany A. *Odczytanie: wskazanie odcienia w panelu kierunku A potwierdza kierunek.* |
+| Akcent kierunku A | 15.12: czerwony albo bordowy zamiast żółtego. 16.12: bordo `#9F1239` („ten zostaje”). | Wybrane i wdrożone: bordo jest akcentem domyślnym w `tokens.css`, w mapie, prototypie i raporcie. Pozostałe odcienie (burgund, malina, karmin, amarant, czerwień, jasny karmin i poprzedni żółty) zostają w panelu mapy tylko do porównania. Kod wyboru niesie odcień po literze P. |
 | 2–20 | Brak odpowiedzi. | Czeka na kod wyboru. |
 
-Co wynika z pomiaru i warto pamiętać przy wyborze odcienia: na granatowej czerni kierunku A czerwień spełnia naraz oba progi (biały napis na przycisku co najmniej 4,5:1 i sam przycisk co najmniej 3:1 do kart) tylko w wąskim przedziale jasności, w którym leżą karmin, czerwień i amarant. Malina, bordo i burgund są na ciemnym tle za ciemne, więc przycisk dostaje jasny obrys, a kratki i tekst są rozjaśniane. W trybie jasnym wszystkie odcienie mieszczą się bez poprawek. Ostrzeżenia w kierunku A są bursztynowe, żeby nie myliły się z akcentem.
+Co wynika z pomiaru dla bordo. Na jasnym tle bordo spełnia wszystkie progi bez poprawek (biały napis na przycisku 8,0:1, przycisk do karty 8,0:1). Na granatowej czerni trybu ciemnego jest za ciemne: 2,5:1 do tła i 2,2:1 do karty, a kontrolka potrzebuje 3:1. Dlatego w trybie ciemnym:
+
+- główny przycisk zostaje bordowy i dostaje obrys w kolorze tekstu;
+- kratki siatki, paski postępu i łuk timera mają jaśniejszą czerwień tej samej barwy, `#C53D56` (3,2:1 do pustej kratki);
+- tekst w kolorze akcentu ma `#E85E73` (4,6:1 na przycisku).
+
+Rekomendacją był karmin `#E11D48`, który w trybie ciemnym obywa się bez tych poprawek; właściciel wybrał bordo, znając tę różnicę z opisu w panelu. Ostrzeżenia w kierunku A są bursztynowe, żeby nie myliły się z akcentem.
 
 Dane do projektu: iPhone 17 Pro Max, iPad Pro M4, bez zegarka; słuchawki z muzyką i YouTube Premium; zasięg na sali dobry; wyjście 21:50, na miejscu 22:10; zdanie celu na ekran powrotu ma przypominać o sylwetce do zdjęć i modelingu.
 
@@ -43,6 +49,7 @@ Te rzeczy prototyp już pokazuje, ale są moim odczytaniem albo propozycją, a n
 | Temat | Co jest w prototypie | Dlaczego wymaga decyzji |
 |---|---|---|
 | Start planu, awans tygodnia, rola Claude Design | Jak w wierszach 2, 5 i 17 powyżej. | To odczytania skrótowych odpowiedzi. |
+| Bordo w trybie ciemnym | Bordowy przycisk z jasnym obrysem, wskaźniki w jaśniejszej czerwieni `#C53D56`, tekst akcentu `#E85E73`. | Zrzut, na którym zapadł wybór bordo, pokazywał podgląd w trybie jasnym. Wygląd w trybie ciemnym właściciel dostał do obejrzenia 16.12; od niego zależy też decyzja 2 (tryb kolorów). |
 | Filmy z techniką | Makieta pokazuje filmy z `data/filmy.json` (wynik weryfikacji, `docs/etap-1/04-filmy.md`): 7 ćwiczeń ma film z planu, 8 ma inny, a 7 materiałów „nowy” zastąpiono filmami. Karty w `data/cwiczenia.json` zachowują odnośniki z dokumentu planu. | Dobór filmu jest częścią planu. 14 propozycji ma średnią pewność i wymaga obejrzenia. |
 | Skąd biorą się zamienniki | Z tabeli modułów w planie. W module „ramiona” zamiennik musi mieć tę samą funkcję (triceps nie zamienia się w biceps). | Plan przypisuje zamienniki do modułów, nie do ćwiczeń. |
 | Parametry zamiennika | Liczba serii i RIR z pozycji planu, którą zamiennik zastępuje; zakres powtórzeń i przerwa z własnego wiersza zamiennika w planie. Zamiennik suwnicy to para T13 + T14 po 1 serii, tak jak w Sesji B. | Plan mówi tylko „bierzesz zamiennik z tego samego modułu”. |
@@ -89,6 +96,8 @@ Jedna rzecz ma jedną nazwę w interfejsie, w kodzie i w dokumentach.
 | Kolory jako tokeny z automatycznym testem kontrastu (`tools/kontrast.mjs`). | Dostępność jest sprawdzana skryptem, a nie oceniana na oko. |
 | Stany dnia w siatce różnią się kształtem, nie samą barwą; każda kontrolka z wypełnieniem ma obrys. | Wymóg WCAG 1.4.1 i 1.4.11, potwierdzony pomiarem w recenzji. |
 | Odcienie akcentu (napis na przycisku, tekst, wypełnienia, obrys) wylicza z jednego koloru funkcja `Paleta.akcent` w `etap-1/src/paleta.js`. | Właściciel wybiera jeden kolor, a normy kontrastu są spełnione z konstrukcji w obu trybach; test sprawdza wszystkie odcienie z panelu. |
+| Jaśniejszy albo ciemniejszy odcień akcentu powstaje przez zmianę jasności w przestrzeni OKLCH, przy tej samej barwie i nasyceniu. | Mieszanie z kolorem tekstu dawało z bordo przygaszony róż; teraz wychodzi jaśniejsza czerwień tej samej barwy. Odporność sprawdza `tools/test-paleta.cjs` (13 akcentów × 12 teł). |
+| Tokeny akcentu kierunku A w `tokens.css` są wynikiem `Paleta.akcent` dla bordo, a test regresji porównuje jedno z drugim. | Prototyp otwarty bez kodu i podgląd w mapie nie mogą pokazać różnych odcieni. |
 | Zapis wizyty jest trzymany per pozycja planu, a każda seria pamięta swoje ćwiczenie, wariant, ciężar, powtórzenia i RIR. | To zalążek płaskiej tabeli serii pod eksport do arkusza; zamiana ćwiczenia w trakcie nie gubi ani nie dubluje serii. |
 | Po ostatniej serii ćwiczenia ekran od razu należy do następnego, a przerwa biegnie dalej. | „Zajęta?”, film i ustawienie mają dotyczyć maszyny, do której się idzie. |
 | Wizytę kończy świadomy krok „Zakończ wizytę”; stan „zrobione” liczy się z zapisanych serii, nie z pozycji na liście. | Niepełna wizyta nie może zostać pokazana jako zrobiona. |

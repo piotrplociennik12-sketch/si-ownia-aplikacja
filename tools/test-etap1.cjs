@@ -212,6 +212,23 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
     pary.forEach(([nazwa, f, g2, min]) => { const r = kontrast(f, g2); if (r < min - .005) slabe.push(`#${akc} tryb ${tryb === 'A' ? 'ciemny' : 'jasny'}: ${nazwa} ${r.toFixed(2)}`); });
   }
   test('każdy z 8 odcieni spełnia progi kontrastu w trybie ciemnym i jasnym (128 par)', !slabe.length, slabe.slice(0, 5).join(' | '));
+  // Domyślny akcent to bordo wybrane przez właściciela. Jego tokeny są wpisane w tokens.css na stałe i muszą być tym samym,
+  // co wylicza Paleta.akcent, inaczej prototyp bez kodu i podgląd w mapie pokazałyby różne odcienie.
+  const rozjazd = [];
+  for (const tryb of ['A', 'B']) {
+    await proto(page, { hash: `1A-2${tryb}`, query: 'pokaz=7' });
+    const r = await page.evaluate(() => {
+      const el = document.querySelector('#app'), cs = getComputedStyle(el), g = (n) => cs.getPropertyValue(n).trim();
+      const wyl = Paleta.akcent(Makieta.AKCENT_A, { bg: g('--bg'), surface: g('--surface'), surface2: g('--surface2'), cell: g('--cell'), text: g('--text') });
+      const norm = (x) => String(x).replace(/\s+/g, '').replace(/0\./g, '.').toUpperCase();
+      return { nadpisane: !!el.style.getPropertyValue('--accent'), akcent: Makieta.AKCENT_A, rozne: Object.keys(wyl).filter((k) => norm(wyl[k]) !== norm(g(k))).map((k) => k + ': w pliku ' + g(k) + ', z wyliczenia ' + wyl[k]), obrys: g('--cta-edge') };
+    });
+    if (r.akcent !== '#9F1239') rozjazd.push('akcent domyślny to ' + r.akcent);
+    if (r.nadpisane) rozjazd.push('tryb ' + tryb + ': tokeny nadpisane mimo braku kodu');
+    if ((tryb === 'A') !== (r.obrys !== 'transparent')) rozjazd.push('tryb ' + tryb + ': obrys głównego przycisku ' + r.obrys);
+    r.rozne.forEach((x) => rozjazd.push('tryb ' + (tryb === 'A' ? 'ciemny' : 'jasny') + ': ' + x));
+  }
+  test('domyślny akcent to bordo, a jego tokeny zgadzają się z wyliczeniem palety (obrys przycisku tylko w trybie ciemnym)', !rozjazd.length, rozjazd.slice(0, 4).join(' | '));
   await ctx.close();
 
   sekcja('Ograniczenie ruchu');
@@ -247,11 +264,20 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   test('kod wyboru przy 1B niesie akcent i oba tła', /P#7C3AED\/#09080C\/#FFFFFF$/.test(kod.kod) && /-P7C3AED-T09080C-JFFFFFF$/.test(kod.link), JSON.stringify(kod));
   await page.evaluate(() => document.querySelector('.panel .var[data-nr="1"][data-k="A"]').click());
   const kodA = await page.evaluate(() => document.querySelector('#kod [data-kod]').textContent);
-  await page.evaluate(() => document.querySelector('#d1 .paleta [data-akcent="#9F1239"]').click());
-  const kodBordo = await page.evaluate(() => ({ kod: document.querySelector('#kod [data-kod]').textContent, link: document.querySelector('#kod [data-proto]').getAttribute('href'), roznice: document.querySelector('#kod [data-roznice]').textContent, akcent: getComputedStyle(document.querySelector('#podglad')).getPropertyValue('--accent').trim() }));
-  test('kod wyboru przy 1A niesie odcień akcentu, a podgląd go pokazuje', /P#E11D48$/.test(kodA) && /P#9F1239$/.test(kodBordo.kod) && /-P9F1239$/.test(kodBordo.link) && /bordo/.test(kodBordo.roznice) && kodBordo.akcent === '#9F1239', JSON.stringify({ kodA, kodBordo }));
+  const opisA = await page.evaluate(() => ({ roznice: document.querySelector('#kod [data-roznice]').textContent, stan: document.querySelector('#d1 .dec-stan').textContent }));
+  await page.evaluate(() => document.querySelector('#d1 .paleta [data-akcent="#E11D48"]').click());
+  const kodKarmin = await page.evaluate(() => ({ kod: document.querySelector('#kod [data-kod]').textContent, link: document.querySelector('#kod [data-proto]').getAttribute('href'), roznice: document.querySelector('#kod [data-roznice]').textContent, stan: document.querySelector('#d1 .dec-stan').textContent, akcent: getComputedStyle(document.querySelector('#podglad')).getPropertyValue('--accent').trim() }));
+  test('kod wyboru przy 1A niesie odcień akcentu: domyślnie bordo, a inny odcień jest opisany jako porównanie', /P#9F1239$/.test(kodA) && /akcent: bordo, Twój wybór/.test(opisA.roznice) && /A, bordo/.test(opisA.stan) && /P#E11D48$/.test(kodKarmin.kod) && /-PE11D48$/.test(kodKarmin.link) && /inny niż wybrane bordo: karmin/.test(kodKarmin.roznice) && /porównujesz: karmin/.test(kodKarmin.stan) && kodKarmin.akcent === '#E11D48', JSON.stringify({ kodA, opisA, kodKarmin }));
   await page.evaluate(() => document.querySelector('[data-rek]').click());
-  test('„Przywróć rekomendacje” wraca do karminu', await page.evaluate(() => /P#E11D48$/.test(document.querySelector('#kod [data-kod]').textContent) && !document.querySelector('#podglad').style.getPropertyValue('--accent')));
+  test('„Przywróć rekomendacje” wraca do bordo', await page.evaluate(() => /P#9F1239$/.test(document.querySelector('#kod [data-kod]').textContent) && !document.querySelector('#podglad').style.getPropertyValue('--accent')));
+  // Mapa zapisana przed wyborem bordo trzymała domyślny wtedy karmin. Taki zapis nie może przesłonić wyboru właściciela,
+  // ale odcień ustawiony już po zmianie (zapis w wersji 2) ma zostać po odświeżeniu.
+  const zZapisu = async (zapis) => { await page.evaluate((z) => localStorage.setItem('etap1-design-mapa-v1', JSON.stringify(z)), zapis); await page.goto('about:blank'); await page.goto(MAPA); await page.waitForFunction(() => window.DECYZJE && document.querySelector('#podglad .scr')); return page.evaluate(() => document.querySelector('#kod [data-kod]').textContent); };
+  const poStarym = await zZapisu({ v: { 1: 'A', 7: 'A' }, widziane: { 7: true }, akcentA: '#E11D48' });
+  const poNowym = await zZapisu({ wersja: 2, v: { 1: 'A', 7: 'A' }, widziane: { 7: true }, akcentA: '#E11D48' });
+  test('stary zapis mapy nie przesłania bordo, a wybór wariantów i nowszy zapis odcienia zostają', /\b7A\b/.test(poStarym) && /P#9F1239$/.test(poStarym) && /\b7A\b/.test(poNowym) && /P#E11D48$/.test(poNowym), JSON.stringify({ poStarym, poNowym }));
+  await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} }); await page.goto('about:blank'); await page.goto(MAPA + '#2D-10D');
+  await page.waitForFunction(() => window.DECYZJE && document.querySelector('#podglad .scr'));
   const tony = await page.evaluate(() => { const w = [...document.querySelectorAll('#d10 .tony tbody tr')].pop(); return w ? w.textContent : ''; });
   test('tabela tonów bierze tekst powrotu z makiety', /Dwa dni od ostatniej wizyty/.test(tony) && /Poniedziałek i wtorek wypadły/.test(tony), tony.slice(0, 160));
   await ctx.close();

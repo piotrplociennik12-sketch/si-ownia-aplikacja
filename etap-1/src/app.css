@@ -178,9 +178,9 @@
 .player { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-ctl); overflow: hidden; background: #000; color: #fff; display: grid; place-items: center; }
 .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .player-poster { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #0b0f14; color: #fff; width: 100%; text-align: center; padding: 0 20px; }
-.player-poster .play { width: 68px; height: 68px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+.player-poster .play { width: 68px; height: 68px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .9); }
 .player-poster small { font-size: 13px; color: #c9d1d9; }
-.player.loop .bar { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent); animation: loopbar 4s linear infinite; }
+.player.loop .bar { position: absolute; left: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .9); animation: loopbar 4s linear infinite; }
 @keyframes loopbar { from { width: 0; } to { width: 100%; } }
 .cues { display: flex; flex-direction: column; gap: 10px; counter-reset: cue; }
 .cues li { display: grid; grid-template-columns: 30px 1fr; gap: 8px; font-size: 17px; line-height: 1.32; counter-increment: cue; }

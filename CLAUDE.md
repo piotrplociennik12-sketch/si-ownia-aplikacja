@@ -21,7 +21,7 @@ Każda sesja zaczyna od zera. Zanim cokolwiek zmienisz, przeczytaj `docs/DECYZJE
 
 - `etap-1/src/app.js` to makieta aplikacji sterowana 20 decyzjami projektowymi. Ten sam kod napędza design mapę i prototyp, więc zmiana w makiecie zmienia oba.
 - `etap-1/src/decyzje.js` trzyma treść decyzji, a `dowody.js` ich podstawę dowodową. Trzymaj je osobno.
-- `etap-1/src/tokens.css` to kolory i kroje. Po każdej zmianie kolorów uruchom `node tools/kontrast.mjs`. Stan nigdy nie może być oddany samym kolorem: kratki siatki różnią się kształtem, a kontrolki z wypełnieniem mają obrys.
+- `etap-1/src/tokens.css` to kolory i kroje. Po każdej zmianie kolorów uruchom `node tools/kontrast.mjs`. Akcent kierunku A to bordo `#9F1239` wybrane przez właściciela; jego tokeny w tym pliku muszą być wynikiem `Paleta.akcent` (pilnuje tego test regresji). Po zmianie `etap-1/src/paleta.js` uruchom też `node tools/test-paleta.cjs`. Stan nigdy nie może być oddany samym kolorem: kratki siatki różnią się kształtem, a kontrolki z wypełnieniem mają obrys.
 - Kroje pisma są wbudowane w strony z plików `etap-1/src/kroje/` (przygotowuje je `tools/kroje.py`). Nie dodawaj odwołań do zewnętrznych arkuszy stylów ani krojów.
 - Słownik nazw jest w `docs/DECYZJE.md`: „wizyta”, „wersja skrócona”, „passa”, „ustawienie maszyny”. Nie wprowadzaj synonimów.
 - Strony w `etap-1/*.html` i `index.html` są wynikiem `node tools/build-etap1.mjs`. Nie edytuj ich ręcznie; zmieniaj źródła i buduj ponownie.

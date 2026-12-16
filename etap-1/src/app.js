@@ -35,8 +35,9 @@
   /* Ćwiczenia bez dokładanego ciężaru. W aplikacji to pole trafi do danych ćwiczenia; tu wystarcza prototypowi. */
   var BEZ_OBC = { T10: true, T15: true, T18: true, T19: true };
   var REKOMENDACJA = { 1: 'A', 2: 'C', 3: 'C', 4: 'A', 5: 'D', 6: 'C', 7: 'D', 8: 'B', 9: 'C', 10: 'A', 11: 'D', 12: 'A', 13: 'B', 14: 'B', 15: 'B', 16: 'C', 17: 'B', 18: 'B', 19: 'A', 20: 'B' };
-  /* Akcent kierunku 1A zapisany w tokens.css (karmin). Inny odcień przychodzi z panelu design mapy albo z kodu wyboru. */
-  var AKCENT_A = '#E11D48';
+  /* Akcent kierunku 1A zapisany w tokens.css: bordo, wybór właściciela z 16.12.2026. Inny odcień przychodzi z panelu design mapy
+     albo z kodu wyboru i służy tylko do porównania. */
+  var AKCENT_A = '#9F1239';
   /* Litery wariantów, które makieta faktycznie obsługuje. Kod wyboru z inną literą jest pomijany. */
   var LITERY = { 1: 'ABCD', 2: 'ABC', 3: 'ABCD', 4: 'ABC', 5: 'ABCD', 6: 'ABC', 7: 'ABCD', 8: 'ABCD', 9: 'ABC', 10: 'ABC', 11: 'ABCD', 12: 'ABC', 13: 'ABC', 14: 'ABCD', 15: 'ABC', 16: 'ABC', 17: 'ABC', 18: 'ABC', 19: 'ABC', 20: 'ABC' };
   function czyste(v) { var o = {}; Object.keys(v || {}).forEach(function (k) { if (LITERY[k] && LITERY[k].indexOf(v[k]) >= 0) o[k] = v[k]; }); return o; }
@@ -167,7 +168,7 @@
     var S = {
       v: Object.assign({}, REKOMENDACJA, czyste(opts.v)),
       pal: opts.pal || null,                       /* paleta marki (1B): { akcent, tloDark, tloLight } albo null */
-      akcentA: opts.akcentA || null,               /* własny odcień akcentu w kierunku 1A albo null (wtedy karmin z tokens.css) */
+      akcentA: opts.akcentA || null,               /* inny odcień akcentu w kierunku 1A albo null (wtedy bordo z tokens.css) */
       tryb: opts.tryb || 'mapa',
       screen: 'dzis', pora: 'wieczor', dane: SCEN[opts.dane] ? opts.dane : 'start',
       ocena: null, ocenaEdycja: false, flaga: false, rezerwa: 2, skrot: false,

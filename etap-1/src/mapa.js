@@ -8,17 +8,19 @@
   var EKRANY = [['dzis', 'Dziś'], ['sesja', 'Ćwiczenie'], ['regularnosc', 'Regularność'], ['po', 'Po wizycie'], ['powrot', 'Powrót']];
   var DANE = [['przyklad', 'Dane przykładowe'], ['start', 'Dzień pierwszy']];
   var HEX = /^#[0-9A-Fa-f]{6}$/;
-  /* Odcienie do wyboru: w kierunku A czerwienie od karminu po burgund (i poprzedni żółty do porównania), w kierunku B fiolety. */
+  /* Odcienie: w kierunku A pierwsze jest bordo wybrane przez właściciela, dalej czerwienie do porównania (od burgunda po jasny
+     karmin) i poprzedni żółty; w kierunku B fiolety. */
   var ODCIENIE = {
-    A: [['#E11D48', 'Karmin'], ['#DC2626', 'Czerwień'], ['#D7263D', 'Amarant'], ['#F43F5E', 'Jasny karmin'], ['#BE123C', 'Malina'], ['#9F1239', 'Bordo'], ['#881337', 'Burgund'], ['#FFD21F', 'Żółty, poprzedni']],
+    A: [['#9F1239', 'Bordo'], ['#881337', 'Burgund'], ['#BE123C', 'Malina'], ['#E11D48', 'Karmin'], ['#D7263D', 'Amarant'], ['#DC2626', 'Czerwień'], ['#F43F5E', 'Jasny karmin'], ['#FFD21F', 'Żółty, poprzedni']],
     B: [['#7C3AED', 'Fiolet'], ['#8B5CF6', 'Jasny fiolet'], ['#6D28D9', 'Ciemny fiolet'], ['#A855F7', 'Purpura'], ['#5B21B6', 'Głęboki fiolet'], ['#9333EA', 'Ametyst'], ['#4F46E5', 'Indygo']]
   };
   var stan = { v: Object.assign({}, REK), widziane: {}, pal: { akcent: '#7C3AED', tloDark: '#09080C', tloLight: '#FFFFFF' }, akcentA: Makieta.AKCENT_A, i: 0, opis: false };
 
-  /* Wczytanie zapisanego wyboru i kodu z adresu. Litery spoza zakresu decyzji są pomijane. */
+  /* Wczytanie zapisanego wyboru i kodu z adresu. Litery spoza zakresu decyzji są pomijane. Odcień akcentu jest czytany tylko
+     z zapisu w wersji 2: starszy zapis trzymał domyślny wtedy karmin i przesłoniłby bordo wybrane 16.12.2026. */
   try {
     var z = JSON.parse(localStorage.getItem(KLUCZ));
-    if (z && z.v) { Object.assign(stan.v, Makieta.czyste(z.v)); stan.widziane = z.widziane || {}; ['akcent', 'tloDark', 'tloLight'].forEach(function (k) { if (z.pal && HEX.test(z.pal[k])) stan.pal[k] = z.pal[k].toUpperCase(); }); if (HEX.test(z.akcentA)) stan.akcentA = z.akcentA.toUpperCase(); }
+    if (z && z.v) { Object.assign(stan.v, Makieta.czyste(z.v)); stan.widziane = z.widziane || {}; ['akcent', 'tloDark', 'tloLight'].forEach(function (k) { if (z.pal && HEX.test(z.pal[k])) stan.pal[k] = z.pal[k].toUpperCase(); }); if (z.wersja >= 2 && HEX.test(z.akcentA)) stan.akcentA = z.akcentA.toUpperCase(); }
   } catch (e) {}
   (function zHasha() {
     var v = {}, akc = null;
@@ -44,7 +46,7 @@
 
   function tryb() { return api.trybKoloru(); }
   function tlo() { return tryb() === 'light' ? stan.pal.tloLight : stan.pal.tloDark; }
-  function zapisz() { try { localStorage.setItem(KLUCZ, JSON.stringify({ v: stan.v, widziane: stan.widziane, pal: stan.pal, akcentA: stan.akcentA })); } catch (e) {} }
+  function zapisz() { try { localStorage.setItem(KLUCZ, JSON.stringify({ wersja: 2, v: stan.v, widziane: stan.widziane, pal: stan.pal, akcentA: stan.akcentA })); } catch (e) {} }
   function paleta() { api.state.akcentA = stan.v[1] === 'A' ? stan.akcentA : null; api.paleta(stan.v[1] === 'B' ? stan.pal : null); }
   function numery() { return D.map(function (d) { return d.nr; }).sort(function (a, b) { return a - b; }); }
   /* Kod wyboru: decyzje i kolory. Przy kierunku 1A akcent (P), przy 1B akcent oraz oba tła (P/ciemne/jasne). */
@@ -84,7 +86,7 @@
   }
   function rysujPanel() {
     var h = '<div class="zamknij-liste"><button class="mbtn" data-zamknij>Wróć do podglądu</button></div>' +
-      '<header class="panel-head"><h1>Design mapa</h1><p>Dwadzieścia decyzji o wyglądzie i działaniu aplikacji. Wybierz wariant, a podgląd zmieni się od razu. Na starcie zaznaczone są moje rekomendacje.</p><p>Na końcu skopiuj kod wyboru i wklej mi go w rozmowie. Podgląd jest klikalny: możesz w nim zapisać serię, otworzyć film albo zmienić kartę.</p>' +
+      '<header class="panel-head"><h1>Design mapa</h1><p>Dwadzieścia decyzji o wyglądzie i działaniu aplikacji. Wybierz wariant, a podgląd zmieni się od razu. Decyzja 1 jest już Twoja: kierunek A z akcentem bordo. W pozostałych na starcie zaznaczone są moje rekomendacje.</p><p>Na końcu skopiuj kod wyboru i wklej mi go w rozmowie. Podgląd jest klikalny: możesz w nim zapisać serię, otworzyć film albo zmienić kartę.</p>' +
       '<div class="head-actions"><button class="mbtn" data-rek>Przywróć rekomendacje</button><span class="licznik" data-licznik></span></div><div class="kod kod-m">' + kodHTML() + '</div></header>';
     GRUPY.forEach(function (g) {
       h += '<h2 class="grupa-t">' + g + '</h2>' + D.filter(function (d) { return d.grupa === g; }).map(kartaHTML).join('');
@@ -112,6 +114,8 @@
   function odswiezPalete() {
     var kier = stan.v[1], t = tryb(), K = Paleta.kontrast, bg, tok, akc, wiersze, uwaga;
     var fmt = function (r) { return r.toFixed(1).replace('.', ',') + ' : 1'; };
+    /* „rozjaśniony do #…” albo „przyciemniony do #…”, gdy odcień różni się od wybranego koloru; końcówka: 'y' tekst, 'a' kratka */
+    var zm = function (nowy, wzor, konc) { return nowy === wzor ? '' : ', ' + (Paleta.lum(nowy) > Paleta.lum(wzor) ? 'rozjaśnion' : 'przyciemnion') + konc + ' do ' + nowy; };
     if (kier === 'A') {
       /* Kierunek A: powierzchnie są stałe (czytane z podglądu), zmienia się tylko odcień akcentu. */
       var cs = getComputedStyle(podglad), g = function (n) { return cs.getPropertyValue(n).trim(); };
@@ -121,10 +125,10 @@
       wiersze = [
         ['Napis na głównym przycisku', K(tok['--on-accent'], akc), 4.5],
         ['Główny przycisk na karcie' + (obrys ? ': sam kolor ma ' + fmt(K(akc, b.surface)) + ', dlatego dostaje jasny obrys' : ''), K(obrys ? tok['--cta-edge'] : akc, b.surface), 3],
-        ['Tekst w kolorze akcentu' + (tok['--accent-text'] !== tok['--accent'] ? ', dociągnięty do ' + tok['--accent-text'] : ''), K(tok['--accent-text'], b.surface2), 4.5],
-        ['Kratka pełna obok pustej' + (tok['--fill'] !== tok['--accent'] ? ', dociągnięta do ' + tok['--fill'] : ''), K(tok['--fill'], b.cell), 3]
+        ['Tekst w kolorze akcentu' + zm(tok['--accent-text'], tok['--accent'], 'y'), K(tok['--accent-text'], b.surface2), 4.5],
+        ['Kratka pełna obok pustej' + zm(tok['--fill'], tok['--accent'], 'a'), K(tok['--fill'], b.cell), 3]
       ];
-      uwaga = 'Powierzchnie kierunku A zostają bez zmian, a ostrzeżenia są bursztynowe, żeby nie myliły się z czerwienią. Rekomenduję karmin: leży pośrodku wąskiego przedziału, w którym czerwień na granatowej czerni spełnia naraz oba warunki (biały napis co najmniej 4,5 : 1 i sam przycisk co najmniej 3 : 1 do kart). Ciemniejsze odcienie, czyli malina, bordo i burgund, w trybie ciemnym giną na tle, więc przycisk dostaje jasny obrys, a kratki i tekst są rozjaśniane. W trybie jasnym wszystkie odcienie mieszczą się bez poprawek.';
+      uwaga = 'Bordo to Twój wybór z 16 grudnia. W trybie jasnym jest wszędzie takie jak na próbce. Na granatowej czerni trybu ciemnego jest za ciemne (2,5 : 1 do tła, a kontrolka potrzebuje 3 : 1), dlatego główny przycisk ma tam jasny obrys, a kratki, paski i tekst dostają jaśniejszą czerwień tej samej barwy. Pozostałe odcienie zostają do porównania; rekomendowałem karmin, który w trybie ciemnym obywa się bez tych poprawek. Ostrzeżenia są bursztynowe, żeby nie myliły się z czerwienią.';
     } else if (kier === 'B') {
       akc = stan.pal.akcent; bg = tlo(); tok = Paleta.z(akc, bg, t);
       wiersze = [
@@ -132,8 +136,8 @@
         ['Zwykły tekst na tle', K(tok['--text'], bg), 4.5],
         ['Tekst pomocniczy na przycisku', K(tok['--text2'], tok['--surface2']), 4.5],
         ['Tekst trzeciego rzędu na karcie', K(tok['--text3'], tok['--surface']), 4.5],
-        ['Tekst w kolorze akcentu' + (tok['--accent-text'] !== tok['--accent'] ? ', dociągnięty do ' + tok['--accent-text'] : ''), K(tok['--accent-text'], tok['--surface2']), 4.5],
-        ['Kratka pełna obok pustej' + (tok['--fill'] !== tok['--accent'] ? ', dociągnięta do ' + tok['--fill'] : ''), K(tok['--fill'], tok['--cell']), 3],
+        ['Tekst w kolorze akcentu' + zm(tok['--accent-text'], tok['--accent'], 'y'), K(tok['--accent-text'], tok['--surface2']), 4.5],
+        ['Kratka pełna obok pustej' + zm(tok['--fill'], tok['--accent'], 'a'), K(tok['--fill'], tok['--cell']), 3],
         ['Główny przycisk na tle' + (tok['--cta-edge'] !== 'transparent' ? ', z obrysem' : ''), K(tok['--cta-edge'] !== 'transparent' ? tok['--cta-edge'] : tok['--accent'], bg), 3]
       ];
       uwaga = 'Tło ustawiasz osobno dla trybu ciemnego i jasnego; panel pokazuje ten, który jest teraz w podglądzie. Kolory tekstu i wskaźników aplikacja dobiera sama tak, żeby mieściły się w normie.';
@@ -163,14 +167,15 @@
     $$('.panel .dec').forEach(function (c) {
       var nr = c.dataset.nr, d = decyzja(nr), s = $('.dec-stan', c);
       c.classList.toggle('akt', D[stan.i].nr === Number(nr));
-      var odcien = Number(nr) === 1 && stan.v[1] === 'A' && stan.akcentA !== Makieta.AKCENT_A;
-      s.textContent = stan.v[nr] !== d.rek ? 'Twój wybór: ' + stan.v[nr] : odcien ? 'Twój odcień: ' + nazwaOdcienia() : stan.widziane[nr] ? 'przejrzane' : '';
-      s.classList.toggle('ok', stan.v[nr] !== d.rek || odcien);
+      var akcA = Number(nr) === 1 && stan.v[1] === 'A', bordo = akcA && stan.akcentA === Makieta.AKCENT_A;
+      s.textContent = stan.v[nr] !== d.rek ? 'Twój wybór: ' + stan.v[nr] : bordo ? 'Twój wybór: A, bordo' : akcA ? 'porównujesz: ' + nazwaOdcienia() : stan.widziane[nr] ? 'przejrzane' : '';
+      s.classList.toggle('ok', stan.v[nr] !== d.rek || akcA);
     });
     var r = roznice().map(function (n) { return n + stan.v[n]; }), k = kod(' ');
-    if (stan.v[1] === 'A' && stan.akcentA !== Makieta.AKCENT_A) r.push('odcień akcentu: ' + nazwaOdcienia());
+    /* Akcent: bordo jest ustalone; inny odcień w kodzie to porównanie i trzeba to widzieć przed skopiowaniem. */
+    var akc = stan.v[1] !== 'A' ? '' : stan.akcentA === Makieta.AKCENT_A ? '; akcent: bordo, Twój wybór' : '; akcent inny niż wybrane bordo: ' + nazwaOdcienia();
     $$('[data-kod]').forEach(function (o) { o.textContent = k; });
-    $$('[data-roznice]').forEach(function (o) { o.textContent = r.length ? 'zmienione względem rekomendacji: ' + r.join(', ') : 'same rekomendacje'; });
+    $$('[data-roznice]').forEach(function (o) { o.textContent = (r.length ? 'zmienione względem rekomendacji: ' + r.join(', ') : 'same rekomendacje') + akc; });
     $$('[data-proto]').forEach(function (a) { a.href = 'prototyp.html#' + kod('-'); });
     $$('[data-licznik]').forEach(function (o) { o.textContent = 'Przejrzane: ' + Object.keys(stan.widziane).length + ' z ' + D.length; });
     odswiezPalete();

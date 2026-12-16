@@ -42,6 +42,14 @@ node tools/test-etap1.cjs
 
 Pierwsze polecenie składa strony z plików w `etap-1/src/`, `data/` i `docs/etap-1/`. Drugie sprawdza kontrast 32 par kolorów w każdym z ośmiu zestawów. Trzecie przechodzi prototyp i design mapę w przeglądarce: całą wizytę, długie ciężary, skutki oceny porannej, ochronę zapisu i kod wyboru. Każde kończy się błędem, jeśli coś nie przeszło.
 
+Po zmianie wyliczania odcieni w `etap-1/src/paleta.js` dochodzi czwarte, które nie potrzebuje przeglądarki:
+
+```bash
+node tools/test-paleta.cjs
+```
+
+Sprawdza przeliczenie kolorów oraz kontrast odcieni wyliczanych dla palety marki i dla akcentu kierunku A.
+
 Kroje pisma w `etap-1/src/kroje/` przygotowuje `tools/kroje.py` (wymaga Pythona z pakietami `fonttools` i `brotli` oraz dostępu do rejestru npm). Uruchamia się go tylko po zmianie listy krojów.
 
 ## Prywatność
