@@ -40,12 +40,12 @@ strona = strona
   .replace(/<link rel="manifest"[^\n]*\n/, '')
   .replace('<script type="module" src="js/main.js"></script>', '<script>window.__PODGLAD = true;</script>\n<script type="module" src="js/main.js"></script>');
 if (strona === przed || /Content-Security-Policy/.test(strona) || !/__PODGLAD/.test(strona) || !/claude:search/.test(strona)) { console.error('Nie udało się przerobić index.html na wersję podglądu.'); process.exit(1); }
-writeFileSync(join(a, 'index.html'), strona);
+writeFileSync(join(a, 'index.html'), strona.replace(/^<!doctype html>/i, '<!DOCTYPE html>'));
 
 // ---------- system projektowy ----------
 const s = join(cel, 'system');
 rmSync(s, { recursive: true, force: true }); mkdirSync(s, { recursive: true });
-for (const k of ['css', 'kroje', 'vendor']) cpSync(join(APP, k), join(s, k), { recursive: true, filter: (zr) => !/\.d\.ts$|\.md$|LICENSE$/.test(zr) });
+for (const k of ['css', 'kroje', 'vendor']) cpSync(join(APP, k), join(s, k), { recursive: true, filter: (zr) => !/\.d\.ts$|\.md$|LICENSE$|powloka\.css$/.test(zr) });
 mkdirSync(join(s, 'js/komponenty'), { recursive: true });
 cpSync(join(APP, 'js/komponenty/ikony.js'), join(s, 'js/komponenty/ikony.js'));
 let galeria = readFileSync(join(APP, 'system/index.html'), 'utf8')
@@ -55,7 +55,7 @@ let skrypt = readFileSync(join(APP, 'system/galeria.js'), 'utf8')
   .replace("from '../vendor/lit-html/lit-html.js'", "from './vendor/lit-html/lit-html.js'").replace("from '../js/komponenty/ikony.js'", "from './js/komponenty/ikony.js'")
   .replace('<a class="chip" href="../">${ikona(\'left\', 18)}Aplikacja</a>', '');      // w podglądzie nie ma dokąd wracać
 if (/\.\.\//.test(galeria) || /from '\.\.\//.test(skrypt) || /href="\.\.\/"/.test(skrypt)) { console.error('W kopii systemu projektowego zostały ścieżki do katalogu wyżej.'); process.exit(1); }
-writeFileSync(join(s, 'index.html'), galeria); writeFileSync(join(s, 'galeria.js'), skrypt);
+writeFileSync(join(s, 'index.html'), galeria.replace(/^<!doctype html>/i, '<!DOCTYPE html>')); writeFileSync(join(s, 'galeria.js'), skrypt);
 
 console.log('Podgląd aplikacji: ' + zapiszListe(a) + ' plików w ' + a);
 console.log('Podgląd systemu projektowego: ' + zapiszListe(s) + ' plików w ' + s);

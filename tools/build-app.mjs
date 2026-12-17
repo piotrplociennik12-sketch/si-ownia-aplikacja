@@ -16,7 +16,8 @@ import { fileURLToPath } from 'node:url';
 /** Etykieta wersji dla ludzi: punkt kontrolny i numer wydania. Zmieniaj przy publikacji; skrót plików liczy się sam. */
 const WERSJA = '2A.1';
 
-const REPO = join(dirname(fileURLToPath(import.meta.url)), '..'), APP = join(REPO, 'app');
+// SILOWNIA_APP pozwala zbudować kopię aplikacji w innym katalogu (test aktualizacji buduje w ten sposób „nową wersję”).
+const REPO = join(dirname(fileURLToPath(import.meta.url)), '..'), APP = process.env.SILOWNIA_APP || join(REPO, 'app');
 const SPRAWDZ = process.argv.includes('--sprawdz');
 let nieaktualne = [];
 
