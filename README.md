@@ -46,7 +46,13 @@ node tools/serwer.mjs 8080 si-ownia-aplikacja
 npm run sprawdz
 ```
 
-Drugie polecenie kopiuje dane planu do aplikacji i generuje plik pracy bez sieci. Trzecie uruchamia podgląd pod adresem `http://127.0.0.1:8080/si-ownia-aplikacja/app/`. Czwarte sprawdza po kolei: aktualność plików generowanych, typy, 29 testów reguł planu, kontrast kolorów i 26 testów w przeglądarce (pierwsze uruchomienie, trzy kolejne wizyty, praca bez sieci, kopia danych).
+Drugie polecenie kopiuje dane planu do aplikacji i generuje plik pracy bez sieci. Trzecie uruchamia podgląd pod adresem `http://127.0.0.1:8080/si-ownia-aplikacja/app/`. Czwarte sprawdza po kolei: aktualność plików generowanych, typy, testy reguł planu i spójności danych, kontrast kolorów oraz testy w przeglądarce (pierwsze uruchomienie, trzy kolejne wizyty, praca bez sieci, kopia danych).
+
+Kopie do podglądu w aplikacji Claude (aplikacja i system projektowy jako artefakty) składa osobny skrypt; katalog wyjściowy podajesz sam:
+
+```bash
+node tools/build-podglad.mjs /tmp/podglad
+```
 
 ## Jak zbudować i sprawdzić strony etapu 1
 

@@ -35,6 +35,7 @@ Każda sesja zaczyna od zera. Zanim cokolwiek zmienisz, przeczytaj `docs/DECYZJE
 - Kolory aplikacji (`app/css/tokens.css`) muszą być takie same jak kierunek A w `etap-1/src/tokens.css`; pilnuje tego `node tools/kontrast.mjs`.
 - Jedna rzecz zmienia rekord wizyty: `app/js/wizyta.js`. Ekrany tylko czytają i wołają jego funkcje.
 - Sprawdzenie całości: `npm run sprawdz`. Nowe zachowanie dostaje test: reguła planu w `test/logika/`, zachowanie ekranu w `test/e2e/aplikacja.test.mjs` (pomocniki i zegar w `test/e2e/pomoc.mjs`).
+- Podgląd w aplikacji Claude to dwa prywatne artefakty (aplikacja i system projektowy) składane przez `node tools/build-podglad.mjs <katalog>`; ich identyfikatory są w `docs/etap-2/POSTEP.md`. W podglądzie aplikacja ustawia `stan.podglad` (bez osadzonego filmu, kopii do pliku i service workera).
 - Ustalenia techniczne i znane ograniczenia są w `docs/etap-2/POSTEP.md`; lista rzeczy do sprawdzenia tylko na telefonie w `docs/etap-2/ODBIOR-2A.md`.
 
 ## Sprawdzanie zmian
