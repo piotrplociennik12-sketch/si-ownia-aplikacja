@@ -55,7 +55,8 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
 .var[aria-checked="true"] .var-k { background: var(--m-on); color: var(--m-on-text); box-shadow: none; }
 .var-t b { font-weight: 650; }
 .var-t small { display: block; color: var(--m-text2); font-size: 14px; line-height: 1.4; margin-top: 2px; }
-.rekm { display: inline-block; margin-left: 8px; font-size: 13px; font-weight: 700; color: var(--m-rec); white-space: nowrap; }
+.rekm, .ustm { display: inline-block; margin-left: 8px; font-size: 13px; font-weight: 700; color: var(--m-rec); white-space: nowrap; }
+.ustm { color: var(--m-text); }
 .dec details { margin-top: 12px; }
 .dec summary { cursor: pointer; font-weight: 600; font-size: 15px; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
 .dec summary::-webkit-details-marker { display: none; }
@@ -150,6 +151,8 @@ body.mapa { background: var(--m-bg); color: var(--m-text); font-family: -apple-s
   .dock-vars button b { font-size: 15px; }
   .dock-vars button[aria-checked="true"] { background: var(--m-on); color: var(--m-on-text); }
   .dock-vars button.rek b::after { content: " ★"; font-size: 13px; }
+  .dock-vars button.ust b::after { content: " ✓"; font-size: 13px; }
+  .dock-vars button.rek.ust b::after { content: " ★ ✓"; font-size: 13px; }
   /* pasek odcieni w doku: jeden rząd, przewijany w bok, z miejscem na pierścień wybranego odcienia */
   .dock-pre { flex: none; flex-wrap: nowrap; overflow-x: auto; padding: 6px 6px; gap: 10px; scrollbar-width: none; }
   .dock-pre::-webkit-scrollbar { display: none; }

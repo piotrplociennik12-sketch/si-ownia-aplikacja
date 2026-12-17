@@ -1,7 +1,8 @@
 /* Design mapa: panel decyzji, dok na telefonie, panel palety i kod wyboru. */
 (function () {
   'use strict';
-  var D = window.DECYZJE, GRUPY = window.GRUPY, REK = Makieta.REKOMENDACJA;
+  /* UST: decyzje już podjęte przez właściciela; WYJ: stan wyjściowy, czyli rekomendacje z nałożonymi ustaleniami. */
+  var D = window.DECYZJE, GRUPY = window.GRUPY, UST = Makieta.USTALONE, WYJ = Makieta.WYJSCIOWE;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var KLUCZ = 'etap1-design-mapa-v1';
@@ -14,13 +15,15 @@
     A: [['#9F1239', 'Bordo'], ['#881337', 'Burgund'], ['#BE123C', 'Malina'], ['#E11D48', 'Karmin'], ['#D7263D', 'Amarant'], ['#DC2626', 'Czerwień'], ['#F43F5E', 'Jasny karmin'], ['#FFD21F', 'Żółty, poprzedni']],
     B: [['#7C3AED', 'Fiolet'], ['#8B5CF6', 'Jasny fiolet'], ['#6D28D9', 'Ciemny fiolet'], ['#A855F7', 'Purpura'], ['#5B21B6', 'Głęboki fiolet'], ['#9333EA', 'Ametyst'], ['#4F46E5', 'Indygo']]
   };
-  var stan = { v: Object.assign({}, REK), widziane: {}, pal: { akcent: '#7C3AED', tloDark: '#09080C', tloLight: '#FFFFFF' }, akcentA: Makieta.AKCENT_A, i: 0, opis: false };
+  var stan = { v: Object.assign({}, WYJ), widziane: {}, pal: { akcent: '#7C3AED', tloDark: '#09080C', tloLight: '#FFFFFF' }, akcentA: Makieta.AKCENT_A, i: 0, opis: false };
 
   /* Wczytanie zapisanego wyboru i kodu z adresu. Litery spoza zakresu decyzji są pomijane. Odcień akcentu jest czytany tylko
-     z zapisu w wersji 2: starszy zapis trzymał domyślny wtedy karmin i przesłoniłby bordo wybrane 16.12.2026. */
+     z zapisu w wersji 2: starszy zapis trzymał domyślny wtedy karmin i przesłoniłby bordo wybrane 16.12.2026.
+     Decyzja ustalona po dacie zapisu wraca do ustalonego wariantu; zapis pamięta, które ustalenia już widział. */
   try {
     var z = JSON.parse(localStorage.getItem(KLUCZ));
-    if (z && z.v) { Object.assign(stan.v, Makieta.czyste(z.v)); stan.widziane = z.widziane || {}; ['akcent', 'tloDark', 'tloLight'].forEach(function (k) { if (z.pal && HEX.test(z.pal[k])) stan.pal[k] = z.pal[k].toUpperCase(); }); if (z.wersja >= 2 && HEX.test(z.akcentA)) stan.akcentA = z.akcentA.toUpperCase(); }
+    if (z && z.v) { Object.assign(stan.v, Makieta.czyste(z.v)); stan.widziane = z.widziane || {}; ['akcent', 'tloDark', 'tloLight'].forEach(function (k) { if (z.pal && HEX.test(z.pal[k])) stan.pal[k] = z.pal[k].toUpperCase(); }); if (z.wersja >= 2 && HEX.test(z.akcentA)) stan.akcentA = z.akcentA.toUpperCase();
+      Object.keys(UST).forEach(function (n) { if (!z.ust || z.ust[n] !== UST[n]) stan.v[n] = UST[n]; }); }
   } catch (e) {}
   (function zHasha() {
     var v = {}, akc = null;
@@ -46,7 +49,7 @@
 
   function tryb() { return api.trybKoloru(); }
   function tlo() { return tryb() === 'light' ? stan.pal.tloLight : stan.pal.tloDark; }
-  function zapisz() { try { localStorage.setItem(KLUCZ, JSON.stringify({ wersja: 2, v: stan.v, widziane: stan.widziane, pal: stan.pal, akcentA: stan.akcentA })); } catch (e) {} }
+  function zapisz() { try { localStorage.setItem(KLUCZ, JSON.stringify({ wersja: 2, ust: UST, v: stan.v, widziane: stan.widziane, pal: stan.pal, akcentA: stan.akcentA })); } catch (e) {} }
   function paleta() { api.state.akcentA = stan.v[1] === 'A' ? stan.akcentA : null; api.paleta(stan.v[1] === 'B' ? stan.pal : null); }
   function numery() { return D.map(function (d) { return d.nr; }).sort(function (a, b) { return a - b; }); }
   /* Kod wyboru: decyzje i kolory. Przy kierunku 1A akcent (P), przy 1B akcent oraz oba tła (P/ciemne/jasne). */
@@ -57,7 +60,9 @@
     if (stan.v[1] === 'A') t += sep + 'P' + (sep === ' ' ? stan.akcentA : stan.akcentA.slice(1));
     return t;
   }
-  function roznice() { return numery().filter(function (n) { return stan.v[n] !== REK[n]; }); }
+  function roznice() { return numery().filter(function (n) { return stan.v[n] !== WYJ[n]; }); }
+  /* Krótki opis ustaleń do nagłówka, np. „1A z akcentem bordo, 2C”. */
+  function ustaloneTekst() { return Object.keys(UST).map(Number).sort(function (a, b) { return a - b; }).map(function (n) { return n + UST[n] + (n === 1 && UST[1] === 'A' ? ' z akcentem bordo' : ''); }).join(', '); }
   function nazwaOdcienia() { var o = ODCIENIE.A.filter(function (x) { return x[0] === stan.akcentA; })[0]; return o ? o[1].toLowerCase() + ' ' + stan.akcentA : stan.akcentA; }
   function decyzja(nr) { return D.filter(function (d) { return d.nr === Number(nr); })[0]; }
 
@@ -78,7 +83,7 @@
   function kartaHTML(d) {
     return '<article class="dec" id="d' + d.nr + '" data-nr="' + d.nr + '"><div class="dec-head"><span class="dec-nr">' + d.nr + '</span><div><h3>' + d.tytul + '</h3><p>' + d.pyt + '</p></div><span class="dec-stan"></span></div>' +
       '<div class="vars" role="radiogroup" aria-label="' + d.tytul + '">' + d.warianty.map(function (x) {
-        return '<button class="var" role="radio" aria-checked="false" data-nr="' + d.nr + '" data-k="' + x.k + '"><span class="var-k">' + x.k + '</span><span class="var-t"><b>' + x.nazwa + '</b>' + (x.k === d.rek ? '<span class="rekm">★ rekomendacja</span>' : '') + '<small>' + x.opis + '</small></span></button>';
+        return '<button class="var" role="radio" aria-checked="false" data-nr="' + d.nr + '" data-k="' + x.k + '"><span class="var-k">' + x.k + '</span><span class="var-t"><b>' + x.nazwa + '</b>' + (x.k === d.rek ? '<span class="rekm">★ rekomendacja</span>' : '') + (UST[d.nr] === x.k ? '<span class="ustm">✓ ustalone</span>' : '') + '<small>' + x.opis + '</small></span></button>';
       }).join('') + '</div>' + trescHTML(d) + '</article>';
   }
   function kodHTML() {
@@ -86,8 +91,8 @@
   }
   function rysujPanel() {
     var h = '<div class="zamknij-liste"><button class="mbtn" data-zamknij>Wróć do podglądu</button></div>' +
-      '<header class="panel-head"><h1>Design mapa</h1><p>Dwadzieścia decyzji o wyglądzie i działaniu aplikacji. Wybierz wariant, a podgląd zmieni się od razu. Decyzja 1 jest już Twoja: kierunek A z akcentem bordo. W pozostałych na starcie zaznaczone są moje rekomendacje.</p><p>Na końcu skopiuj kod wyboru i wklej mi go w rozmowie. Podgląd jest klikalny: możesz w nim zapisać serię, otworzyć film albo zmienić kartę.</p>' +
-      '<div class="head-actions"><button class="mbtn" data-rek>Przywróć rekomendacje</button><span class="licznik" data-licznik></span></div><div class="kod kod-m">' + kodHTML() + '</div></header>';
+      '<header class="panel-head"><h1>Design mapa</h1><p>Dwadzieścia decyzji o wyglądzie i działaniu aplikacji. Wybierz wariant, a podgląd zmieni się od razu. Ustalone przez Ciebie: <b>' + Object.keys(UST).length + ' z ' + D.length + '</b> (' + ustaloneTekst() + '). W pozostałych na starcie zaznaczone są moje rekomendacje.</p><p>Na końcu skopiuj kod wyboru i wklej mi go w rozmowie. Podgląd jest klikalny: możesz w nim zapisać serię, otworzyć film albo zmienić kartę.</p>' +
+      '<div class="head-actions"><button class="mbtn" data-rek>Przywróć stan wyjściowy</button><span class="licznik" data-licznik></span></div><div class="kod kod-m">' + kodHTML() + '</div></header>';
     GRUPY.forEach(function (g) {
       h += '<h2 class="grupa-t">' + g + '</h2>' + D.filter(function (d) { return d.grupa === g; }).map(kartaHTML).join('');
     });
@@ -97,7 +102,7 @@
   function rysujDock() {
     var d = D[stan.i], w = stan.v[d.nr], wyb = d.warianty.filter(function (x) { return x.k === w; })[0];
     $('#dock').innerHTML = '<div class="dock-nav"><button data-d="-1" aria-label="Poprzednia decyzja">‹</button><button class="dock-t" data-d="lista"><span>' + d.nr + '. ' + d.tytul + '</span><small>' + (stan.i + 1) + ' z ' + D.length + ', dotknij po listę i kod</small></button><button data-d="1" aria-label="Następna decyzja">›</button></div>' +
-      '<div class="dock-vars" role="radiogroup" aria-label="' + d.tytul + '">' + d.warianty.map(function (x) { return '<button role="radio" aria-checked="' + (x.k === w) + '"' + (x.k === d.rek ? ' class="rek"' : '') + ' data-nr="' + d.nr + '" data-k="' + x.k + '"><b>' + x.k + '</b>' + x.krotko + '</button>'; }).join('') + '</div>' +
+      '<div class="dock-vars" role="radiogroup" aria-label="' + d.tytul + '">' + d.warianty.map(function (x) { return '<button role="radio" aria-checked="' + (x.k === w) + '"' + (x.k === d.rek || UST[d.nr] === x.k ? ' class="' + (x.k === d.rek ? 'rek' : '') + (UST[d.nr] === x.k ? ' ust' : '') + '"' : '') + ' data-nr="' + d.nr + '" data-k="' + x.k + '"><b>' + x.k + '</b>' + x.krotko + '</button>'; }).join('') + '</div>' +
       /* Odcienie akcentu od razu w doku, żeby przy ich zmianie było widać cały podgląd (pełny panel z kontrastem jest w opisie). */
       (d.nr === 1 && ODCIENIE[w] && !stan.opis ? '<div class="pal-pre dock-pre" role="group" aria-label="Odcień akcentu">' + ODCIENIE[w].map(function (o) { return '<button style="background:' + o[0] + '" data-akcent="' + o[0] + '" aria-pressed="false" aria-label="' + o[1] + ' ' + o[0] + '" title="' + o[1] + '"></button>'; }).join('') + '</div>' : '') +
       '<div class="dock-akcje"><button class="mbtn" data-d="opis" aria-expanded="' + stan.opis + '">' + (stan.opis ? 'Zwiń opis' : 'Za i przeciw') + '</button><button class="mbtn" data-d="pelny">Pełny ekran 1:1</button><button class="mbtn primary" data-d="lista">Kod wyboru</button></div>' +
@@ -167,17 +172,19 @@
     $$('.panel .dec').forEach(function (c) {
       var nr = c.dataset.nr, d = decyzja(nr), s = $('.dec-stan', c);
       c.classList.toggle('akt', D[stan.i].nr === Number(nr));
-      var akcA = Number(nr) === 1 && stan.v[1] === 'A', bordo = akcA && stan.akcentA === Makieta.AKCENT_A;
-      s.textContent = stan.v[nr] !== d.rek ? 'Twój wybór: ' + stan.v[nr] : bordo ? 'Twój wybór: A, bordo' : akcA ? 'porównujesz: ' + nazwaOdcienia() : stan.widziane[nr] ? 'przejrzane' : '';
-      s.classList.toggle('ok', stan.v[nr] !== d.rek || akcA);
+      /* Decyzja ustalona: „ustalone: C”. Inny wariant albo inny odcień to tylko porównanie i tak jest opisany. */
+      var u = UST[nr], inny = Number(nr) === 1 && stan.v[1] === 'A' && stan.akcentA !== Makieta.AKCENT_A, bordo = Number(nr) === 1 && u === 'A' ? ', bordo' : '';
+      s.textContent = u ? (stan.v[nr] !== u ? 'porównujesz: ' + stan.v[nr] + ' (ustalone: ' + u + bordo + ')' : inny ? 'porównujesz: ' + nazwaOdcienia() + ' (ustalone: bordo)' : 'ustalone: ' + u + bordo)
+        : stan.v[nr] !== d.rek ? 'Twój wybór: ' + stan.v[nr] : stan.widziane[nr] ? 'przejrzane' : '';
+      s.classList.toggle('ok', !!u || stan.v[nr] !== d.rek);
     });
     var r = roznice().map(function (n) { return n + stan.v[n]; }), k = kod(' ');
     /* Akcent: bordo jest ustalone; inny odcień w kodzie to porównanie i trzeba to widzieć przed skopiowaniem. */
-    var akc = stan.v[1] !== 'A' ? '' : stan.akcentA === Makieta.AKCENT_A ? '; akcent: bordo, Twój wybór' : '; akcent inny niż wybrane bordo: ' + nazwaOdcienia();
+    var akc = stan.v[1] !== 'A' || stan.akcentA === Makieta.AKCENT_A ? '' : (r.length ? ', ' : 'zmienione względem stanu wyjściowego: ') + 'akcent ' + nazwaOdcienia() + ' zamiast bordo';
     $$('[data-kod]').forEach(function (o) { o.textContent = k; });
-    $$('[data-roznice]').forEach(function (o) { o.textContent = (r.length ? 'zmienione względem rekomendacji: ' + r.join(', ') : 'same rekomendacje') + akc; });
+    $$('[data-roznice]').forEach(function (o) { o.textContent = r.length || akc ? (r.length ? 'zmienione względem stanu wyjściowego: ' + r.join(', ') : '') + akc : 'stan wyjściowy: Twoje ustalenia i moje rekomendacje'; });
     $$('[data-proto]').forEach(function (a) { a.href = 'prototyp.html#' + kod('-'); });
-    $$('[data-licznik]').forEach(function (o) { o.textContent = 'Przejrzane: ' + Object.keys(stan.widziane).length + ' z ' + D.length; });
+    $$('[data-licznik]').forEach(function (o) { o.textContent = 'Ustalone: ' + Object.keys(UST).length + ' z ' + D.length + ', przejrzane: ' + Object.keys(stan.widziane).length; });
     odswiezPalete();
     zapisz();
   }
@@ -231,7 +238,7 @@
     if ((b = t.closest('[data-ekran]'))) { api.ekran(b.dataset.ekran); return; }
     if ((b = t.closest('[data-dane]'))) { api.dane(b.dataset.dane); return; }
     if (t.closest('[data-kopiuj]')) return kopiuj();
-    if (t.closest('[data-rek]')) { stan.v = Object.assign({}, REK); stan.akcentA = Makieta.AKCENT_A; api.setAll(stan.v); paleta(); if (wask.matches) rysujDock(); return odswiez(); }
+    if (t.closest('[data-rek]')) { stan.v = Object.assign({}, WYJ); stan.akcentA = Makieta.AKCENT_A; api.setAll(stan.v); paleta(); if (wask.matches) rysujDock(); return odswiez(); }
     if (t.closest('[data-zamknij]')) { document.body.classList.remove('lista'); return; }
     if ((b = t.closest('[data-akcent]'))) { if (stan.v[1] === 'A') stan.akcentA = b.dataset.akcent; else stan.pal.akcent = b.dataset.akcent; paleta(); return odswiez(); }
     if (t.closest('[data-pelny]')) return pelny(!document.body.classList.contains('pelny'));

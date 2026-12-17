@@ -30,7 +30,10 @@ Każda sesja pracy z kodem zaczyna się od zera i nie pamięta poprzednich rozm�
 |---|---|---|
 | 1. Kierunek wizualny | 15.12: „pewnie” A, Nocna siłownia. 16.12: wybór odcienia w panelu kierunku A. | Wybrany A. *Odczytanie: wskazanie odcienia w panelu kierunku A potwierdza kierunek.* |
 | Akcent kierunku A | 15.12: czerwony albo bordowy zamiast żółtego. 16.12: bordo `#9F1239` („ten zostaje”). | Wybrane i wdrożone: bordo jest akcentem domyślnym w `tokens.css`, w mapie, prototypie i raporcie. Pozostałe odcienie (burgund, malina, karmin, amarant, czerwień, jasny karmin i poprzedni żółty) zostają w panelu mapy tylko do porównania. Kod wyboru niesie odcień po literze P. |
-| 2–20 | Brak odpowiedzi. | Czeka na kod wyboru. |
+| 2. Tryb kolorów | 17.12: „Tryb auto”, po planszy pokazującej bordo w trybie ciemnym i jasnym. | Wybrany C, jak w telefonie: aplikacja idzie za wyglądem systemu. |
+| 3–20 | Brak odpowiedzi. | Czeka na wybór. 17.12 właściciel dostał plansze wszystkich wariantów i zestawienie rekomendacji. |
+
+Ustalenia są też w kodzie: `USTALONE` w `etap-1/src/app.js`. Design mapa i prototyp startują od rekomendacji z nałożonymi ustaleniami, a mapa opisuje ustalone decyzje słowem „ustalone”. Po każdej nowej decyzji trzeba uzupełnić oba miejsca.
 
 Co wynika z pomiaru dla bordo. Na jasnym tle bordo spełnia wszystkie progi bez poprawek (biały napis na przycisku 8,0:1, przycisk do karty 8,0:1). Na granatowej czerni trybu ciemnego jest za ciemne: 2,5:1 do tła i 2,2:1 do karty, a kontrolka potrzebuje 3:1. Dlatego w trybie ciemnym:
 
@@ -38,7 +41,7 @@ Co wynika z pomiaru dla bordo. Na jasnym tle bordo spełnia wszystkie progi bez 
 - kratki siatki, paski postępu i łuk timera mają jaśniejszą czerwień tej samej barwy, `#C53D56` (3,2:1 do pustej kratki);
 - tekst w kolorze akcentu ma `#E85E73` (4,6:1 na przycisku).
 
-Rekomendacją był karmin `#E11D48`, który w trybie ciemnym obywa się bez tych poprawek; właściciel wybrał bordo, znając tę różnicę z opisu w panelu. Ostrzeżenia w kierunku A są bursztynowe, żeby nie myliły się z akcentem.
+Rekomendacją był karmin `#E11D48`, który w trybie ciemnym obywa się bez tych poprawek; właściciel wybrał bordo, znając tę różnicę z opisu w panelu. Wybór zapadł na podglądzie w trybie jasnym, dlatego 16.12 dostał planszę z oboma trybami; dzień później wybrał tryb „jak w telefonie”, więc wygląd ciemny zobaczy wieczorem, jeśli iPhone przełącza wygląd sam. Ostrzeżenia w kierunku A są bursztynowe, żeby nie myliły się z akcentem.
 
 Dane do projektu: iPhone 17 Pro Max, iPad Pro M4, bez zegarka; słuchawki z muzyką i YouTube Premium; zasięg na sali dobry; wyjście 21:50, na miejscu 22:10; zdanie celu na ekran powrotu ma przypominać o sylwetce do zdjęć i modelingu.
 
@@ -49,7 +52,6 @@ Te rzeczy prototyp już pokazuje, ale są moim odczytaniem albo propozycją, a n
 | Temat | Co jest w prototypie | Dlaczego wymaga decyzji |
 |---|---|---|
 | Start planu, awans tygodnia, rola Claude Design | Jak w wierszach 2, 5 i 17 powyżej. | To odczytania skrótowych odpowiedzi. |
-| Bordo w trybie ciemnym | Bordowy przycisk z jasnym obrysem, wskaźniki w jaśniejszej czerwieni `#C53D56`, tekst akcentu `#E85E73`. | Zrzut, na którym zapadł wybór bordo, pokazywał podgląd w trybie jasnym. Wygląd w trybie ciemnym właściciel dostał do obejrzenia 16.12; od niego zależy też decyzja 2 (tryb kolorów). |
 | Filmy z techniką | Makieta pokazuje filmy z `data/filmy.json` (wynik weryfikacji, `docs/etap-1/04-filmy.md`): 7 ćwiczeń ma film z planu, 8 ma inny, a 7 materiałów „nowy” zastąpiono filmami. Karty w `data/cwiczenia.json` zachowują odnośniki z dokumentu planu. | Dobór filmu jest częścią planu. 14 propozycji ma średnią pewność i wymaga obejrzenia. |
 | Skąd biorą się zamienniki | Z tabeli modułów w planie. W module „ramiona” zamiennik musi mieć tę samą funkcję (triceps nie zamienia się w biceps). | Plan przypisuje zamienniki do modułów, nie do ćwiczeń. |
 | Parametry zamiennika | Liczba serii i RIR z pozycji planu, którą zamiennik zastępuje; zakres powtórzeń i przerwa z własnego wiersza zamiennika w planie. Zamiennik suwnicy to para T13 + T14 po 1 serii, tak jak w Sesji B. | Plan mówi tylko „bierzesz zamiennik z tego samego modułu”. |
@@ -98,6 +100,8 @@ Jedna rzecz ma jedną nazwę w interfejsie, w kodzie i w dokumentach.
 | Odcienie akcentu (napis na przycisku, tekst, wypełnienia, obrys) wylicza z jednego koloru funkcja `Paleta.akcent` w `etap-1/src/paleta.js`. | Właściciel wybiera jeden kolor, a normy kontrastu są spełnione z konstrukcji w obu trybach; test sprawdza wszystkie odcienie z panelu. |
 | Jaśniejszy albo ciemniejszy odcień akcentu powstaje przez zmianę jasności w przestrzeni OKLCH, przy tej samej barwie i nasyceniu. | Mieszanie z kolorem tekstu dawało z bordo przygaszony róż; teraz wychodzi jaśniejsza czerwień tej samej barwy. Odporność sprawdza `tools/test-paleta.cjs` (13 akcentów × 12 teł). |
 | Tokeny akcentu kierunku A w `tokens.css` są wynikiem `Paleta.akcent` dla bordo, a test regresji porównuje jedno z drugim. | Prototyp otwarty bez kodu i podgląd w mapie nie mogą pokazać różnych odcieni. |
+| Stan wyjściowy mapy i prototypu to rekomendacje z nałożonymi ustaleniami właściciela (`USTALONE` w `etap-1/src/app.js`). Nowe ustalenie nadpisuje wybór zapisany wcześniej w przeglądarce. | Mapa ma pokazywać to, co już zdecydowano, a prototyp otwarty bez kodu ma wyglądać tak, jak wybrał właściciel. |
+| Plansze decyzji (wszystkie warianty jednej decyzji obok siebie) generuje `tools/plansze-decyzji.cjs`. | Właściciel decyduje szybciej z obrazu w rozmowie niż z przeklikiwania mapy; plansze da się odtworzyć po każdej zmianie makiety. |
 | Zapis wizyty jest trzymany per pozycja planu, a każda seria pamięta swoje ćwiczenie, wariant, ciężar, powtórzenia i RIR. | To zalążek płaskiej tabeli serii pod eksport do arkusza; zamiana ćwiczenia w trakcie nie gubi ani nie dubluje serii. |
 | Po ostatniej serii ćwiczenia ekran od razu należy do następnego, a przerwa biegnie dalej. | „Zajęta?”, film i ustawienie mają dotyczyć maszyny, do której się idzie. |
 | Wizytę kończy świadomy krok „Zakończ wizytę”; stan „zrobione” liczy się z zapisanych serii, nie z pozycji na liście. | Niepełna wizyta nie może zostać pokazana jako zrobiona. |

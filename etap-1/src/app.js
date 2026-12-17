@@ -35,6 +35,10 @@
   /* Ćwiczenia bez dokładanego ciężaru. W aplikacji to pole trafi do danych ćwiczenia; tu wystarcza prototypowi. */
   var BEZ_OBC = { T10: true, T15: true, T18: true, T19: true };
   var REKOMENDACJA = { 1: 'A', 2: 'C', 3: 'C', 4: 'A', 5: 'D', 6: 'C', 7: 'D', 8: 'B', 9: 'C', 10: 'A', 11: 'D', 12: 'A', 13: 'B', 14: 'B', 15: 'B', 16: 'C', 17: 'B', 18: 'B', 19: 'A', 20: 'B' };
+  /* Decyzje już podjęte przez właściciela (dziennik: docs/DECYZJE.md). Stan wyjściowy makiety, mapy i prototypu to rekomendacje
+     z nałożonymi ustaleniami; pozostałe decyzje czekają na wybór. Po każdej nowej decyzji dopisuje się ją tutaj. */
+  var USTALONE = { 1: 'A', 2: 'C' };
+  var WYJSCIOWE = Object.assign({}, REKOMENDACJA, USTALONE);
   /* Akcent kierunku 1A zapisany w tokens.css: bordo, wybór właściciela z 16.12.2026. Inny odcień przychodzi z panelu design mapy
      albo z kodu wyboru i służy tylko do porównania. */
   var AKCENT_A = '#9F1239';
@@ -166,7 +170,7 @@
   function mount(root, opts) {
     opts = opts || {};
     var S = {
-      v: Object.assign({}, REKOMENDACJA, czyste(opts.v)),
+      v: Object.assign({}, WYJSCIOWE, czyste(opts.v)),
       pal: opts.pal || null,                       /* paleta marki (1B): { akcent, tloDark, tloLight } albo null */
       akcentA: opts.akcentA || null,               /* inny odcień akcentu w kierunku 1A albo null (wtedy bordo z tokens.css) */
       tryb: opts.tryb || 'mapa',
@@ -1060,7 +1064,7 @@
     var api = {
       state: S,
       set: function (nr, w) { if (LITERY[nr] && LITERY[nr].indexOf(w) >= 0) S.v[nr] = w; render(); },
-      setAll: function (v) { S.v = Object.assign({}, REKOMENDACJA, czyste(v)); render(); },
+      setAll: function (v) { S.v = Object.assign({}, WYJSCIOWE, czyste(v)); render(); },
       paleta: function (p) { S.pal = p; render(); },
       akcentA: function (h) { S.akcentA = h || null; render(); },
       pokaz: pokaz,
@@ -1090,7 +1094,7 @@
   }
 
   global.Makieta = {
-    mount: mount, REKOMENDACJA: REKOMENDACJA, LITERY: LITERY, NAZWY: NAZWY, czyste: czyste, AKCENT_A: AKCENT_A,
+    mount: mount, REKOMENDACJA: REKOMENDACJA, USTALONE: USTALONE, WYJSCIOWE: WYJSCIOWE, LITERY: LITERY, NAZWY: NAZWY, czyste: czyste, AKCENT_A: AKCENT_A,
     /* Komunikaty powrotu w trzech tonach, policzone z danych scenariusza powrotu (dla tabeli w design mapie). */
     tonyPowrotu: function () { return tonyZ(przerwaZ(SCEN.powrot, plaskieZ(SCEN.powrot.weeks))); }
   };

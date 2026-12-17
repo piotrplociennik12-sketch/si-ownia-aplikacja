@@ -50,6 +50,14 @@ node tools/test-paleta.cjs
 
 Sprawdza przeliczenie kolorów oraz kontrast odcieni wyliczanych dla palety marki i dla akcentu kierunku A.
 
+Plansze decyzji, czyli wszystkie warianty jednej decyzji obok siebie z opisem i rekomendacją, robi piąte polecenie. Katalog wyjściowy podajesz sam; plansze nie trafiają do repozytorium.
+
+```bash
+node tools/plansze-decyzji.cjs /tmp/plansze --pdf=plansze-decyzji.pdf
+```
+
+Domyślnie powstają plansze tylko dla decyzji, których właściciel jeszcze nie podjął.
+
 Kroje pisma w `etap-1/src/kroje/` przygotowuje `tools/kroje.py` (wymaga Pythona z pakietami `fonttools` i `brotli` oraz dostępu do rejestru npm). Uruchamia się go tylko po zmianie listy krojów.
 
 ## Prywatność
