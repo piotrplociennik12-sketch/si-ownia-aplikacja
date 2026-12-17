@@ -42,10 +42,10 @@ function stepper(pole, wartosc, jednostka) {
   return html`<div class="stepper"><button aria-label="Mniej" @click=${() => W.krok(pole, -1)}>${ikona('minus')}</button><span class="val num" data-fit>${wartosc}${jednostka ? html`<small>${jednostka}</small>` : nothing}</span><button aria-label="Więcej" @click=${() => W.krok(pole, 1)}>${ikona('plus')}</button></div>`;
 }
 /** Główny przycisk serii. Jest etykietą ukrytego systemowego przełącznika, bo tylko tak iOS daje stuknięcie przy dotknięciu. */
-function przyciskSerii(c) {
+function przyciskSerii(c, ostatniaWizyty) {
   const zapisz = () => { if (W.zapiszSerie() === 'brak-ciezaru') otworzArkusz({ typ: 'korekta', zapis: true }); };
   return html`<label class="btn btn-primary setbtn hapl" role="button" tabindex="0" @keydown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zapisz(); } }}>
-    <input type="checkbox" switch class="hapi" tabindex="-1" aria-hidden="true" @change=${zapisz}>Zrobione<small>przerwa ${przerwaTxt(c.przerwa)} ruszy sama</small></label>`;
+    <input type="checkbox" switch class="hapi" tabindex="-1" aria-hidden="true" @change=${zapisz}>Zrobione<small>${ostatniaWizyty ? 'to ostatnia seria wizyty' : 'przerwa ' + przerwaTxt(c.przerwa) + ' ruszy sama'}</small></label>`;
 }
 function seriaTxt(s) {
   const ileTxt = s.sekundy != null ? s.sekundy + ' s' : '× ' + s.powtorzenia;
@@ -84,7 +84,7 @@ function kontrolkaSerii(w, c, v) {
       <button class="numbox ${brak ? 'brak' : ''}" aria-label=${opis} @click=${() => otworzArkusz({ typ: 'korekta' })}><span class="lab">${otwor ? 'numer otworu' : 'ciężar'}</span><span class="val num" data-fit>${liczba(v.obciazenie)}${otwor ? nothing : html`<small>kg</small>`}</span></button>
       <div class="steprow"><span class="t-label">${ileEtykieta}</span>${stepper('ile', v.ile, c.czas ? 's' : '')}</div></div>`;
   }
-  return html`<div class="target"><div class="target-top"><span class="t-label">${etykieta}</span></div>${cialo}${przyciskSerii(c)}
+  return html`<div class="target"><div class="target-top"><span class="t-label">${etykieta}</span></div>${cialo}${przyciskSerii(c, zrobione + 1 >= c.serie && w.kolej.every((x, k) => k === w.roboczy.i || W.zrobiona(w, x)))}
     ${v.podnies ? html`<p class="t-sub"><b class="accent">Ostatnio górna granica we wszystkich seriach.</b> Dziś ciężar o jeden poziom wyżej, od ${c.czas ? c.czas[0] + ' s' : c.powt[0] + ' powtórzeń'}.</p>` : nothing}
     ${podpis ? html`<p class="t-cap">${podpis}</p>` : nothing}</div>`;
 }
@@ -101,6 +101,15 @@ function pierscienPrzerwy(w, c) {
 }
 
 // ---------- ćwiczenie ----------
+/** Przypomnienie o powolnym wstawaniu: po poprzednim ćwiczeniu (właśnie z niego wstajesz), po bieżącym albo po obu.
+ *  Jedno pole, żeby to samo zdanie nie stało na ekranie dwa razy. */
+function powolneWstawanie(c, poprz, l) {
+  const teraz_ = !!poprz && wolneWstawanie(poprz) && !l.length, potem = wolneWstawanie(c), tekst = stan.plan.bezpieczenstwo.wolneWstawanie.tekst;
+  if (!teraz_ && !potem) return nothing;
+  const zdanie = teraz_ ? tekst + (potem ? ' Tak samo po tej serii.' : '')
+    : c.id === 'T12' ? 'Po serii wstawaj powoli; po suwnicy zawroty są najbardziej prawdopodobne.' : 'Po serii wstawaj powoli: najpierw usiądź na 3–5 s.';
+  return html`<div class="hint">${ikona('warn')}<span>${zdanie}</span></div>`;
+}
 /** Wskazówki przed pierwszą serią: zadanie zero (pierwszy raz na maszynie) i seria rozgrzewkowa. Jedno pole, żeby
  *  główny przycisk został na ekranie bez przewijania także pierwszego dnia. */
 function wskazowki(c, m, v, l, przerwa) {
@@ -125,8 +134,7 @@ function cwiczenie(w) {
     ${wskazowki(c, m, v, l, przerwa)}
     <div class="sets">${Array.from({ length: c.serie }, (_, i) => { const s = l[i]; return html`<span class="setpill ${s ? 'done' : i === l.length ? 'cur' : ''}">${s ? html`${ikona('check', 14)}${seriaTxt(s)}` : 'seria ' + (i + 1)}</span>`; })}</div>
     ${przerwa ? pierscienPrzerwy(w, c) : kontrolkaSerii(w, c, v)}
-    ${poprz && wolneWstawanie(poprz) && !l.length ? html`<div class="hint">${ikona('warn')}<span>${stan.plan.bezpieczenstwo.wolneWstawanie.tekst}</span></div>` : nothing}
-    ${wolneWstawanie(c) ? html`<div class="hint">${ikona('warn')}<span>${c.id === 'T12' ? 'Po serii wstawaj powoli; po suwnicy zawroty są najbardziej prawdopodobne.' : 'Po serii wstawaj powoli: najpierw usiądź na 3–5 s.'}</span></div>` : nothing}
+    ${powolneWstawanie(c, poprz, l)}
     ${karta ? html`<ol class="cues">${karta.steps.map((s) => html`<li>${wielka(s)}</li>`)}</ol>` : nothing}
   </section>`;
 }
