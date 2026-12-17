@@ -1,0 +1,54 @@
+/* Tokeny wyglądu aplikacji: kolory, kroje, odstępy.
+   Źródło: kod wyboru z design mapy (docs/DECYZJE.md).
+   - 1A Nocna siłownia z akcentem bordo #9F1239,
+   - 2C tryb kolorów jak w telefonie (prefers-color-scheme),
+   - 3C typografia: Barlow Condensed w liczbach i nagłówkach, Barlow w tekście,
+   - 13B animacja umiarkowana, 18B większa skala w trakcie sesji.
+   Wartości kolorów są te same co w etap-1/src/tokens.css dla kierunku A; tokeny akcentu to wynik Paleta.akcent dla bordo.
+   Po każdej zmianie kolorów: node tools/kontrast.mjs (sprawdza też ten plik). */
+
+:root {
+  color-scheme: dark light;
+
+  /* wymiary i ruch */
+  --r-card: 22px; --r-ctl: 16px; --r-cell: 5px; --r-pill: 999px;
+  --pad: 20px;
+  --dur: 220ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --skala-sesji: 1.16;
+
+  /* typografia */
+  --f-text: "Barlow", system-ui, sans-serif;
+  --f-head: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-num: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --num-k: 1.16; --num-weight: 600; --num-track: 0em;
+  --head-weight: 600; --head-track: 0em; --head-k: 1.12;
+
+  /* kolory: tryb ciemny */
+  --bg: #070B11; --bg2: #0C121A; --surface: #121A24; --surface2: #1B2634; --line: #263241; --edge: #5F7083;
+  --text: #F4F2EC; --text2: #B6C0CC; --text3: #8A98A8;
+  --accent: #9F1239; --on-accent: #FFFFFF; --accent-text: #E85E73; --accent-soft: rgba(159, 18, 57, .2);
+  --second: #8DB4DA; --on-second: #0B1622;
+  --warn: #FFD21F; --cell: #18222F;
+  --setting: #F4F2EC; --on-setting: #17130A; --setting-edge: transparent;
+  --fill: #C53D56; --on-fill: #FFFFFF; --cta-edge: #F4F2EC;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    /* kolory: tryb jasny */
+    --bg: #ECEDEF; --bg2: #E2E4E8; --surface: #FFFFFF; --surface2: #F3F4F6; --line: #D2D6DC; --edge: #6B7582;
+    --text: #0E131A; --text2: #3D4754; --text3: #5C6673;
+    --accent: #9F1239; --on-accent: #FFFFFF; --accent-text: #9F1239; --accent-soft: rgba(159, 18, 57, .12);
+    --second: #3E6C9A; --on-second: #FFFFFF;
+    --warn: #7A5600; --cell: #DCDFE4;
+    --setting: #0E131A; --on-setting: #FFFFFF; --setting-edge: transparent;
+    --fill: #9F1239; --on-fill: #FFFFFF; --cta-edge: transparent;
+  }
+}
+
+/* Systemowe „Ogranicz ruch” wyłącza przejścia i animacje ozdobne. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0ms; }
+  .lit .cell.pop, .flash, .wchodzi, .wchodzi .scrim, .wchodzi .sheet { animation: none !important; }
+}

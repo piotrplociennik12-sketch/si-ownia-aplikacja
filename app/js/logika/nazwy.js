@@ -1,0 +1,33 @@
+// Nazwy i cechy ćwiczeń, których nie ma w danych planu. Dane planu (data/*.json) opisują plan ustalony poza repozytorium
+// i nie są tu zmieniane; ten plik dodaje tylko to, czego potrzebuje interfejs.
+
+/** Krótkie nazwy do list i nagłówków (pełne nazwy z kart bywają za długie na ekran telefonu). */
+export const NAZWY = {
+  T01: 'Wyciskanie na maszynie', T02: 'Rozpiętki na maszynie', T03: 'Ściąganie drążka', T04: 'Wiosłowanie siedząc',
+  T05: 'Odwrotne rozpiętki', T06: 'Wznosy bokiem', T07: 'Prostowanie ramion na wyciągu', T08: 'Uginanie ramion',
+  T09: 'Spięcia brzucha', T10: 'Unoszenie kolan w podporze', T11: 'Pallof press', T12: 'Suwnica',
+  T13: 'Prostowanie nóg', T14: 'Uginanie nóg', T15: 'Pompki od podwyższenia', T16: 'Wiosłowanie hantlem',
+  T17: 'Prostowanie ramienia nad głową', T18: 'Dead bug', T19: 'Deska bokiem', T20: 'Przysiad z hantlem',
+  T21: 'Przyciąganie liny do twarzy', T22: 'Dipy z asystą',
+};
+/** Nazwy wariantów, w których krótka nazwa wprowadzałaby w błąd (np. „Rozpiętki na maszynie” na bramie). */
+export const NAZWY_WARIANTOW = {
+  'T02:brama': 'Rozpiętki na bramie', 'T01:talerze-skos': 'Wyciskanie na maszynie na talerze', 'T03:talerze': 'Ściąganie na maszynie na talerze',
+  'T09:wyciag-kleczac': 'Spięcia brzucha na wyciągu', 'T06:wyciag': 'Wznosy bokiem na wyciągu', 'T06:hantle': 'Wznosy bokiem z hantlami',
+};
+/** Moduł „Ramiona” łączy dwie funkcje, więc zamiennik musi mieć tę samą (triceps nie zamienia się w biceps). */
+export const FUNKCJA = { T07: 'triceps', T22: 'triceps', T17: 'triceps', T08: 'biceps' };
+/** Ćwiczenia bez dokładanego ciężaru: zapisuje się same powtórzenia albo sekundy. */
+export const BEZ_OBCIAZENIA = new Set(['T10', 'T15', 'T18', 'T19']);
+/** Partie, przed których pierwszym ćwiczeniem idzie seria rozgrzewkowa (założenie 8 z 15.12.2026): klatka, plecy, nogi. */
+export const MODULY_Z_ROZGRZEWKA = new Set(['M1', 'M2', 'M3', 'M7']);
+
+/** Nazwa ćwiczenia w wariancie sprzętowym. */
+export function nazwa(c) { return NAZWY_WARIANTOW[c.id + ':' + c.wariant] || NAZWY[c.id] || c.id; }
+/** Opis wariantu sprzętowego z danych planu, np. „maszyna na stos”. */
+export function nazwaWariantu(plan, id, klucz) {
+  const w = (plan.warianty[id] || []).find((x) => x.klucz === klucz);
+  return w ? w.nazwa : '';
+}
+/** Klucz ćwiczenia w wariancie: „T01:maszyna”. */
+export function klucz(c) { return c.id + ':' + c.wariant; }
