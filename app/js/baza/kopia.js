@@ -32,11 +32,15 @@ export function nazwaPliku(teraz = Date.now()) {
 export async function oddajKopie(opcje = {}) {
   const teraz = opcje.teraz || Date.now(), kopia = await zbudujKopie(opcje), tekst = JSON.stringify(kopia, null, 1), nazwa = nazwaPliku(teraz);
   let wynik = null;
-  try {
-    const plik = new File([tekst], nazwa, { type: 'application/json' });
-    if (navigator.canShare && navigator.canShare({ files: [plik] })) { await navigator.share({ files: [plik], title: 'Kopia danych z aplikacji Siłownia' }); wynik = 'udostepniono'; }
-  } catch (e) {
-    if (e && e.name === 'AbortError') return 'anulowano';
+  // Telefon przyjmuje do udostępnienia tylko niektóre rodzaje plików. Najpierw próbujemy właściwego (JSON), potem tego samego
+  // pliku opisanego jako zwykły tekst; nazwa z końcówką .json zostaje.
+  for (const typ of ['application/json', 'text/plain']) {
+    try {
+      const plik = new File([tekst], nazwa, { type: typ });
+      if (navigator.canShare && navigator.canShare({ files: [plik] })) { await navigator.share({ files: [plik], title: 'Kopia danych z aplikacji Siłownia' }); wynik = 'udostepniono'; break; }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return 'anulowano';
+    }
   }
   if (!wynik) {
     const url = URL.createObjectURL(new Blob([tekst], { type: 'application/json' })), a = document.createElement('a');

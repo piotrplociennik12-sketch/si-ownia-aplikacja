@@ -24,6 +24,7 @@ function ramka(f) {
 export function odtwarzacz(id, wariant, auto) {
   const f = film(id, wariant);
   if (!f) return html`<div class="photo-slot">${ikona('play')}<span>Do tego ćwiczenia nie ma jeszcze filmu. Punkty kluczowe są poniżej.</span></div>`;
+  if (stan.podglad) return html`<div class="photo-slot">${ikona('play')}<span>W tym podglądzie film się nie osadza. W aplikacji z ikony rusza w tym miejscu sam, bez dźwięku.</span></div>`;
   if (navigator.onLine === false) return html`<div class="photo-slot">${ikona('info')}<span>Brak połączenia, więc film się nie wczyta. Punkty kluczowe są poniżej.</span></div>`;
   if (auto || stan.ui.film === id + ':' + wariant) return html`<div class="player">${ramka(f)}</div>`;
   return html`<div class="player"><button class="player-poster" aria-label=${'Odtwórz film: ' + NAZWY[id]} @click=${() => ustawUi({ film: id + ':' + wariant })}><span class="play">${ikona('play', 30)}</span><small>${f.title || NAZWY[id]}</small></button></div>`;

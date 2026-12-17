@@ -46,8 +46,15 @@ function przekieruj(ekran) {
 function dopasuj() {
   /** @type {NodeListOf<HTMLElement>} */ (korzen.querySelectorAll('[data-fit]')).forEach((el) => {
     el.style.fontSize = '';
-    const max = el.clientWidth, trzeba = el.scrollWidth;
-    if (max > 0 && trzeba > max + .5) { const fs = parseFloat(getComputedStyle(el).fontSize); el.style.fontSize = Math.max(fs * .4, fs * max / trzeba * .98) + 'px'; }
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    const min = fs * .4;
+    // Do trzech przybliżeń: przeglądarki różnie liczą rozmiar kroju w powiększonym ekranie wizyty, więc po zmianie mierzymy jeszcze raz.
+    for (let i = 0; i < 3 && fs > min; i++) {
+      const max = el.clientWidth, trzeba = el.scrollWidth;
+      if (!(max > 0 && trzeba > max + .5)) break;
+      fs = Math.max(min, fs * max / trzeba * .98);
+      el.style.fontSize = fs + 'px';
+    }
   });
 }
 
@@ -125,16 +132,23 @@ async function wczytaj(adres) {
   return r.json();
 }
 
-async function start() {
+/** `zachowane` to stan podglądu w aplikacji Claude sprzed przeładowania strony (w zwykłej aplikacji jest pusty). */
+async function start(zachowane = {}) {
   ustawOdswiezanie(rysuj);
+  stan.podglad = /** @type {any} */ (globalThis).__PODGLAD === true;
   baza.ustawObslugeBledu((e) => { zapiszBlad('zapis', e); ustaw({ bladZapisu: true }); });
   addEventListener('error', (e) => zapiszBlad('błąd', e.error || e.message));
   addEventListener('unhandledrejection', (e) => zapiszBlad('błąd', e.reason));
   try {
     const [plan, karty, filmy, wersja] = await Promise.all([wczytaj('dane/plan.json'), wczytaj('dane/cwiczenia.json'), wczytaj('dane/filmy.json'), wczytaj('wersja.json').catch(() => null)]);
     await baza.start();
+    if (stan.podglad && !baza.stanBazy.trwale) {
+      // Podgląd bez dostępu do bazy trzyma dane w pamięci; przeładowanie po nowej wersji podglądu ma ich nie wymazać.
+      if (zachowane && zachowane.dane) await baza.zastapWszystko(zachowane.dane, null);
+      if (hot && hot.snapshot) hot.snapshot(() => ({ dane: baza.dane }));
+    }
     stan.plan = plan; stan.karty = Object.fromEntries(karty.map((k) => [k.id, k])); stan.filmy = filmy; stan.wersja = wersja;
-    stan.wPrzegladarce = czyIOS() && !zEkranuGlownego();
+    stan.wPrzegladarce = !stan.podglad && czyIOS() && !zEkranuGlownego();
     W.domknijZalegle(); sprzatnij();
     stan.gotowe = true;
   } catch (e) {
@@ -153,8 +167,10 @@ async function start() {
     addEventListener('resize', zmiana);
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && stan.arkusz) zamknijArkusz(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(zmiana);
-    rejestruj();
+    if (!stan.podglad) rejestruj();
   }
 }
 
-start();
+// W podglądzie w aplikacji Claude strona dostaje z powrotem stan sprzed przeładowania; w zwykłej aplikacji startuje od razu.
+const hot = /** @type {any} */ (globalThis).claude && /** @type {any} */ (globalThis).claude.hot;
+if (hot && hot.ready) hot.ready((d) => start(d || {})); else start((hot && hot.data) || {});

@@ -148,7 +148,8 @@ function kartaWizyty(u, p) {
 
 function banery() {
   const b = [];
-  if (!stanBazy.trwale) b.push(html`<div class="baner">${ikona('warn')}<span>Ta przeglądarka nie pozwala zapisywać danych, więc po zamknięciu wszystko zniknie. To tylko podgląd.</span></div>`);
+  if (stan.podglad) b.push(html`<div class="baner info">${ikona('info')}<span>To podgląd w aplikacji Claude: bez filmu w oknie, aparatu i kopii do pliku, a wpisane dane mogą zniknąć. Do treningu służy aplikacja z ikony na ekranie głównym.</span></div>`);
+  else if (!stanBazy.trwale) b.push(html`<div class="baner">${ikona('warn')}<span>Ta przeglądarka nie pozwala zapisywać danych, więc po zamknięciu wszystko zniknie. To tylko podgląd.</span></div>`);
   else if (stan.wPrzegladarce) b.push(html`<a class="baner info" href="#/instalacja" style="text-decoration:none">${ikona('info')}<span>Aplikacja jest otwarta w przeglądarce. Dane z przeglądarki nie przejdą do ikony na ekranie głównym. <u>Jak zainstalować</u></span></a>`);
   if (stan.bladZapisu) b.push(html`<div class="baner">${ikona('warn')}<span>Ostatni zapis się nie udał. Zrób kopię danych w ustawieniach i uruchom aplikację ponownie.</span></div>`);
   if (stan.nowaWersja) b.push(html`<button class="baner info" @click=${() => wlaczNowaWersje()}>${ikona('info')}<span>Jest nowa wersja aplikacji. <u>Włącz ją teraz</u> (dane zostają).</span></button>`);

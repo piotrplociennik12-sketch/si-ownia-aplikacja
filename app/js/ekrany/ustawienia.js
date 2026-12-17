@@ -68,7 +68,7 @@ function sekcjaKopii() {
   return html`<section class="stack" style="gap:10px"><h2 class="t-h3">Kopia danych</h2>
     <p class="t-sub">Na tym telefonie: ${ile(dane.wizyty.length, WIZYTA)}, ${ile(dane.serie.length, SERIA)}, zdjęcia maszyn: ${zdjec}. ${ochrona}</p>
     <p class="t-sub">${ost ? 'Ostatnia kopia: ' + chwilaSlownie(ost) + '.' : 'Kopii jeszcze nie było.'} Usunięcie ikony aplikacji z ekranu głównego usuwa także dane, więc kopia jest jedynym zabezpieczeniem.</p>
-    <button class="btn btn-second" ?disabled=${!!stan.ui.kopiaWToku} @click=${() => kopia(false)}>${ikona('share', 20)}Zrób kopię danych</button>
+    <button class="btn btn-second" ?disabled=${!!stan.ui.kopiaWToku || stan.podglad} @click=${() => kopia(false)}>${ikona('share', 20)}${stan.podglad ? 'Kopia działa w aplikacji z ikony' : 'Zrób kopię danych'}</button>
     ${zdjec ? html`<button class="btn-quiet" ?disabled=${!!stan.ui.kopiaWToku} @click=${() => kopia(true)}><u>Kopia razem ze zdjęciami maszyn (większy plik)</u></button>` : nothing}
     <p class="t-cap">Kopia to jeden plik. Na iPhonie wybierz „Zachowaj w Plikach”. Przywracanie danych z pliku dojdzie w kolejnej wersji aplikacji; format pliku jest już ten sam.</p>
   </section>`;
@@ -100,7 +100,7 @@ function sekcjaAplikacji() {
     <div class="rows">
       <div class="row"><span class="grow"><b>Wersja</b><small>${w ? w.wersja + ' (' + w.skrot + ')' : 'nieznana'}</small></span><button class="chip" @click=${sprawdz}>Sprawdź</button></div>
       <a class="row" href="#/instalacja"><span class="grow"><b>Instalacja na ekranie głównym</b><small>${stan.wPrzegladarce ? 'Teraz aplikacja działa w przeglądarce.' : 'Instrukcja krok po kroku.'}</small></span>${ikona('right', 20)}</a>
-      <a class="row" href="system/" target="_blank" rel="noopener"><span class="grow"><b>System projektowy</b><small>Kolory, kroje i komponenty tej aplikacji.</small></span>${ikona('ext', 20)}</a>
+      ${stan.podglad ? nothing : html`<a class="row" href="system/" target="_blank" rel="noopener"><span class="grow"><b>System projektowy</b><small>Kolory, kroje i komponenty tej aplikacji.</small></span>${ikona('ext', 20)}</a>`}
     </div>
     <p class="t-cap">${blokada} Dzień planu kończy się o 4:00, więc wizyta po północy liczy się do poprzedniego dnia.</p>
     ${sekcjaBledow()}

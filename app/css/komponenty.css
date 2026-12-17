@@ -12,6 +12,7 @@
   font-family: var(--f-text); font-size: 17px; line-height: 1.42;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  -webkit-touch-callout: none;   /* przytrzymanie palca na przycisku albo karcie nie otwiera systemowego podglądu odnośnika */
 }
 :where(.app) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; touch-action: manipulation; }
 :where(.app) a { color: inherit; }

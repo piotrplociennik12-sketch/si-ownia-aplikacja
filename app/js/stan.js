@@ -14,6 +14,7 @@ export const stan = {
   wersja: null,           // wersja aplikacji z wersja.json
   nowaWersja: false,      // service worker pobrał nowszą wersję
   wPrzegladarce: false,   // aplikacja otwarta w karcie Safari, a nie z ekranu głównego
+  podglad: false,         // podgląd w aplikacji Claude (artefakt): bez filmu w oknie, aparatu, kopii do pliku i pracy bez sieci
   blokadaEkranu: null,    // true: ekran nie zgaśnie; false: telefon odmówił; null: nie próbowano
   bladZapisu: false,      // zapis do bazy się nie udał
   ui: {},                 // drobny stan ekranów, np. czy otwarta jest edycja oceny porannej
