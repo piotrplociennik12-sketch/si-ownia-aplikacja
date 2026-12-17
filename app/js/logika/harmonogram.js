@@ -29,13 +29,17 @@ export function przesuwaKolejke(w) {
   return w.stan === 'niepelna' && w.ws > 0 && w.zr * 2 >= w.ws;
 }
 
-/** Pozycja w kolejce (0 albo 1) ciężkiej sesji, która przypada na dany dzień, licząc wizyty sprzed tego dnia. */
-export function pozycjaWKolejce(plan, wariant, dane, dzien) {
+/** Pozycja w kolejce (0 albo 1) ciężkiej sesji, która przypada na dany dzień, licząc wizyty sprzed tego dnia.
+ *  `pierwsza` to pozycja, od której kolejka rusza, zanim aplikacja zapisze pierwszą ciężką sesję (ustawienie
+ *  „najbliższa ciężka sesja”: przydaje się, gdy pierwsze wizyty odbyły się jeszcze bez aplikacji). */
+export function pozycjaWKolejce(plan, wariant, dane, dzien, pierwsza = 0) {
   const n = kolejka(plan, wariant).length;
   let ost = null;
   for (const w of dane.wizyty) if (w.dzien < dzien && przesuwaKolejke(w) && (!ost || w.dzien > ost.dzien)) ost = w;
-  return ost ? (ost.kolejka + 1) % n : 0;
+  return ost ? (ost.kolejka + 1) % n : ((pierwsza || 0) % n);
 }
+/** Czy jakakolwiek zapisana wizyta przesunęła już kolejkę (wtedy ustawienie „najbliższa ciężka sesja” przestaje działać). */
+export function kolejkaRuszyla(dane) { return dane.wizyty.some(przesuwaKolejke); }
 
 /** Fakty o tygodniu planu potrzebne do awansu: ile ciężkich sesji zrobiono, czy była flaga pogorszenia po wysiłku. */
 export function przegladTygodnia(plan, ustawienia, dane, tydzien) {
@@ -61,7 +65,7 @@ export function dzienWPlanie(plan, ustawienia, dane, dzien) {
   const tydzien = tydzienPlanu(dzien, ustawienia.dataStartu);
   const poziom = poziomTygodnia(plan, ustawienia, dane, tydzien);
   let typ = typDnia(plan, wariant, dzien), sesjaId = null, poz = null;
-  if (typ === 'ciezka') { poz = pozycjaWKolejce(plan, wariant, dane, dzien); sesjaId = kolejka(plan, wariant)[poz]; }
+  if (typ === 'ciezka') { poz = pozycjaWKolejce(plan, wariant, dane, dzien, ustawienia.pierwszaCiezka); sesjaId = kolejka(plan, wariant)[poz]; }
   else if (typ === 'chod' || typ === 'chod-lub-wolne') {
     // Plan podstawowy: wtorek od poziomu 3 to domyślnie Dom D (założenie 9 z 15.12.2026); do poziomu 3 dochodzi się bez flagi.
     if (wariant === 'podstawowy' && dzienTygodnia(dzien) === 1 && poziom >= 3) { typ = 'dom'; sesjaId = 'DOM_D'; }

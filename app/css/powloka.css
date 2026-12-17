@@ -1,0 +1,16 @@
+/* Powłoka: jak aplikacja siedzi w oknie telefonu i przeglądarki. Komponenty są w komponenty.css. */
+
+html { height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); overscroll-behavior: none; }
+body { margin: 0; height: 100%; overflow: hidden; background: var(--bg2); color: var(--text); font-family: var(--f-text); overscroll-behavior: none; }
+
+/* Aplikacja zajmuje cały ekran telefonu. Na szerokim ekranie (iPad, komputer) zostaje kolumną o szerokości telefonu. */
+#app { position: fixed; inset: 0; width: auto; height: auto; margin: 0 auto; max-width: 560px; }
+@media (min-width: 600px) { #app { box-shadow: 0 0 0 1.5px var(--line); } }
+
+/* Pas pod zegarem i baterią. Tekst paska stanu w aplikacji z ekranu głównego jest biały, więc pas jest ciemny
+   w obu trybach kolorów. W przeglądarce pas ma wysokość 0. */
+.pasek-stanu { position: absolute; left: 0; right: 0; top: 0; height: env(safe-area-inset-top); background: #070B11; z-index: 50; pointer-events: none; }
+
+/* Ekran widoczny, zanim wczytają się dane (ułamek sekundy; bez sieci przy pierwszym uruchomieniu zostaje). */
+.wczytywanie { height: 100%; display: grid; place-items: center; text-align: center; padding: 32px; color: var(--text2); font-size: 17px; }
+.wczytywanie b { display: block; font-family: var(--f-head); font-weight: 600; font-size: 44px; line-height: 1; color: var(--text); margin-bottom: 10px; }

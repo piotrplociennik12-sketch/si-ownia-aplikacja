@@ -22,14 +22,14 @@ import { pozycjaZamiennika, planowa } from './logika/zamienniki.js';
 import { nazwa } from './logika/nazwy.js';
 import { blokadaEkranu, zwolnijEkran, przygotujDzwiek, sygnal } from './platforma/urzadzenie.js';
 
-export const DOMYSLNE = { wariant: 'codzienny', dataStartu: '2026-12-21', godzinaWyjscia: '21:50', czasDojscia: 20, cel: 'Sylwetka do zdjęć i modelingu w ok. 6 miesięcy.' };
+export const DOMYSLNE = { wariant: 'codzienny', dataStartu: '2026-12-21', godzinaWyjscia: '21:50', czasDojscia: 20, cel: 'Sylwetka do zdjęć i modelingu w ok. 6 miesięcy.', pierwszaCiezka: 0 };
 
 /** Ustawienia planu z bazy, z wartościami domyślnymi tam, gdzie czegoś jeszcze nie zapisano. */
 export function ustawieniaPlanu() {
   return {
     wariant: ustawienie('wariant', DOMYSLNE.wariant), dataStartu: ustawienie('dataStartu', DOMYSLNE.dataStartu),
     godzinaWyjscia: ustawienie('godzinaWyjscia', DOMYSLNE.godzinaWyjscia), czasDojscia: ustawienie('czasDojscia', DOMYSLNE.czasDojscia),
-    cel: ustawienie('cel', DOMYSLNE.cel),
+    cel: ustawienie('cel', DOMYSLNE.cel), pierwszaCiezka: ustawienie('pierwszaCiezka', DOMYSLNE.pierwszaCiezka),
   };
 }
 export function dzis() { return dzienPlanu(teraz()); }
@@ -121,6 +121,13 @@ export function krok(pole, d) {
   const c = biezaca(w), v = wartosci(w), e = { ...w.roboczy.edycja };
   if (pole === 'obciazenie') e.obciazenie = Math.max(0, (v.obciazenie == null ? 0 : v.obciazenie) + d * (v.jednostka === 'otwor' ? 1 : 2.5));
   else e.ile = Math.max(c.czas ? 5 : 1, v.ile + d * (c.czas ? 5 : 1));
+  roboczy(w, { edycja: e }); zmiana();
+}
+/** Wpisuje wartość wprost (klawiatura w arkuszu korekty). Pole: 'obciazenie' albo 'ile'; null czyści wpis. */
+export function ustawWartosc(pole, wartosc) {
+  const w = aktywna(); if (!w) return;
+  const e = { ...w.roboczy.edycja };
+  if (wartosc == null) delete e[pole]; else e[pole] = wartosc;
   roboczy(w, { edycja: e }); zmiana();
 }
 export function ustawJednostke(jednostka) {

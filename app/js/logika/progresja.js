@@ -39,3 +39,33 @@ export function wartosciStartowe(c, ostatnie, nr) {
     podnies,
   };
 }
+
+/** Dowód postępu po wizycie: największy przyrost względem poprzedniej wizyty z tym samym ćwiczeniem w tym samym wariancie.
+ *  Wyższy ciężar liczy się bardziej niż dodatkowe powtórzenia przy tym samym ciężarze. Zamienniki nie biorą udziału,
+ *  bo ich wynik nie mówi nic o ćwiczeniu z planu. Zwraca null, gdy nie ma z czym porównać albo nic nie urosło.
+ *  Wynik: { rodzaj: 'kg' | 'powt', roznica, pozycja, dzis, ostatnio, powtDzis, powtOstatnio }. */
+export function dowodPostepu(dane, wizyta) {
+  let naj = null;
+  for (const idx of wizyta.kolej) {
+    const c = wizyta.pozycje[idx];
+    if (c.bezObc || (c.plan && (c.plan.id !== c.id || c.plan.wariant !== c.wariant))) continue;
+    const kg = (s) => s.cwiczenie === c.id && s.wariant === c.wariant && s.jednostka === 'kg' && s.obciazenie != null && s.powtorzenia != null;
+    const l = dane.serie.filter((s) => s.wizytaId === wizyta.id && s.pozycja === idx && kg(s)).sort((a, b) => a.nr - b.nr);
+    const o = ostatnieSerie(dane, c.id, c.wariant, wizyta.id), os = o ? o.serie.filter(kg) : [];
+    if (!l.length || !os.length || o.dzien > wizyta.dzien) continue;
+    const dzis = Math.max(...l.map((s) => s.obciazenie)), ostatnio = Math.max(...os.map((s) => s.obciazenie)), dw = dzis - ostatnio;
+    const n = Math.min(l.length, os.length);
+    let dr = 0;
+    for (let i = 0; i < n; i++) dr += l[i].powtorzenia - os[i].powtorzenia;
+    const k = dw > 0 ? { waga: 2, rodzaj: 'kg', roznica: dw } : dw === 0 && dr > 0 ? { waga: 1, rodzaj: 'powt', roznica: dr } : null;
+    if (k && (!naj || k.waga > naj.waga || (k.waga === naj.waga && k.roznica > naj.roznica))) {
+      naj = { ...k, pozycja: c, dzis, ostatnio, powtDzis: l.slice(0, n).map((s) => s.powtorzenia), powtOstatnio: os.slice(0, n).map((s) => s.powtorzenia) };
+    }
+  }
+  if (naj) delete naj.waga;
+  return naj;
+}
+/** Czy którekolwiek ćwiczenie tej wizyty ma wcześniejszy zapis (do tekstu „tyle samo co ostatnio”). */
+export function maHistorie(dane, wizyta) {
+  return wizyta.kolej.some((idx) => { const c = wizyta.pozycje[idx], o = ostatnieSerie(dane, c.id, c.wariant, wizyta.id); return !!o && o.dzien <= wizyta.dzien; });
+}

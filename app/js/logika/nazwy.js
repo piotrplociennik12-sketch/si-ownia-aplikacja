@@ -19,6 +19,9 @@ export const NAZWY_WARIANTOW = {
 export const FUNKCJA = { T07: 'triceps', T22: 'triceps', T17: 'triceps', T08: 'biceps' };
 /** Ćwiczenia bez dokładanego ciężaru: zapisuje się same powtórzenia albo sekundy. */
 export const BEZ_OBCIAZENIA = new Set(['T10', 'T15', 'T18', 'T19']);
+/** Warianty sprzętowe bez maszyny i bez regulacji: mata, blat, hantle. Dla nich nie ma ustawienia ani zdjęcia. */
+const BEZ_MASZYNY = new Set(['mata', 'blat', 'krzeslo', 'podloga', 'hantel', 'hantle', 'hantel-jednoracz', 'hantel-dom']);
+export function maMaszyne(c) { return !BEZ_MASZYNY.has(c.wariant); }
 /** Partie, przed których pierwszym ćwiczeniem idzie seria rozgrzewkowa (założenie 8 z 15.12.2026): klatka, plecy, nogi. */
 export const MODULY_Z_ROZGRZEWKA = new Set(['M1', 'M2', 'M3', 'M7']);
 

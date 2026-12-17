@@ -24,7 +24,7 @@ const SCIEZKI = {
   timer: '<circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.3 1.8M9.5 3.5h5"/>',
   ext: '<path d="M14 5h5v5M19 5l-8 8M11 7H6v11h11v-5"/>',
   skip: '<path d="M6 5.5l9 6.5-9 6.5z"/><path d="M18.5 5.5v13"/>',
-  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.6M12 17.9v2.6M3.5 12h2.6M17.9 12h2.6M6 6l1.8 1.8M16.2 16.2L18 18M6 18l1.8-1.8M16.2 7.8L18 6"/>',
+  gear: '<circle cx="12" cy="12" r="8.1" stroke-width="2.9" stroke-dasharray="2.5 3.862" stroke-dashoffset="1.25" stroke-linecap="butt"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.3"/>',
   undo: '<path d="M8 8H5V5"/><path d="M5.5 8a8 8 0 111.2 8.5"/>',
   share: '<path d="M12 15V4M8 7.5L12 4l4 3.5"/><path d="M6 11v8h12v-8"/>',
   trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7"/>',

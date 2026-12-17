@@ -2,6 +2,7 @@
 // ocena poranna jako jedenaście przycisków, a pod spodem plan wizyty z filmem przy każdym ćwiczeniu.
 import { html, nothing } from '../../vendor/lit-html/lit-html.js';
 import { stan, teraz, idz, ustawUi, otworzArkusz } from '../stan.js';
+import { wlaczNowaWersje } from '../platforma/aktualizacja.js';
 import { dane, stanBazy, ustawienie, zapiszUstawienie } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
 import { czesci, dzienTygodnia, minutyDnia } from '../logika/czas.js';
@@ -133,7 +134,8 @@ function kartaWizyty(u, p) {
     if (!dane.maszyny.length && (p.tryb === 'pelna' || p.tryb === 'mniej') && !domowa) dodatek = html`<p class="t-sub">oraz zadanie zero: zdjęcia i ustawienia maszyn</p>`;
     srodek = wToku || domowa ? nothing : przed ? wyjscieKarta(u, p) : trzyGodziny(u, p);
     przyciski = html`<button class="btn btn-primary" @click=${() => W.zacznij()}>${wToku ? 'Wracam do wizyty' : (domowa ? 'Zaczynam' : 'Zaczynam wizytę')}</button>
-      ${!wToku && p.odpoczynekDozwolony ? html`<button class="btn-quiet" @click=${() => W.odpoczynekZReguly()}><u>Odpoczywam dziś</u></button>` : nothing}`;
+      ${!wToku && p.odpoczynekDozwolony ? html`<button class="btn-quiet" @click=${() => W.odpoczynekZReguly()}><u>Odpoczywam dziś</u></button>` : nothing}
+      ${wToku ? html`<button class="btn-quiet" @click=${() => otworzArkusz({ typ: 'usun' })}><u>Usuń zapis tej wizyty</u></button>` : nothing}`;
   }
   return html`<section class="card hero">
     <div class="hero-name"><h1 class="t-title">${tytul}</h1>${dodatek}<p class="t-sub">${meta}</p></div>
@@ -145,7 +147,7 @@ function banery() {
   if (!stanBazy.trwale) b.push(html`<div class="baner">${ikona('warn')}<span>Ta przeglądarka nie pozwala zapisywać danych, więc po zamknięciu wszystko zniknie. To tylko podgląd.</span></div>`);
   else if (stan.wPrzegladarce) b.push(html`<a class="baner info" href="#/instalacja" style="text-decoration:none">${ikona('info')}<span>Aplikacja jest otwarta w przeglądarce. Dane z przeglądarki nie przejdą do ikony na ekranie głównym. <u>Jak zainstalować</u></span></a>`);
   if (stan.bladZapisu) b.push(html`<div class="baner">${ikona('warn')}<span>Ostatni zapis się nie udał. Zrób kopię danych w ustawieniach i uruchom aplikację ponownie.</span></div>`);
-  if (stan.nowaWersja) b.push(html`<button class="baner info" @click=${() => location.reload()}>${ikona('info')}<span>Jest nowa wersja aplikacji. <u>Włącz ją teraz</u> (dane zostają).</span></button>`);
+  if (stan.nowaWersja) b.push(html`<button class="baner info" @click=${() => wlaczNowaWersje()}>${ikona('info')}<span>Jest nowa wersja aplikacji. <u>Włącz ją teraz</u> (dane zostają).</span></button>`);
   return b;
 }
 

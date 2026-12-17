@@ -173,6 +173,10 @@
 /* 18B: ekrany sesji są powiększone, bo na siłowni patrzysz z odległości ręki i dotykasz spoconą dłonią */
 .view-sesja, .sheet-session { zoom: var(--skala-sesji); }
 .sess-head { display: flex; align-items: center; gap: 12px; }
+/* trzy przyciski pod nazwą ćwiczenia mają zostać w jednym wierszu także z zapisanym ustawieniem („Ustawienie 12”) */
+.view-sesja .chips { gap: 6px; }
+.view-sesja .chip { padding: 0 11px; gap: 6px; }
+.view-sesja .chip-setting { padding-left: 6px; }
 .prog { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 48px; justify-content: center; text-align: left; }
 /* postęp: zrobione to pełne wypełnienie, bieżące jest wyższe, a to, co przed nami, ma tylko obrys */
 .prog-bars { display: flex; gap: 4px; align-items: center; height: 12px; }
@@ -337,3 +341,17 @@
 .kroki li b { display: block; font-weight: 600; }
 .kroki li span { display: block; color: var(--text2); font-size: 15px; }
 .section-t { font-size: 14px; font-weight: 600; color: var(--text2); padding: 6px 4px 0; }
+/* klawiatura liczb w arkuszu ciężaru: własna, żeby systemowa klawiatura nie zasłaniała arkusza */
+.klaw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.klaw button { min-height: 56px; border-radius: var(--r-ctl); background: var(--surface2); box-shadow: inset 0 0 0 1px var(--edge); font-size: calc(26px * var(--num-k)); display: grid; place-items: center; }
+.klaw button[disabled] { opacity: .35; }
+/* wybór pliku: etykieta wygląda jak przycisk, a systemowe pole jest ukryte */
+.plik-l { position: relative; cursor: pointer; }
+.plik { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; margin: 0; }
+/* wybrany wariant na liście chipów: obrys, nie sam kolor */
+.chip[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--text); }
+/* wąski telefon (poniżej 400 px): przyciski minus i plus są węższe, żeby trzycyfrowy ciężar z przecinkiem miał miejsce */
+@media (max-width: 399px) {
+  .nums { gap: 10px; }
+  .nums .stepper { grid-template-columns: 46px minmax(44px, auto) 46px; gap: 6px; }
+}

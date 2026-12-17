@@ -1,0 +1,56 @@
+// Ekran po wizycie (decyzja 11D): zapalona kratka dnia i jeden dowód postępu.
+import { html, nothing } from '../../vendor/lit-html/lit-html.js';
+import { stan, idz } from '../stan.js';
+import { dane } from '../baza/magazyn.js';
+import * as W from '../wizyta.js';
+import { ile, SERIA, MINUTA, CWICZENIE, liczba, DNI_NA } from '../logika/tekst.js';
+import { nazwa } from '../logika/nazwy.js';
+import { dowodPostepu, maHistorie } from '../logika/progresja.js';
+import { kodWizyty, tydzienSiatki, ZALICZONE } from '../logika/regularnosc.js';
+import { nastepnyDzienCiezki, kolejka } from '../logika/harmonogram.js';
+import { dzienTygodnia } from '../logika/czas.js';
+import { ikona } from '../komponenty/ikony.js';
+import { dataSlownie, tytulSkonczonej } from './dzis.js';
+
+function kratka(w, kod) {
+  const u = W.ustawieniaPlanu(), tydz = tydzienSiatki(stan.plan, u, dane, w.dzien, null), zal = tydz.filter((d) => ZALICZONE.has(d.kod)).length;
+  const pierwsza = !dane.wizyty.some((x) => x.id !== w.id && kodWizyty(x));
+  const gdzie = pierwsza ? 'To pierwsza kratka w siatce.' : 'To ' + zal + '. zaliczony dzień w tym tygodniu.';
+  return html`<div class="lit"><i class="cell s-${kod} pop"></i><div class="stack" style="gap:4px"><span class="t-h3">${kod === 'P' ? 'Kratka zapalona w połowie' : 'Kratka zapalona'}</span>
+    <span class="t-sub">${gdzie}${kod === 'P' ? ' Niepełna wizyta też się liczy.' : ''}</span></div></div>`;
+}
+function dowod(w, kod) {
+  const l = { zr: w.zr, ws: w.ws };
+  if (!l.ws) {
+    const r = w.rozgrzewka;
+    return r && r.zrobioneMin ? html`<div class="proofline"><span class="t-label">${r.co}</span><span class="v num">${ile(r.zrobioneMin, MINUTA)}</span><span class="t-sub">Zapisane na tym telefonie.</span></div>` : nothing;
+  }
+  if (kod === 'S') return nothing;
+  const d = dowodPostepu(dane, w);
+  if (d) {
+    const v = d.rodzaj === 'kg' ? '+' + liczba(d.roznica) + ' kg' : '+' + d.roznica + ' powt.';
+    const sub = d.rodzaj === 'kg' ? nazwa(d.pozycja) + ': ' + liczba(d.dzis) + ' kg, ostatnio ' + liczba(d.ostatnio) + ' kg'
+      : nazwa(d.pozycja) + ', ' + liczba(d.dzis) + ' kg: ' + d.powtDzis.join(', ') + ' (ostatnio ' + d.powtOstatnio.join(', ') + ')';
+    return html`<div class="proofline"><span class="t-label">Dowód postępu</span><span class="v num">${v}</span><span class="t-sub">${sub}</span></div>`;
+  }
+  const tekst = maHistorie(dane, w) ? 'Bez przyrostu względem ostatniego razu. Dowód pojawi się, gdy dojdzie powtórzenie albo ciężar.' : 'Od następnej wizyty z tymi ćwiczeniami zobaczysz tu różnicę względem dziś.';
+  return html`<div class="proofline"><span class="t-label">Punkt odniesienia zapisany</span><span class="v num">${ile(l.zr, SERIA)}</span><span class="t-sub">${tekst}</span></div>`;
+}
+
+export function ekranPo() {
+  const w = W.wizytaDnia(), kod = w ? kodWizyty(w) : null;
+  if (!w || w.stan === 'w-toku' || !kod || kod === 'Z') { queueMicrotask(() => idz(w && w.stan === 'w-toku' ? 'sesja' : 'dzis', { zastap: true })); return nothing; }
+  const min = Math.max(1, Math.round((w.koniec - w.start) / 60000)), cwiczen = w.kolej.filter((i) => W.seriePozycji(w, i).length).length;
+  const u = W.ustawieniaPlanu(), zamiastCiezkiej = kod === 'S' && kolejka(stan.plan, u.wariant).includes(w.zaplanowana);
+  const wraca = zamiastCiezkiej ? nastepnyDzienCiezki(stan.plan, u.wariant, w.dzien) : null;
+  return html`<section class="view view-po">
+    <div class="stack" style="gap:8px"><span class="t-label">${dataSlownie(w.dzien)}</span><h1 class="t-title">${tytulSkonczonej(w)}</h1>
+      <p class="t-sub">${w.ws ? w.zr + ' z ' + ile(w.ws, SERIA) + ', ' + ile(cwiczen, CWICZENIE) + ', ' : ''}${ile(min, MINUTA)}${wraca ? '. ' + w.nazwa + ' wraca do kolejki na ' + DNI_NA[dzienTygodnia(wraca)] + '.' : ''}</p></div>
+    ${kratka(w, kod)}
+    ${dowod(w, kod)}
+    <div class="hint">${ikona('warn')}<span>Wstań powoli i wypij wodę. Jutro rano wpisz ocenę poranną.</span></div>
+    <div class="stack" style="gap:6px"><button class="btn btn-primary" @click=${() => idz('regularnosc')}>Zobacz regularność</button>
+      ${kod === 'P' ? html`<button class="btn btn-second" @click=${() => W.wznow()}>Wróć do wizyty</button>` : nothing}
+      <button class="btn-quiet" @click=${() => idz('dzis')}><u>Wróć do ekranu Dziś</u></button></div>
+  </section>`;
+}

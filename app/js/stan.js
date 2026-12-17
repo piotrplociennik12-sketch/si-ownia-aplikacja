@@ -42,7 +42,8 @@ export function toast(tekst, ms = 2400) {
   toastId = setTimeout(() => { stan.toast = null; zmiana(); }, ms);
   zmiana();
 }
-export function otworzArkusz(arkusz) { stan.arkusz = arkusz; zmiana(); }
+/** Otwiera arkusz. Drobny stan poprzedniego arkusza (wpisywana liczba, włączony film) jest przy tym czyszczony. */
+export function otworzArkusz(arkusz) { stan.arkusz = arkusz; stan.ui = { ...stan.ui, klaw: null, film: null }; zmiana(); }
 export function zamknijArkusz() { if (stan.arkusz) { stan.arkusz = null; zmiana(); } }
 
 /** Nawigacja przez adres: #/dzis, #/cwiczenia/T01. Przycisk „wstecz” i gest cofania działają same. */

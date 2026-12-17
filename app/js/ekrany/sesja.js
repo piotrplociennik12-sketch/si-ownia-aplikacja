@@ -5,7 +5,7 @@ import { stan, teraz, idz, otworzArkusz } from '../stan.js';
 import { dane } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
 import { liczba, mmss, przerwaTxt, zakres, wielka, mala } from '../logika/tekst.js';
-import { nazwa, nazwaWariantu, NAZWY } from '../logika/nazwy.js';
+import { nazwa, nazwaWariantu, NAZWY, maMaszyne } from '../logika/nazwy.js';
 import { planowa } from '../logika/zamienniki.js';
 import { ikona } from '../komponenty/ikony.js';
 import { cel, maszyna } from '../komponenty/wspolne.js';
@@ -41,7 +41,7 @@ function stepper(pole, wartosc, jednostka) {
 }
 /** Główny przycisk serii. Jest etykietą ukrytego systemowego przełącznika, bo tylko tak iOS daje stuknięcie przy dotknięciu. */
 function przyciskSerii(c) {
-  const zapisz = () => { if (!W.zapiszSerie()) otworzArkusz({ typ: 'korekta', pole: 'obciazenie' }); };
+  const zapisz = () => { if (!W.zapiszSerie()) otworzArkusz({ typ: 'korekta', zapis: true }); };
   return html`<label class="btn btn-primary setbtn hapl" role="button" tabindex="0" @keydown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zapisz(); } }}>
     <input type="checkbox" switch class="hapi" tabindex="-1" aria-hidden="true" @change=${zapisz}>Zrobione<small>przerwa ${przerwaTxt(c.przerwa)} ruszy sama</small></label>`;
 }
@@ -69,6 +69,7 @@ function kontrolkaSerii(w, c, v) {
   const o = v.ostatnie;
   let podpis;
   if (o) podpis = 'Ostatnio: ' + (c.bezObc ? '' : (o.serie[0].jednostka === 'otwor' ? 'otwór nr ' + liczba(o.serie[0].obciazenie) : liczba(o.serie[0].obciazenie) + ' kg') + ' × ') + o.serie.map((s) => (s.sekundy != null ? s.sekundy + ' s' : s.powtorzenia)).join(', ');
+  else if (zrobione) podpis = '';
   else if (c.bezObc) podpis = c.czas ? 'Bez ciężaru: zapisujesz sekundy utrzymania.' : 'Bez dokładanego ciężaru: zapisujesz powtórzenia.';
   else podpis = 'Pierwszy raz: dobierz ciężar, przy którym ' + (c.powt ? zakres(c.powt) + ' powtórzeń' : zakres(c.czas) + ' s') + (c.rir != null ? ' zostawia zapas ' + c.rirTxt : ' robisz bez pośpiechu') + '.';
   const etykieta = 'Seria ' + (zrobione + 1) + ' z ' + c.serie + (c.naStrone ? ' na stronę' : '') + ', cel ' + cel(c) + (c.rirTxt ? ', RIR ' + c.rirTxt : '');
@@ -78,12 +79,12 @@ function kontrolkaSerii(w, c, v) {
   else {
     const otwor = v.jednostka === 'otwor', brak = v.obciazenie == null, opis = (otwor ? 'Numer otworu' : 'Ciężar') + ': ' + (brak ? 'brak' : liczba(v.obciazenie) + (otwor ? '' : ' kg')) + '. Dotknij, aby zmienić';
     cialo = html`<div class="nums">
-      <button class="numbox ${brak ? 'brak' : ''}" aria-label=${opis} @click=${() => otworzArkusz({ typ: 'korekta', pole: 'obciazenie' })}><span class="lab">${otwor ? 'numer otworu' : 'ciężar'}</span><span class="val num" data-fit>${liczba(v.obciazenie)}${otwor ? nothing : html`<small>kg</small>`}</span></button>
+      <button class="numbox ${brak ? 'brak' : ''}" aria-label=${opis} @click=${() => otworzArkusz({ typ: 'korekta' })}><span class="lab">${otwor ? 'numer otworu' : 'ciężar'}</span><span class="val num" data-fit>${liczba(v.obciazenie)}${otwor ? nothing : html`<small>kg</small>`}</span></button>
       <div class="steprow"><span class="t-label">${ileEtykieta}</span>${stepper('ile', v.ile, c.czas ? 's' : '')}</div></div>`;
   }
   return html`<div class="target"><div class="target-top"><span class="t-label">${etykieta}</span></div>${cialo}${przyciskSerii(c)}
     ${v.podnies ? html`<p class="t-sub"><b class="accent">Ostatnio górna granica we wszystkich seriach.</b> Dziś ciężar o jeden poziom wyżej, od ${c.czas ? c.czas[0] + ' s' : c.powt[0] + ' powtórzeń'}.</p>` : nothing}
-    <p class="t-cap">${podpis}</p></div>`;
+    ${podpis ? html`<p class="t-cap">${podpis}</p>` : nothing}</div>`;
 }
 
 // ---------- przerwa ----------
@@ -98,20 +99,28 @@ function pierscienPrzerwy(w, c) {
 }
 
 // ---------- ćwiczenie ----------
+/** Wskazówki przed pierwszą serią: zadanie zero (pierwszy raz na maszynie) i seria rozgrzewkowa. Jedno pole, żeby
+ *  główny przycisk został na ekranie bez przewijania także pierwszego dnia. */
+function wskazowki(c, m, v, l, przerwa) {
+  if (l.length || przerwa) return nothing;
+  const pierwszyRaz = !m && maMaszyne(c) && !v.ostatnie, zdania = [];
+  if (pierwszyRaz) zdania.push('Pierwszy raz na tej maszynie: dotknij „Ustawienie”, zrób zdjęcie z tabliczką i zapisz numer otworu.');
+  if (c.rozgrzewkowa) zdania.push('Najpierw seria rozgrzewkowa z ok. połową ciężaru; jej nie zapisujesz.');
+  return zdania.length ? html`<div class="hint first">${ikona(pierwszyRaz ? 'cam' : 'info')}<span>${zdania.join(' ')}</span></div>` : nothing;
+}
 function wolneWstawanie(c) { const po = stan.plan.bezpieczenstwo.wolneWstawanie.po; return po.includes(c.id) || po.includes(c.id + ':' + c.wariant); }
 function cwiczenie(w) {
   const idx = W.biezacyIdx(w), c = W.biezaca(w), v = W.wartosci(w), l = W.seriePozycji(w, idx), karta = stan.karty[c.id], wn = nazwaWariantu(stan.plan, c.id, c.wariant);
   const m = maszyna(c.id, c.wariant), ost = w.roboczy.ost, poprz = ost && ost.pozycja !== idx ? w.pozycje[ost.pozycja] : null, przerwa = w.roboczy.przerwa;
   const arg = { id: c.id, wariant: c.wariant };
-  return html`<section class="view view-sesja ${w.roboczy.blysk ? 'flash' : ''}">${naglowekSesji(w, true)}
+  return html`<section class="view view-sesja">${naglowekSesji(w, true)}
     <div class="ex-title"><h1 class="t-h2">${nazwa(c)}</h1><p class="t-sub">${wn ? wn + ', ' : ''}${karta ? karta.muscles.join(', ').toLowerCase() : ''}${planowa(c) ? '' : '. Zamiast: ' + mala(NAZWY[c.plan.id])}</p></div>
     <div class="chips">
       <button class="chip chip-film" @click=${() => otworzArkusz({ typ: 'film', ...arg, auto: true })}>${ikona('play', 18)}Film</button>
-      ${c.bezObc ? nothing : html`<button class="chip chip-setting ${m && m.ustawienie ? '' : 'todo'}" @click=${() => otworzArkusz({ typ: 'ustaw', ...arg })}><i class="badge">${ikona('seat', 16)}</i>${m && m.ustawienie ? 'Ustawienie ' + m.ustawienie : 'Zapisz ustawienie'}</button>`}
+      ${!maMaszyne(c) ? nothing : html`<button class="chip chip-setting ${m && m.ustawienie ? '' : 'todo'}" @click=${() => otworzArkusz({ typ: 'ustaw', ...arg })}><i class="badge">${ikona('seat', 16)}</i>${m && m.ustawienie ? 'Ustawienie ' + m.ustawienie : 'Ustawienie'}</button>`}
       <button class="chip" @click=${() => otworzArkusz({ typ: 'zamien' })}>${ikona('swap', 18)}Zajęta?</button>
     </div>
-    ${!m && !c.bezObc ? html`<div class="hint first">${ikona('cam')}<span>Pierwszy raz na tej maszynie: zrób zdjęcie razem z tabliczką i zapisz ustawienie (numer otworu).</span></div>` : nothing}
-    ${c.rozgrzewkowa && !l.length && !przerwa ? html`<div class="hint first">${ikona('info')}<span>Najpierw seria rozgrzewkowa z ok. połową ciężaru. Nie zapisujesz jej.</span></div>` : nothing}
+    ${wskazowki(c, m, v, l, przerwa)}
     <div class="sets">${Array.from({ length: c.serie }, (_, i) => { const s = l[i]; return html`<span class="setpill ${s ? 'done' : i === l.length ? 'cur' : ''}">${s ? html`${ikona('check', 14)}${seriaTxt(s)}` : 'seria ' + (i + 1)}</span>`; })}</div>
     ${przerwa ? pierscienPrzerwy(w, c) : kontrolkaSerii(w, c, v)}
     ${poprz && wolneWstawanie(poprz) && !l.length ? html`<div class="hint">${ikona('warn')}<span>${stan.plan.bezpieczenstwo.wolneWstawanie.tekst}</span></div>` : nothing}

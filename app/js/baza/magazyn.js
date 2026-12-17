@@ -10,7 +10,7 @@
 // Magazyny (model danych opisuje docs/etap-2/PLAN.md, sekcja 4):
 //   ustawienia { klucz, wartosc }      wizyty { id, dzien, … }        serie { id, wizytaId, dzien, … }
 //   oceny { dzien, ocena, flaga, masa } checkiny { tydzien, … }       maszyny { klucz, ustawienie, … }
-//   zdjecia { klucz, blob }            dziennik { id, dzien, typ, … }
+//   zdjecia { klucz, typ, bufor }      dziennik { id, dzien, typ, … }
 
 const NAZWA = 'silownia', WERSJA_SCHEMATU = 1;
 const SCHEMAT = { ustawienia: 'klucz', wizyty: 'id', serie: 'id', oceny: 'dzien', checkiny: 'tydzien', maszyny: 'klucz', zdjecia: 'klucz', dziennik: 'id' };
@@ -114,23 +114,27 @@ export function usunWizyte(id) {
   });
 }
 
-/** Zdjęcie maszyny: Blob pod kluczem „ćwiczenie:wariant”. */
-export function zapiszZdjecie(klucz, blob) {
+/** Zdjęcie maszyny pod kluczem „ćwiczenie:wariant”. W bazie leży jako bajty i typ pliku, a nie jako Blob:
+ *  Safari miewało kłopoty z odczytem Blobów z IndexedDB po ponownym uruchomieniu aplikacji, a bajty czyta zawsze. */
+export async function zapiszZdjecie(klucz, blob) {
   zdjeciaWPamieci.set(klucz, blob);
-  return doBazy('zdjecia', (s) => s.put({ klucz, blob, czas: Date.now() }));
+  const bufor = await blob.arrayBuffer();
+  return doBazy('zdjecia', (s) => s.put({ klucz, typ: blob.type || 'image/jpeg', bufor, czas: Date.now() }));
 }
+const naBlob = (r) => (r && r.bufor ? new Blob([r.bufor], { type: r.typ || 'image/jpeg' }) : null);
 export async function wczytajZdjecie(klucz) {
   if (zdjeciaWPamieci.has(klucz)) return zdjeciaWPamieci.get(klucz);
   if (!db) return null;
   try {
-    const r = await prosba(db.transaction('zdjecia', 'readonly').objectStore('zdjecia').get(klucz));
-    const blob = r ? r.blob : null; zdjeciaWPamieci.set(klucz, blob); return blob;
+    const blob = naBlob(await prosba(db.transaction('zdjecia', 'readonly').objectStore('zdjecia').get(klucz)));
+    zdjeciaWPamieci.set(klucz, blob); return blob;
   } catch (e) { return null; }
 }
 export function usunZdjecie(klucz) { zdjeciaWPamieci.set(klucz, null); return doBazy('zdjecia', (s) => s.delete(klucz)); }
+/** Wszystkie zdjęcia jako lista { klucz, blob } (do kopii zapasowej). */
 export async function wszystkieZdjecia() {
   if (!db) return [...zdjeciaWPamieci].filter(([, b]) => b).map(([klucz, blob]) => ({ klucz, blob }));
-  try { return await prosba(db.transaction('zdjecia', 'readonly').objectStore('zdjecia').getAll()); } catch (e) { return []; }
+  try { return (await prosba(db.transaction('zdjecia', 'readonly').objectStore('zdjecia').getAll())).map((r) => ({ klucz: r.klucz, blob: naBlob(r) })).filter((z) => z.blob); } catch (e) { return []; }
 }
 
 /** Nowy identyfikator rekordu. */
@@ -145,12 +149,14 @@ export async function zastapWszystko(nowe, zdjecia) {
   LISTY.forEach((m) => { dane[m] = Array.isArray(nowe[m]) ? nowe[m].slice() : []; });
   if (zdjecia) zdjeciaWPamieci = new Map(zdjecia.map((z) => [z.klucz, z.blob]));
   if (!db) return;
+  // Bajty zdjęć trzeba przygotować przed otwarciem transakcji: transakcja IndexedDB zamyka się, gdy kod na coś czeka.
+  const rekordyZdjec = zdjecia ? await Promise.all(zdjecia.map(async (z) => ({ klucz: z.klucz, typ: z.blob.type || 'image/jpeg', bufor: await z.blob.arrayBuffer(), czas: Date.now() }))) : null;
   await new Promise((ok, zle) => {
-    const magazyny = Object.keys(SCHEMAT).filter((m) => zdjecia || m !== 'zdjecia'), t = db.transaction(magazyny, 'readwrite');
+    const magazyny = Object.keys(SCHEMAT).filter((m) => rekordyZdjec || m !== 'zdjecia'), t = db.transaction(magazyny, 'readwrite');
     magazyny.forEach((m) => t.objectStore(m).clear());
     Object.entries(dane.ustawienia).forEach(([klucz, wartosc]) => t.objectStore('ustawienia').put({ klucz, wartosc }));
     LISTY.forEach((m) => dane[m].forEach((r) => t.objectStore(m).put(r)));
-    if (zdjecia) zdjecia.forEach((z) => t.objectStore('zdjecia').put({ klucz: z.klucz, blob: z.blob, czas: Date.now() }));
+    if (rekordyZdjec) rekordyZdjec.forEach((r) => t.objectStore('zdjecia').put(r));
     t.oncomplete = () => ok(); t.onerror = t.onabort = () => zle(t.error);
   });
 }

@@ -1,0 +1,52 @@
+// Regularność: jaki stan ma dzień w siatce. W punkcie kontrolnym 2A liczy się tylko bieżący tydzień;
+// passa, 12 tygodni i ekran powrotu dochodzą w kroku B1 i korzystają z tych samych kodów.
+//
+// Kody kratki (te same litery co klasy .cell.s-… w stylach):
+//   F wizyta pełna, P niepełna, S wersja skrócona, W dom albo walking pad, Z odpoczynek z reguły,
+//   M dzień opuszczony, R wolne z planu, 'pre' dzień sprzed pierwszego uruchomienia aplikacji, '' dzień przed nami.
+
+import { typDnia } from './harmonogram.js';
+import { poniedzialek, dodajDni } from './czas.js';
+
+export const ZALICZONE = new Set(['F', 'P', 'S', 'W', 'Z']);
+
+/** Czy w czasie wizyty cokolwiek zrobiono: choć jedna seria albo potwierdzona bieżnia czy walking pad. */
+export function cosZrobiono(w) { return w.zr > 0 || !!(w.rozgrzewka && w.rozgrzewka.zrobioneMin); }
+
+/** Kod kratki dla wizyty. Wizyta w toku i wizyta, w której nic nie zrobiono, nie dają kratki. */
+export function kodWizyty(w) {
+  if (!w || w.stan === 'w-toku') return null;
+  if (w.stan === 'odpoczynek') return 'Z';
+  if (!cosZrobiono(w)) return null;
+  if (w.stan === 'niepelna') return 'P';
+  if (w.stan === 'skrocona') return 'S';
+  if (w.rodzaj === 'dom' || w.rodzaj === 'chod') return 'W';
+  return 'F';
+}
+const WAGA = { F: 5, W: 4, S: 3, P: 2, Z: 1 };
+/** Wizyta, która daje dniowi kratkę (gdy danego dnia jest kilka zapisów, wygrywa pełniejszy). */
+export function wizytaDniaDoSiatki(dane, dzien) {
+  let naj = null, kod = null;
+  for (const w of dane.wizyty) {
+    if (w.dzien !== dzien) continue;
+    const k = kodWizyty(w);
+    if (k && (!kod || WAGA[k] > WAGA[kod])) { naj = w; kod = k; }
+  }
+  return naj ? { wizyta: naj, kod } : null;
+}
+/** Stan dnia w siatce. `dzis` to bieżący dzień planu, `pierwszyDzien` to dzień pierwszego uruchomienia aplikacji. */
+export function kodDnia(plan, ustawienia, dane, dzien, dzis, pierwszyDzien) {
+  const z = wizytaDniaDoSiatki(dane, dzien);
+  if (z) return z.kod;
+  if (pierwszyDzien && dzien < pierwszyDzien) return 'pre';
+  const typ = typDnia(plan, ustawienia.wariant, dzien);
+  if (typ === 'wolne') return 'R';
+  if (dzien >= dzis) return '';
+  return typ === 'chod-lub-wolne' ? 'R' : 'M';
+}
+/** Siedem dni tygodnia (poniedziałek–niedziela), w którym leży `dzis`: [{ dzien, kod }].
+ *  Tydzień planu zaczyna się w poniedziałek, więc tydzień kalendarzowy i tydzień planu to te same dni. */
+export function tydzienSiatki(plan, ustawienia, dane, dzis, pierwszyDzien) {
+  const pon = poniedzialek(dzis);
+  return Array.from({ length: 7 }, (_, i) => { const d = dodajDni(pon, i); return { dzien: d, kod: kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien) }; });
+}
