@@ -7,10 +7,10 @@ Każda sesja pracy z kodem zaczyna się od zera i nie pamięta poprzednich rozm�
 | Nr | Temat | Decyzja |
 |---|---|---|
 | 1 | Wariant startowy | Codzienny; podstawowy zostaje planem powrotu. |
-| 2 | Start planu | Pierwsza wizyta w środę 16.12.2026 (zadanie zero i Sesja A), bez czekania na aplikację. Środa–niedziela to rozruch, tydzień 1 liczy się od poniedziałku 21.12.2026. *Odczytanie odpowiedzi „AB”, do potwierdzenia.* |
+| 2 | Start planu | Pierwsza wizyta w środę 16.12.2026 (zadanie zero i Sesja A), bez czekania na aplikację. Środa–niedziela to rozruch, tydzień 1 liczy się od poniedziałku 21.12.2026. Potwierdzone 17.12.2026. |
 | 3 | Powtórka tygodnia po fladze | Kalendarzowo: flaga w tygodniu N oznacza, że tydzień N+1 powtarza poziom N. |
 | 4 | Flaga w wariancie codziennym | Wizyty lekkie skrócone przez 4 dni i powtórka tygodnia; wariant zmienia się tylko ręcznie. |
-| 5 | Tydzień ukończony i awans | Licznik „tygodni ukończonych”: podstawowy co najmniej 2 z 3 ciężkich sesji, codzienny co najmniej 2 ciężkie i 5 z 7 wizyt. Awans na kolejny poziom planu: wszystkie ciężkie sesje i brak flagi. *Odczytanie odpowiedzi „AC”, do potwierdzenia.* |
+| 5 | Tydzień ukończony i awans | Licznik „tygodni ukończonych”: podstawowy co najmniej 2 z 3 ciężkich sesji, codzienny co najmniej 2 ciężkie i 5 z 7 wizyt. Awans na kolejny poziom planu: wszystkie ciężkie sesje i brak flagi. Potwierdzone 17.12.2026. |
 | 6 | Wersja skrócona na żądanie (wcześniej nazywana trybem minimum) | Limit 2 dni w tygodniu. |
 | 7 | Obwód ramienia i klatki | Co 4 tygodnie. |
 | 8 | Cele w aplikacji | Cel procesowy „10 z 12 tygodni ukończonych” i trend w T01, T03, T04, T09. Masa i obwody tylko jako wykresy. |
@@ -22,7 +22,7 @@ Każda sesja pracy z kodem zaczyna się od zera i nie pamięta poprzednich rozm�
 | 14 | Dokument przekazania w repo | Tylko wersja okrojona (`docs/SPEC.md`). |
 | 15 | Hosting | GitHub Pages; jawność repozytorium nie przeszkadza. |
 | 16 | Dostęp sieciowy środowiska | Konkretna lista hostów (YouTube, PubMed, dokumentacja platform). |
-| 17 | Forma design mapy | Strona HTML ze składanym podglądem i kodem wyboru, projektowana według zasad Claude Design. Kanwa i Design System w Claude Design po kodzie wyboru. *Odczytanie odpowiedzi, do potwierdzenia.* |
+| 17 | Forma design mapy | Strona HTML ze składanym podglądem i kodem wyboru, projektowana według zasad Claude Design. Po kodzie wyboru: system projektowy jako strona-galeria w repozytorium, bez osobnej kanwy w Claude Design (założenie z planu etapu 2, bez sprzeciwu). |
 
 ## Kod wyboru: komplet 20 decyzji (17.12.2026)
 
@@ -69,24 +69,34 @@ Rekomendacją był karmin `#E11D48`, który w trybie ciemnym obywa się bez tych
 
 Dane do projektu: iPhone 17 Pro Max, iPad Pro M4, bez zegarka; słuchawki z muzyką i YouTube Premium; zasięg na sali dobry; wyjście 21:50, na miejscu 22:10; zdanie celu na ekran powrotu ma przypominać o sylwetce do zdjęć i modelingu.
 
-## Etap 2: plan czeka na akceptację (17.12.2026)
+## Etap 2: plan zaakceptowany (17.12.2026)
 
-Po ustaleniu kodu wyboru powstał plan etapu 2: `docs/etap-2/PLAN.md` (technologia, struktura plików, model danych, trzy punkty kontrolne 2A, 2B i 2C, siedem pytań do właściciela, założenia). **Do czasu akceptacji nie wolno zaczynać budowy aplikacji.** Odpowiedzi właściciela na pytania z planu trzeba wpisać tutaj i w planie.
+Właściciel zaakceptował `docs/etap-2/PLAN.md` słowami „Akceptuję plan”. Zgodnie z treścią pytania oznaczało to też odpowiedź A w siedmiu pytaniach z planu. Budowa idzie punktami kontrolnymi 2A, 2B i 2C; postęp jest w `docs/etap-2/POSTEP.md`.
 
-Potrzebne od właściciela poza akceptacją: włączenie strony projektu (repozytorium publiczne i GitHub Pages z gałęzi `gh-pages`). Narzędzia sesji nie mają dostępu do tych ustawień.
+| Nr | Pytanie | Decyzja (A) |
+|---|---|---|
+| 1 | Od kiedy liczą się tygodnie planu | Tydzień z 16.12.2026 to rozruch i nie wchodzi do 12 tygodni. Tydzień 1 to 21–27.12.2026. |
+| 2 | Awans a tydzień ukończony | Dwa progi. Awans na kolejny poziom: wszystkie ciężkie sesje tygodnia i brak flagi. Tydzień ukończony (cel „10 z 12”): w codziennym co najmniej 2 ciężkie i 5 z 7 wizyt, w podstawowym co najmniej 2 z 3 ciężkich. |
+| 3 | Filmy | Lista zweryfikowana w etapie 1 (`data/filmy.json`). W karcie ćwiczenia da się podmienić film na własny odnośnik. |
+| 4 | Zamienniki | Ta sama funkcja mięśnia. Serie i RIR z pozycji planu, zakres powtórzeń i przerwa z wiersza zamiennika. Suwnicę zastępuje para prostowanie i uginanie nóg po 1 serii. |
+| 5 | Nowy sprzęt domowy | Dom D zostaje jak w planie do końca 4. tygodnia. |
+| 6 | Wizyty sprzed aplikacji | Prosty wpis wsteczny: dzień i rodzaj wizyty (pełna, skrócona, opuszczona), bez serii. Ostatnie ciężary wpisuje się przy pierwszej sesji w aplikacji. |
+| 7 | Gałąź główna | Etap 1 scalony do `main` 17.12.2026. Kolejne scalenia po odbiorze punktów kontrolnych. |
+
+Założenia, którym właściciel się nie sprzeciwił: iOS 26 albo nowszy; system projektowy jako strona-galeria w repozytorium (bez osobnej kanwy w Claude Design); przewidywany czas wizyty 65 minut do czasu trzech własnych wizyt; zdanie celu i godzina wyjścia jako ustawienia; aplikacja sama pobiera nową wersję; praca na gałęzi `claude/etap-2-aplikacja`.
+
+Nadal potrzebne od właściciela: włączenie strony projektu (repozytorium publiczne i GitHub Pages z gałęzi `gh-pages`). Narzędzia sesji nie mają dostępu do tych ustawień. Bez tego aplikacji nie da się zainstalować na telefonie.
+
+## Pytania, które wyszły w budowie
+
+Reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego.
+
+| Nr | Pytanie | Ustawienie do czasu decyzji |
+|---|---|---|
 
 ## Czeka na potwierdzenie właściciela
 
-Te rzeczy prototyp już pokazuje, ale są moim odczytaniem albo propozycją, a nie decyzją. Do czasu potwierdzenia nie wolno ich traktować jako ustalonych.
-
-| Temat | Co jest w prototypie | Dlaczego wymaga decyzji |
-|---|---|---|
-| Start planu, awans tygodnia, rola Claude Design | Jak w wierszach 2, 5 i 17 powyżej. | To odczytania skrótowych odpowiedzi. |
-| Filmy z techniką | Makieta pokazuje filmy z `data/filmy.json` (wynik weryfikacji, `docs/etap-1/04-filmy.md`): 7 ćwiczeń ma film z planu, 8 ma inny, a 7 materiałów „nowy” zastąpiono filmami. Karty w `data/cwiczenia.json` zachowują odnośniki z dokumentu planu. | Dobór filmu jest częścią planu. 14 propozycji ma średnią pewność i wymaga obejrzenia. |
-| Skąd biorą się zamienniki | Z tabeli modułów w planie. W module „ramiona” zamiennik musi mieć tę samą funkcję (triceps nie zamienia się w biceps). | Plan przypisuje zamienniki do modułów, nie do ćwiczeń. |
-| Parametry zamiennika | Liczba serii i RIR z pozycji planu, którą zamiennik zastępuje; zakres powtórzeń i przerwa z własnego wiersza zamiennika w planie. Zamiennik suwnicy to para T13 + T14 po 1 serii, tak jak w Sesji B. | Plan mówi tylko „bierzesz zamiennik z tego samego modułu”. |
-| Przewidywany czas wizyty | Środek przedziału z planu (55–75 min, czyli 65 min); przy korekcie „−1 seria” pomniejszony o zdjęte serie (przerwa i ok. 45 s pracy na serię); wersja skrócona: ok. 25 min. | Plan codzienny nie podaje czasu sesji A i B, a 45 s na serię to moje założenie. W aplikacji zastąpi je średnia z własnych wizyt. |
-| Nowy sprzęt domowy | Brak zmian w Dom D. Propozycja: tylko T16 i T20 z kettlebellem. | Podciąganie i dipy to decyzja planu. |
+Stan na 17.12.2026: wszystkie pozycje z etapu 1 zostały potwierdzone odpowiedziami na pytania z planu etapu 2 albo przyjęte jako założenia. Do obejrzenia przez właściciela zostaje 14 filmów ze średnią pewnością (`docs/etap-1/04-filmy.md`); może je podmieniać w aplikacji.
 
 ## Założenia przyjęte bez sprzeciwu (15.12.2026)
 

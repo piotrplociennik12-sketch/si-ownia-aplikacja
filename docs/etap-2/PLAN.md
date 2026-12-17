@@ -1,6 +1,6 @@
 # Plan etapu 2: aplikacja
 
-**Stan: propozycja z 17.12.2026. Czeka na akceptację właściciela.** Do czasu akceptacji nie powstaje żaden kod aplikacji. Po akceptacji ten plik staje się planem obowiązującym, a zmiany w nim wymagają wpisu w `docs/DECYZJE.md`.
+**Stan: zaakceptowany przez właściciela 17.12.2026** („Akceptuję plan”, co obejmowało odpowiedź A we wszystkich siedmiu pytaniach z sekcji 11; założeniom z sekcji 12 właściciel się nie sprzeciwił). To jest plan obowiązujący. Zmiany w nim wymagają wpisu w `docs/DECYZJE.md`. Postęp prac jest w `docs/etap-2/POSTEP.md`.
 
 ## 1. Co powstaje
 
@@ -179,7 +179,7 @@ Po upublicznieniu każdy może przeczytać kod, plan treningowy i dziennik decyz
 
 ## 11. Pytania do właściciela
 
-Odpowiedź A to stan obecny w prototypie albo moja rekomendacja.
+Odpowiedź A to stan obecny w prototypie albo moja rekomendacja. **Właściciel wybrał A we wszystkich siedmiu (17.12.2026).**
 
 | Nr | Pytanie | A | B |
 |---|---|---|---|
@@ -193,7 +193,7 @@ Odpowiedź A to stan obecny w prototypie albo moja rekomendacja.
 
 ## 12. Założenia
 
-Przyjmuję je, jeśli właściciel się nie sprzeciwi.
+Przedstawione właścicielowi 17.12.2026 razem z planem; nie zgłosił sprzeciwu.
 
 1. Telefon ma iOS 26 albo nowszy, bo według mojej wiedzy iPhone 17 Pro Max nie miał starszego systemu (bez źródła sprawdzonego w tej sesji). Blokada wygaszania w aplikacji z ekranu głównego, dostępna od iOS 18.4, powinna więc działać; potwierdzi to sprawdzenie w punkcie 2A.
 2. System projektowy powstaje jako strona-galeria w repozytorium, budowana z tych samych stylów co aplikacja, z kopią do podglądu w aplikacji Claude. Osobnej kanwy w Claude Design nie robię, bo jej rolę pełnią design mapa i prototyp.
