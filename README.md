@@ -4,15 +4,15 @@ Prywatna aplikacja na iPhone'a (PWA) dla jednej osoby: pokazuje, co jest dziś d
 
 ## Stan prac
 
-**Etap 1 (projekt) jest gotowy do oceny**, po niezależnej recenzji i poprawkach. Aplikacja jeszcze nie powstała: jej budowa zaczyna się po wyborze wariantów w design mapie.
+**Etap 2, punkt kontrolny 2A: aplikacja czeka na sprawdzenie na telefonie właściciela.** Ta wersja prowadzi przez wizytę: ekran Dziś, zapis serii z timerem przerwy, 22 karty ćwiczeń z filmem, ustawienie i zdjęcie maszyny, kopia danych. Kolejne punkty (regularność, reguły, check-in, import kopii) opisuje `docs/etap-2/PLAN.md`, a stan prac `docs/etap-2/POSTEP.md`.
 
 | Co | Plik |
 |---|---|
-| Strona startowa etapu 1 | `index.html` |
-| Design mapa: 20 decyzji, podgląd na żywo, kod wyboru | `etap-1/design-mapa.html` |
-| Klikalny prototyp | `etap-1/prototyp.html` |
-| Raport: podsumowanie, bariery, ekrany, iOS, filmy, wnioski, recenzja | `etap-1/raport.html` |
-| Pełne tabele źródeł | `etap-1/zrodla.html` |
+| Aplikacja | `app/` (adres na stronie projektu: `/app/`) |
+| System projektowy: kolory, kroje, komponenty | `app/system/` |
+| Lista sprawdzeń na telefonie | `docs/etap-2/ODBIOR-2A.md` |
+| Strona startowa | `index.html` |
+| Etap 1: design mapa, prototyp, raport, źródła | `etap-1/*.html` |
 
 ## Układ repozytorium
 
@@ -22,9 +22,33 @@ Prywatna aplikacja na iPhone'a (PWA) dla jednej osoby: pokazuje, co jest dziś d
 | `docs/` | Specyfikacja (`SPEC.md`), rejestr decyzji (`DECYZJE.md`) i dokumenty etapu 1. |
 | `etap-1/src/` | Źródła makiety, design mapy i raportu oraz kroje pisma (`kroje/`). |
 | `etap-1/*.html` | Strony zbudowane ze źródeł. Każda jest jednym samodzielnym plikiem z wbudowanymi krojami; z sieci pobiera tylko film po dotknięciu. |
-| `tools/` | Skrypty: budowanie stron, test kontrastu, test regresji, generatory danych i krojów. |
+| `app/` | Aplikacja: `js/` (kod), `css/`, `kroje/`, `ikony/`, `vendor/` (lit-html), `system/` (galeria). Pliki `dane/`, `sw.js` i `wersja.json` generuje `tools/build-app.mjs`. |
+| `test/` | Testy aplikacji: `logika/` (reguły planu, bez przeglądarki) i `e2e/` (cała wizyta w przeglądarce). |
+| `tools/` | Skrypty: budowanie aplikacji i stron, serwer do podglądu, test kontrastu, testy regresji, generatory danych, krojów i ikon. |
 
-## Jak zbudować i sprawdzić strony
+## Jak uruchomić i sprawdzić aplikację
+
+Kod aplikacji nie wymaga kompilacji. Potrzebny jest Node.js; `npm install` dociąga tylko narzędzie do sprawdzania typów. Testy w przeglądarce wymagają Playwrighta.
+
+```bash
+npm install
+```
+
+```bash
+node tools/build-app.mjs
+```
+
+```bash
+node tools/serwer.mjs 8080 si-ownia-aplikacja
+```
+
+```bash
+npm run sprawdz
+```
+
+Drugie polecenie kopiuje dane planu do aplikacji i generuje plik pracy bez sieci. Trzecie uruchamia podgląd pod adresem `http://127.0.0.1:8080/si-ownia-aplikacja/app/`. Czwarte sprawdza po kolei: aktualność plików generowanych, typy, 29 testów reguł planu, kontrast kolorów i 26 testów w przeglądarce (pierwsze uruchomienie, trzy kolejne wizyty, praca bez sieci, kopia danych).
+
+## Jak zbudować i sprawdzić strony etapu 1
 
 Do budowy potrzebny jest tylko Node.js, bez instalowania zależności. Test regresji wymaga dodatkowo Playwrighta (przeglądarka bez interfejsu).
 
@@ -40,7 +64,7 @@ node tools/kontrast.mjs
 node tools/test-etap1.cjs
 ```
 
-Pierwsze polecenie składa strony z plików w `etap-1/src/`, `data/` i `docs/etap-1/`. Drugie sprawdza kontrast 32 par kolorów w każdym z ośmiu zestawów. Trzecie przechodzi prototyp i design mapę w przeglądarce: całą wizytę, długie ciężary, skutki oceny porannej, ochronę zapisu i kod wyboru. Każde kończy się błędem, jeśli coś nie przeszło.
+Pierwsze polecenie składa strony z plików w `etap-1/src/`, `data/` i `docs/etap-1/`. Drugie sprawdza kontrast 32 par kolorów w każdym z ośmiu zestawów etapu 1 i w obu trybach aplikacji. Trzecie przechodzi prototyp i design mapę w przeglądarce: całą wizytę, długie ciężary, skutki oceny porannej, ochronę zapisu i kod wyboru. Każde kończy się błędem, jeśli coś nie przeszło.
 
 Po zmianie wyliczania odcieni w `etap-1/src/paleta.js` dochodzi czwarte, które nie potrzebuje przeglądarki:
 

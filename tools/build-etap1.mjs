@@ -100,28 +100,27 @@ const zrodla = [['zrodla-badania.md', 'Badania'], ['zrodla-wzorce-i-platforma.md
 strona('etap-1/zrodla.html', 'Pełne źródła etapu 1',
   `<a class="home" href="../index.html">Etap 1</a><a href="raport.html">Raport</a>` + zrodla.map(([f, t], n) => `<a href="#z${n}">${t}</a>`).join(''),
   zrodla.map(([f], n) => `<section id="z${n}">${md(read('docs/etap-1/' + f), `z${n}-`)}</section>`).join('\n'));
-strona('index.html', 'Aplikacja treningowa: etap 1', wspolne(''), `
+strona('index.html', 'Aplikacja treningowa', `<a class="home" href="index.html">Start</a><a href="app/">Aplikacja</a><a href="app/system/">System projektowy</a><a href="etap-1/design-mapa.html">Design mapa</a><a href="etap-1/prototyp.html">Prototyp</a><a href="etap-1/raport.html">Raport</a>`, `
 <section>
-<h1>Aplikacja treningowa, etap 1</h1>
-<p class="lead">Zanim powstanie aplikacja, wybierasz, jak ma wyglądać i działać. Tu są trzy rzeczy do obejrzenia.</p>
+<h1>Aplikacja treningowa</h1>
+<p class="lead">Aplikacja jest gotowa do pierwszego sprawdzenia na telefonie (punkt kontrolny 2A). Niżej są materiały projektowe z etapu 1, z których powstała.</p>
 <div class="cards">
-<a class="card main" href="etap-1/design-mapa.html"><b>Design mapa</b><span>20 decyzji, 67 wariantów, podgląd na żywo i kod wyboru do wklejenia w rozmowie.</span></a>
-<a class="card" href="etap-1/prototyp.html"><b>Prototyp</b><span>Klikalna wizyta od ekranu Dziś do podsumowania, z kartami wszystkich 22 ćwiczeń. Da się go użyć na pierwszej wizycie.</span></a>
+<a class="card main" href="app/"><b>Aplikacja</b><span>Ekran Dziś, prowadzenie wizyty z zapisem serii i timerem przerwy, 22 karty ćwiczeń z filmem, kopia danych. Działa bez sieci, dane zostają na telefonie.</span></a>
+<a class="card" href="app/system/"><b>System projektowy</b><span>Kolory, kroje, kontrolki i stany aplikacji na jednej stronie, w trybie ciemnym albo jasnym, zależnie od ustawienia urządzenia.</span></a>
+</div>
+<h2>Instalacja na iPhonie</h2>
+<ol class="steps">
+<li><span>Otwórz aplikację w Safari. Pokaże instrukcję instalacji.</span></li>
+<li><span>Dotknij Udostępnij, potem „Do ekranu początkowego”, potem Dodaj.</span></li>
+<li><span>Otwieraj ją już tylko z ikony i tam ustaw plan. Dane z ikony i z Safari to dwa osobne zestawy.</span></li>
+</ol>
+<p>Co sprawdzić przy pierwszej wizycie, opisuje plik <code>docs/etap-2/ODBIOR-2A.md</code> w repozytorium.</p>
+<h2>Etap 1: projekt</h2>
+<div class="cards">
+<a class="card" href="etap-1/design-mapa.html"><b>Design mapa</b><span>20 decyzji, 67 wariantów, podgląd na żywo. Komplet decyzji jest ustalony; mapa pokazuje, z czego wybierano.</span></a>
+<a class="card" href="etap-1/prototyp.html"><b>Prototyp</b><span>Klikalna makieta, od której zaczęła się aplikacja. Zastępuje ją aplikacja.</span></a>
 <a class="card" href="etap-1/raport.html"><b>Raport</b><span>Podsumowanie, mapa barier ze źródłami, ekrany i policzone dotknięcia, ograniczenia iOS, filmy, wnioski oraz recenzja z listą poprawek.</span></a>
 </div>
-<h2>Jak z tego skorzystać</h2>
-<ol class="steps">
-<li><span>Otwórz design mapę. Na komputerze podgląd jest po lewej, decyzje po prawej. Na telefonie decyzje są w dolnym pasku.</span></li>
-<li><span>Przy każdej decyzji wybierz wariant. Na starcie zaznaczone są rekomendacje, więc zmieniasz tylko to, z czym się nie zgadzasz.</span></li>
-<li><span>Skopiuj kod wyboru i wklej go w rozmowie. Od tego kodu zaczyna się budowa aplikacji.</span></li>
-</ol>
-<h2>Prototyp na iPhonie</h2>
-<ol class="steps">
-<li><span>Otwórz prototyp w Safari.</span></li>
-<li><span>Dotknij Udostępnij, potem „Do ekranu początkowego”, potem Dodaj.</span></li>
-<li><span>Otwieraj go już tylko z ikony. Zapis serii z ikony i z Safari to dwa osobne zestawy danych.</span></li>
-</ol>
-<p>Prototyp pamięta trwającą wizytę na tym telefonie, ale nie jest jeszcze aplikacją: nie ma kopii zapasowej ani historii. Po wizycie skopiuj zapis do Notatek przyciskiem na ekranie podsumowania. Zapis ostatniej skończonej wizyty da się też skopiować później, z narzędzi prototypu (ikona w prawym górnym rogu ekranu Dziś).</p>
 </section>`);
 console.log(out.join('\n'));
 
