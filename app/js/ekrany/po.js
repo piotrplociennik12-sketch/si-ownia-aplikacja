@@ -16,7 +16,7 @@ function kratka(w, kod) {
   const u = W.ustawieniaPlanu(), tydz = tydzienSiatki(stan.plan, u, dane, w.dzien, null), zal = tydz.filter((d) => ZALICZONE.has(d.kod)).length;
   const pierwsza = !dane.wizyty.some((x) => x.id !== w.id && kodWizyty(x));
   const gdzie = pierwsza ? 'To pierwsza kratka w siatce.' : 'To ' + zal + '. zaliczony dzień w tym tygodniu.';
-  return html`<div class="lit"><i class="cell s-${kod} pop"></i><div class="stack" style="gap:4px"><span class="t-h3">${kod === 'P' ? 'Kratka zapalona w połowie' : 'Kratka zapalona'}</span>
+  return html`<div class="lit"><i class="cell s-${kod} pop" aria-hidden="true"></i><div class="stack" style="gap:4px"><span class="t-h3">${kod === 'P' ? 'Kratka zapalona w połowie' : 'Kratka zapalona'}</span>
     <span class="t-sub">${gdzie}${kod === 'P' ? ' Niepełna wizyta też się liczy.' : ''}</span></div></div>`;
 }
 function dowod(w, kod) {

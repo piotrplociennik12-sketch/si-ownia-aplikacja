@@ -4,12 +4,18 @@ import { html } from '../../vendor/lit-html/lit-html.js';
 import { stan } from '../stan.js';
 import { dane, ustawienie } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
-import { DNI_KROTKIE, ile, SERIA, MINUTA } from '../logika/tekst.js';
+import { DNI_KROTKIE, DNI_PELNE, ile, SERIA, MINUTA } from '../logika/tekst.js';
 import { kodWizyty, tydzienSiatki, ZALICZONE } from '../logika/regularnosc.js';
 import { dataSlownie, tytulSkonczonej } from './dzis.js';
 
 const LEGENDA = [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'dom, walking pad'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona'], ['R', 'wolne z planu']];
-export function komorka(kod, dzis) { return html`<i class="cell ${kod ? 's-' + kod : ''} ${dzis ? 'is-today' : ''}"></i>`; }
+const OPIS = Object.fromEntries(LEGENDA);
+/** Kratka dnia. Z opisem (np. „Poniedziałek”) jest obrazkiem z nazwą dla czytnika ekranu; bez opisu jest ozdobą obok napisu. */
+export function komorka(kod, dzis, opis) {
+  const stan_ = kod === 'pre' ? 'przed instalacją aplikacji' : OPIS[kod] || 'przed nami';
+  return opis ? html`<i class="cell ${kod ? 's-' + kod : ''} ${dzis ? 'is-today' : ''}" role="img" aria-label=${opis + ': ' + stan_ + (dzis ? ', dziś' : '')}></i>`
+    : html`<i class="cell ${kod ? 's-' + kod : ''} ${dzis ? 'is-today' : ''}" aria-hidden="true"></i>`;
+}
 
 export function ekranRegularnosc() {
   const u = W.ustawieniaPlanu(), d = W.dzis(), tydz = tydzienSiatki(stan.plan, u, dane, d, ustawienie('pierwszyDzien', null));
@@ -22,7 +28,7 @@ export function ekranRegularnosc() {
       <div class="tile"><span class="t-label">Ten tydzień</span><span class="big num">${zal}<small> z ${planowych}</small></span><span class="t-cap">zaliczonych dni</span></div>
       <div class="tile"><span class="t-label">Od początku</span><span class="big num">${new Set(wizyty.map((w) => w.dzien)).size}</span><span class="t-cap">zaliczonych dni</span></div>
     </div>
-    <div class="weekstrip">${tydz.map((x, i) => html`<div class="wday ${x.dzien === d ? 'today' : ''}">${komorka(x.kod, x.dzien === d)}${DNI_KROTKIE[i]}</div>`)}</div>
+    <div class="weekstrip">${tydz.map((x, i) => html`<div class="wday ${x.dzien === d ? 'today' : ''}">${komorka(x.kod, x.dzien === d, DNI_PELNE[i])}<span aria-hidden="true">${DNI_KROTKIE[i]}</span></div>`)}</div>
     <div class="legend">${LEGENDA.map(([k, t]) => html`<span>${komorka(k)}${t}</span>`)}</div>
     <p class="t-cap">${prog} Dzień wolny z planu nie jest przerwą.</p>
     <section class="stack" style="gap:4px"><h2 class="t-h3">Zapisane wizyty</h2>
