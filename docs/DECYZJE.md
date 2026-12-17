@@ -69,6 +69,12 @@ Rekomendacją był karmin `#E11D48`, który w trybie ciemnym obywa się bez tych
 
 Dane do projektu: iPhone 17 Pro Max, iPad Pro M4, bez zegarka; słuchawki z muzyką i YouTube Premium; zasięg na sali dobry; wyjście 21:50, na miejscu 22:10; zdanie celu na ekran powrotu ma przypominać o sylwetce do zdjęć i modelingu.
 
+## Etap 2: plan czeka na akceptację (17.12.2026)
+
+Po ustaleniu kodu wyboru powstał plan etapu 2: `docs/etap-2/PLAN.md` (technologia, struktura plików, model danych, trzy punkty kontrolne 2A, 2B i 2C, siedem pytań do właściciela, założenia). **Do czasu akceptacji nie wolno zaczynać budowy aplikacji.** Odpowiedzi właściciela na pytania z planu trzeba wpisać tutaj i w planie.
+
+Potrzebne od właściciela poza akceptacją: włączenie strony projektu (repozytorium publiczne i GitHub Pages z gałęzi `gh-pages`). Narzędzia sesji nie mają dostępu do tych ustawień.
+
 ## Czeka na potwierdzenie właściciela
 
 Te rzeczy prototyp już pokazuje, ale są moim odczytaniem albo propozycją, a nie decyzją. Do czasu potwierdzenia nie wolno ich traktować jako ustalonych.

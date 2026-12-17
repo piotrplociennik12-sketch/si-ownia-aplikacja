@@ -1,6 +1,6 @@
 # Instrukcje dla Claude w tym repozytorium
 
-Każda sesja zaczyna od zera. Zanim cokolwiek zmienisz, przeczytaj `docs/DECYZJE.md` (co już ustalono) i `docs/SPEC.md` (co budujemy).
+Każda sesja zaczyna od zera. Zanim cokolwiek zmienisz, przeczytaj `docs/DECYZJE.md` (co już ustalono) i `docs/SPEC.md` (co budujemy). Budowę aplikacji opisuje `docs/etap-2/PLAN.md`; sprawdź w jego pierwszym akapicie, czy właściciel już go zaakceptował, bo bez akceptacji nie wolno zaczynać budowy.
 
 ## Kim jest właściciel i czego oczekuje
 
