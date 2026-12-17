@@ -116,7 +116,11 @@ function kartaWizyty(u, p) {
   if (p.tryb === 'wolne' && !w) {
     return html`<section class="card hero"><div class="hero-name"><h1 class="t-title">Dziś wolne</h1><p class="t-sub">Dzień wolny jest częścią planu. Nic nie nadrabiasz.</p></div></section>`;
   }
-  let tytul, meta, przyciski, dodatek = nothing, srodek = nothing;
+  /** @type {unknown} */
+  let dodatek = nothing;
+  /** @type {unknown} */
+  let srodek = nothing;
+  let tytul, meta, przyciski;
   if (skonczona) {
     const min = Math.max(1, Math.round((w.koniec - w.start) / 60000));
     tytul = tytulSkonczonej(w);

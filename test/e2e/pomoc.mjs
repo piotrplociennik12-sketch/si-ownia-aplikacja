@@ -64,6 +64,12 @@ export async function minelo(strona, sekundy) {
   await strona.waitForTimeout(60);
 }
 
+/** Pomija przerwę. Aplikacja ignoruje dotknięcia przycisków przerwy przez pierwsze 0,65 s (ochrona przed drugim
+ *  stuknięciem w „Zrobione”), więc test odczekuje sekundę tak, jak zrobiłby to człowiek. */
+export async function pomin(strona) {
+  await minelo(strona, 1);
+  await strona.getByRole('button', { name: 'Pomiń' }).click();
+}
 /** Wpisuje ciężar własną klawiaturą arkusza, np. '37,5'. */
 export async function wpiszCiezar(strona, tekst) {
   for (const z of tekst) await strona.locator('.klaw button', { hasText: new RegExp('^' + (z === ',' ? ',' : z) + '$') }).click();
@@ -82,10 +88,9 @@ export async function dokonczSerie(strona, { ciezar = '40', rir = null } = {}) {
     if (await strona.getByRole('button', { name: 'Zakończ wizytę', exact: true }).count()) return;
     const dalej = strona.getByRole('button', { name: /^Dalej: / });
     if (await dalej.count()) { await dalej.click(); continue; }
-    const pomin = strona.getByRole('button', { name: 'Pomiń' });
-    if (await pomin.count()) {
+    if (await strona.getByRole('button', { name: 'Pomiń' }).count()) {
       if (rir && await strona.locator('.rir-opts button').count()) await strona.locator('.rir-opts button').nth(rir - 1).click();
-      await pomin.click(); continue;
+      await pomin(strona); continue;
     }
     await zrobione(strona, ciezar);
   }

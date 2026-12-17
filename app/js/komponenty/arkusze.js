@@ -90,7 +90,8 @@ function arkuszListy(w) {
     })}</ol>
     ${l.zr && l.zr < l.ws ? html`<button class="btn btn-second" @click=${() => W.zakoncz()}>Zakończ wizytę teraz</button>
       <p class="t-cap">Zostało ${ile(l.ws - l.zr, SERIA)}. Wizyta zapisze się jako niepełna, a wrócić do niej można z podsumowania.</p>` : nothing}
-    <button class="btn-quiet" @click=${() => otworzArkusz({ typ: 'usun' })}>${ikona('trash', 18)}<u>Usuń zapis tej wizyty</u></button>`;
+    <button class="btn-quiet" @click=${() => otworzArkusz({ typ: 'usun' })}>${ikona('trash', 18)}<u>Usuń zapis tej wizyty</u></button>
+    <p class="t-cap">${stan.plan.bezpieczenstwo.przerwijNatychmiast}</p>`;
 }
 
 // ---------- wpisanie ciężaru ----------
@@ -113,7 +114,9 @@ function arkuszCiezaru(w, a) {
   const jednostka = (j) => { ustawUi({ klaw: null }); W.ustawJednostke(j); };
   const pokaz = wpis != null ? (wpis === '' ? '–' : wpis) : (v.obciazenie == null ? '–' : liczba(v.obciazenie));
   const gotowe = () => {
-    if (a.zapis && W.wartosci(w).obciazenie != null) { zamknijArkusz(); W.zapiszSerie(); } else zamknijArkusz();
+    const zapisac = a.zapis && W.wartosci(w).obciazenie != null;
+    zamknijArkusz();
+    if (zapisac) W.zapiszSerie();
   };
   return html`${glowa(otwor ? 'Numer otworu' : 'Ciężar', nazwa(c))}
     ${a.zapis ? html`<p class="t-sub">Pierwszy raz na tej maszynie: wpisz ciężar, z którym zrobiłeś serię. Następnym razem będzie już wpisany.</p>` : nothing}

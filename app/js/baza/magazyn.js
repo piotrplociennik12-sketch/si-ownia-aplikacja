@@ -20,7 +20,9 @@ const LISTY = ['wizyty', 'serie', 'oceny', 'checkiny', 'maszyny', 'dziennik'];
 export const dane = { ustawienia: {}, wizyty: [], serie: [], oceny: [], checkiny: [], maszyny: [], dziennik: [] };
 export const stanBazy = { trwale: true, chronione: null, blad: null, wersjaSchematu: WERSJA_SCHEMATU };
 
-let db = null, zdjeciaWPamieci = new Map(), naBlad = () => {};
+let db = null, zdjeciaWPamieci = new Map();
+/** @type {(blad?: unknown) => void} */
+let naBlad = () => {};
 /** Funkcja wołana, gdy zapis do bazy się nie uda (aplikacja pokazuje wtedy ostrzeżenie). */
 export function ustawObslugeBledu(fn) { naBlad = fn; }
 
@@ -56,11 +58,13 @@ export async function start() {
   return stanBazy;
 }
 
+/** Zapis ma trafić na dysk, zanim transakcja zgłosi koniec: po dotknięciu „Zrobione” telefon może od razu uśpić aplikację. */
+const TRWALE = { durability: 'strict' };
 function doBazy(magazyn, operacja) {
   if (!db) return Promise.resolve();
   return new Promise((ok) => {
     try {
-      const t = db.transaction(magazyn, 'readwrite');
+      const t = db.transaction(magazyn, 'readwrite', TRWALE);
       operacja(t.objectStore(magazyn));
       t.oncomplete = () => ok();
       t.onerror = t.onabort = () => { naBlad(t.error); ok(); };
@@ -107,7 +111,7 @@ export function usunWizyte(id) {
   if (!db) return Promise.resolve();
   return new Promise((ok) => {
     try {
-      const t = db.transaction(['wizyty', 'serie'], 'readwrite');
+      const t = db.transaction(['wizyty', 'serie'], 'readwrite', TRWALE);
       t.objectStore('wizyty').delete(id); serie.forEach((s) => t.objectStore('serie').delete(s));
       t.oncomplete = () => ok(); t.onerror = t.onabort = () => { naBlad(t.error); ok(); };
     } catch (e) { naBlad(e); ok(); }

@@ -4,7 +4,7 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { otworz, zamknijSrodowisko, ustawCzas, minelo, wpiszCiezar, zrobione, dokonczSerie, calaWizyta, zBazy, uklad, naEkran, karta, IPHONE_UA } from './pomoc.mjs';
+import { otworz, zamknijSrodowisko, ustawCzas, minelo, wpiszCiezar, zrobione, dokonczSerie, calaWizyta, zBazy, uklad, naEkran, karta, pomin, IPHONE_UA } from './pomoc.mjs';
 
 after(zamknijSrodowisko);
 
@@ -141,9 +141,12 @@ test('pełna wizyta, a potem następne: zapis serii, przerwa z planu, zamiana, p
     assert.match(await tekst(strona), /potem seria 2 z 2/);
     await strona.locator('.rir-opts button').nth(1).click();               // RIR 2 zamiast domyślnego z planu
     await strona.getByRole('button', { name: '+15 s' }).click();
-    assert.equal(await pierscien(), '1:45');
+    assert.equal(await pierscien(), '1:30', 'dotknięcie w pierwszej chwili przerwy jest ignorowane: to mogło być drugie stuknięcie w „Zrobione”');
+    await minelo(strona, 2);
+    await strona.getByRole('button', { name: '+15 s' }).click();
+    assert.match(await pierscien(), /^1:4[1-3]$/);
     await minelo(strona, 60);
-    assert.match(await pierscien(), /^0:4[3-5]$/, 'po minucie w tle zostaje ok. 45 s: czas liczy się z zegara');
+    assert.match(await pierscien(), /^0:4[0-2]$/, 'po minucie w tle zostaje ok. 40 s: czas liczy się z zegara');
     await dobryUklad(strona, 'przerwa');
     await minelo(strona, 50);
     assert.equal(await strona.locator('.ring').count(), 0, 'po czasie przerwy wraca kontrolka serii');
@@ -157,7 +160,7 @@ test('pełna wizyta, a potem następne: zapis serii, przerwa z planu, zamiana, p
     assert.equal(await naglowek(), 'Wyciskanie na maszynie');
     assert.equal(await pierscien(), '1:30');
     assert.match(await tekst(strona), /Ostatnia seria: spięcia brzucha/);
-    await strona.getByRole('button', { name: 'Pomiń' }).click();
+    await pomin(strona);
     assert.match(await tekst(strona), /Seria 1 z 2, cel 8–12 powt\., RIR 4/);
   });
 
@@ -175,13 +178,13 @@ test('pełna wizyta, a potem następne: zapis serii, przerwa z planu, zamiana, p
     await wpiszCiezar(strona, '102,5');
     await strona.getByRole('button', { name: 'Zapisz serię' }).click();
     assert.equal(await pierscien(), '2:00', 'T01: przerwa 2 min');
-    await strona.getByRole('button', { name: 'Pomiń' }).click();
+    await pomin(strona);
     assert.match(await strona.locator('.numbox .val').innerText(), /^102,5\s*kg$/);
     await dobryUklad(strona, 'ciężar 102,5 kg');
     for (let i = 0; i < 4; i++) await strona.getByRole('button', { name: 'Więcej' }).click();
     await zrobione(strona);
     assert.equal(await naglowek(), 'Ściąganie drążka');
-    await strona.getByRole('button', { name: 'Pomiń' }).click();
+    await pomin(strona);
   });
 
   await t.test('„Zajęta?”: zrób później i zamiennik z tego samego modułu', async () => {
@@ -271,8 +274,8 @@ test('pełna wizyta, a potem następne: zapis serii, przerwa z planu, zamiana, p
     assert.match(await tekst(strona), /Ostatnio: 37,5 kg × 10, 10/);
     assert.match(await strona.locator('.numbox .val').innerText(), /^37,5\s*kg$/, 'ciężar z poprzedniej sesji wstawiony z góry');
     assert.doesNotMatch(await tekst(strona), /górna granica/);
-    await zrobione(strona); await strona.getByRole('button', { name: 'Pomiń' }).click();
-    await zrobione(strona); await strona.getByRole('button', { name: 'Pomiń' }).click();
+    await zrobione(strona); await pomin(strona);
+    await zrobione(strona); await pomin(strona);
     assert.equal(await naglowek(), 'Wyciskanie na maszynie');
     const s = await tekst(strona);
     assert.match(s, /Ostatnio górna granica we wszystkich seriach\. Dziś ciężar o jeden poziom wyżej, od 8 powtórzeń/);
@@ -467,7 +470,73 @@ test('tryb jasny i wąski ekran: układ trzyma się na 375 px, kolory idą za us
   await wpiszCiezar(strona, '102,5');
   await dobryUklad(strona, 'arkusz ciężaru, 375 px');
   await strona.getByRole('button', { name: 'Zapisz serię' }).click();
-  await strona.getByRole('button', { name: 'Pomiń' }).click();
+  await pomin(strona);
   await dobryUklad(strona, 'ciężar 102,5 kg, 375 px');
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('ochrona przed przypadkowym dotknięciem: tuż po końcu przerwy „Zrobione” nie zapisuje serii', async () => {
+  const { strona, kontekst, bledy } = await otworz();
+  await strona.getByRole('button', { name: 'Zaczynam wizytę' }).click();
+  await naEkran(strona, 'sesja');
+  // Wizyta zaczęta jeszcze w domu: zegar bieżni da się wyzerować.
+  await minelo(strona, 25 * 60);
+  assert.match(await strona.locator('.ring .tval').innerText(), /^25:0\d$/);
+  await strona.getByRole('button', { name: /licz od teraz/ }).click();
+  assert.match(await strona.locator('.ring .tval').innerText(), /^0:0\d$/);
+  await minelo(strona, 600);
+  await strona.getByRole('button', { name: 'Bieżnia zrobiona' }).click();
+  await zrobione(strona, '25');
+  assert.equal((await zBazy(strona)).serie.length, 1);
+  // Przerwa 90 s kończy się sama; palec wymierzony w „Pomiń” trafia w przycisk „Zrobione”, który wskoczył w to miejsce.
+  await strona.clock.fastForward(89_800);
+  await strona.clock.runFor(700);
+  await strona.locator('.setbtn').click();
+  assert.equal((await zBazy(strona)).serie.length, 1, 'dotknięcie w pierwszej chwili po końcu przerwy jest ignorowane');
+  await minelo(strona, 1);
+  await strona.locator('.setbtn').click();
+  assert.equal((await zBazy(strona)).serie.length, 2, 'sekundę później seria zapisuje się normalnie');
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('suwnica zajęta: para prostowanie i uginanie nóg po 1 serii, z powrotem do planu (decyzja 4A)', async () => {
+  const { strona, kontekst, bledy } = await otworz();
+  await strona.getByRole('button', { name: 'Zaczynam wizytę' }).click();
+  await naEkran(strona, 'sesja');
+  await minelo(strona, 600);
+  await strona.getByRole('button', { name: 'Bieżnia zrobiona' }).click();
+  await strona.locator('.prog').click();
+  await strona.locator('.sheet .exrow-main').nth(5).click();                 // Suwnica
+  assert.equal(await strona.locator('.ex-title h1').innerText(), 'Suwnica');
+  await strona.getByRole('button', { name: 'Zajęta?' }).click();
+  assert.match(await strona.locator('.sheet .opt').nth(1).innerText(), /Prostowanie nóg i Uginanie nóg\s+para z planu/);
+  await strona.locator('.sheet .opt').nth(1).click();
+  assert.equal(await strona.locator('.ex-title h1').innerText(), 'Prostowanie nóg');
+  assert.match(await tekst(strona), /Seria 1 z 1/);
+  await strona.locator('.prog').click();
+  assert.equal(await strona.locator('.sheet .exrow').count(), 7);
+  assert.match(await strona.locator('.sheet .sheet-head').innerText(), /0 z 12 serii/, 'para po 1 serii zastępuje 2 serie suwnicy');
+  await strona.keyboard.press('Escape');
+  await strona.getByRole('button', { name: 'Zajęta?' }).click();
+  await strona.getByRole('button', { name: /Wróć do planu: Suwnica/ }).click();
+  assert.equal(await strona.locator('.ex-title h1').innerText(), 'Suwnica');
+  await strona.locator('.prog').click();
+  assert.equal(await strona.locator('.sheet .exrow').count(), 6);
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('wizyta zostawiona wczoraj nie blokuje dzisiejszej, także gdy aplikacja była cały czas otwarta', async () => {
+  const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-21T23:00:00+01:00' });
+  await strona.getByRole('button', { name: 'Zaczynam wizytę' }).click();
+  await naEkran(strona, 'sesja');
+  await ustawCzas(strona, '2026-12-22T12:00:00+01:00');
+  await strona.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await naEkran(strona, 'dzis');
+  assert.equal(await strona.locator('.hero h1').innerText(), 'Wizyta L1');
+  assert.equal(await strona.getByRole('button', { name: 'Zaczynam wizytę' }).count(), 1);
+  const b = await zBazy(strona);
+  assert.deepEqual(b.wizyty.map((w) => [w.dzien, w.stan]), [['2026-12-21', 'niepelna']]);
+  await karta(strona, 'Regularność');
+  assert.equal(await strona.locator('.weekstrip .cell.s-M').count(), 1, 'poniedziałek bez zrobionej serii to dzień opuszczony, nie zaliczony');
   bezBledow(bledy); await kontekst.close();
 });

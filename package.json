@@ -1,0 +1,19 @@
+{
+  "name": "silownia",
+  "private": true,
+  "type": "module",
+  "description": "Aplikacja treningowa (PWA). Kod aplikacji nie wymaga budowania; skrypty poniżej to narzędzia do sprawdzania.",
+  "scripts": {
+    "buduj": "node tools/build-app.mjs",
+    "serwer": "node tools/serwer.mjs 8080",
+    "typy": "tsc -p tsconfig.json",
+    "test:logika": "node --test \"test/logika/*.test.mjs\"",
+    "test:e2e": "node tools/build-app.mjs && node --test \"test/e2e/*.test.mjs\"",
+    "kontrast": "node tools/kontrast.mjs",
+    "sprawdz": "node tools/build-app.mjs --sprawdz && npm run typy && npm run test:logika && npm run kontrast && node --test \"test/e2e/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@types/trusted-types": "^2.0.7",
+    "typescript": "^5.6.0"
+  }
+}

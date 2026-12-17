@@ -83,6 +83,7 @@ const swiezy = (w) => dane.wizyty.find((x) => x.id === w.id);
 /** Zaczyna dzisiejszą wizytę albo wraca do rozpoczętej. */
 export function zacznij() {
   przygotujDzwiek();
+  domknijZalegle();
   let w = aktywna();
   if (!w) {
     const p = planNaDzis(), t = teraz();
@@ -103,6 +104,13 @@ export function zacznij() {
   blokadaEkranu().then((ok) => ustaw({ blokadaEkranu: ok }));
   idz('sesja');
   return w;
+}
+/** „Licz od teraz”: gdy wizyta została zaczęta jeszcze w domu, zegar bieżni i czas wizyty ruszają od tej chwili. */
+export function bieznieOdNowa() {
+  const w = aktywna(); if (!w || !w.rozgrzewka || w.roboczy.faza !== 'bieznia') return;
+  const t = teraz();
+  popraw(w, { start: t, rozgrzewka: { ...w.rozgrzewka, start: t } });
+  toast('Zegar liczy od teraz');
 }
 /** Koniec bieżni: zapisuje minuty i przechodzi do ćwiczeń. Wizyta bez ćwiczeń (sama bieżnia albo walking pad) od razu się kończy. */
 export function biezniaZrobiona() {
@@ -134,12 +142,17 @@ export function ustawJednostke(jednostka) {
   const w = aktywna(); if (!w) return;
   roboczy(w, { edycja: { ...w.roboczy.edycja, jednostka } }); zmiana();
 }
-/** Zapisuje bieżącą serię i uruchamia przerwę. Zwraca false, gdy brakuje ciężaru (pierwszy raz na maszynie). */
+/** Ile milisekund po zmianie układu ekranu (start albo koniec przerwy) dotknięcia są ignorowane. Przycisk „Zrobione”
+ *  i przyciski przerwy zajmują to samo miejsce, więc dotknięcie wymierzone w jeden mogłoby trafić w drugi. */
+const OCHRONA_MS = 650;
+/** Zapisuje bieżącą serię i uruchamia przerwę. Zwraca 'ok', 'brak-ciezaru' (pierwszy raz na maszynie: trzeba wpisać
+ *  ciężar) albo 'pominieto' (nic do zapisania albo dotknięcie tuż po końcu przerwy). */
 export function zapiszSerie() {
-  let w = aktywna(); if (!w) return false;
+  let w = aktywna(); if (!w) return 'pominieto';
   const idx = biezacyIdx(w), c = biezaca(w), v = wartosci(w), n = seriePozycji(w, idx).length;
-  if (n >= c.serie) return false;
-  if (!c.bezObc && v.obciazenie == null) return false;
+  if (n >= c.serie || w.roboczy.przerwa) return 'pominieto';
+  if (w.roboczy.koniecO && teraz() - w.roboczy.koniecO < OCHRONA_MS) return 'pominieto';
+  if (!c.bezObc && v.obciazenie == null) return 'brak-ciezaru';
   przygotujDzwiek();
   const t = teraz(), s = {
     id: noweId(), wizytaId: w.id, dzien: w.dzien, sesja: w.sesja, tydzien: w.tydzien, poziom: w.poziom, pozycja: idx,
@@ -160,7 +173,7 @@ export function zapiszSerie() {
   }
   const l = licznik(w);
   popraw(w, { roboczy: rob, zr: l.zr, ws: l.ws }); zmiana();
-  return true;
+  return 'ok';
 }
 /** RIR dotyczy ostatnio zapisanej serii. */
 export function ustawRir(n) {
@@ -183,12 +196,14 @@ export function cofnijSerie() {
 }
 
 // ---------- przerwa ----------
-export function plus15() { const w = aktywna(), p = w && w.roboczy.przerwa; if (p) { roboczy(w, { przerwa: { ...p, do: p.do + 15000, razem: p.razem + 15 } }); zmiana(); } }
-export function pominPrzerwe() { const w = aktywna(); if (w && w.roboczy.przerwa) { roboczy(w, { przerwa: null }); zmiana(); } }
+/** Przerwa zaczęła się przed chwilą: dotknięcie mogło być drugim stuknięciem w „Zrobione”. */
+function swiezaPrzerwa(p) { return teraz() - (p.do - p.razem * 1000) < OCHRONA_MS; }
+export function plus15() { const w = aktywna(), p = w && w.roboczy.przerwa; if (p && !swiezaPrzerwa(p)) { roboczy(w, { przerwa: { ...p, do: p.do + 15000, razem: p.razem + 15 } }); zmiana(); } }
+export function pominPrzerwe() { const w = aktywna(), p = w && w.roboczy.przerwa; if (p && !swiezaPrzerwa(p)) { roboczy(w, { przerwa: null }); zmiana(); } }
 /** Wołane przez zegar aplikacji, gdy czas przerwy minął. */
 export function koniecPrzerwy() {
   const w = aktywna(); if (!w || !w.roboczy.przerwa) return;
-  roboczy(w, { przerwa: null, blysk: true });
+  roboczy(w, { przerwa: null, blysk: true, koniecO: teraz() });
   sygnal(); toast('Koniec przerwy');
   setTimeout(() => { const x = aktywna(); if (x && x.roboczy.blysk) { roboczy(x, { blysk: false }); zmiana(); } }, 3000);
 }
@@ -267,10 +282,12 @@ export function odpoczynekZReguly() {
 }
 /** Wizyty zostawione „w toku” z poprzednich dni są domykane przy starcie aplikacji: stan z zapisanych serii, koniec w chwili ostatniej serii. */
 export function domknijZalegle() {
-  const d = dzis();
+  const d = dzis(), t = teraz();
   for (const w of dane.wizyty.filter((x) => x.stan === 'w-toku' && x.dzien < d)) {
     const s = serieWizyty(w), l = licznik(w), skrocona = w.tryb === 'skrot' || w.tryb === 'bieznia';
     const koniec = s.length ? Math.max(...s.map((x) => x.czas)) : w.start;
+    // Wizyta, która trwa przez granicę doby (4:00), nie jest zaległa: zaległa to taka, w której od 3 godzin nic się nie dzieje.
+    if (t - koniec < 3 * 36e5) continue;
     popraw(w, { stan: l.zr < l.ws || (!l.ws && !(w.rozgrzewka && w.rozgrzewka.zrobioneMin)) ? 'niepelna' : skrocona ? 'skrocona' : 'pelna', koniec, zr: l.zr, ws: l.ws, roboczy: { ...w.roboczy, faza: 'koniec', przerwa: null, blysk: false } });
   }
 }

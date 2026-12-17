@@ -32,6 +32,8 @@ function bieznia(w) {
     ${pierwszyRaz ? html`<div class="hint first">${ikona('cam')}<span>Zadanie zero: po bieżni obejdź strefę maszyn. Przy każdym ćwiczeniu przypomnę o zdjęciu maszyny i zapisaniu ustawienia.</span></div>` : nothing}
     <div class="hint">${ikona('warn')}<span>${walking ? 'Na koniec zwolnij na 1–2 min, zamiast schodzić od razu.' : b.poBiezni} ${b.bieznia}</span></div>
     <button class="btn btn-primary" @click=${() => W.biezniaZrobiona()}>${walking ? 'Walking pad zrobiony' : 'Bieżnia zrobiona'}</button>
+    <button class="btn-quiet" @click=${() => W.bieznieOdNowa()}>${ikona('timer', 18)}<u>Dopiero zaczynam: licz od teraz</u></button>
+    <p class="t-cap">${b.przerwijNatychmiast}</p>
   </section>`;
 }
 
@@ -41,7 +43,7 @@ function stepper(pole, wartosc, jednostka) {
 }
 /** Główny przycisk serii. Jest etykietą ukrytego systemowego przełącznika, bo tylko tak iOS daje stuknięcie przy dotknięciu. */
 function przyciskSerii(c) {
-  const zapisz = () => { if (!W.zapiszSerie()) otworzArkusz({ typ: 'korekta', zapis: true }); };
+  const zapisz = () => { if (W.zapiszSerie() === 'brak-ciezaru') otworzArkusz({ typ: 'korekta', zapis: true }); };
   return html`<label class="btn btn-primary setbtn hapl" role="button" tabindex="0" @keydown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zapisz(); } }}>
     <input type="checkbox" switch class="hapi" tabindex="-1" aria-hidden="true" @change=${zapisz}>Zrobione<small>przerwa ${przerwaTxt(c.przerwa)} ruszy sama</small></label>`;
 }

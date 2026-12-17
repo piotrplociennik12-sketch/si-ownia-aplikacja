@@ -21,6 +21,9 @@ for (const p of PLIKI) {
   // Mapy źródeł nie są kopiowane, więc usuwamy odwołania do nich, żeby przeglądarka nie szukała brakujących plików.
   const tresc = p.endsWith('.js') ? fs.readFileSync(z, 'utf8').replace(/\n\/\/# sourceMappingURL=.*\s*$/, '\n') : fs.readFileSync(z);
   fs.writeFileSync(d, tresc);
+  // Opisy typów (.d.ts) służą tylko do sprawdzania kodu aplikacji (npm run typy); do telefonu nie trafiają.
+  const typy = z.replace(/\.js$/, '.d.ts');
+  if (p.endsWith('.js') && fs.existsSync(typy)) fs.writeFileSync(d.replace(/\.js$/, '.d.ts'), fs.readFileSync(typy, 'utf8').replace(/\n\/\/# sourceMappingURL=.*\s*$/, '\n'));
 }
 fs.writeFileSync(path.join(cel, 'WERSJA.md'), `# lit-html ${WERSJA}\n\nŹródło: paczka \`lit-html@${WERSJA}\` z rejestru npm (https://github.com/lit/lit), licencja BSD-3-Clause w pliku LICENSE.\nPliki skopiowane bez zmian poza usunięciem odwołań do map źródeł. Aktualizacja: zmień wersję w \`tools/vendor-lit.mjs\` i uruchom skrypt.\n`);
 // Każdy import w skopiowanych plikach musi wskazywać plik, który też został skopiowany.

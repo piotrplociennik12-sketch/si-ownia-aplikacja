@@ -44,7 +44,7 @@ function przekieruj(ekran) {
 
 /** Liczba, która nie mieści się w swoim polu (np. 102,5 kg), dostaje mniejszy krój. */
 function dopasuj() {
-  korzen.querySelectorAll('[data-fit]').forEach((el) => {
+  /** @type {NodeListOf<HTMLElement>} */ (korzen.querySelectorAll('[data-fit]')).forEach((el) => {
     el.style.fontSize = '';
     const max = el.clientWidth, trzeba = el.scrollWidth;
     if (max > 0 && trzeba > max + .5) { const fs = parseFloat(getComputedStyle(el).fontSize); el.style.fontSize = Math.max(fs * .4, fs * max / trzeba * .98) + 'px'; }
@@ -53,7 +53,7 @@ function dopasuj() {
 
 let poprzedni = { klucz: null, cw: null, arkusz: null }, fokusPrzedArkuszem = null, pierwszeRysowanie = true;
 function poRysowaniu() {
-  const scr = korzen.querySelector('.scr'), sheet = korzen.querySelector('.sheet'), w = W.aktywna();
+  const scr = korzen.querySelector('.scr'), sheet = /** @type {HTMLElement | null} */ (korzen.querySelector('.sheet')), w = W.aktywna();
   const klucz = stan.ekran + '/' + (stan.parametr || ''), cw = stan.ekran === 'sesja' && w ? w.roboczy.faza + ':' + w.roboczy.i : null;
   if (scr && (klucz !== poprzedni.klucz || cw !== poprzedni.cw)) scr.scrollTop = 0;
   const a = stan.arkusz ? stan.arkusz.typ + ':' + (stan.arkusz.id || '') : null;
@@ -100,10 +100,12 @@ function tik() {
   if (w && w.roboczy.przerwa && t >= w.roboczy.przerwa.do) { W.koniecPrzerwy(); return; }
   if (stan.ekran === 'sesja' && w && (w.roboczy.przerwa || w.roboczy.faza === 'bieznia')) { zmiana(); return; }
   const m = Math.floor(t / 60000);
-  if (m !== minuta) { minuta = m; if (stan.ekran === 'dzis') zmiana(); }
+  // Raz na minutę odświeża się każdy ekran: odliczanie do wyjścia, a po zmianie dnia także to, co jest „dziś”.
+  if (m !== minuta) { minuta = m; zmiana(); }
 }
 function poPowrocie() {
   if (document.hidden || !stan.gotowe) return;
+  W.domknijZalegle();
   tik();
   // iOS zwalnia blokadę wygaszania po wyjściu z aplikacji, więc po powrocie trzeba poprosić o nią jeszcze raz.
   if (W.aktywna()) blokadaEkranu().then((ok) => ustaw({ blokadaEkranu: ok }));

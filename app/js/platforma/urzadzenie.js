@@ -3,6 +3,8 @@
 // gdzie przeglądarka danej rzeczy nie obsługuje: po prostu nic nie robi i mówi o tym wynikiem.
 
 let blokada = null, audio = null;
+// Kilka rzeczy istnieje tylko w Safari (audioSession, standalone, webkitAudioContext), więc sięgamy po nie bez sprawdzania typów.
+const nav = /** @type {any} */ (navigator), okno = /** @type {any} */ (window);
 
 /** Prosi telefon, żeby ekran nie gasł w trakcie wizyty. Zwraca true, false (telefon odmówił) albo null (brak obsługi).
  *  iOS zwalnia blokadę po przejściu do innej aplikacji, dlatego trzeba ją ponowić po powrocie. */
@@ -19,15 +21,16 @@ export function zwolnijEkran() { try { if (blokada) blokada.release(); } catch (
  *  Typ sesji „ambient” sprawia, że sygnał miesza się z muzyką z innej aplikacji, zamiast ją zatrzymywać. */
 export function przygotujDzwiek() {
   try {
-    if (navigator.audioSession) navigator.audioSession.type = 'ambient';
-    const AC = window.AudioContext || window.webkitAudioContext;
+    if (nav.audioSession) nav.audioSession.type = 'ambient';
+    const AC = okno.AudioContext || okno.webkitAudioContext;
     if (!audio && AC) audio = new AC();
     if (audio && audio.state === 'suspended') audio.resume();
   } catch (e) { /* brak dźwięku nie przeszkadza w wizycie */ }
 }
 /** Dwa krótkie tony na koniec przerwy. Podstawą jest obraz na ekranie; dźwięk jest dodatkiem i milknie przy wyciszonym telefonie. */
 export function sygnal() {
-  if (!audio) return;
+  // Dźwięk zaplanowany na uśpionym kontekście zagrałby dopiero po jego obudzeniu, czyli w złej chwili.
+  if (!audio || audio.state !== 'running') return;
   try {
     [0, .22].forEach((d) => {
       const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
@@ -40,7 +43,7 @@ export function sygnal() {
 
 /** Czy aplikacja działa jako ikona z ekranu głównego (a nie w karcie przeglądarki). */
 export function zEkranuGlownego() {
-  try { return navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; }
+  try { return nav.standalone === true || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; }
 }
 /** Czy to iPhone albo iPad (tam instalacja jest ręczna i dane karty Safari są oddzielone od danych aplikacji). */
 export function czyIOS() {

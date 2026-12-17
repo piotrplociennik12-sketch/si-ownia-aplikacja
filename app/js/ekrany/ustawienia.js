@@ -10,6 +10,7 @@ import { kolejkaRuszyla } from '../logika/harmonogram.js';
 import { MIESIACE_D, minutyZ, godzina, ile, WIZYTA, SERIA } from '../logika/tekst.js';
 import { ikona } from '../komponenty/ikony.js';
 import { sprawdzAktualizacje } from '../platforma/aktualizacja.js';
+import { bledy, wyczyscBledy } from '../platforma/bledy.js';
 
 const dwa = (n) => String(n).padStart(2, '0');
 function dzienSlownie(d) { const c = czesci(d); return c.dzien + ' ' + MIESIACE_D[c.miesiac - 1] + ' ' + c.rok; }
@@ -81,6 +82,17 @@ function sekcjaBezpieczenstwa() {
   </section>`;
 }
 
+/** Błędy, które aplikacja złapała na tym telefonie. Opis da się skopiować i wkleić w rozmowie; nie zawiera danych o wizytach. */
+function sekcjaBledow() {
+  const lista = bledy();
+  if (!lista.length) return nothing;
+  const opis = lista.slice(0, 5).map((b) => chwilaSlownie(b.czas) + ' [' + b.rodzaj + '] ' + b.tekst).join('\n\n') + '\n\nWersja: ' + (stan.wersja ? stan.wersja.wersja + ' ' + stan.wersja.skrot : '?') + '\n' + navigator.userAgent;
+  const kopiuj = async () => { try { await navigator.clipboard.writeText(opis); toast('Opis błędu skopiowany'); } catch (e) { ustawUi({ bledyPokaz: true }); } };
+  return html`<div class="baner"><span class="grow stack" style="gap:8px"><span><b>Aplikacja zapisała ${lista.length === 1 ? 'błąd' : 'błędy: ' + lista.length}.</b> Ostatni: ${chwilaSlownie(lista[0].czas)}. Dane są nietknięte.</span>
+    ${stan.ui.bledyPokaz ? html`<textarea readonly rows="6" style="width:100%;font:13px/1.35 ui-monospace,monospace;user-select:text;-webkit-user-select:text">${opis}</textarea>` : nothing}
+    <span class="chips"><button class="chip" @click=${kopiuj}>Kopiuj opis</button><button class="chip" @click=${() => { wyczyscBledy(); ustawUi({ bledyPokaz: false }); }}>Wyczyść</button></span></span></div>`;
+}
+
 function sekcjaAplikacji() {
   const w = stan.wersja, blokada = stan.blokadaEkranu === true ? 'Ekran pozostaje włączony w trakcie wizyty.' : stan.blokadaEkranu === false ? 'Telefon nie pozwolił utrzymać włączonego ekranu, więc w trakcie wizyty może on zgasnąć.' : 'Blokada wygaszania ekranu włącza się po rozpoczęciu wizyty.';
   const sprawdz = async () => { const wynik = await sprawdzAktualizacje(); toast(wynik === 'nowa' ? 'Jest nowa wersja: włącz ją na ekranie Dziś' : wynik === 'aktualna' ? 'Masz najnowszą wersję' : 'Nie udało się sprawdzić (brak sieci?)'); };
@@ -91,6 +103,7 @@ function sekcjaAplikacji() {
       <a class="row" href="system/" target="_blank" rel="noopener"><span class="grow"><b>System projektowy</b><small>Kolory, kroje i komponenty tej aplikacji.</small></span>${ikona('ext', 20)}</a>
     </div>
     <p class="t-cap">${blokada} Dzień planu kończy się o 4:00, więc wizyta po północy liczy się do poprzedniego dnia.</p>
+    ${sekcjaBledow()}
   </section>`;
 }
 
