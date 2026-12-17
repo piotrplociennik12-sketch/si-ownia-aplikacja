@@ -1,0 +1,281 @@
+// Sterowanie wizytą: start, bieżnia, zapis serii, przerwa, zamiana ćwiczenia, zakończenie.
+// Stan wizyty w toku jest częścią rekordu wizyty (pole `roboczy`) i zapisuje się po każdym dotknięciu,
+// więc po przeładowaniu aplikacji albo powrocie z odtwarzacza muzyki wszystko jest tam, gdzie było.
+//
+// Rekord wizyty:
+//   id, dzien, sesja (np. 'CODZ_A'), nazwa, rodzaj ('ciezka' | 'lekka' | 'dom' | 'chod'), kolejka (0, 1 albo null),
+//   tydzien, poziom, tryb ('pelna' | 'mniej' | 'skrot' | 'bieznia' | 'chod'), korekta, zReguly, naZadanie, zaplanowana,
+//   stan ('w-toku' | 'pelna' | 'niepelna' | 'skrocona' | 'odpoczynek'), start, koniec,
+//   rozgrzewka { co, minuty, predkosc, start, zrobioneMin }, schlodzenie,
+//   pozycje (lista pozycji; przy zamianie na parę może urosnąć), kolej (kolejność wykonywania: indeksy w pozycje), zr, ws,
+//   roboczy { faza ('bieznia' | 'cw' | 'koniec'), i, edycja, przerwa { do, razem, przejscie }, ost { pozycja, seriaId }, blysk }
+// Rekord serii:
+//   id, wizytaId, dzien, sesja, tydzien, poziom, pozycja, cwiczenie, wariant, zamiennikZa, nr, obciazenie,
+//   jednostka ('kg' | 'otwor' | 'brak'), powtorzenia, sekundy, rir, czas
+
+import { dane, zapisz, zmien, usun, usunWizyte, noweId, ustawienie, zapiszUstawienie, usunUstawienie } from './baza/magazyn.js';
+import { stan, teraz, zmiana, toast, idz, ustaw } from './stan.js';
+import { dzienPlanu } from './logika/czas.js';
+import { planWizyty } from './logika/sesja.js';
+import { ostatnieSerie, wartosciStartowe } from './logika/progresja.js';
+import { pozycjaZamiennika, planowa } from './logika/zamienniki.js';
+import { nazwa } from './logika/nazwy.js';
+import { blokadaEkranu, zwolnijEkran, przygotujDzwiek, sygnal } from './platforma/urzadzenie.js';
+
+export const DOMYSLNE = { wariant: 'codzienny', dataStartu: '2026-12-21', godzinaWyjscia: '21:50', czasDojscia: 20, cel: 'Sylwetka do zdjęć i modelingu w ok. 6 miesięcy.' };
+
+/** Ustawienia planu z bazy, z wartościami domyślnymi tam, gdzie czegoś jeszcze nie zapisano. */
+export function ustawieniaPlanu() {
+  return {
+    wariant: ustawienie('wariant', DOMYSLNE.wariant), dataStartu: ustawienie('dataStartu', DOMYSLNE.dataStartu),
+    godzinaWyjscia: ustawienie('godzinaWyjscia', DOMYSLNE.godzinaWyjscia), czasDojscia: ustawienie('czasDojscia', DOMYSLNE.czasDojscia),
+    cel: ustawienie('cel', DOMYSLNE.cel),
+  };
+}
+export function dzis() { return dzienPlanu(teraz()); }
+/** Wizyta w toku (jest najwyżej jedna). */
+export function aktywna() { return dane.wizyty.find((w) => w.stan === 'w-toku') || null; }
+/** Wizyta danego dnia: ta w toku, a gdy jej nie ma, ostatnio zaczęta. */
+export function wizytaDnia(dzien = dzis()) {
+  const tego = dane.wizyty.filter((w) => w.dzien === dzien);
+  return tego.find((w) => w.stan === 'w-toku') || tego.sort((a, b) => (b.start || 0) - (a.start || 0))[0] || null;
+}
+/** Plan na dziś po korektach z oceny porannej. */
+export function planNaDzis() {
+  const d = dzis();
+  return planWizyty(stan.plan, ustawieniaPlanu(), dane, d, { naZadanie: ustawienie('skrot:' + d, false) === true });
+}
+
+// ---------- odczyt stanu wizyty ----------
+export function serieWizyty(w) { return dane.serie.filter((s) => s.wizytaId === w.id); }
+export function seriePozycji(w, idx) { return dane.serie.filter((s) => s.wizytaId === w.id && s.pozycja === idx).sort((a, b) => a.nr - b.nr); }
+export function zrobiona(w, idx) { return seriePozycji(w, idx).length >= w.pozycje[idx].serie; }
+export function licznik(w) {
+  return { zr: w.kolej.reduce((a, i) => a + seriePozycji(w, i).length, 0), ws: w.kolej.reduce((a, i) => a + w.pozycje[i].serie, 0) };
+}
+export function biezacyIdx(w) { return w.kolej[w.roboczy.i]; }
+export function biezaca(w) { return w.pozycje[biezacyIdx(w)]; }
+/** Miejsce w kolejce następnego niezrobionego ćwiczenia (szuka od bieżącego w przód, potem od początku) albo -1. */
+export function nastepnyK(w) {
+  const n = w.kolej.length;
+  for (let k = 1; k <= n; k++) { const p = (w.roboczy.i + k) % n; if (!zrobiona(w, w.kolej[p])) return p; }
+  return -1;
+}
+/** Wartości bieżącej serii: to, co pokazuje kontrolka zapisu. Kolejność źródeł: korekta wpisana przed chwilą,
+ *  poprzednia seria tej wizyty, ostatnia wizyta z tym ćwiczeniem w tym wariancie, dolna granica zakresu z planu. */
+export function wartosci(w) {
+  const idx = biezacyIdx(w), c = biezaca(w), e = w.roboczy.edycja || {};
+  const tu = seriePozycji(w, idx).filter((s) => s.cwiczenie === c.id && s.wariant === c.wariant), ost = tu[tu.length - 1] || null;
+  const ostatnie = ostatnieSerie(dane, c.id, c.wariant, w.id), start = wartosciStartowe(c, ostatnie, tu.length);
+  return {
+    obciazenie: c.bezObc ? null : (e.obciazenie != null ? e.obciazenie : (ost ? ost.obciazenie : start.obciazenie)),
+    jednostka: c.bezObc ? 'brak' : (e.jednostka || (ost && ost.jednostka) || start.jednostka),
+    ile: e.ile != null ? e.ile : start.ile,
+    podnies: start.podnies && !tu.length, ostatnie, nr: tu.length,
+  };
+}
+
+function popraw(w, pola) { return zmien('wizyty', w.id, pola); }
+function roboczy(w, pola) { return popraw(w, { roboczy: { ...w.roboczy, ...pola } }); }
+const swiezy = (w) => dane.wizyty.find((x) => x.id === w.id);
+
+// ---------- start i bieżnia ----------
+/** Zaczyna dzisiejszą wizytę albo wraca do rozpoczętej. */
+export function zacznij() {
+  przygotujDzwiek();
+  let w = aktywna();
+  if (!w) {
+    const p = planNaDzis(), t = teraz();
+    if (p.tryb === 'wolne') return null;
+    const bezCwiczen = !p.pozycje.length;
+    w = {
+      id: noweId(), dzien: p.dzien, sesja: p.sesjaId, nazwa: p.nazwa, rodzaj: p.typ === 'lekka' ? 'lekka' : p.typ === 'dom' ? 'dom' : p.typ === 'ciezka' ? 'ciezka' : 'chod',
+      // Wersja skrócona zamiast ciężkiej sesji nie przesuwa kolejki: sesja A albo B wraca na następny ciężki dzień.
+      kolejka: p.tryb === 'pelna' || p.tryb === 'mniej' ? p.kolejka : null, zaplanowana: p.sesjaId,
+      tydzien: p.tydzien, poziom: p.poziom, tryb: p.tryb, korekta: p.korekta.rodzaj, zReguly: p.zReguly, naZadanie: p.naZadanie,
+      stan: 'w-toku', start: t, koniec: null,
+      rozgrzewka: p.rozgrzewka ? { ...p.rozgrzewka, start: t, zrobioneMin: null } : null, schlodzenie: p.schlodzenie,
+      pozycje: p.pozycje, kolej: p.pozycje.map((_, i) => i), zr: 0, ws: p.pozycje.reduce((a, c) => a + c.serie, 0),
+      roboczy: { faza: p.rozgrzewka ? 'bieznia' : (bezCwiczen ? 'koniec' : 'cw'), i: 0, edycja: {}, przerwa: null, ost: null, blysk: false },
+    };
+    zapisz('wizyty', w);
+  }
+  blokadaEkranu().then((ok) => ustaw({ blokadaEkranu: ok }));
+  idz('sesja');
+  return w;
+}
+/** Koniec bieżni: zapisuje minuty i przechodzi do ćwiczeń. Wizyta bez ćwiczeń (sama bieżnia albo walking pad) od razu się kończy. */
+export function biezniaZrobiona() {
+  const w = aktywna(); if (!w || !w.rozgrzewka) return;
+  const min = Math.max(1, Math.round((teraz() - w.rozgrzewka.start) / 60000));
+  popraw(w, { rozgrzewka: { ...w.rozgrzewka, zrobioneMin: min }, roboczy: { ...w.roboczy, faza: 'cw' } });
+  if (!w.pozycje.length) { zakoncz(); return; }
+  toast('Zwolnij do marszu na 1–2 min');
+  zmiana();
+}
+
+// ---------- zapis serii ----------
+/** Minus albo plus przy ciężarze albo powtórzeniach. Krok ciężaru: 2,5 kg albo 1 otwór; czasu: 5 s. */
+export function krok(pole, d) {
+  const w = aktywna(); if (!w) return;
+  const c = biezaca(w), v = wartosci(w), e = { ...w.roboczy.edycja };
+  if (pole === 'obciazenie') e.obciazenie = Math.max(0, (v.obciazenie == null ? 0 : v.obciazenie) + d * (v.jednostka === 'otwor' ? 1 : 2.5));
+  else e.ile = Math.max(c.czas ? 5 : 1, v.ile + d * (c.czas ? 5 : 1));
+  roboczy(w, { edycja: e }); zmiana();
+}
+export function ustawJednostke(jednostka) {
+  const w = aktywna(); if (!w) return;
+  roboczy(w, { edycja: { ...w.roboczy.edycja, jednostka } }); zmiana();
+}
+/** Zapisuje bieżącą serię i uruchamia przerwę. Zwraca false, gdy brakuje ciężaru (pierwszy raz na maszynie). */
+export function zapiszSerie() {
+  let w = aktywna(); if (!w) return false;
+  const idx = biezacyIdx(w), c = biezaca(w), v = wartosci(w), n = seriePozycji(w, idx).length;
+  if (n >= c.serie) return false;
+  if (!c.bezObc && v.obciazenie == null) return false;
+  przygotujDzwiek();
+  const t = teraz(), s = {
+    id: noweId(), wizytaId: w.id, dzien: w.dzien, sesja: w.sesja, tydzien: w.tydzien, poziom: w.poziom, pozycja: idx,
+    cwiczenie: c.id, wariant: c.wariant, zamiennikZa: planowa(c) ? null : c.plan.id, nr: n + 1,
+    obciazenie: c.bezObc ? null : v.obciazenie, jednostka: v.jednostka,
+    powtorzenia: c.czas ? null : v.ile, sekundy: c.czas ? v.ile : null, rir: c.rir, czas: t,
+  };
+  zapisz('serie', s);
+  const rob = { ...w.roboczy, ost: { pozycja: idx, seriaId: s.id }, edycja: c.bezObc ? {} : { obciazenie: v.obciazenie, jednostka: v.jednostka }, blysk: false };
+  if (n + 1 < c.serie) rob.przerwa = { do: t + c.przerwa * 1000, razem: c.przerwa, przejscie: false };
+  else {
+    // Ostatnia seria ćwiczenia: ekran od razu należy do następnego, a przerwa trwa. Dzięki temu „Zajęta?”, film
+    // i ustawienie dotyczą maszyny, do której właśnie idziesz.
+    popraw(w, { roboczy: rob }); w = swiezy(w);
+    const k = nastepnyK(w);
+    if (k >= 0) { rob.i = k; rob.edycja = {}; rob.przerwa = { do: t + c.przerwa * 1000, razem: c.przerwa, przejscie: true }; toast('Dalej: ' + nazwa(w.pozycje[w.kolej[k]])); }
+    else rob.przerwa = null;
+  }
+  const l = licznik(w);
+  popraw(w, { roboczy: rob, zr: l.zr, ws: l.ws }); zmiana();
+  return true;
+}
+/** RIR dotyczy ostatnio zapisanej serii. */
+export function ustawRir(n) {
+  const w = aktywna() || wizytaDnia(); if (!w || !w.roboczy.ost) return;
+  zmien('serie', w.roboczy.ost.seriaId, { rir: n }); zmiana();
+}
+/** Cofa ostatnio zapisaną serię i wraca do jej ćwiczenia z tymi samymi wartościami. */
+export function cofnijSerie() {
+  const w = aktywna(); if (!w || !w.roboczy.ost) return;
+  const s = dane.serie.find((x) => x.id === w.roboczy.ost.seriaId); if (!s) return;
+  usun('serie', s.id);
+  const zostaly = seriePozycji(w, s.pozycja), poprzednia = zostaly[zostaly.length - 1];
+  const l = licznik(w);
+  popraw(w, {
+    zr: l.zr, ws: l.ws,
+    roboczy: { ...w.roboczy, i: w.kolej.indexOf(s.pozycja), przerwa: null, blysk: false, ost: poprzednia ? { pozycja: s.pozycja, seriaId: poprzednia.id } : null,
+      edycja: s.jednostka === 'brak' ? { ile: s.sekundy != null ? s.sekundy : s.powtorzenia } : { obciazenie: s.obciazenie, jednostka: s.jednostka, ile: s.sekundy != null ? s.sekundy : s.powtorzenia } },
+  });
+  toast('Cofnięto zapis serii');
+}
+
+// ---------- przerwa ----------
+export function plus15() { const w = aktywna(), p = w && w.roboczy.przerwa; if (p) { roboczy(w, { przerwa: { ...p, do: p.do + 15000, razem: p.razem + 15 } }); zmiana(); } }
+export function pominPrzerwe() { const w = aktywna(); if (w && w.roboczy.przerwa) { roboczy(w, { przerwa: null }); zmiana(); } }
+/** Wołane przez zegar aplikacji, gdy czas przerwy minął. */
+export function koniecPrzerwy() {
+  const w = aktywna(); if (!w || !w.roboczy.przerwa) return;
+  roboczy(w, { przerwa: null, blysk: true });
+  sygnal(); toast('Koniec przerwy');
+  setTimeout(() => { const x = aktywna(); if (x && x.roboczy.blysk) { roboczy(x, { blysk: false }); zmiana(); } }, 3000);
+}
+
+// ---------- poruszanie się po wizycie ----------
+function idzDo(w, k, pola = {}) { return roboczy(w, { i: k, edycja: {}, ...pola }); }
+export function dalej() { const w = aktywna(); if (!w) return; const k = nastepnyK(w); if (k >= 0) { idzDo(w, k, { przerwa: null }); zmiana(); } }
+export function skocz(k) { const w = aktywna(); if (!w) return; idzDo(w, k, { przerwa: null }); stan.arkusz = null; zmiana(); }
+/** „Zrób później”: bieżące ćwiczenie idzie na koniec kolejki, ekran przechodzi do pierwszego niezrobionego innego. Przerwa biegnie dalej. */
+export function zrobPozniej() {
+  const w = aktywna(); if (!w) return;
+  const idx = biezacyIdx(w), kolej = w.kolej.filter((x) => x !== idx).concat(idx), n = kolej.length;
+  let znal = -1;
+  for (let k = 0; k < n; k++) { const p = (w.roboczy.i + k) % n; if (kolej[p] !== idx && seriePozycji(w, kolej[p]).length < w.pozycje[kolej[p]].serie) { znal = p; break; } }
+  const i = znal >= 0 ? znal : kolej.indexOf(idx);
+  popraw(w, { kolej, roboczy: { ...w.roboczy, i, edycja: {} } });
+  stan.arkusz = null;
+  toast('Przesunięte na koniec wizyty. Teraz: ' + nazwa(w.pozycje[kolej[i]]));
+}
+/** Zamiana ćwiczenia na odpowiednik („T02:maszyna”), parę („T13:maszyna+T14:maszyna”) albo powrót do planu („plan”). */
+export function zamien(arg) {
+  const w = aktywna(); if (!w) return;
+  const idx = biezacyIdx(w), c = biezaca(w), wariantPlanu = ustawieniaPlanu().wariant;
+  let pozycje = w.pozycje.slice(), kolej = w.kolej.slice(), komunikat;
+  if (arg === 'plan') {
+    if (!c.plan) return;
+    // Druga połowa pary znika z kolejki, jeśli nie ma jeszcze zapisanych serii.
+    if (c.para != null && !seriePozycji(w, c.para).length) kolej = kolej.filter((k) => k !== c.para);
+    pozycje[idx] = { ...c.plan, plan: null };
+    komunikat = 'Wracasz do planu: ' + nazwa(pozycje[idx]);
+  } else {
+    const opcje = arg.split('+'), n = pozycjaZamiennika(stan.plan, c, opcje[0], opcje.length > 1, w.poziom, wariantPlanu);
+    pozycje[idx] = n;
+    for (let i = 1; i < opcje.length; i++) {
+      const d = { ...pozycjaZamiennika(stan.plan, c, opcje[i], true, w.poziom, wariantPlanu), plan: n.plan, dodane: true };
+      pozycje.push(d); n.para = pozycje.length - 1; kolej.splice(kolej.indexOf(idx) + i, 0, pozycje.length - 1);
+    }
+    komunikat = 'Zamieniono na: ' + opcje.map((z) => { const p = z.split(':'); return nazwa({ id: p[0], wariant: p[1] }); }).join(' i ');
+  }
+  popraw(w, { pozycje, kolej, ws: kolej.reduce((a, i) => a + pozycje[i].serie, 0), roboczy: { ...w.roboczy, i: kolej.indexOf(idx), edycja: {} } });
+  stan.arkusz = null;
+  toast(komunikat);
+}
+
+// ---------- koniec ----------
+/** Kończy wizytę. Stan liczy się z zapisanych serii, nie z pozycji na liście. */
+export function zakoncz() {
+  const w = aktywna(); if (!w) return;
+  const l = licznik(w), skrocona = w.tryb === 'skrot' || w.tryb === 'bieznia';
+  const koncowy = l.zr < l.ws ? 'niepelna' : skrocona ? 'skrocona' : 'pelna';
+  popraw(w, { stan: koncowy, koniec: teraz(), zr: l.zr, ws: l.ws, roboczy: { ...w.roboczy, faza: 'koniec', przerwa: null, blysk: false } });
+  zwolnijEkran(); stan.arkusz = null;
+  idz('po');
+}
+/** Wraca do skończonej wizyty dzisiejszego dnia (np. zakończonej za wcześnie). */
+export function wznow() {
+  const w = wizytaDnia(); if (!w || w.stan === 'w-toku' || w.stan === 'odpoczynek' || aktywna()) return;
+  popraw(w, { stan: 'w-toku', koniec: null, roboczy: { ...w.roboczy, faza: 'cw', przerwa: null } });
+  const x = swiezy(w), k = zrobiona(x, biezacyIdx(x)) ? nastepnyK(x) : x.roboczy.i;
+  if (k >= 0) idzDo(x, k);
+  blokadaEkranu().then((ok) => ustaw({ blokadaEkranu: ok }));
+  idz('sesja');
+}
+/** Usuwa dzisiejszą wizytę razem z seriami. Wołane dopiero po drugim, potwierdzającym dotknięciu. */
+export function usunDzisiejsza() {
+  const w = wizytaDnia(); if (!w) return;
+  usunWizyte(w.id); zwolnijEkran(); stan.arkusz = null;
+  toast('Zapis dzisiejszej wizyty usunięty'); idz('dzis');
+}
+/** Odpoczynek dozwolony przez regułę oceny porannej: dzień jest zaliczony bez wizyty. */
+export function odpoczynekZReguly() {
+  const p = planNaDzis(); if (!p.odpoczynekDozwolony || wizytaDnia()) return;
+  const t = teraz();
+  zapisz('wizyty', { id: noweId(), dzien: p.dzien, sesja: p.sesjaId, nazwa: p.nazwa, rodzaj: 'odpoczynek', kolejka: null, zaplanowana: p.sesjaId, tydzien: p.tydzien, poziom: p.poziom, tryb: p.tryb, korekta: p.korekta.rodzaj, zReguly: true, naZadanie: false, stan: 'odpoczynek', start: t, koniec: t, rozgrzewka: null, schlodzenie: null, pozycje: [], kolej: [], zr: 0, ws: 0, roboczy: { faza: 'koniec', i: 0, edycja: {}, przerwa: null, ost: null, blysk: false } });
+  toast('Dzień zaliczony: odpoczynek z reguły'); zmiana();
+}
+/** Wizyty zostawione „w toku” z poprzednich dni są domykane przy starcie aplikacji: stan z zapisanych serii, koniec w chwili ostatniej serii. */
+export function domknijZalegle() {
+  const d = dzis();
+  for (const w of dane.wizyty.filter((x) => x.stan === 'w-toku' && x.dzien < d)) {
+    const s = serieWizyty(w), l = licznik(w), skrocona = w.tryb === 'skrot' || w.tryb === 'bieznia';
+    const koniec = s.length ? Math.max(...s.map((x) => x.czas)) : w.start;
+    popraw(w, { stan: l.zr < l.ws || (!l.ws && !(w.rozgrzewka && w.rozgrzewka.zrobioneMin)) ? 'niepelna' : skrocona ? 'skrocona' : 'pelna', koniec, zr: l.zr, ws: l.ws, roboczy: { ...w.roboczy, faza: 'koniec', przerwa: null, blysk: false } });
+  }
+}
+
+// ---------- ocena poranna i wersja skrócona na żądanie ----------
+export function ocenaDnia(dzien = dzis()) { return dane.oceny.find((o) => o.dzien === dzien) || null; }
+export function zapiszOcene(pola) {
+  const d = dzis(), jest = ocenaDnia(d) || { dzien: d, ocena: null, flaga: false, masa: null };
+  zapisz('oceny', { ...jest, ...pola, czas: teraz() }); zmiana();
+}
+export function ustawSkrotNaZadanie(wlacz) {
+  const k = 'skrot:' + dzis();
+  if (wlacz) zapiszUstawienie(k, true); else usunUstawienie(k);
+  zmiana();
+}

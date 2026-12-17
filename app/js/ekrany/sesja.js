@@ -1,0 +1,132 @@
+// Ekran wizyty (decyzje 6C, 7D, 8B, 9C, 17B, 18B): jedno ćwiczenie na ekranie i pasek postępu, który otwiera listę;
+// ciężar gotowy, przy powtórzeniach minus i plus, jeden duży przycisk; przerwa jako pierścień w miejscu przycisku.
+import { html, nothing } from '../../vendor/lit-html/lit-html.js';
+import { stan, teraz, idz, otworzArkusz } from '../stan.js';
+import { dane } from '../baza/magazyn.js';
+import * as W from '../wizyta.js';
+import { liczba, mmss, przerwaTxt, zakres, wielka, mala } from '../logika/tekst.js';
+import { nazwa, nazwaWariantu, NAZWY } from '../logika/nazwy.js';
+import { planowa } from '../logika/zamienniki.js';
+import { ikona } from '../komponenty/ikony.js';
+import { cel, maszyna } from '../komponenty/wspolne.js';
+
+const OBWOD = 276.5;      // obwód pierścienia timera w jednostkach rysunku (2π · 44)
+
+function stanK(w, k) { return W.zrobiona(w, w.kolej[k]) ? 'done' : (k === w.roboczy.i ? 'cur' : ''); }
+function naglowekSesji(w, zPaskiem) {
+  const gdzie = 'Ćwiczenie ' + (w.roboczy.i + 1) + ' z ' + w.kolej.length, nazwaS = w.tryb === 'skrot' ? 'Wersja skrócona' : w.nazwa;
+  const srodek = zPaskiem
+    ? html`<button class="prog" aria-label=${gdzie + '. Pokaż listę ćwiczeń'} @click=${() => otworzArkusz({ typ: 'lista' })}><span class="prog-bars">${w.kolej.map((_, k) => html`<i class=${stanK(w, k)}></i>`)}</span><small>${gdzie}, dotknij, aby zobaczyć listę</small></button>`
+    : html`<div class="prog"><small>${nazwaS}, ${w.pozycje.length ? 'rozgrzewka' : 'bez ćwiczeń siłowych'}</small></div>`;
+  return html`<header class="sess-head"><button class="icon-btn" aria-label="Wróć do ekranu Dziś" @click=${() => idz('dzis')}>${ikona('x')}</button>${srodek}</header>`;
+}
+
+// ---------- bieżnia ----------
+function bieznia(w) {
+  const r = w.rozgrzewka, sek = Math.max(0, (teraz() - r.start) / 1000), walking = r.co === 'Walking pad', b = stan.plan.bezpieczenstwo;
+  const pierwszyRaz = !dane.maszyny.length && w.pozycje.length > 0;
+  return html`<section class="view view-sesja">${naglowekSesji(w, false)}
+    <div class="ex-title"><h1 class="t-h2">${r.co}</h1><p class="t-sub">${zakres(r.minuty)} min${r.predkosc ? ', ' + liczba(r.predkosc[0]) + '–' + liczba(r.predkosc[1]) + ' km/h' : ''}. Tempo, przy którym możesz swobodnie rozmawiać.</p></div>
+    <div class="timer"><div class="ring"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44" stroke-dasharray=${OBWOD} stroke-dashoffset=${OBWOD * (1 - Math.min(1, sek / (r.minuty[1] * 60)))}/></svg>
+      <div class="ring-in"><span class="tval num" data-fit>${mmss(sek)}</span><span class="tsub">cel: ${zakres(r.minuty)} min</span></div></div></div>
+    ${pierwszyRaz ? html`<div class="hint first">${ikona('cam')}<span>Zadanie zero: po bieżni obejdź strefę maszyn. Przy każdym ćwiczeniu przypomnę o zdjęciu maszyny i zapisaniu ustawienia.</span></div>` : nothing}
+    <div class="hint">${ikona('warn')}<span>${walking ? 'Na koniec zwolnij na 1–2 min, zamiast schodzić od razu.' : b.poBiezni} ${b.bieznia}</span></div>
+    <button class="btn btn-primary" @click=${() => W.biezniaZrobiona()}>${walking ? 'Walking pad zrobiony' : 'Bieżnia zrobiona'}</button>
+  </section>`;
+}
+
+// ---------- zapis serii ----------
+function stepper(pole, wartosc, jednostka) {
+  return html`<div class="stepper"><button aria-label="Mniej" @click=${() => W.krok(pole, -1)}>${ikona('minus')}</button><span class="val num" data-fit>${wartosc}${jednostka ? html`<small>${jednostka}</small>` : nothing}</span><button aria-label="Więcej" @click=${() => W.krok(pole, 1)}>${ikona('plus')}</button></div>`;
+}
+/** Główny przycisk serii. Jest etykietą ukrytego systemowego przełącznika, bo tylko tak iOS daje stuknięcie przy dotknięciu. */
+function przyciskSerii(c) {
+  const zapisz = () => { if (!W.zapiszSerie()) otworzArkusz({ typ: 'korekta', pole: 'obciazenie' }); };
+  return html`<label class="btn btn-primary setbtn hapl" role="button" tabindex="0" @keydown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zapisz(); } }}>
+    <input type="checkbox" switch class="hapi" tabindex="-1" aria-hidden="true" @change=${zapisz}>Zrobione<small>przerwa ${przerwaTxt(c.przerwa)} ruszy sama</small></label>`;
+}
+function seriaTxt(s) {
+  const ileTxt = s.sekundy != null ? s.sekundy + ' s' : '× ' + s.powtorzenia;
+  if (s.jednostka === 'brak') return s.sekundy != null ? s.sekundy + ' s' : '× ' + s.powtorzenia;
+  return (s.jednostka === 'otwor' ? 'nr ' : '') + liczba(s.obciazenie) + ' ' + ileTxt;
+}
+function cofnijBtn() { return html`<button class="btn-quiet" @click=${() => W.cofnijSerie()}>${ikona('undo', 18)}<u>Cofnij zapis serii</u></button>`; }
+/** RIR dotyczy ostatnio zapisanej serii; w przerwie przed następną maszyną jest to seria poprzedniego ćwiczenia. */
+function rirBlok(w) {
+  const o = w.roboczy.ost; if (!o) return nothing;
+  const s = dane.serie.find((x) => x.id === o.seriaId); if (!s || w.pozycje[o.pozycja].rir == null) return nothing;
+  const inne = o.pozycja !== W.biezacyIdx(w);
+  return html`<div class="rir"><span class="t-label">Ile zostało w zapasie?${inne ? ' Ostatnia seria: ' + mala(nazwa({ id: s.cwiczenie, wariant: s.wariant })) + '.' : ''}</span>
+    <div class="rir-opts">${[1, 2, 3, 4, 5].map((n) => html`<button class="num" aria-pressed=${s.rir === n} aria-label=${'RIR ' + n + (n === 5 ? ' lub więcej' : '')} @click=${() => W.ustawRir(n)}>${n}${n === 5 ? '+' : ''}</button>`)}</div></div>`;
+}
+function kontrolkaSerii(w, c, v) {
+  const idx = W.biezacyIdx(w), zrobione = W.seriePozycji(w, idx).length, ost = w.roboczy.ost;
+  if (zrobione >= c.serie) {
+    const k = W.nastepnyK(w), nx = k >= 0 ? w.pozycje[w.kolej[k]] : null, moje = ost && ost.pozycja === idx;
+    return html`<div class="target"><p class="t-h3">${nx ? 'To ćwiczenie jest zrobione.' : 'Wszystkie serie zrobione.'}</p>${moje ? rirBlok(w) : nothing}
+      <button class="btn btn-primary" @click=${() => (nx ? W.dalej() : W.zakoncz())}>${nx ? 'Dalej: ' + nazwa(nx) : 'Zakończ wizytę'}</button>${moje ? cofnijBtn() : nothing}</div>`;
+  }
+  const o = v.ostatnie;
+  let podpis;
+  if (o) podpis = 'Ostatnio: ' + (c.bezObc ? '' : (o.serie[0].jednostka === 'otwor' ? 'otwór nr ' + liczba(o.serie[0].obciazenie) : liczba(o.serie[0].obciazenie) + ' kg') + ' × ') + o.serie.map((s) => (s.sekundy != null ? s.sekundy + ' s' : s.powtorzenia)).join(', ');
+  else if (c.bezObc) podpis = c.czas ? 'Bez ciężaru: zapisujesz sekundy utrzymania.' : 'Bez dokładanego ciężaru: zapisujesz powtórzenia.';
+  else podpis = 'Pierwszy raz: dobierz ciężar, przy którym ' + (c.powt ? zakres(c.powt) + ' powtórzeń' : zakres(c.czas) + ' s') + (c.rir != null ? ' zostawia zapas ' + c.rirTxt : ' robisz bez pośpiechu') + '.';
+  const etykieta = 'Seria ' + (zrobione + 1) + ' z ' + c.serie + (c.naStrone ? ' na stronę' : '') + ', cel ' + cel(c) + (c.rirTxt ? ', RIR ' + c.rirTxt : '');
+  const ileEtykieta = c.czas ? 'sekundy' : 'powtórzenia';
+  let cialo;
+  if (c.bezObc) cialo = html`<div class="steprow"><span class="t-label">${wielka(ileEtykieta)}</span>${stepper('ile', v.ile, c.czas ? 's' : '')}</div>`;
+  else {
+    const otwor = v.jednostka === 'otwor', brak = v.obciazenie == null, opis = (otwor ? 'Numer otworu' : 'Ciężar') + ': ' + (brak ? 'brak' : liczba(v.obciazenie) + (otwor ? '' : ' kg')) + '. Dotknij, aby zmienić';
+    cialo = html`<div class="nums">
+      <button class="numbox ${brak ? 'brak' : ''}" aria-label=${opis} @click=${() => otworzArkusz({ typ: 'korekta', pole: 'obciazenie' })}><span class="lab">${otwor ? 'numer otworu' : 'ciężar'}</span><span class="val num" data-fit>${liczba(v.obciazenie)}${otwor ? nothing : html`<small>kg</small>`}</span></button>
+      <div class="steprow"><span class="t-label">${ileEtykieta}</span>${stepper('ile', v.ile, c.czas ? 's' : '')}</div></div>`;
+  }
+  return html`<div class="target"><div class="target-top"><span class="t-label">${etykieta}</span></div>${cialo}${przyciskSerii(c)}
+    ${v.podnies ? html`<p class="t-sub"><b class="accent">Ostatnio górna granica we wszystkich seriach.</b> Dziś ciężar o jeden poziom wyżej, od ${c.czas ? c.czas[0] + ' s' : c.powt[0] + ' powtórzeń'}.</p>` : nothing}
+    <p class="t-cap">${podpis}</p></div>`;
+}
+
+// ---------- przerwa ----------
+function pierscienPrzerwy(w, c) {
+  const p = w.roboczy.przerwa, zostalo = Math.max(0, (p.do - teraz()) / 1000), n = W.seriePozycji(w, W.biezacyIdx(w)).length;
+  const potem = n < c.serie ? 'potem seria ' + (n + 1) + ' z ' + c.serie : 'potem koniec';
+  return html`<div class="timer"><div class="ring"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44" stroke-dasharray=${OBWOD} stroke-dashoffset=${OBWOD * (1 - zostalo / p.razem)}/></svg>
+    <div class="ring-in"><span class="tval num" data-fit>${mmss(zostalo)}</span><span class="tsub">${potem}</span></div></div>
+    ${rirBlok(w)}
+    <div class="timer-actions"><button class="btn btn-second" @click=${() => W.plus15()}>+15 s</button><button class="btn btn-second" @click=${() => W.pominPrzerwe()}>${ikona('skip', 20)}Pomiń</button></div>
+    ${cofnijBtn()}</div>`;
+}
+
+// ---------- ćwiczenie ----------
+function wolneWstawanie(c) { const po = stan.plan.bezpieczenstwo.wolneWstawanie.po; return po.includes(c.id) || po.includes(c.id + ':' + c.wariant); }
+function cwiczenie(w) {
+  const idx = W.biezacyIdx(w), c = W.biezaca(w), v = W.wartosci(w), l = W.seriePozycji(w, idx), karta = stan.karty[c.id], wn = nazwaWariantu(stan.plan, c.id, c.wariant);
+  const m = maszyna(c.id, c.wariant), ost = w.roboczy.ost, poprz = ost && ost.pozycja !== idx ? w.pozycje[ost.pozycja] : null, przerwa = w.roboczy.przerwa;
+  const arg = { id: c.id, wariant: c.wariant };
+  return html`<section class="view view-sesja ${w.roboczy.blysk ? 'flash' : ''}">${naglowekSesji(w, true)}
+    <div class="ex-title"><h1 class="t-h2">${nazwa(c)}</h1><p class="t-sub">${wn ? wn + ', ' : ''}${karta ? karta.muscles.join(', ').toLowerCase() : ''}${planowa(c) ? '' : '. Zamiast: ' + mala(NAZWY[c.plan.id])}</p></div>
+    <div class="chips">
+      <button class="chip chip-film" @click=${() => otworzArkusz({ typ: 'film', ...arg, auto: true })}>${ikona('play', 18)}Film</button>
+      ${c.bezObc ? nothing : html`<button class="chip chip-setting ${m && m.ustawienie ? '' : 'todo'}" @click=${() => otworzArkusz({ typ: 'ustaw', ...arg })}><i class="badge">${ikona('seat', 16)}</i>${m && m.ustawienie ? 'Ustawienie ' + m.ustawienie : 'Zapisz ustawienie'}</button>`}
+      <button class="chip" @click=${() => otworzArkusz({ typ: 'zamien' })}>${ikona('swap', 18)}Zajęta?</button>
+    </div>
+    ${!m && !c.bezObc ? html`<div class="hint first">${ikona('cam')}<span>Pierwszy raz na tej maszynie: zrób zdjęcie razem z tabliczką i zapisz ustawienie (numer otworu).</span></div>` : nothing}
+    ${c.rozgrzewkowa && !l.length && !przerwa ? html`<div class="hint first">${ikona('info')}<span>Najpierw seria rozgrzewkowa z ok. połową ciężaru. Nie zapisujesz jej.</span></div>` : nothing}
+    <div class="sets">${Array.from({ length: c.serie }, (_, i) => { const s = l[i]; return html`<span class="setpill ${s ? 'done' : i === l.length ? 'cur' : ''}">${s ? html`${ikona('check', 14)}${seriaTxt(s)}` : 'seria ' + (i + 1)}</span>`; })}</div>
+    ${przerwa ? pierscienPrzerwy(w, c) : kontrolkaSerii(w, c, v)}
+    ${poprz && wolneWstawanie(poprz) && !l.length ? html`<div class="hint">${ikona('warn')}<span>${stan.plan.bezpieczenstwo.wolneWstawanie.tekst}</span></div>` : nothing}
+    ${wolneWstawanie(c) ? html`<div class="hint">${ikona('warn')}<span>${c.id === 'T12' ? 'Po serii wstawaj powoli; po suwnicy zawroty są najbardziej prawdopodobne.' : 'Po serii wstawaj powoli: najpierw usiądź na 3–5 s.'}</span></div>` : nothing}
+    ${karta ? html`<ol class="cues">${karta.steps.map((s) => html`<li>${wielka(s)}</li>`)}</ol>` : nothing}
+  </section>`;
+}
+
+export function ekranSesja() {
+  const w = W.aktywna();
+  if (!w) {
+    const dzisiejsza = W.wizytaDnia();
+    return html`<section class="view view-sesja"><div class="ex-title"><h1 class="t-h2">${dzisiejsza ? 'Wizyta jest zakończona' : 'Nie ma rozpoczętej wizyty'}</h1><p class="t-sub">${dzisiejsza ? 'Zapis jest na tym telefonie.' : 'Wizytę zaczynasz z ekranu Dziś.'}</p></div>
+      <button class="btn btn-primary" @click=${() => idz(dzisiejsza ? 'po' : 'dzis')}>${dzisiejsza ? 'Podsumowanie wizyty' : 'Wróć na ekran Dziś'}</button></section>`;
+  }
+  if (w.roboczy.faza === 'bieznia') return bieznia(w);
+  return cwiczenie(w);
+}
