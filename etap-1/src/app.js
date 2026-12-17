@@ -36,8 +36,9 @@
   var BEZ_OBC = { T10: true, T15: true, T18: true, T19: true };
   var REKOMENDACJA = { 1: 'A', 2: 'C', 3: 'C', 4: 'A', 5: 'D', 6: 'C', 7: 'D', 8: 'B', 9: 'C', 10: 'A', 11: 'D', 12: 'A', 13: 'B', 14: 'B', 15: 'B', 16: 'C', 17: 'B', 18: 'B', 19: 'A', 20: 'B' };
   /* Decyzje już podjęte przez właściciela (dziennik: docs/DECYZJE.md). Stan wyjściowy makiety, mapy i prototypu to rekomendacje
-     z nałożonymi ustaleniami; pozostałe decyzje czekają na wybór. Po każdej nowej decyzji dopisuje się ją tutaj. */
-  var USTALONE = { 1: 'A', 2: 'C' };
+     z nałożonymi ustaleniami. Od 17.12.2026 ustalony jest komplet: 1A z akcentem bordo i 2C to własne wybory właściciela,
+     decyzje 3–20 przyjął zgodnie z rekomendacjami po obejrzeniu plansz. Zmiana ustalenia wymaga wpisu tutaj i w dzienniku. */
+  var USTALONE = { 1: 'A', 2: 'C', 3: 'C', 4: 'A', 5: 'D', 6: 'C', 7: 'D', 8: 'B', 9: 'C', 10: 'A', 11: 'D', 12: 'A', 13: 'B', 14: 'B', 15: 'B', 16: 'C', 17: 'B', 18: 'B', 19: 'A', 20: 'B' };
   var WYJSCIOWE = Object.assign({}, REKOMENDACJA, USTALONE);
   /* Akcent kierunku 1A zapisany w tokens.css: bordo, wybór właściciela z 16.12.2026. Inny odcień przychodzi z panelu design mapy
      albo z kodu wyboru i służy tylko do porównania. */

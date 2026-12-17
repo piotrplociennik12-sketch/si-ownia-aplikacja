@@ -271,19 +271,21 @@ async function przejdzWizyte(page, { odPoczatku = true } = {}) {
   await page.evaluate(() => document.querySelector('[data-rek]').click());
   const wyj = await page.evaluate(() => ({ kod: document.querySelector('#kod [data-kod]').textContent, roznice: document.querySelector('#kod [data-roznice]').textContent, nadpisany: !!document.querySelector('#podglad').style.getPropertyValue('--accent'), ust: Makieta.USTALONE, stany: Object.keys(Makieta.USTALONE).map((n) => document.querySelector('#d' + n + ' .dec-stan').textContent), znaczki: document.querySelectorAll('.panel .ustm').length, licznik: document.querySelector('[data-licznik]').textContent }));
   const ustOk = Object.keys(wyj.ust).every((n) => new RegExp('(^| )' + n + wyj.ust[n] + '( |$)').test(wyj.kod)) && wyj.stany.every((t) => /^ustalone: [A-D]/.test(t)) && wyj.znaczki === Object.keys(wyj.ust).length && wyj.licznik.startsWith('Ustalone: ' + Object.keys(wyj.ust).length + ' z 20');
-  test('„Przywróć stan wyjściowy” wraca do ustaleń właściciela, rekomendacji i bordo', /P#9F1239$/.test(wyj.kod) && !wyj.nadpisany && wyj.roznice === 'stan wyjściowy: Twoje ustalenia i moje rekomendacje' && wyj.ust[1] === 'A' && wyj.ust[2] === 'C' && ustOk, JSON.stringify(wyj));
+  // Od 17.12.2026 ustalony jest komplet 20 decyzji; kod wyboru po przywróceniu to dokładnie te ustalenia.
+  const KOD_USTALONY = '1A 2C 3C 4A 5D 6C 7D 8B 9C 10A 11D 12A 13B 14B 15B 16C 17B 18B 19A 20B P#9F1239';
+  test('„Przywróć ustalenia” wraca do kompletu decyzji właściciela i bordo', wyj.kod === KOD_USTALONY && !wyj.nadpisany && wyj.roznice === 'komplet Twoich ustaleń' && Object.keys(wyj.ust).length === 20 && ustOk, JSON.stringify(wyj));
   // Mapa zapisana przed wyborem bordo trzymała domyślny wtedy karmin. Taki zapis nie może przesłonić wyboru właściciela,
   // ale odcień ustawiony już po zmianie (zapis w wersji 2) ma zostać po odświeżeniu.
   const zZapisu = async (zapis) => { await page.evaluate((z) => localStorage.setItem('etap1-design-mapa-v1', JSON.stringify(z)), zapis); await page.goto('about:blank'); await page.goto(MAPA); await page.waitForFunction(() => window.DECYZJE && document.querySelector('#podglad .scr')); return page.evaluate(() => document.querySelector('#kod [data-kod]').textContent); };
   const poStarym = await zZapisu({ v: { 1: 'A', 7: 'A' }, widziane: { 7: true }, akcentA: '#E11D48' });
   const poNowym = await zZapisu({ wersja: 2, v: { 1: 'A', 7: 'A' }, widziane: { 7: true }, akcentA: '#E11D48' });
-  test('stary zapis mapy nie przesłania bordo, a wybór wariantów i nowszy zapis odcienia zostają', /\b7A\b/.test(poStarym) && /P#9F1239$/.test(poStarym) && /\b7A\b/.test(poNowym) && /P#E11D48$/.test(poNowym), JSON.stringify({ poStarym, poNowym }));
-  // Decyzja ustalona po dacie zapisu wraca do ustalonego wariantu (zapis nie wiedział jeszcze o ustaleniu 2C).
-  // Wariant przełączony już po ustaleniu zostaje jako porównanie i jest tak opisany.
+  test('zapis mapy sprzed ustaleń nie przesłania ich ani bordo, a odcień z zapisu w wersji 2 zostaje', poStarym === KOD_USTALONY && poNowym === KOD_USTALONY.replace('#9F1239', '#E11D48'), JSON.stringify({ poStarym, poNowym }));
+  // Decyzja ustalona po dacie zapisu wraca do ustalonego wariantu (zapis znał tylko ustalenie 1A).
+  // Wariant przełączony już po ustaleniu kompletu zostaje jako porównanie i jest tak opisany.
   const przedUstaleniem = await zZapisu({ wersja: 2, ust: { 1: 'A' }, v: { 1: 'A', 2: 'B', 7: 'A' }, widziane: {}, akcentA: '#9F1239' });
-  const poUstaleniu = await zZapisu({ wersja: 2, ust: { 1: 'A', 2: 'C' }, v: { 1: 'A', 2: 'B', 7: 'A' }, widziane: {}, akcentA: '#9F1239' });
-  const stan2 = await page.evaluate(() => document.querySelector('#d2 .dec-stan').textContent);
-  test('nowe ustalenie nadpisuje wcześniejszy zapis tej decyzji, a późniejsze porównanie zostaje i jest opisane', /\b2C\b/.test(przedUstaleniem) && /\b7A\b/.test(przedUstaleniem) && /\b2B\b/.test(poUstaleniu) && stan2 === 'porównujesz: B (ustalone: C)', JSON.stringify({ przedUstaleniem, poUstaleniu, stan2 }));
+  const poUstaleniu = await zZapisu({ wersja: 2, ust: wyj.ust, v: Object.assign({}, wyj.ust, { 2: 'B', 7: 'A' }), widziane: {}, akcentA: '#9F1239' });
+  const stan2 = await page.evaluate(() => [document.querySelector('#d2 .dec-stan').textContent, document.querySelector('#d7 .dec-stan').textContent, document.querySelector('#kod [data-roznice]').textContent]);
+  test('nowe ustalenie nadpisuje wcześniejszy zapis tej decyzji, a późniejsze porównanie zostaje i jest opisane', przedUstaleniem === KOD_USTALONY && /\b2B\b/.test(poUstaleniu) && /\b7A\b/.test(poUstaleniu) && stan2[0] === 'porównujesz: B (ustalone: C)' && stan2[1] === 'porównujesz: A (ustalone: D)' && stan2[2] === 'zmienione względem ustaleń: 2B, 7A', JSON.stringify({ przedUstaleniem, poUstaleniu, stan2 }));
   await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} }); await page.goto('about:blank'); await page.goto(MAPA + '#2D-10D');
   await page.waitForFunction(() => window.DECYZJE && document.querySelector('#podglad .scr'));
   const tony = await page.evaluate(() => { const w = [...document.querySelectorAll('#d10 .tony tbody tr')].pop(); return w ? w.textContent : ''; });

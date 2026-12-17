@@ -3,6 +3,7 @@
   'use strict';
   /* UST: decyzje już podjęte przez właściciela; WYJ: stan wyjściowy, czyli rekomendacje z nałożonymi ustaleniami. */
   var D = window.DECYZJE, GRUPY = window.GRUPY, UST = Makieta.USTALONE, WYJ = Makieta.WYJSCIOWE;
+  var KOMPLET = Object.keys(UST).length === D.length;   /* wszystkie decyzje podjęte: mapa służy już tylko do porównań */
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var KLUCZ = 'etap1-design-mapa-v1';
@@ -91,8 +92,8 @@
   }
   function rysujPanel() {
     var h = '<div class="zamknij-liste"><button class="mbtn" data-zamknij>Wróć do podglądu</button></div>' +
-      '<header class="panel-head"><h1>Design mapa</h1><p>Dwadzieścia decyzji o wyglądzie i działaniu aplikacji. Wybierz wariant, a podgląd zmieni się od razu. Ustalone przez Ciebie: <b>' + Object.keys(UST).length + ' z ' + D.length + '</b> (' + ustaloneTekst() + '). W pozostałych na starcie zaznaczone są moje rekomendacje.</p><p>Na końcu skopiuj kod wyboru i wklej mi go w rozmowie. Podgląd jest klikalny: możesz w nim zapisać serię, otworzyć film albo zmienić kartę.</p>' +
-      '<div class="head-actions"><button class="mbtn" data-rek>Przywróć stan wyjściowy</button><span class="licznik" data-licznik></span></div><div class="kod kod-m">' + kodHTML() + '</div></header>';
+      '<header class="panel-head"><h1>Design mapa</h1><p>Dwadzieścia decyzji o wyglądzie i działaniu aplikacji. Wybierz wariant, a podgląd zmieni się od razu. ' + (KOMPLET ? '<b>Wszystkie ' + D.length + ' decyzji jest ustalonych</b>, a kod wyboru poniżej opisuje aplikację, którą budujemy. Mapa zostaje do porównań: przełączenie wariantu zmienia tylko podgląd, nie ustalenia.</p><p>Jeśli chcesz zmienić ustalenie, napisz mi to w rozmowie. Podgląd jest klikalny: możesz w nim zapisać serię, otworzyć film albo zmienić kartę.</p>' : 'Ustalone przez Ciebie: <b>' + Object.keys(UST).length + ' z ' + D.length + '</b> (' + ustaloneTekst() + '). W pozostałych na starcie zaznaczone są moje rekomendacje.</p><p>Na końcu skopiuj kod wyboru i wklej mi go w rozmowie. Podgląd jest klikalny: możesz w nim zapisać serię, otworzyć film albo zmienić kartę.</p>') +
+      '<div class="head-actions"><button class="mbtn" data-rek>' + (KOMPLET ? 'Przywróć ustalenia' : 'Przywróć stan wyjściowy') + '</button><span class="licznik" data-licznik></span></div><div class="kod kod-m">' + kodHTML() + '</div></header>';
     GRUPY.forEach(function (g) {
       h += '<h2 class="grupa-t">' + g + '</h2>' + D.filter(function (d) { return d.grupa === g; }).map(kartaHTML).join('');
     });
@@ -180,9 +181,10 @@
     });
     var r = roznice().map(function (n) { return n + stan.v[n]; }), k = kod(' ');
     /* Akcent: bordo jest ustalone; inny odcień w kodzie to porównanie i trzeba to widzieć przed skopiowaniem. */
-    var akc = stan.v[1] !== 'A' || stan.akcentA === Makieta.AKCENT_A ? '' : (r.length ? ', ' : 'zmienione względem stanu wyjściowego: ') + 'akcent ' + nazwaOdcienia() + ' zamiast bordo';
+    var wzgl = KOMPLET ? 'zmienione względem ustaleń: ' : 'zmienione względem stanu wyjściowego: ';
+    var akc = stan.v[1] !== 'A' || stan.akcentA === Makieta.AKCENT_A ? '' : (r.length ? ', ' : wzgl) + 'akcent ' + nazwaOdcienia() + ' zamiast bordo';
     $$('[data-kod]').forEach(function (o) { o.textContent = k; });
-    $$('[data-roznice]').forEach(function (o) { o.textContent = r.length || akc ? (r.length ? 'zmienione względem stanu wyjściowego: ' + r.join(', ') : '') + akc : 'stan wyjściowy: Twoje ustalenia i moje rekomendacje'; });
+    $$('[data-roznice]').forEach(function (o) { o.textContent = r.length || akc ? (r.length ? wzgl + r.join(', ') : '') + akc : KOMPLET ? 'komplet Twoich ustaleń' : 'stan wyjściowy: Twoje ustalenia i moje rekomendacje'; });
     $$('[data-proto]').forEach(function (a) { a.href = 'prototyp.html#' + kod('-'); });
     $$('[data-licznik]').forEach(function (o) { o.textContent = 'Ustalone: ' + Object.keys(UST).length + ' z ' + D.length + ', przejrzane: ' + Object.keys(stan.widziane).length; });
     odswiezPalete();

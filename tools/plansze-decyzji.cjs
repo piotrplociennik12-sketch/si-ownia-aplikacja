@@ -73,6 +73,7 @@ thead th{color:#c3cad3;font-weight:600;border-top:0}
   const { ust, tony } = await page.evaluate(() => ({ ust: Makieta.USTALONE, tony: Makieta.tonyPowrotu() }));
   const WSZ = piasek.window.DECYZJE;
   const D = WSZ.filter((d) => (TYLKO ? TYLKO.includes(d.nr) : WSZYSTKIE || !ust[d.nr]));
+  if (!D.length) { console.log('Wszystkie decyzje są ustalone, więc nie ma plansz do zrobienia. Dodaj --wszystkie albo --tylko=3,4, żeby zrobić plansze mimo to.'); await b.close(); process.exit(0); }
   const png = {}, jpg = {};
   for (const d of D) for (const w of d.warianty) {
     await otworz('pokaz=' + (EKRAN[d.nr] || d.nr) + '&dane=przyklad', d.nr + w.k);
@@ -90,7 +91,7 @@ thead th{color:#c3cad3;font-weight:600;border-top:0}
   const plansza = (d, obrazy) => `<section class="pl" style="width:${szer(d)}px">
 <h1>Decyzja ${d.nr}. ${esc(d.tytul)}</h1>
 <p class="pyt">${esc(d.pyt)}</p>
-<div class="rz" style="grid-template-columns:repeat(${d.warianty.length},440px)">${d.warianty.map((w) => `<div class="w${w.k === d.rek ? ' rek' : ''}"><div class="et"><span class="k">${w.k}</span><span class="n">${esc(w.nazwa)}</span>${w.k === d.rek ? '<span class="zn">★ rekomendacja</span>' : ''}</div><img src="${obrazy[d.nr + w.k]}" alt=""><p class="op">${esc(w.opis)}</p><p class="zp"><b>Za:</b> ${esc(w.za)}</p><p class="zp"><b>Przeciw:</b> ${esc(w.przeciw)}</p></div>`).join('')}</div>
+<div class="rz" style="grid-template-columns:repeat(${d.warianty.length},440px)">${d.warianty.map((w) => `<div class="w${w.k === d.rek ? ' rek' : ''}"><div class="et"><span class="k">${w.k}</span><span class="n">${esc(w.nazwa)}</span>${w.k === d.rek || ust[d.nr] === w.k ? '<span class="zn">' + (w.k === d.rek ? '★ rekomendacja' : '') + (ust[d.nr] === w.k ? (w.k === d.rek ? ', ' : '') + '✓ ustalone' : '') + '</span>' : ''}</div><img src="${obrazy[d.nr + w.k]}" alt=""><p class="op">${esc(w.opis)}</p><p class="zp"><b>Za:</b> ${esc(w.za)}</p><p class="zp"><b>Przeciw:</b> ${esc(w.przeciw)}</p></div>`).join('')}</div>
 ${tabelaTonow(d)}
 <p class="dl"><b>Rekomenduję ${d.rek}.</b> ${esc(d.dlaczego)}</p>
 ${UWAGI[d.nr] ? `<p class="uw">${esc(UWAGI[d.nr])}</p>` : ''}
@@ -100,7 +101,7 @@ ${UWAGI[d.nr] ? `<p class="uw">${esc(UWAGI[d.nr])}</p>` : ''}
   const ustalone = Object.keys(ust).map(Number).sort((x, y) => x - y).map((n) => { const d = WSZ.filter((x) => x.nr === n)[0]; return `${n}${ust[n]} ${nazwa(d, ust[n])}${n === 1 && ust[1] === 'A' ? ' z akcentem bordo' : ''}`; }).join(', ');
   let grupa = '';
   const zestawienie = `<section class="pl zest">
-<h1>Decyzje do podjęcia: ${D.length} z ${WSZ.length}</h1>
+<h1>${D.some((d) => !ust[d.nr]) ? 'Decyzje do podjęcia: ' + D.filter((d) => !ust[d.nr]).length + ' z ' + WSZ.length : 'Decyzje: ' + D.length + ' z ' + WSZ.length + ', wszystkie ustalone'}</h1>
 <p class="lead">Już ustalone: ${esc(ustalone)}. Na kolejnych planszach każda decyzja ma warianty obok siebie, w Twoim wyglądzie i w trybie ${TRYB === 'dark' ? 'ciemnym, czyli tak jak wieczorem' : 'jasnym'}.</p>
 <p class="lead">Odpowiedź w rozmowie: „rekomendacje wszędzie” albo „rekomendacje wszędzie poza: 7A, 14C”.</p>
 <table><thead><tr><th>Nr</th><th>Decyzja</th><th>Rekomendacja</th><th>Pozostałe warianty</th></tr></thead><tbody>${D.map((d) => (d.grupa !== grupa ? `<tr class="gr"><th colspan="4">${esc(grupa = d.grupa)}</th></tr>` : '') + `<tr><td class="nr">${d.nr}</td><td>${esc(d.tytul)}</td><td class="rk">${d.rek}. ${esc(nazwa(d, d.rek))}</td><td class="in">${d.warianty.filter((w) => w.k !== d.rek).map((w) => w.k + '. ' + esc(w.nazwa)).join(' &nbsp;·&nbsp; ')}</td></tr>`).join('')}</tbody></table>

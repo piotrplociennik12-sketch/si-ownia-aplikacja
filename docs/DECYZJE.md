@@ -17,23 +17,47 @@ Każda sesja pracy z kodem zaczyna się od zera i nie pamięta poprzednich rozm�
 | 9 | Przypomnienia o kreatynie i białku | Nie. |
 | 10 | Zdjęcia | Maszyny w aplikacji; sylwetka w galerii telefonu. |
 | 11 | Przypomnienia w MVP | Brak; od razu osobny etap z Web Push. |
-| 12 | Paleta marki | Właściciel ustawia ją sam w panelu design mapy i dośle materiał źródłowy. |
+| 12 | Paleta marki | Właściciel ustawia ją sam w panelu design mapy i dośle materiał źródłowy. Po wyborze kierunku A (17.12) paleta marki nie jest używana w tej aplikacji. |
 | 13 | Repozytorium | `piotrplociennik12-sketch/si-ownia-aplikacja`. |
 | 14 | Dokument przekazania w repo | Tylko wersja okrojona (`docs/SPEC.md`). |
 | 15 | Hosting | GitHub Pages; jawność repozytorium nie przeszkadza. |
 | 16 | Dostęp sieciowy środowiska | Konkretna lista hostów (YouTube, PubMed, dokumentacja platform). |
 | 17 | Forma design mapy | Strona HTML ze składanym podglądem i kodem wyboru, projektowana według zasad Claude Design. Kanwa i Design System w Claude Design po kodzie wyboru. *Odczytanie odpowiedzi, do potwierdzenia.* |
 
-## Wybór z design mapy (od 15.12.2026, w toku)
+## Kod wyboru: komplet 20 decyzji (17.12.2026)
 
-| Decyzja | Odpowiedź właściciela | Stan |
-|---|---|---|
-| 1. Kierunek wizualny | 15.12: „pewnie” A, Nocna siłownia. 16.12: wybór odcienia w panelu kierunku A. | Wybrany A. *Odczytanie: wskazanie odcienia w panelu kierunku A potwierdza kierunek.* |
-| Akcent kierunku A | 15.12: czerwony albo bordowy zamiast żółtego. 16.12: bordo `#9F1239` („ten zostaje”). | Wybrane i wdrożone: bordo jest akcentem domyślnym w `tokens.css`, w mapie, prototypie i raporcie. Pozostałe odcienie (burgund, malina, karmin, amarant, czerwień, jasny karmin i poprzedni żółty) zostają w panelu mapy tylko do porównania. Kod wyboru niesie odcień po literze P. |
-| 2. Tryb kolorów | 17.12: „Tryb auto”, po planszy pokazującej bordo w trybie ciemnym i jasnym. | Wybrany C, jak w telefonie: aplikacja idzie za wyglądem systemu. |
-| 3–20 | Brak odpowiedzi. | Czeka na wybór. 17.12 właściciel dostał plansze wszystkich wariantów i zestawienie rekomendacji. |
+```
+1A 2C 3C 4A 5D 6C 7D 8B 9C 10A 11D 12A 13B 14B 15B 16C 17B 18B 19A 20B P#9F1239
+```
 
-Ustalenia są też w kodzie: `USTALONE` w `etap-1/src/app.js`. Design mapa i prototyp startują od rekomendacji z nałożonymi ustaleniami, a mapa opisuje ustalone decyzje słowem „ustalone”. Po każdej nowej decyzji trzeba uzupełnić oba miejsca.
+To jest opis aplikacji, którą budujemy w etapie 2. Litera P niesie odcień akcentu.
+
+| Nr | Decyzja | Wariant | Jak zapadła |
+|---|---|---|---|
+| 1 | Kierunek wizualny | A. Nocna siłownia, akcent bordo `#9F1239` | 15.12 „pewnie” A; 16.12 wybór bordo w panelu odcieni („ten zostaje”). *Odczytanie: wskazanie odcienia w panelu kierunku A potwierdza kierunek.* |
+| 2 | Tryb kolorów | C. Jak w telefonie | 17.12 „Tryb auto”, po planszy pokazującej bordo w trybie ciemnym i jasnym. |
+| 3 | Typografia | C. Tablica wyników (Barlow Condensed i Barlow) | 17.12 „Rekomendacje wszędzie”. |
+| 4 | Ekran „Dziś” | A. Karta wizyty | jw. |
+| 5 | Siatka aktywności | D. Stos 12 tygodni | jw. |
+| 6 | Prowadzenie sesji | C. Hybryda | jw. |
+| 7 | Zapis serii | D. Hybryda | jw. |
+| 8 | Dostęp do filmu | B. Arkusz od dołu | jw. |
+| 9 | Timer przerwy | C. W miejscu przycisku | jw. |
+| 10 | Ton komunikatów | A. Rzeczowy trener | jw. |
+| 11 | Informacja po wizycie | D. Kratka i dowód | jw. |
+| 12 | Nawigacja | A. Pasek czterech kart | jw. |
+| 13 | Animacja i haptyka | B. Umiarkowana | jw. |
+| 14 | Mechanika passy | B. Nigdy dwa razy z rzędu | jw. |
+| 15 | Ocena poranna | B. Jedenaście przycisków | jw. |
+| 16 | Wyjście z domu | C. Odliczanie i lista | jw. |
+| 17 | Maszyna zajęta | B. Zajęta? | jw. |
+| 18 | Skala w trakcie sesji | B. Większa w sesji | jw. |
+| 19 | Ekran powrotu | A. Pełny ekran | jw. |
+| 20 | Wersja skrócona na żądanie | B. „Nie mam dziś siły” | jw. |
+
+Decyzje 3–20 właściciel przyjął jednym zdaniem „Rekomendacje wszędzie” 17.12.2026, po otrzymaniu pliku z planszami (każda decyzja na stronie, warianty obok siebie w jego wyglądzie) i tabeli rekomendacji. Wcześniej, 15 i 16.12, dwa razy nie odpowiedział na pytanie o przyjęcie rekomendacji bez plansz.
+
+Ustalenia są też w kodzie: `USTALONE` w `etap-1/src/app.js`. Design mapa i prototyp startują od nich, a mapa opisuje je słowem „ustalone” i służy już tylko do porównań. Zmiana ustalenia wymaga decyzji właściciela i wpisu w obu miejscach.
 
 Co wynika z pomiaru dla bordo. Na jasnym tle bordo spełnia wszystkie progi bez poprawek (biały napis na przycisku 8,0:1, przycisk do karty 8,0:1). Na granatowej czerni trybu ciemnego jest za ciemne: 2,5:1 do tła i 2,2:1 do karty, a kontrolka potrzebuje 3:1. Dlatego w trybie ciemnym:
 

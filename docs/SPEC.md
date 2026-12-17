@@ -100,10 +100,13 @@ Aplikacja pokazuje dane i reguły przeglądu po 2 i 4 tygodniach, ale poza zasad
 11. Dane przetrwają zamknięcie aplikacji i restart telefonu.
 12. Właściciel bez pomocy uruchamia aplikację, instaluje ją i robi kopię zapasową według krótkiej instrukcji.
 
-## 8. Pytania otwarte
+## 8. Wygląd i działanie
+
+Wygląd i sposób działania ekranów opisuje kod wyboru z design mapy, ustalony w komplecie 17.12.2026: `1A 2C 3C 4A 5D 6C 7D 8B 9C 10A 11D 12A 13B 14B 15B 16C 17B 18B 19A 20B P#9F1239`. Znaczenie każdej pozycji jest w `docs/DECYZJE.md`, a wzorcem zachowania jest prototyp z etapu 1 w stanie wyjściowym.
+
+## 9. Pytania otwarte
 
 - Dokładna wersja iOS na telefonie.
-- Paleta marki (fiolet, biel, czerń): kolory do potwierdzenia w panelu design mapy.
 - Lista maszyn w klubie po zadaniu zero i ewentualne zmiany zamienników.
 - Zamienniki przypisane do konkretnych ćwiczeń, a nie do całych modułów (w module „ramiona” triceps nie może zamienić się w biceps).
 - Nowy sprzęt domowy a sesja Dom D.
