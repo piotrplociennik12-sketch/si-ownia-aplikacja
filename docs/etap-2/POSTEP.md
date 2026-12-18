@@ -106,9 +106,10 @@ Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osad
 
 ## Czeka na właściciela
 
-1. Decyzja o adresie e-mail w polu autora pierwszego commitu, przed upublicznieniem repozytorium (opis w `../DECYZJE.md`).
-2. Włączenie strony projektu: repozytorium publiczne i GitHub Pages z gałęzi `gh-pages`.
-3. Sprawdzenie na telefonie według `ODBIOR-2A.md`. Dopiero po nim zaczyna się krok B1.
+1. Włączenie strony projektu: repozytorium publiczne i GitHub Pages z gałęzi `gh-pages`. Po włączeniu uruchom `node tools/sprawdz-publikacje.mjs https://piotrplociennik12-sketch.github.io/si-ownia-aplikacja/app/`.
+2. Sprawdzenie na telefonie według `ODBIOR-2A.md`. Dopiero po nim zaczyna się krok B1.
+
+Adres e-mail w polu autora pierwszego commitu zostaje (decyzja właściciela z 18.12.2026, opis w `../DECYZJE.md`).
 
 ## Znane ograniczenia wersji 2A
 

@@ -87,7 +87,7 @@ Założenia, którym właściciel się nie sprzeciwił: iOS 26 albo nowszy; syst
 
 Nadal potrzebne od właściciela: włączenie strony projektu (repozytorium publiczne i GitHub Pages z gałęzi `gh-pages`). Narzędzia sesji nie mają dostępu do tych ustawień. Bez tego aplikacji nie da się zainstalować na telefonie.
 
-Przed zmianą widoczności na publiczną (stan na 18.12.2026): pliki repozytorium nie zawierają danych osobowych ani zdrowotnych, ale pierwszy commit („Initial commit” z 15.12.2026, utworzony na GitHubie przy zakładaniu repozytorium) ma w polu autora prywatny adres e-mail właściciela. Właściciel decyduje, czy podmienić go na adres `noreply` GitHuba (wymaga przepisania historii i wymuszonego nadpisania wszystkich gałęzi), czy zostawić. Do tej decyzji nie przepisuj historii.
+Sprawdzenie przed zmianą widoczności na publiczną (18.12.2026): pliki repozytorium nie zawierają danych osobowych ani zdrowotnych, ale pierwszy commit („Initial commit” z 15.12.2026, utworzony na GitHubie przy zakładaniu repozytorium) ma w polu autora prywatny adres e-mail właściciela. Decyzja właściciela z 18.12.2026: adres zostaje, historii nie przepisujemy. Nie wracaj do tego tematu bez jego prośby.
 
 ## Decyzje z budowy: punkt kontrolny 2A (18.12.2026)
 
