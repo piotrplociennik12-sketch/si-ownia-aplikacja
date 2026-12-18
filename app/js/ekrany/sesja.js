@@ -7,6 +7,7 @@ import * as W from '../wizyta.js';
 import { liczba, mmss, przerwaTxt, zakres, wielka, mala } from '../logika/tekst.js';
 import { nazwa, nazwaWariantu, NAZWY, maMaszyne } from '../logika/nazwy.js';
 import { planowa } from '../logika/zamienniki.js';
+import { sesjaPoId } from '../logika/sesja.js';
 import { ikona } from '../komponenty/ikony.js';
 import { cel, maszyna } from '../komponenty/wspolne.js';
 
@@ -30,7 +31,7 @@ function bieznia(w) {
     <div class="timer"><div class="ring"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44" stroke-dasharray=${OBWOD} stroke-dashoffset=${OBWOD * (1 - Math.min(1, sek / (r.minuty[1] * 60)))}/></svg>
       <div class="ring-in"><span class="tval num" data-fit>${mmss(sek)}</span><span class="tsub">cel: ${zakres(r.minuty)} min</span></div></div></div>
     ${pierwszyRaz ? html`<div class="hint first">${ikona('cam')}<span>Zadanie zero: po bieżni obejdź strefę maszyn. Przy każdym ćwiczeniu przypomnę o zdjęciu maszyny i zapisaniu ustawienia.</span></div>` : nothing}
-    <div class="hint">${ikona('warn')}<span>${walking ? 'Na koniec zwolnij na 1–2 min, zamiast schodzić od razu.' : b.poBiezni} ${b.bieznia}</span></div>
+    <div class="hint">${ikona('warn')}<span>${walking ? 'Na koniec zwolnij na 1–2 min, zamiast schodzić od razu.' : w.schlodzenie ? 'Zwolnij do marszu na ' + W.schlodzenieMin(w) + ' min, zamiast schodzić od razu.' : b.poBiezni} ${b.bieznia}</span></div>
     <button class="btn btn-primary" @click=${() => W.biezniaZrobiona()}>${walking ? 'Walking pad zrobiony' : 'Bieżnia zrobiona'}</button>
     <button class="btn-quiet" @click=${() => W.bieznieOdNowa()}>${ikona('timer', 18)}<u>Dopiero zaczynam: licz od teraz</u></button>
     <p class="t-cap">${b.przerwijNatychmiast}</p>
@@ -38,6 +39,12 @@ function bieznia(w) {
 }
 
 // ---------- zapis serii ----------
+/** Dopisek, gdy punkt odniesienia pochodzi z innej sesji niż dzisiejsza, np. „ (Sesja A)” w wizycie lekkiej. */
+function innaSesja(w, o) {
+  if (o.taSamaSesja !== false || !o.sesja) return '';
+  const s = sesjaPoId(stan.plan, o.sesja);
+  return s ? ' (' + s.nazwa + ')' : '';
+}
 function stepper(pole, wartosc, jednostka) {
   return html`<div class="stepper"><button aria-label="Mniej" @click=${() => W.krok(pole, -1)}>${ikona('minus')}</button><span class="val num" data-fit>${wartosc}${jednostka ? html`<small>${jednostka}</small>` : nothing}</span><button aria-label="Więcej" @click=${() => W.krok(pole, 1)}>${ikona('plus')}</button></div>`;
 }
@@ -70,7 +77,7 @@ function kontrolkaSerii(w, c, v) {
   }
   const o = v.ostatnie;
   let podpis;
-  if (o) podpis = 'Ostatnio: ' + (c.bezObc ? '' : (o.serie[0].jednostka === 'otwor' ? 'otwór nr ' + liczba(o.serie[0].obciazenie) : liczba(o.serie[0].obciazenie) + ' kg') + ' × ') + o.serie.map((s) => (s.sekundy != null ? s.sekundy + ' s' : s.powtorzenia)).join(', ');
+  if (o) podpis = 'Ostatnio' + innaSesja(w, o) + ': ' + (c.bezObc ? '' : (o.serie[0].jednostka === 'otwor' ? 'otwór nr ' + liczba(o.serie[0].obciazenie) : liczba(o.serie[0].obciazenie) + ' kg') + ' × ') + o.serie.map((s) => (s.sekundy != null ? s.sekundy + ' s' : s.powtorzenia)).join(', ');
   else if (zrobione) podpis = '';
   else if (c.bezObc) podpis = c.czas ? 'Bez ciężaru: zapisujesz sekundy utrzymania.' : 'Bez dokładanego ciężaru: zapisujesz powtórzenia.';
   else podpis = 'Pierwszy raz: dobierz ciężar, przy którym ' + (c.powt ? zakres(c.powt) + ' powtórzeń' : zakres(c.czas) + ' s') + (c.rir != null ? ' zostawia zapas ' + c.rirTxt : ' robisz bez pośpiechu') + '.';
@@ -142,10 +149,15 @@ function cwiczenie(w) {
 export function ekranSesja() {
   const w = W.aktywna();
   if (!w) {
-    const dzisiejsza = W.wizytaDnia();
+    const dzisiejsza = W.doPodsumowania();
     return html`<section class="view view-sesja"><div class="ex-title"><h1 class="t-h2">${dzisiejsza ? 'Wizyta jest zakończona' : 'Nie ma rozpoczętej wizyty'}</h1><p class="t-sub">${dzisiejsza ? 'Zapis jest na tym telefonie.' : 'Wizytę zaczynasz z ekranu Dziś.'}</p></div>
       <button class="btn btn-primary" @click=${() => idz(dzisiejsza ? 'po' : 'dzis')}>${dzisiejsza ? 'Podsumowanie wizyty' : 'Wróć na ekran Dziś'}</button></section>`;
   }
   if (w.roboczy.faza === 'bieznia') return bieznia(w);
+  // Wizyta bez ćwiczeń (sama bieżnia albo walking pad), która nie zdążyła się zamknąć: zostaje tylko jej zakończenie.
+  if (!w.kolej.length) {
+    return html`<section class="view view-sesja">${naglowekSesji(w, false)}<div class="ex-title"><h1 class="t-h2">${w.nazwa}</h1><p class="t-sub">W tej wizycie nie ma ćwiczeń do zapisania.</p></div>
+      <button class="btn btn-primary" @click=${() => W.zakoncz()}>Zakończ wizytę</button></section>`;
+  }
   return cwiczenie(w);
 }

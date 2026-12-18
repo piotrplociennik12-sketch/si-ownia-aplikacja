@@ -12,14 +12,20 @@ export function wierszPlanu(plan, id, wariantPlanu) {
   return null;
 }
 
-/** Lista odpowiedników dla pozycji. Każdy element to tablica kluczy „ćwiczenie:wariant”: jeden klucz albo para robiona razem. */
-export function zamienniki(plan, c) {
-  const wzor = c.plan || c, m = plan.moduly.find((x) => x.id === c.modul);
-  if (!m || c.dodane) return [];                        // drugie ćwiczenie z pary nie ma własnych zamienników
+/** Lista odpowiedników dla pozycji. Każdy element to tablica kluczy „ćwiczenie:wariant”: jeden klucz albo para robiona razem.
+ *  `kontekst.obecne` to klucze ćwiczeń, które już są w tej wizycie (zamiennik nie może dublować żadnego z nich),
+ *  `kontekst.wDomu` wyłącza zamienniki, bo plan podaje je tylko dla siłowni. */
+export function zamienniki(plan, c, kontekst = {}) {
+  const wzor = c.plan || c, m = plan.moduly.find((x) => x.id === c.modul), tu = c.id + ':' + c.wariant;
+  if (!m || c.dodane || kontekst.wDomu) return [];      // drugie ćwiczenie z pary nie ma własnych zamienników
+  const obecne = new Set(kontekst.obecne || []);
+  obecne.delete(tu);
+  // Powrót do ćwiczenia z planu ma własny przycisk („Wróć do planu”), więc planowa pozycja nie jest na liście zamienników.
+  if (c.plan) obecne.add(c.plan.id + ':' + c.plan.wariant);
   let opcje;
   if (m.zamiennikRazem) opcje = [m.zamiennikSilownia.slice()];
   else opcje = m.zamiennikSilownia.filter((z) => { const id = z.split(':')[0]; return !FUNKCJA[wzor.id] || FUNKCJA[id] === FUNKCJA[wzor.id]; }).map((z) => [z]);
-  return opcje.filter((o) => o[0] !== c.id + ':' + c.wariant);
+  return opcje.filter((o) => !o.includes(tu) && !o.some((z) => obecne.has(z)));
 }
 
 /** Pozycja po zamianie. `razem` oznacza ćwiczenie z pary: bierze wtedy własną liczbę serii i RIR z planu.

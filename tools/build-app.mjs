@@ -9,6 +9,7 @@
 //               node tools/build-app.mjs --sprawdz  (kończy się błędem, gdy zapisany wynik jest nieaktualny)
 
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,21 +50,39 @@ const lista = pliki(APP).filter((p) => !POMIJANE.some((r) => r.test(p))).sort();
 const skrotPlikow = createHash('sha256');
 for (const p of lista) { skrotPlikow.update(p + '\0'); skrotPlikow.update(readFileSync(join(APP, p))); skrotPlikow.update('\0'); }
 const skrot = skrotPlikow.digest('hex').slice(0, 8);
-zapisz(join(APP, 'wersja.json'), JSON.stringify({ wersja: WERSJA, skrot }) + '\n');
 
 // 3. service worker
-const doPamieci = ['./', ...lista.filter((p) => p !== 'index.html'), 'index.html', 'wersja.json'];
+// Każdy plik ma na liście swój skrót (SHA-256). Instalacja sprawdza go po pobraniu, więc telefon nigdy nie zapisze mieszanki
+// starych i nowych plików (serwer strony przez kilka minut po publikacji potrafi podawać jedne i drugie): albo ma komplet
+// tej wersji, albo zostaje przy poprzedniej i próbuje ponownie przy następnym sprawdzeniu.
+const skrotPliku = (tresc) => createHash('sha256').update(tresc).digest('hex');
+const trescWersji = JSON.stringify({ wersja: WERSJA, skrot }) + '\n';
+const doPamieci = [...lista.map((p) => [p, skrotPliku(readFileSync(join(APP, p)))]), ['wersja.json', skrotPliku(trescWersji)]];
+zapisz(join(APP, 'wersja.json'), trescWersji);
 const sw = `// Plik wygenerowany przez tools/build-app.mjs. Nie edytuj go ręcznie.
 // Service worker: trzyma komplet plików aplikacji w pamięci telefonu, żeby działała bez sieci.
 // Dane właściciela (wizyty, serie) leżą w IndexedDB i ten plik ich nie dotyka.
 const WERSJA = ${JSON.stringify(WERSJA + '-' + skrot)};
 const PAMIEC = 'silownia-' + WERSJA;
+// [ścieżka, skrót SHA-256 zawartości]
 const PLIKI = ${JSON.stringify(doPamieci)};
 const ZAKRES = new URL('./', self.location).pathname;
 
-self.addEventListener('install', (e) => {
+async function pobierz(pamiec, sciezka, skrot) {
   // 'reload' omija pamięć podręczną przeglądarki, żeby nowa wersja nie dostała starych plików.
-  e.waitUntil(caches.open(PAMIEC).then((c) => c.addAll(PLIKI.map((p) => new Request(p, { cache: 'reload' })))));
+  const odpowiedz = await fetch(new Request(sciezka, { cache: 'reload' }));
+  if (!odpowiedz.ok) throw new Error('Brak pliku ' + sciezka + ' (' + odpowiedz.status + ')');
+  const bajty = await odpowiedz.clone().arrayBuffer();
+  const mam = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bajty)), (b) => b.toString(16).padStart(2, '0')).join('');
+  if (mam !== skrot) throw new Error('Plik ' + sciezka + ' nie należy do wersji ' + WERSJA);
+  await pamiec.put(new URL(sciezka, self.location).href, odpowiedz);
+}
+self.addEventListener('install', (e) => {
+  e.waitUntil((async () => {
+    const pamiec = await caches.open(PAMIEC);
+    try { await Promise.all(PLIKI.map(([sciezka, skrot]) => pobierz(pamiec, sciezka, skrot))); }
+    catch (blad) { await caches.delete(PAMIEC); throw blad; }     // niepełna pamięć nie może zostać: instalacja ponowi się później
+  })());
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
@@ -78,22 +97,29 @@ self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   // Filmy i wszystko spoza aplikacji idzie zwykłą drogą przez sieć.
   if (r.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(ZAKRES)) return;
+  // Stroną aplikacji jest tylko jej adres główny. Inne strony w tym katalogu (np. system/) mają własne pliki i idą z sieci.
+  const stronaAplikacji = r.mode === 'navigate' && (u.pathname === ZAKRES || u.pathname === ZAKRES + 'index.html');
   e.respondWith((async () => {
     const pamiec = await caches.open(PAMIEC);
-    const klucz = r.mode === 'navigate' ? ZAKRES + 'index.html' : u.pathname;
-    const zPamieci = await pamiec.match(klucz, { ignoreSearch: true });
+    const zPamieci = await pamiec.match(stronaAplikacji ? ZAKRES + 'index.html' : u.pathname, { ignoreSearch: true });
     if (zPamieci) return zPamieci;
-    try { return await fetch(r); } catch (blad) {
-      if (r.mode === 'navigate') { const strona = await pamiec.match(ZAKRES + 'index.html'); if (strona) return strona; }
-      return Response.error();
-    }
+    try { return await fetch(r); } catch (blad) { return Response.error(); }
   })());
 });
 `;
 zapisz(join(APP, 'sw.js'), sw);
 
+// 4. pliki z listy muszą być w repozytorium: plik, którego nie ma na serwerze, zatrzymałby instalację na każdym telefonie
+let poza = [];
+if (SPRAWDZ && !process.env.SILOWNIA_APP && existsSync(join(REPO, '.git'))) {
+  const sledzone = new Set(execFileSync('git', ['ls-files', 'app'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean).map((p) => p.replace(/^app\//, '')));
+  poza = doPamieci.map(([p]) => p).filter((p) => !sledzone.has(p));
+}
+
 if (SPRAWDZ) {
-  if (nieaktualne.length) { console.error('Nieaktualne pliki (uruchom: node tools/build-app.mjs): ' + nieaktualne.join(', ')); process.exit(1); }
+  if (nieaktualne.length) console.error('Nieaktualne pliki (uruchom: node tools/build-app.mjs): ' + nieaktualne.join(', '));
+  if (poza.length) console.error('Pliki z listy pracy bez sieci, których nie ma w repozytorium (git add): ' + poza.join(', '));
+  if (nieaktualne.length || poza.length) process.exit(1);
   console.log('Aplikacja jest zbudowana: wersja ' + WERSJA + ' (' + skrot + '), plików do pracy bez sieci: ' + doPamieci.length);
 } else {
   console.log('Zbudowano aplikację: wersja ' + WERSJA + ' (' + skrot + '), plików do pracy bez sieci: ' + doPamieci.length);

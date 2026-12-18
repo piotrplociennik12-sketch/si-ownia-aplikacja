@@ -14,3 +14,8 @@ body { margin: 0; height: 100%; overflow: hidden; background: var(--bg2); color:
 /* Ekran widoczny, zanim wczytają się dane (ułamek sekundy; bez sieci przy pierwszym uruchomieniu zostaje). */
 .wczytywanie { height: 100%; display: grid; place-items: center; text-align: center; padding: 32px; color: var(--text2); font-size: 17px; }
 .wczytywanie b { display: block; font-family: var(--f-head); font-weight: 600; font-size: 44px; line-height: 1; color: var(--text); margin-bottom: 10px; }
+
+/* Siatka bezpieczeństwa (js/ratunek.js): pojawia się, gdy aplikacja nie zdoła się uruchomić. */
+.ratunek { display: flex; flex-direction: column; gap: 12px; align-items: stretch; margin-top: 22px; max-width: 420px; text-align: left; }
+.ratunek p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--text); }
+.ratunek .btn-quiet { align-self: center; text-decoration: underline; text-underline-offset: 3px; }

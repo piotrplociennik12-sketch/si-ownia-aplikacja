@@ -353,6 +353,7 @@ test('usunięcie zapisu wizyty wymaga potwierdzenia; niepełną wizytę da się 
   assert.equal((await zBazy(strona)).serie.length, 1);
   await strona.locator('.prog').click();
   await strona.getByRole('button', { name: /Usuń zapis tej wizyty/ }).click();
+  await minelo(strona, 1);                                         // potwierdzenie działa dopiero po chwili (ochrona przed podwójnym dotknięciem)
   await strona.getByRole('button', { name: 'Usuń zapis', exact: true }).click();
   await strona.locator('.scr[data-screen="dzis"]').waitFor();
   const b = await zBazy(strona);

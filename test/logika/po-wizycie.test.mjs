@@ -25,7 +25,7 @@ function wizytaA(id, dzien, wyniki, czas = 1) {
   const pozycje = pozycjeSesji(plan, sesjaPoId(plan, 'CODZ_A'), 1, 'codzienny');
   const w = ciezka(dzien, 0, { id, pozycje, kolej: pozycje.map((_, i) => i) });
   const s = [];
-  pozycje.forEach((c, i) => { if (wyniki[c.id]) s.push(...serie(id, dzien, c.id, c.wariant, wyniki[c.id], czas).map((x) => ({ ...x, pozycja: i }))); });
+  pozycje.forEach((c, i) => { if (wyniki[c.id]) s.push(...serie(id, dzien, c.id, c.wariant, wyniki[c.id], czas, 'CODZ_A').map((x) => ({ ...x, pozycja: i }))); });
   return { w, s };
 }
 

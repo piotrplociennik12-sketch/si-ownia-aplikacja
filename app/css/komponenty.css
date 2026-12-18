@@ -358,3 +358,6 @@
   .nums { gap: 10px; }
   .nums .stepper { grid-template-columns: 46px minmax(44px, auto) 46px; gap: 6px; }
 }
+/* ostrzeżenie o nieudanym zapisie: nad treścią każdego ekranu */
+.baner-zapis { margin-bottom: 14px; }
+.baner-zapis .chip { background: var(--surface2); }

@@ -27,27 +27,32 @@ export function nazwaPliku(teraz = Date.now()) {
   return `silownia-kopia-${d.getFullYear()}-${dwa(d.getMonth() + 1)}-${dwa(d.getDate())}.json`;
 }
 
-/** Oddaje kopię właścicielowi: arkusz udostępniania (na iPhonie „Zachowaj w Plikach”), a gdy go nie ma, zwykłe pobranie pliku.
- *  Zwraca 'udostepniono', 'pobrano' albo 'anulowano'. */
+/** Oddaje kopię właścicielowi: arkusz udostępniania (na iPhonie „Zachowaj w Plikach”), a gdzie go nie ma, zwykłe pobranie pliku.
+ *  Zwraca 'udostepniono', 'pobrano', 'anulowano' albo 'blad'. Datę ostatniej kopii zapisuje tylko po sukcesie. */
 export async function oddajKopie(opcje = {}) {
   const teraz = opcje.teraz || Date.now(), kopia = await zbudujKopie(opcje), tekst = JSON.stringify(kopia, null, 1), nazwa = nazwaPliku(teraz);
-  let wynik = null;
+  let probowano = false;
   // Telefon przyjmuje do udostępnienia tylko niektóre rodzaje plików. Najpierw próbujemy właściwego (JSON), potem tego samego
   // pliku opisanego jako zwykły tekst; nazwa z końcówką .json zostaje.
   for (const typ of ['application/json', 'text/plain']) {
+    let plik;
+    try { plik = new File([tekst], nazwa, { type: typ }); } catch (e) { break; }
+    if (!(navigator.canShare && navigator.canShare({ files: [plik] }))) continue;
+    probowano = true;
     try {
-      const plik = new File([tekst], nazwa, { type: typ });
-      if (navigator.canShare && navigator.canShare({ files: [plik] })) { await navigator.share({ files: [plik], title: 'Kopia danych z aplikacji Siłownia' }); wynik = 'udostepniono'; break; }
+      await navigator.share({ files: [plik], title: 'Kopia danych z aplikacji Siłownia' });
+      await zapiszUstawienie('ostatniaKopia', teraz);
+      return 'udostepniono';
     } catch (e) {
       if (e && e.name === 'AbortError') return 'anulowano';
     }
   }
-  if (!wynik) {
-    const url = URL.createObjectURL(new Blob([tekst], { type: 'application/json' })), a = document.createElement('a');
-    a.href = url; a.download = nazwa; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
-    wynik = 'pobrano';
-  }
+  // Telefon ma arkusz udostępniania, ale go nie otworzył. Pobieranie pliku w aplikacji z ikony bywa zawodne, więc zamiast
+  // udawać sukces mówimy wprost, że kopia nie powstała.
+  if (probowano) return 'blad';
+  const url = URL.createObjectURL(new Blob([tekst], { type: 'application/json' })), a = document.createElement('a');
+  a.href = url; a.download = nazwa; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
   await zapiszUstawienie('ostatniaKopia', teraz);
-  return wynik;
+  return 'pobrano';
 }

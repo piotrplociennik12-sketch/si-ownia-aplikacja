@@ -23,17 +23,29 @@ export async function rejestruj() {
     obserwuj(rejestracja.installing);
     rejestracja.addEventListener('updatefound', () => obserwuj(rejestracja.installing));
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (przeladuj) location.reload(); });
+    // „Gotowe” znaczy: jest aktywny service worker, a ten instaluje się dopiero po pobraniu i sprawdzeniu kompletu plików.
+    navigator.serviceWorker.ready.then(() => ustaw({ bezSieciGotowe: true })).catch(() => {});
     return true;
   } catch (e) { return false; }
 }
 
-/** Sprawdza, czy jest nowa wersja. Zwraca 'nowa', 'aktualna' albo 'blad'. */
+/** Sprawdza, czy jest nowa wersja. Zwraca 'nowa' (pobrana, czeka na włączenie), 'aktualna', 'pobieram' (pobieranie trwa),
+ *  'nieudana' (nowa wersja jest, ale nie dała się pobrać w całości) albo 'blad' (nie udało się sprawdzić). */
 export async function sprawdzAktualizacje() {
   if (!rejestracja) return 'blad';
   try {
     await rejestracja.update();
     ostatnieSprawdzenie = Date.now();
-    if (rejestracja.installing) await new Promise((ok) => { const sw = rejestracja.installing; sw.addEventListener('statechange', () => { if (sw.state !== 'installing') ok(); }); setTimeout(ok, 15000); });
+    const sw = rejestracja.installing;
+    if (sw) {
+      const koniec = await new Promise((ok) => {
+        const sprawdz = () => { if (sw.state === 'redundant') ok('nieudana'); else if (sw.state !== 'installing') ok('pobrana'); };
+        sw.addEventListener('statechange', sprawdz); sprawdz();
+        setTimeout(() => ok('trwa'), 15000);
+      });
+      if (koniec === 'nieudana') return 'nieudana';
+      if (koniec === 'trwa') return 'pobieram';
+    }
     return rejestracja.waiting ? 'nowa' : 'aktualna';
   } catch (e) { return 'blad'; }
 }

@@ -65,10 +65,11 @@ export async function minelo(strona, sekundy) {
 }
 
 /** Pomija przerwę. Aplikacja ignoruje dotknięcia przycisków przerwy przez pierwsze 0,65 s (ochrona przed drugim
- *  stuknięciem w „Zrobione”), więc test odczekuje sekundę tak, jak zrobiłby to człowiek. */
+ *  stuknięciem w „Zrobione”) i tak samo „Zrobione” tuż po pominięciu, więc test odczekuje sekundę tak, jak zrobiłby to człowiek. */
 export async function pomin(strona) {
   await minelo(strona, 1);
   await strona.getByRole('button', { name: 'Pomiń' }).click();
+  await minelo(strona, 1);                // po pominięciu „Zrobione” też jest przez chwilę nieczynne
 }
 /** Wpisuje ciężar własną klawiaturą arkusza, np. '37,5'. */
 export async function wpiszCiezar(strona, tekst) {

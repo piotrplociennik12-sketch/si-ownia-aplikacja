@@ -38,7 +38,7 @@ strona = strona
   .replace(/<title>[^<]*<\/title>/, (t) => '<title>Siłownia: podgląd aplikacji</title>\n' + meta(OPIS_APLIKACJI))
   .replace(/<!-- Skrypty i style tylko z tej strony\.[^\n]*\n<meta http-equiv="Content-Security-Policy"[^\n]*\n/, '')   // ramka artefaktu ma własną politykę treści
   .replace(/<link rel="manifest"[^\n]*\n/, '')
-  .replace('<script type="module" src="js/main.js"></script>', '<script>window.__PODGLAD = true;</script>\n<script type="module" src="js/main.js"></script>');
+  .replace('<script src="js/ratunek.js"></script>', '<script>window.__PODGLAD = true;</script>\n<script src="js/ratunek.js"></script>');
 if (strona === przed || /Content-Security-Policy/.test(strona) || !/__PODGLAD/.test(strona) || !/claude:search/.test(strona)) { console.error('Nie udało się przerobić index.html na wersję podglądu.'); process.exit(1); }
 writeFileSync(join(a, 'index.html'), strona.replace(/^<!doctype html>/i, '<!DOCTYPE html>'));
 

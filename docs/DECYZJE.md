@@ -91,7 +91,7 @@ Nadal potrzebne od właściciela: włączenie strony projektu (repozytorium publ
 
 Reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego.
 
-Stan na 17.12.2026, punkt kontrolny 2A. Rekomendacja to ustawienie, które już działa; inna odpowiedź oznacza małą zmianę w kodzie.
+Stan na 18.12.2026, punkt kontrolny 2A, po niezależnej recenzji. Rekomendacja to ustawienie, które już działa; inna odpowiedź oznacza małą zmianę w kodzie.
 
 | Nr | Pytanie | Ustawienie do czasu decyzji (rekomendacja) | Alternatywa |
 |---|---|---|---|
@@ -102,8 +102,10 @@ Stan na 17.12.2026, punkt kontrolny 2A. Rekomendacja to ustawienie, które już 
 | B5 | Druga wizyta tego samego dnia (walking pad rano i siłownia wieczorem). | Aplikacja prowadzi jedną wizytę dziennie. | Osobny wpis walking padu obok wizyty, bez wpływu na plan. |
 | B6 | Zdanie o numerze alarmowym w zasadach bezpieczeństwa. | Aplikacja pokazuje teksty z planu i dopisek „Objawy z tej listy zgłoś lekarzowi”. | Dopisać, że przy bólu w klatce, omdleniu albo nagłej duszności dzwoni się pod 112. |
 | B7 | Nazwa na ekranie głównym i ikona. | „Siłownia”, ikona ze schodami z kratek siatki. | Inna nazwa albo znak. |
+| B8 | Z czym porównywać przy podpowiedzi „ciężar o jeden poziom wyżej”? | Z ostatnią wizytą tej samej sesji (A z A, L1 z L1). Warunek „górna granica we wszystkich seriach” liczy serie, które były wtedy w planie. Wizyta lekka z tym samym ćwiczeniem nie wycisza podpowiedzi. | Z ostatnią wizytą z tym ćwiczeniem, jakakolwiek była; albo wymagać tylu serii, ile ma plan na dziś (po awansie z 2 na 3 serie podpowiedź czeka wtedy tydzień). |
+| B9 | Ćwiczenie bez dokładanego ciężaru (unoszenie kolan, deska) po górnej granicy we wszystkich seriach: co podpowiadać? | Nic. Aplikacja pokazuje ostatni wynik i nie zmienia liczby powtórzeń; plan mówi tylko o podnoszeniu ciężaru. | Tekst, który podasz, np. trudniejszy wariant albo wolniejsze tempo. |
 
-Do wiadomości, bez decyzji: doszło ustawienie „Najbliższa ciężka sesja” (A albo B), bo pierwsze wizyty odbyły się bez aplikacji; działa do pierwszej zapisanej ciężkiej sesji. Korekty z oceny porannej (plan miał je w kroku B2) działają już teraz, bo silnik planu liczy je razem z resztą; przycisk „Nie mam dziś siły” dojdzie w 2B.
+Do wiadomości, bez decyzji: seria pamięta, czy RIR został wpisany, czy jest domyślny z planu (pole `rirWpisany`), żeby wykresy mogły to później rozróżnić. Doszło też ustawienie „Najbliższa ciężka sesja” (A albo B), bo pierwsze wizyty odbyły się bez aplikacji; działa do pierwszej zapisanej ciężkiej sesji. Korekty z oceny porannej (plan miał je w kroku B2) działają już teraz, bo silnik planu liczy je razem z resztą; przycisk „Nie mam dziś siły” dojdzie w 2B.
 
 ## Czeka na potwierdzenie właściciela
 

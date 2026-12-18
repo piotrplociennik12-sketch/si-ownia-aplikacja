@@ -11,15 +11,16 @@
 //   roboczy { faza ('bieznia' | 'cw' | 'koniec'), i, edycja, przerwa { do, razem, przejscie }, ost { pozycja, seriaId }, blysk }
 // Rekord serii:
 //   id, wizytaId, dzien, sesja, tydzien, poziom, pozycja, cwiczenie, wariant, zamiennikZa, nr, obciazenie,
-//   jednostka ('kg' | 'otwor' | 'brak'), powtorzenia, sekundy, rir, czas
+//   jednostka ('kg' | 'otwor' | 'brak'), powtorzenia, sekundy, rir, rirWpisany (false: RIR jest domyślny z planu), czas
 
 import { dane, zapisz, zmien, usun, usunWizyte, noweId, ustawienie, zapiszUstawienie, usunUstawienie } from './baza/magazyn.js';
 import { stan, teraz, zmiana, toast, idz, ustaw } from './stan.js';
 import { dzienPlanu } from './logika/czas.js';
 import { planWizyty } from './logika/sesja.js';
-import { ostatnieSerie, wartosciStartowe } from './logika/progresja.js';
+import { punktOdniesienia, wartosciStartowe } from './logika/progresja.js';
 import { pozycjaZamiennika, planowa } from './logika/zamienniki.js';
 import { nazwa } from './logika/nazwy.js';
+import { zakres } from './logika/tekst.js';
 import { blokadaEkranu, zwolnijEkran, przygotujDzwiek, sygnal } from './platforma/urzadzenie.js';
 
 export const DOMYSLNE = { wariant: 'codzienny', dataStartu: '2026-12-21', godzinaWyjscia: '21:50', czasDojscia: 20, cel: 'Sylwetka do zdjęć i modelingu w ok. 6 miesięcy.', pierwszaCiezka: 0 };
@@ -66,7 +67,7 @@ export function nastepnyK(w) {
 export function wartosci(w) {
   const idx = biezacyIdx(w), c = biezaca(w), e = w.roboczy.edycja || {};
   const tu = seriePozycji(w, idx).filter((s) => s.cwiczenie === c.id && s.wariant === c.wariant), ost = tu[tu.length - 1] || null;
-  const ostatnie = ostatnieSerie(dane, c.id, c.wariant, w.id), start = wartosciStartowe(c, ostatnie, tu.length);
+  const ostatnie = punktOdniesienia(dane, c.id, c.wariant, w), start = wartosciStartowe(c, ostatnie, tu.length);
   return {
     obciazenie: c.bezObc ? null : (e.obciazenie != null ? e.obciazenie : (ost ? ost.obciazenie : start.obciazenie)),
     jednostka: c.bezObc ? 'brak' : (e.jednostka || (ost && ost.jednostka) || start.jednostka),
@@ -100,6 +101,7 @@ export function zacznij() {
       roboczy: { faza: p.rozgrzewka ? 'bieznia' : (bezCwiczen ? 'koniec' : 'cw'), i: 0, edycja: {}, przerwa: null, ost: null, blysk: false },
     };
     zapisz('wizyty', w);
+    stan.ui = { ...stan.ui, poWizycie: null };
   }
   blokadaEkranu().then((ok) => ustaw({ blokadaEkranu: ok }));
   idz('sesja');
@@ -115,12 +117,15 @@ export function bieznieOdNowa() {
 /** Koniec bieżni: zapisuje minuty i przechodzi do ćwiczeń. Wizyta bez ćwiczeń (sama bieżnia albo walking pad) od razu się kończy. */
 export function biezniaZrobiona() {
   const w = aktywna(); if (!w || !w.rozgrzewka) return;
-  const min = Math.max(1, Math.round((teraz() - w.rozgrzewka.start) / 60000));
-  popraw(w, { rozgrzewka: { ...w.rozgrzewka, zrobioneMin: min }, roboczy: { ...w.roboczy, faza: 'cw' } });
-  if (!w.pozycje.length) { zakoncz(); return; }
-  toast('Zwolnij do marszu na 1–2 min');
+  const min = Math.max(1, Math.round((teraz() - w.rozgrzewka.start) / 60000)), rozgrzewka = { ...w.rozgrzewka, zrobioneMin: min };
+  // Wizyta bez ćwiczeń kończy się jednym zapisem: nie ma chwili, w której rekord mówi „ćwiczenia”, a pozycji brak.
+  if (!w.pozycje.length) { zamknij(w, { rozgrzewka }); return; }
+  popraw(w, { rozgrzewka, roboczy: { ...w.roboczy, faza: 'cw' } });
+  toast('Zwolnij do marszu na ' + schlodzenieMin(w) + ' min');
   zmiana();
 }
+/** Ile minut marszu po bieżni: z planu wizyty (L1 i L2 mają 2–3 min), a gdy plan nie podaje, ogólna zasada 1–2 min. */
+export function schlodzenieMin(w) { return w.schlodzenie && w.schlodzenie.minuty ? zakres(w.schlodzenie.minuty) : '1–2'; }
 
 // ---------- zapis serii ----------
 /** Minus albo plus przy ciężarze albo powtórzeniach. Krok ciężaru: 2,5 kg albo 1 otwór; czasu: 5 s. */
@@ -158,7 +163,7 @@ export function zapiszSerie() {
     id: noweId(), wizytaId: w.id, dzien: w.dzien, sesja: w.sesja, tydzien: w.tydzien, poziom: w.poziom, pozycja: idx,
     cwiczenie: c.id, wariant: c.wariant, zamiennikZa: planowa(c) ? null : c.plan.id, nr: n + 1,
     obciazenie: c.bezObc ? null : v.obciazenie, jednostka: v.jednostka,
-    powtorzenia: c.czas ? null : v.ile, sekundy: c.czas ? v.ile : null, rir: c.rir, czas: t,
+    powtorzenia: c.czas ? null : v.ile, sekundy: c.czas ? v.ile : null, rir: c.rir, rirWpisany: false, czas: t,
   };
   zapisz('serie', s);
   const rob = { ...w.roboczy, ost: { pozycja: idx, seriaId: s.id }, edycja: c.bezObc ? {} : { obciazenie: v.obciazenie, jednostka: v.jednostka }, blysk: false };
@@ -177,8 +182,8 @@ export function zapiszSerie() {
 }
 /** RIR dotyczy ostatnio zapisanej serii. */
 export function ustawRir(n) {
-  const w = aktywna() || wizytaDnia(); if (!w || !w.roboczy.ost) return;
-  zmien('serie', w.roboczy.ost.seriaId, { rir: n }); zmiana();
+  const w = aktywna() || doPodsumowania(); if (!w || !w.roboczy.ost) return;
+  zmien('serie', w.roboczy.ost.seriaId, { rir: n, rirWpisany: true }); zmiana();
 }
 /** Cofa ostatnio zapisaną serię i wraca do jej ćwiczenia z tymi samymi wartościami. */
 export function cofnijSerie() {
@@ -199,7 +204,7 @@ export function cofnijSerie() {
 /** Przerwa zaczęła się przed chwilą: dotknięcie mogło być drugim stuknięciem w „Zrobione”. */
 function swiezaPrzerwa(p) { return teraz() - (p.do - p.razem * 1000) < OCHRONA_MS; }
 export function plus15() { const w = aktywna(), p = w && w.roboczy.przerwa; if (p && !swiezaPrzerwa(p)) { roboczy(w, { przerwa: { ...p, do: p.do + 15000, razem: p.razem + 15 } }); zmiana(); } }
-export function pominPrzerwe() { const w = aktywna(), p = w && w.roboczy.przerwa; if (p && !swiezaPrzerwa(p)) { roboczy(w, { przerwa: null }); zmiana(); } }
+export function pominPrzerwe() { const w = aktywna(), p = w && w.roboczy.przerwa; if (p && !swiezaPrzerwa(p)) { roboczy(w, { przerwa: null, koniecO: teraz() }); zmiana(); } }
 /** Wołane przez zegar aplikacji, gdy czas przerwy minął. */
 export function koniecPrzerwy() {
   const w = aktywna(); if (!w || !w.roboczy.przerwa) return;
@@ -250,17 +255,29 @@ export function zamien(arg) {
 
 // ---------- koniec ----------
 /** Kończy wizytę. Stan liczy się z zapisanych serii, nie z pozycji na liście. */
-export function zakoncz() {
-  const w = aktywna(); if (!w) return;
+export function zakoncz() { const w = aktywna(); if (w) zamknij(w); }
+function zamknij(w, pola = {}) {
   const l = licznik(w), skrocona = w.tryb === 'skrot' || w.tryb === 'bieznia';
   const koncowy = l.zr < l.ws ? 'niepelna' : skrocona ? 'skrocona' : 'pelna';
-  popraw(w, { stan: koncowy, koniec: teraz(), zr: l.zr, ws: l.ws, roboczy: { ...w.roboczy, faza: 'koniec', przerwa: null, blysk: false } });
+  popraw(w, { ...pola, stan: koncowy, koniec: teraz(), zr: l.zr, ws: l.ws, roboczy: { ...w.roboczy, faza: 'koniec', przerwa: null, blysk: false } });
   zwolnijEkran(); stan.arkusz = null;
+  stan.ui = { ...stan.ui, poWizycie: w.id };
   idz('po');
 }
+/** Wizyta, której dotyczy ekran podsumowania: właśnie zakończona (także wtedy, gdy skończyła się po 4:00, czyli należy
+ *  do poprzedniego dnia planu), a gdy takiej nie ma, dzisiejsza skończona. */
+export function doPodsumowania() {
+  const id = stan.ui.poWizycie, wskazana = id ? dane.wizyty.find((x) => x.id === id) : null;
+  // „Właśnie zakończona” znaczy: w ciągu ostatnich trzech godzin. Później podsumowanie wraca do wizyty dzisiejszego dnia.
+  const swieza = wskazana && wskazana.koniec && teraz() - wskazana.koniec < 3 * 36e5 ? wskazana : null;
+  const w = swieza || wizytaDnia();
+  return w && w.stan !== 'w-toku' && w.stan !== 'odpoczynek' ? w : null;
+}
+/** Wizyta, której dotyczy „Usuń zapis tej wizyty”: ta w toku, a gdy jej nie ma, ta z podsumowania. */
+export function doUsuniecia() { return aktywna() || doPodsumowania(); }
 /** Wraca do skończonej wizyty dzisiejszego dnia (np. zakończonej za wcześnie). */
 export function wznow() {
-  const w = wizytaDnia(); if (!w || w.stan === 'w-toku' || w.stan === 'odpoczynek' || aktywna()) return;
+  const w = doPodsumowania(); if (!w || aktywna()) return;
   popraw(w, { stan: 'w-toku', koniec: null, roboczy: { ...w.roboczy, faza: 'cw', przerwa: null } });
   const x = swiezy(w), k = zrobiona(x, biezacyIdx(x)) ? nastepnyK(x) : x.roboczy.i;
   if (k >= 0) idzDo(x, k);
@@ -269,9 +286,16 @@ export function wznow() {
 }
 /** Usuwa dzisiejszą wizytę razem z seriami. Wołane dopiero po drugim, potwierdzającym dotknięciu. */
 export function usunDzisiejsza() {
-  const w = wizytaDnia(); if (!w) return;
+  const w = doUsuniecia(); if (!w) return;
   usunWizyte(w.id); zwolnijEkran(); stan.arkusz = null;
-  toast('Zapis dzisiejszej wizyty usunięty'); idz('dzis');
+  stan.ui = { ...stan.ui, poWizycie: null };
+  toast('Zapis wizyty usunięty'); idz('dzis');
+}
+/** Cofa „Odpoczywam dziś”: usuwa wpis odpoczynku, więc dzień wraca do tego, co wynika z planu i oceny porannej. */
+export function cofnijOdpoczynek() {
+  const w = wizytaDnia(); if (!w || w.stan !== 'odpoczynek') return;
+  usunWizyte(w.id);
+  toast('Odpoczynek cofnięty');
 }
 /** Odpoczynek dozwolony przez regułę oceny porannej: dzień jest zaliczony bez wizyty. */
 export function odpoczynekZReguly() {

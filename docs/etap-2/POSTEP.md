@@ -18,6 +18,30 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 
 Nie zaczynaj kroku B1 przed odpowiedzią właściciela po punkcie 2A.
 
+## Recenzja 2A (18.12.2026)
+
+Niezależny recenzent przeszedł kod i uruchomił 16 własnych sond w przeglądarce. Zwykła wizyta działała; 15 ustaleń dotyczyło sytuacji awaryjnych i reguł. Stan po poprawkach:
+
+| Nr | Ustalenie | Co zrobiono | Test |
+|---|---|---|---|
+| 1 | Po nieudanym zapisie aplikacja pracowała tylko w pamięci i nie próbowała naprawy. | Naprawa: ponowne otwarcie bazy i zapis całej migawki jedną transakcją; ponawiana przy zapisie, po powrocie do aplikacji i co kilka sekund. Ostrzeżenie na każdym ekranie, z przyciskiem kopii danych. | `odpornosc.test.mjs` |
+| 2 | Podwójne dotknięcie „Usuń zapis tej wizyty” kasowało wizytę. | Usunięcie nie działa przez 0,7 s od otwarcia potwierdzenia; bezpieczny przycisk jest na dole. „Zrobione” jest też chwilowo nieczynne po „Pomiń”. | `odpornosc.test.mjs` |
+| 3 | Błąd otwarcia bazy przy starcie wyglądał jak pusta aplikacja. | Trzy próby z limitem czasu, potem ekran błędu z ponowieniem; tryb bez zapisu tylko po świadomym wyborze albo w podglądzie. | `odpornosc.test.mjs` |
+| 4 | Podpowiedź progresji była wyciszana przez wizyty lekkie i zmianę liczby serii. | Punkt odniesienia to ostatnia wizyta tej samej sesji; warunek liczy serie zaplanowane wtedy. Ćwiczenia bez ciężaru nie dostają podpowiedzi. Do decyzji właściciela: B8, B9. | `recenzja-2a.test.mjs` |
+| 5 | Zepsute wydanie nie naprawiało się samo. | `app/js/ratunek.js`: osobny skrypt rejestruje service workera niezależnie od startu i po 15 s bez ekranu pokazuje „Napraw aplikację”. | `aktualizacja.test.mjs` |
+| 6 | Strona `app/system/` pod service workerem pokazywała martwy ekran startowy. | Stroną aplikacji jest tylko jej adres główny; inne strony idą z sieci. | `aktualizacja.test.mjs` |
+| 7 | „Sprawdź” mówiło „Masz najnowszą wersję”, gdy pobranie się nie udało. | Osobne komunikaty: pobrana, pobiera się, nieudana. W Ustawieniach wiersz „Praca bez sieci”. | `aktualizacja.test.mjs` |
+| 8 | Blokada wygaszania ekranu zostawała po wizycie. | Jedna blokada naraz. | z lektury |
+| 9 | „Zajęta?” proponowało parę z ćwiczeniem bieżącym i ćwiczenia już obecne w wizycie; w domu maszyny z siłowni. | Filtr po ćwiczeniach wizyty; w Dom D bez zamienników. | `recenzja-2a.test.mjs` |
+| 10 | Wyjątek przy rysowaniu zostawiał zamrożony ekran. | Powrót na Dziś, a przy kolejnym błędzie ekran awaryjny z kopią danych; wizyta bez ćwiczeń kończy się jednym zapisem. | `odpornosc.test.mjs` |
+| 11 | Wizyta kończona po 4:00 nie miała podsumowania ani usuwania. | Podsumowanie i usuwanie dotyczą wizyty właśnie zakończonej (do 3 godzin), nie tylko „dzisiejszej”. | `odpornosc.test.mjs` |
+| 12 | „Odpoczywam dziś” nie dało się cofnąć. | Przycisk „Cofnij odpoczynek”. | `odpornosc.test.mjs` |
+| 13 | Czas wizyty, prędkość walking padu i minuty schłodzenia rozjeżdżały się z planem. | Średnia z trzech pełnych wizyt bez względu na ocenę; prędkość 4–5,5 km/h; schłodzenie 2–3 min w wizytach lekkich; znacznik `rirWpisany`. | `recenzja-2a.test.mjs` |
+| 14 | Kopia danych zgłaszała sukces także po nieudanym udostępnieniu. | Data kopii tylko po sukcesie; osobny komunikat o błędzie; przycisk odblokowuje się sam. | `odpornosc.test.mjs` |
+| 15 | Komplet plików nowej wersji nie był weryfikowany. | Każdy plik ma w `sw.js` skrót sprawdzany przy instalacji; `build-app --sprawdz` pilnuje, że pliki są w repozytorium; `tools/sprawdz-publikacje.mjs` sprawdza stronę po publikacji. | `aktualizacja.test.mjs` |
+
+Uwagi recenzenta, które da się rozstrzygnąć tylko na telefonie, są dopisane do `ODBIOR-2A.md`.
+
 ## Jak uruchomić i sprawdzić
 
 ```bash
@@ -32,7 +56,7 @@ node tools/build-app.mjs
 npm run sprawdz
 ```
 
-`npm run sprawdz` to po kolei: aktualność plików generowanych, typy, testy logiki, kontrast i testy w przeglądarce. Podgląd lokalny: `node tools/serwer.mjs 8080 si-ownia-aplikacja`, adres `http://127.0.0.1:8080/si-ownia-aplikacja/app/`.
+`npm run sprawdz` to po kolei: aktualność plików generowanych i ich obecność w repozytorium, typy, testy logiki i spójności danych (`test/logika/`), kontrast i testy w przeglądarce (`test/e2e/`: cała wizyta, praca bez sieci, kopia, aktualizacja wersji, sytuacje awaryjne). Podgląd lokalny: `node tools/serwer.mjs 8080 si-ownia-aplikacja`, adres `http://127.0.0.1:8080/si-ownia-aplikacja/app/`.
 
 ## Ustalenia techniczne
 
@@ -47,7 +71,9 @@ Dane:
 
 - Stan wizyty w toku jest częścią rekordu wizyty (pole `roboczy`) i zapisuje się po każdym dotknięciu. Seria to osobny, płaski rekord (jeden wiersz przyszłego arkusza).
 - Zdjęcia maszyn leżą w bazie jako bajty i typ pliku, nie jako Blob, i są zmniejszane do 1600 px na dłuższym boku.
-- Zapis idzie z opcją `durability: 'strict'`.
+- Zapis idzie z opcją `durability: 'strict'`. Po błędzie zapisu `stanBazy.zalegle` jest prawdą, a `napraw()` zapisuje całą migawkę z pamięci (pamięć jest prawdą, bo zawiera wszystko, co wczytano przy starcie). Naprawa nie rusza, jeśli start nie wczytał danych (`wczytano`), żeby pusta pamięć nigdy nie nadpisała bazy.
+- Błąd otwarcia bazy przy starcie kończy się ekranem błędu. Tryb pamięci jest tylko w podglądzie albo po wyborze „Otwórz bez zapisu danych” (znacznik w `sessionStorage`).
+- Punkt odniesienia dla progresji to ostatnia wizyta tej samej sesji (`punktOdniesienia`); seria ma pole `rirWpisany`.
 - Wizyta zostawiona „w toku” z poprzedniego dnia domyka się sama (jako niepełna), gdy od ostatniej serii minęły 3 godziny. Wizyta, w której nic nie zrobiono, nie daje kratki.
 - Błędy złapane w aplikacji trafiają do magazynu `dziennik` (typ `blad`) i są widoczne w Ustawieniach.
 
@@ -56,13 +82,26 @@ Zachowanie:
 - Przerwa i bieżnia liczą się z zegara (`Date.now()`), nie z tyknięć. Tyknięcie co 0,5 s tylko odświeża ekran; raz na minutę odświeża się każdy ekran.
 - Dotknięcia przycisków przerwy są ignorowane przez 0,65 s od jej startu, a „Zrobione” przez 0,65 s od jej końca, bo te przyciski zajmują to samo miejsce.
 - Ciężar wpisuje się własną klawiaturą w arkuszu, żeby klawiatura systemowa nie zasłaniała ekranu. Pola tekstowe w arkuszach (uwagi do maszyny) korzystają z klawiatury systemowej: do sprawdzenia na telefonie.
-- Aktualizacja: nowa wersja pobiera się w tle, a włącza po dotknięciu paska na ekranie Dziś albo przy następnym uruchomieniu od zera. Nic nie przeładowuje się samo w trakcie wizyty.
+- Aktualizacja: nowa wersja pobiera się w tle, a włącza po dotknięciu paska na ekranie Dziś albo przy następnym uruchomieniu od zera. Nic nie przeładowuje się samo w trakcie wizyty. Instalacja sprawdza skrót każdego pliku; przy niezgodności zostaje stara wersja.
+- `app/js/ratunek.js` jest celowo osobnym, zwykłym skryptem bez zależności: ma działać, gdy reszta aplikacji się nie wczyta. Aplikacja zgłasza mu gotowość przez `__aplikacjaGotowa()`.
+- Ekran podsumowania i usuwanie dotyczą wizyty „właśnie zakończonej” (`doPodsumowania`, do 3 godzin), bo wizyta może skończyć się po granicy doby.
 - Pas pod zegarem telefonu jest ciemny w obu trybach kolorów, bo aplikacja z ekranu głównego ma biały tekst paska stanu.
 - Strona ma politykę treści (CSP): skrypty i style tylko własne, ramka tylko z `youtube-nocookie.com`.
 
 Publikacja:
 
-- Gałąź `gh-pages` to ten sam stan co gałąź robocza (cała zawartość repozytorium). Aktualizuje się ją przez przesunięcie na sprawdzony commit. Aplikacja jest pod `/si-ownia-aplikacja/app/`.
+- Gałąź `gh-pages` to ten sam stan co gałąź robocza (cała zawartość repozytorium). Aktualizuje się ją przez przesunięcie na sprawdzony commit. Aplikacja jest pod `/si-ownia-aplikacja/app/`. Po publikacji: `node tools/sprawdz-publikacje.mjs https://piotrplociennik12-sketch.github.io/si-ownia-aplikacja/app/` (strona potrafi przez kilka minut podawać pliki poprzedniej wersji; telefon wtedy nie zainstaluje aktualizacji i spróbuje później).
+
+## Podgląd w aplikacji Claude
+
+Dwa prywatne artefakty właściciela, składane przez `node tools/build-podglad.mjs <katalog>` i wgrywane narzędziem do publikacji z plików (lista plików powstaje obok katalogu jako `*.lista.json`). Przy ponownej publikacji trzeba podać bieżącą wersję artefaktu.
+
+| Artefakt | Identyfikator | Uwagi |
+|---|---|---|
+| System projektowy: aplikacja Siłownia | `e1777885-46e1-4129-ab2b-6b62acf059d1` | Kopia `app/system/`. |
+| Siłownia: podgląd aplikacji | PODGLAD_APLIKACJI | Kopia `app/` w trybie podglądu (`window.__PODGLAD`). |
+
+Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osadzony film, aparat, pobieranie pliku kopii ani praca bez sieci.
 
 ## Znane ograniczenia wersji 2A
 

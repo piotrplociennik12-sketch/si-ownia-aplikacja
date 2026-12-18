@@ -35,9 +35,18 @@ Włącz tryb samolotowy, zamknij aplikację (przesuń ją w górę na liście ap
 
 Jeśli zaczniesz wizytę jeszcze w domu, na ekranie bieżni jest przycisk „Dopiero zaczynam: licz od teraz”.
 
+Cztery dodatkowe sprawdzenia, które wskazała niezależna recenzja kodu. Dotyczą zachowań iPhone'a, których nie da się odtworzyć na komputerze:
+
+| Nr | Co sprawdzić | Jak |
+|---|---|---|
+| 11 | Zapis po długiej przerwie | W trakcie wizyty zablokuj telefon albo zostań w innej aplikacji na kilkanaście minut. Wróć, zapisz serię. Nie powinno być ostrzeżenia „Zapis na telefonie się nie udaje”; jeśli się pojawi, powinno zniknąć samo po kilku sekundach. Napisz mi, czy je widziałeś. |
+| 12 | Pola tekstowe | Po wpisaniu „Uwag” dotknij od razu „Gotowe” w arkuszu (nie na klawiaturze). Otwórz arkusz jeszcze raz: tekst ma być zapisany, a ekran po schowaniu klawiatury ma wrócić na miejsce. |
+| 13 | Po zdjęciu maszyny | Po zrobieniu zdjęcia aplikacja ma być na tym samym arkuszu, z widocznym zdjęciem. |
+| 14 | Ekran po wizycie | Po „Zakończ wizytę” ekran ma znów gasnąć sam, jak zwykle. |
+
 ## 4. Kopia danych (1 minuta)
 
-Ustawienia (ikona w prawym górnym rogu ekranu Dziś), „Zrób kopię danych”, potem „Zachowaj w Plikach”. Sprawdź w aplikacji Pliki, czy plik `silownia-kopia-…json` tam jest. Przywracanie danych z pliku dojdzie w późniejszej wersji; format pliku już się nie zmieni.
+Ustawienia (ikona w prawym górnym rogu ekranu Dziś), „Zrób kopię danych”, potem „Zachowaj w Plikach”. Sprawdź w aplikacji Pliki, czy plik `silownia-kopia-…json` tam jest. Jeśli zamiast arkusza pojawi się komunikat „Nie udało się przekazać pliku kopii”, napisz mi to: kopia jest jedynym zabezpieczeniem danych. Przywracanie danych z pliku dojdzie w późniejszej wersji; format pliku już się nie zmieni.
 
 ## 5. Następnego dnia
 
@@ -60,6 +69,10 @@ Tryb samolotowy:
 8 ustawienie i zdjęcie:
 9 „Zajęta?”:
 10 podsumowanie:
+11 zapis po długiej przerwie:
+12 pola tekstowe:
+13 po zdjęciu maszyny:
+14 ekran gaśnie po wizycie:
 Kopia danych:
 Następny dzień:
 Co przeszkadzało najbardziej:

@@ -1,11 +1,11 @@
 // Arkusze wysuwane od dołu: film i karta ćwiczenia (8B), „Zajęta?” (17B), lista ćwiczeń wizyty, wpisanie ciężaru,
 // ustawienie maszyny ze zdjęciem (zadanie zero) i potwierdzenie usunięcia wizyty.
 import { html, nothing } from '../../vendor/lit-html/lit-html.js';
-import { stan, zamknijArkusz, otworzArkusz, ustawUi } from '../stan.js';
+import { stan, zamknijArkusz, otworzArkusz, ustawUi, teraz } from '../stan.js';
 import * as W from '../wizyta.js';
 import * as M from '../maszyny.js';
 import { ile, SERIA, liczba, wielka } from '../logika/tekst.js';
-import { nazwa, nazwaWariantu, NAZWY, maMaszyne } from '../logika/nazwy.js';
+import { nazwa, nazwaWariantu, NAZWY, maMaszyne, klucz } from '../logika/nazwy.js';
 import { zamienniki, pozycjaZamiennika, planowa } from '../logika/zamienniki.js';
 import { ikona } from './ikony.js';
 import { cel, opisPozycji, film, adresYouTube, przyciskFilmu, maszyna, zdjecieUrl } from './wspolne.js';
@@ -63,7 +63,8 @@ function arkuszFilmu(a) {
 
 // ---------- „Zajęta?” ----------
 function arkuszZamiany(w) {
-  const c = W.biezaca(w), zam = zamienniki(stan.plan, c), wariantPlanu = W.ustawieniaPlanu().wariant;
+  const c = W.biezaca(w), wariantPlanu = W.ustawieniaPlanu().wariant;
+  const zam = zamienniki(stan.plan, c, { obecne: w.kolej.map((i) => klucz(w.pozycje[i])), wDomu: w.rodzaj === 'dom' });
   const niezrobione = w.kolej.filter((i) => !W.zrobiona(w, i)).length, ostatnie = niezrobione < 2;
   const opcja = (o) => {
     const poz = o.map((z) => pozycjaZamiennika(stan.plan, c, z, o.length > 1, w.poziom, wariantPlanu));
@@ -148,13 +149,17 @@ function arkuszUstawienia(a) {
 }
 
 // ---------- usunięcie zapisu wizyty ----------
-function arkuszUsuniecia() {
-  const w = W.wizytaDnia(); if (!w) return null;
+/** Potwierdzenie usunięcia. Przycisk usuwający jest wyżej, a bezpieczny na dole, czyli tam, gdzie przed chwilą był palec;
+ *  do tego usunięcie nie działa przez pierwsze 0,7 s, żeby podwójne stuknięcie w „Usuń zapis tej wizyty” niczego nie skasowało. */
+const OCHRONA_USUWANIA_MS = 700;
+function arkuszUsuniecia(a) {
+  const w = W.doUsuniecia(); if (!w) return null;
   const n = W.serieWizyty(w).length;
+  const usun = () => { if (teraz() - (a.otwarty || 0) >= OCHRONA_USUWANIA_MS) W.usunDzisiejsza(); };
   return html`${glowa('Usunąć zapis tej wizyty?')}
-    <p>${n ? 'Zniknie ' + ile(n, SERIA) + ' zapisanych dzisiaj.' : 'Nie ma w niej jeszcze żadnej zapisanej serii.'} Tego nie da się cofnąć.</p>
-    <button class="btn btn-primary" @click=${zamknijArkusz}>Zostawiam zapis</button>
-    <button class="btn btn-second" @click=${() => W.usunDzisiejsza()}>${ikona('trash', 20)}Usuń zapis</button>`;
+    <p>${n ? 'Zniknie ' + ile(n, SERIA) + ' tej wizyty.' : 'Nie ma w niej jeszcze żadnej zapisanej serii.'} Tego nie da się cofnąć.</p>
+    <button class="btn btn-second" @click=${usun}>${ikona('trash', 20)}Usuń zapis</button>
+    <button class="btn btn-primary" @click=${zamknijArkusz}>Zostawiam zapis</button>`;
 }
 
 /** Otwarty arkusz albo nic. Arkusze wizyty są powiększone tak samo jak ekran wizyty (18B). */
@@ -164,7 +169,7 @@ export function arkusz() {
   let tresc = null;
   if (a.typ === 'film' || a.typ === 'karta') tresc = arkuszFilmu(a);
   else if (a.typ === 'ustaw') tresc = arkuszUstawienia(a);
-  else if (a.typ === 'usun') tresc = arkuszUsuniecia();
+  else if (a.typ === 'usun') tresc = arkuszUsuniecia(a);
   else if (w && w.roboczy.faza === 'cw') tresc = a.typ === 'zamien' ? arkuszZamiany(w) : a.typ === 'lista' ? arkuszListy(w) : a.typ === 'korekta' ? arkuszCiezaru(w, a) : null;
   if (!tresc) { queueMicrotask(zamknijArkusz); return nothing; }
   return html`<div class="sheet-wrap wchodzi"><div class="scrim" @click=${zamknijArkusz}></div>

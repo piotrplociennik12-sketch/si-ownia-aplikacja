@@ -72,7 +72,7 @@ export function czasWizyty(sesja, pw, dane) {
     pw.pelne.forEach((c, i) => { sek += (c.serie - pw.pozycje[i].serie) * (c.przerwa + SEK_NA_SERIE); });
     return Math.round((srodek - sek / 60) / 5) * 5;
   }
-  const wlasne = ((dane && dane.wizyty) || []).filter((w) => sesja && w.sesja === sesja.id && w.stan === 'pelna' && w.korekta === 'plan' && w.start && w.koniec)
+  const wlasne = ((dane && dane.wizyty) || []).filter((w) => sesja && w.sesja === sesja.id && w.stan === 'pelna' && w.tryb === 'pelna' && w.start && w.koniec)
     .map((w) => (w.koniec - w.start) / 60000).filter((m) => m >= 10 && m <= 240);
   if (wlasne.length >= 3) return Math.round(wlasne.reduce((a, b) => a + b, 0) / wlasne.length / 5) * 5;
   return Math.round(srodek);
@@ -103,7 +103,13 @@ export function planWizyty(plan, ustawienia, dane, dzien, opcje = {}) {
   const pelne = pozycjeSesji(plan, sesja, d.poziom, wariant);
   wynik.pelne = pelne; wynik.pozycje = pelne;
   const skrot = () => { wynik.tryb = 'skrot'; wynik.pozycje = wersjaSkrocona(pelne); wynik.rozgrzewka = { ...wynik.rozgrzewka, minuty: BIEZNIA_SKROCONA }; };
-  const samaBieznia = (co) => { wynik.tryb = 'bieznia'; wynik.pozycje = []; wynik.odpoczynekDozwolony = true; wynik.rozgrzewka = { ...(wynik.rozgrzewka || { predkosc: [4, 5.5] }), co: co || (wynik.rozgrzewka ? wynik.rozgrzewka.co : 'Bieżnia'), minuty: BIEZNIA_SKROCONA }; };
+  const samaBieznia = (co) => {
+    wynik.tryb = 'bieznia'; wynik.pozycje = []; wynik.odpoczynekDozwolony = true;
+    const pad = sesjaPoId(plan, 'WALKING_PAD');
+    // Walking pad ma w planie własną prędkość (4–5,5 km/h); prędkość bieżni z rozgrzewki ciężkiej sesji go nie dotyczy.
+    if (co === 'Walking pad') wynik.rozgrzewka = { co, minuty: BIEZNIA_SKROCONA, predkosc: pad && pad.predkoscKmh ? pad.predkoscKmh : [4, 5.5] };
+    else wynik.rozgrzewka = { ...(wynik.rozgrzewka || { predkosc: [5, 6] }), co: wynik.rozgrzewka ? wynik.rozgrzewka.co : 'Bieżnia', minuty: BIEZNIA_SKROCONA };
+  };
 
   if (d.typ === 'lekka') {
     // Wizyta lekka: baza + 2 albo okno po fladze dają wersję skróconą; baza + 3 albo objawy dają samą bieżnię albo odpoczynek.

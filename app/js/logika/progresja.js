@@ -3,26 +3,45 @@
 // następna sesja to ciężar o jeden poziom wyżej, od dolnej granicy zakresu.
 // Aplikacja nie zna skoku ciężaru na maszynie, więc mówi „o jeden poziom” i nie zmienia liczby sama.
 // Warianty sprzętowe tego samego ćwiczenia mają osobną historię (założenie 6 z 15.12.2026).
+// Punktem odniesienia jest ostatnia wizyta tej samej sesji (Sesja A z Sesją A, wizyta L1 z L1): to samo ćwiczenie w wizycie
+// lekkiej ma mniej serii i większy zapas, więc porównanie między nimi wyciszałoby podpowiedź (ustalenie recenzji 2A).
 
-/** Serie ćwiczenia w wariancie z ostatniej wizyty przed podaną (albo z ostatniej w ogóle), w kolejności wykonania. */
-export function ostatnieSerie(dane, id, wariant, pomijajWizyte) {
+/** Serie ćwiczenia w wariancie z ostatniej wizyty przed podaną (albo z ostatniej w ogóle), w kolejności wykonania.
+ *  `opcje.sesja` zawęża szukanie do wizyt tej samej sesji (np. tylko Sesja A): wizyta lekka z tym samym ćwiczeniem ma mniej
+ *  serii i inny zapas, więc nie jest dobrym punktem odniesienia dla ciężkiej sesji.
+ *  Wynik: { dzien, wizytaId, sesja, serie, zaplanowane, rirPlan }; dwa ostatnie pola mówią, ile serii i z jakim RIR było
+ *  wtedy w planie (null, gdy rekordu tamtej wizyty nie ma). */
+export function ostatnieSerie(dane, id, wariant, pomijajWizyte, opcje = {}) {
   let naj = null;
   for (const s of dane.serie) {
     if (s.cwiczenie !== id || s.wariant !== wariant || s.wizytaId === pomijajWizyte) continue;
+    if (opcje.sesja && s.sesja !== opcje.sesja) continue;
     if (!naj || s.dzien > naj.dzien || (s.dzien === naj.dzien && (s.czas || 0) > (naj.czas || 0))) naj = s;
   }
   if (!naj) return null;
   const serie = dane.serie.filter((s) => s.wizytaId === naj.wizytaId && s.cwiczenie === id && s.wariant === wariant).sort((a, b) => a.nr - b.nr);
-  return { dzien: naj.dzien, wizytaId: naj.wizytaId, serie };
+  const wizyta = (dane.wizyty || []).find((w) => w.id === naj.wizytaId), pozycja = wizyta && wizyta.pozycje ? wizyta.pozycje[naj.pozycja] : null;
+  const taSama = pozycja && pozycja.id === id && pozycja.wariant === wariant;
+  return { dzien: naj.dzien, wizytaId: naj.wizytaId, sesja: naj.sesja || null, serie, zaplanowane: taSama ? pozycja.serie : null, rirPlan: taSama ? pozycja.rir : null };
+}
+/** Punkt odniesienia dla bieżącej wizyty: ostatnia wizyta tej samej sesji, a gdy takiej nie było, ostatnia z tym ćwiczeniem
+ *  w ogóle (żeby ciężar był wpisany także przy pierwszej wizycie danego rodzaju). Pole `taSamaSesja` mówi, który to przypadek. */
+export function punktOdniesienia(dane, id, wariant, wizyta) {
+  const wSesji = wizyta.sesja ? ostatnieSerie(dane, id, wariant, wizyta.id, { sesja: wizyta.sesja }) : null;
+  if (wSesji) return { ...wSesji, taSamaSesja: true };
+  const inne = ostatnieSerie(dane, id, wariant, wizyta.id);
+  return inne ? { ...inne, taSamaSesja: !wizyta.sesja } : null;
 }
 
-/** Czy ostatnim razem spełniony był warunek podniesienia ciężaru: tyle serii, ile jest w planie na dziś, każda z górną
- *  granicą powtórzeń (albo sekund) i z zapasem nie mniejszym niż zadany RIR. Brak wpisanego RIR nie blokuje podpowiedzi. */
+/** Czy ostatnim razem spełniony był warunek podniesienia ciężaru z planu: we wszystkich seriach, które były wtedy w planie,
+ *  górna granica powtórzeń (albo sekund) i zapas nie mniejszy niż zadany RIR. Brak wpisanego RIR nie blokuje podpowiedzi.
+ *  Ćwiczenia bez dokładanego ciężaru nie mają czego podnosić, a wynik z innej sesji (np. wizyty lekkiej) się nie liczy. */
 export function warunekProgresji(c, ostatnie) {
-  if (!ostatnie || !ostatnie.serie.length) return false;
+  if (!ostatnie || !ostatnie.serie.length || c.bezObc || ostatnie.taSamaSesja === false) return false;
   const gora = c.czas ? c.czas[1] : c.powt ? c.powt[1] : null;
-  if (gora == null || ostatnie.serie.length < c.serie) return false;
-  return ostatnie.serie.every((s) => (c.czas ? s.sekundy : s.powtorzenia) >= gora && (c.rir == null || s.rir == null || s.rir >= c.rir));
+  const wPlanie = ostatnie.zaplanowane != null ? ostatnie.zaplanowane : c.serie, rir = ostatnie.rirPlan !== undefined && ostatnie.zaplanowane != null ? ostatnie.rirPlan : c.rir;
+  if (gora == null || ostatnie.serie.length < wPlanie) return false;
+  return ostatnie.serie.every((s) => (c.czas ? s.sekundy : s.powtorzenia) >= gora && (rir == null || s.rir == null || s.rir >= rir));
 }
 
 /** Wartości wyjściowe serii o numerze `nr` (od 0): obciążenie i powtórzenia podpowiadane na start.
@@ -51,7 +70,7 @@ export function dowodPostepu(dane, wizyta) {
     if (c.bezObc || (c.plan && (c.plan.id !== c.id || c.plan.wariant !== c.wariant))) continue;
     const kg = (s) => s.cwiczenie === c.id && s.wariant === c.wariant && s.jednostka === 'kg' && s.obciazenie != null && s.powtorzenia != null;
     const l = dane.serie.filter((s) => s.wizytaId === wizyta.id && s.pozycja === idx && kg(s)).sort((a, b) => a.nr - b.nr);
-    const o = ostatnieSerie(dane, c.id, c.wariant, wizyta.id), os = o ? o.serie.filter(kg) : [];
+    const o = punktOdniesienia(dane, c.id, c.wariant, wizyta), os = o && o.taSamaSesja ? o.serie.filter(kg) : [];
     if (!l.length || !os.length || o.dzien > wizyta.dzien) continue;
     const dzis = Math.max(...l.map((s) => s.obciazenie)), ostatnio = Math.max(...os.map((s) => s.obciazenie)), dw = dzis - ostatnio;
     const n = Math.min(l.length, os.length);
@@ -67,5 +86,5 @@ export function dowodPostepu(dane, wizyta) {
 }
 /** Czy którekolwiek ćwiczenie tej wizyty ma wcześniejszy zapis (do tekstu „tyle samo co ostatnio”). */
 export function maHistorie(dane, wizyta) {
-  return wizyta.kolej.some((idx) => { const c = wizyta.pozycje[idx], o = ostatnieSerie(dane, c.id, c.wariant, wizyta.id); return !!o && o.dzien <= wizyta.dzien; });
+  return wizyta.kolej.some((idx) => { const c = wizyta.pozycje[idx], o = punktOdniesienia(dane, c.id, c.wariant, wizyta); return !!o && o.taSamaSesja && o.dzien <= wizyta.dzien; });
 }

@@ -19,8 +19,8 @@ export function lekka(dzien, sesja = 'CODZ_L1', pola = {}) {
 }
 export function ocena(dzien, wartosc, flaga = false) { return { dzien, ocena: wartosc, flaga }; }
 /** Serie jednego ćwiczenia w wizycie: tablica [obciążenie, powtórzenia, RIR]. */
-export function serie(wizytaId, dzien, cwiczenie, wariant, lista, czas = 1) {
-  return lista.map(([obciazenie, powtorzenia, rir], i) => ({ id: wizytaId + ':' + cwiczenie + ':' + i, wizytaId, dzien, cwiczenie, wariant, nr: i + 1, obciazenie, jednostka: 'kg', powtorzenia, sekundy: null, rir, czas: czas + i }));
+export function serie(wizytaId, dzien, cwiczenie, wariant, lista, czas = 1, sesja = null) {
+  return lista.map(([obciazenie, powtorzenia, rir], i) => ({ id: wizytaId + ':' + cwiczenie + ':' + i, wizytaId, dzien, sesja, cwiczenie, wariant, nr: i + 1, obciazenie, jednostka: 'kg', powtorzenia, sekundy: null, rir, czas: czas + i }));
 }
 /** Trzy ciężkie sesje tygodnia planu (poniedziałek, środa, piątek) zrobione w całości; `pierwsza` to pozycja w kolejce w poniedziałek. */
 export function pelnyTydzienCodzienny(poniedzialek, pierwsza, dodajDni) {

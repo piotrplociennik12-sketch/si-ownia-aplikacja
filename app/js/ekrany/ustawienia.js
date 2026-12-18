@@ -53,12 +53,15 @@ export function polaPlanu() {
       <small>Zobaczysz je na ekranie powrotu, gdy opuścisz dwie wizyty z rzędu.</small></label>`;
 }
 
+const WYNIK_KOPII = { udostepniono: 'Kopia przekazana', pobrano: 'Kopia pobrana jako plik', anulowano: 'Kopia nie została zapisana', blad: 'Nie udało się przekazać pliku kopii. Spróbuj jeszcze raz.' };
 async function kopia(zeZdjeciami) {
   ustawUi({ kopiaWToku: true });
+  // Arkusz udostępniania, który nie odpowie, nie może zostawić przycisku wyłączonego do końca dnia.
+  const odblokuj = setTimeout(() => ustawUi({ kopiaWToku: false }), 20000);
   try {
-    const wynik = await oddajKopie({ zeZdjeciami, wersjaAplikacji: stan.wersja ? stan.wersja.wersja : null });
-    toast(wynik === 'anulowano' ? 'Kopia nie została zapisana' : wynik === 'pobrano' ? 'Kopia pobrana jako plik' : 'Kopia przekazana');
+    toast(WYNIK_KOPII[await oddajKopie({ zeZdjeciami, wersjaAplikacji: stan.wersja ? stan.wersja.wersja : null })], 3200);
   } catch (e) { toast('Nie udało się zrobić kopii'); }
+  clearTimeout(odblokuj);
   ustawUi({ kopiaWToku: false });
 }
 
@@ -95,10 +98,12 @@ function sekcjaBledow() {
 
 function sekcjaAplikacji() {
   const w = stan.wersja, blokada = stan.blokadaEkranu === true ? 'Ekran pozostaje włączony w trakcie wizyty.' : stan.blokadaEkranu === false ? 'Telefon nie pozwolił utrzymać włączonego ekranu, więc w trakcie wizyty może on zgasnąć.' : 'Blokada wygaszania ekranu włącza się po rozpoczęciu wizyty.';
-  const sprawdz = async () => { const wynik = await sprawdzAktualizacje(); toast(wynik === 'nowa' ? 'Jest nowa wersja: włącz ją na ekranie Dziś' : wynik === 'aktualna' ? 'Masz najnowszą wersję' : 'Nie udało się sprawdzić (brak sieci?)'); };
+  const WYNIK = { nowa: 'Jest nowa wersja: włącz ją na ekranie Dziś', aktualna: 'Masz najnowszą wersję', pobieram: 'Nowa wersja jeszcze się pobiera', nieudana: 'Nowa wersja jest, ale nie udało się jej pobrać. Spróbuj później.', blad: 'Nie udało się sprawdzić (brak sieci?)' };
+  const sprawdz = async () => toast(WYNIK[await sprawdzAktualizacje()], 3200);
   return html`<section class="stack" style="gap:10px"><h2 class="t-h3">Aplikacja</h2>
     <div class="rows">
       <div class="row"><span class="grow"><b>Wersja</b><small>${w ? w.wersja + ' (' + w.skrot + ')' : 'nieznana'}</small></span><button class="chip" @click=${sprawdz}>Sprawdź</button></div>
+      <div class="row"><span class="grow"><b>Praca bez sieci</b><small>${stan.podglad ? 'Nie działa w podglądzie.' : stan.bezSieciGotowe ? 'Gotowa: komplet plików jest w pamięci telefonu.' : 'Jeszcze niegotowa: pierwsze uruchomienie wymaga sieci i kilku sekund.'}</small></span></div>
       <a class="row" href="#/instalacja"><span class="grow"><b>Instalacja na ekranie głównym</b><small>${stan.wPrzegladarce ? 'Teraz aplikacja działa w przeglądarce.' : 'Instrukcja krok po kroku.'}</small></span>${ikona('right', 20)}</a>
       ${stan.podglad ? nothing : html`<a class="row" href="system/" target="_blank" rel="noopener"><span class="grow"><b>System projektowy</b><small>Kolory, kroje i komponenty tej aplikacji.</small></span>${ikona('ext', 20)}</a>`}
     </div>

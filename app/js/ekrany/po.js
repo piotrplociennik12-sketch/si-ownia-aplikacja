@@ -38,8 +38,8 @@ function dowod(w, kod) {
 }
 
 export function ekranPo() {
-  const w = W.wizytaDnia(), kod = w ? kodWizyty(w) : null;
-  if (!w || w.stan === 'w-toku' || !kod || kod === 'Z') { queueMicrotask(() => idz(w && w.stan === 'w-toku' ? 'sesja' : 'dzis', { zastap: true })); return nothing; }
+  const w = W.doPodsumowania(), kod = w ? kodWizyty(w) : null;
+  if (!w || !kod) { queueMicrotask(() => idz(W.aktywna() ? 'sesja' : 'dzis', { zastap: true })); return nothing; }
   const min = Math.max(1, Math.round((w.koniec - w.start) / 60000)), cwiczen = w.kolej.filter((i) => W.seriePozycji(w, i).length).length;
   const u = W.ustawieniaPlanu(), zamiastCiezkiej = kod === 'S' && kolejka(stan.plan, u.wariant).includes(w.zaplanowana);
   const wraca = zamiastCiezkiej ? nastepnyDzienCiezki(stan.plan, u.wariant, w.dzien) : null;

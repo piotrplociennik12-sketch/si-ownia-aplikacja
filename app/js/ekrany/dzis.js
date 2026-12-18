@@ -112,7 +112,8 @@ function tytulSkonczonej(w) {
 export { tytulSkonczonej };
 
 function kartaWizyty(u, p) {
-  const w = W.wizytaDnia(), skonczona = w && w.stan !== 'w-toku', wToku = w && w.stan === 'w-toku';
+  // Wizyta w toku ma pierwszeństwo, także gdy zaczęła się przed 4:00 i należy do poprzedniego dnia planu.
+  const w = W.aktywna() || W.wizytaDnia(), skonczona = w && w.stan !== 'w-toku', wToku = w && w.stan === 'w-toku';
   if (p.tryb === 'wolne' && !w) {
     return html`<section class="card hero"><div class="hero-name"><h1 class="t-title">Dziś wolne</h1><p class="t-sub">Dzień wolny jest częścią planu. Nic nie nadrabiasz.</p></div></section>`;
   }
@@ -126,7 +127,8 @@ function kartaWizyty(u, p) {
     tytul = tytulSkonczonej(w);
     meta = w.stan === 'odpoczynek' ? 'Reguła oceny porannej pozwala dziś odpocząć. Jutro to, co jest w planie.'
       : (w.ws ? w.zr + ' z ' + w.ws + ' serii, ' : (w.rozgrzewka && w.rozgrzewka.zrobioneMin ? w.rozgrzewka.co + ': ' + ile(w.rozgrzewka.zrobioneMin, MINUTA) + ', ' : '')) + 'razem ' + ile(min, MINUTA) + '. Zapis jest na tym telefonie.';
-    przyciski = w.stan === 'odpoczynek' ? nothing : html`<button class="btn btn-primary" @click=${() => idz('po')}>Podsumowanie wizyty</button>`;
+    przyciski = w.stan === 'odpoczynek' ? html`<button class="btn-quiet" @click=${() => W.cofnijOdpoczynek()}>${ikona('undo', 18)}<u>Cofnij odpoczynek</u></button>`
+      : html`<button class="btn btn-primary" @click=${() => idz('po')}>Podsumowanie wizyty</button>`;
   } else {
     const domowa = p.typ === 'chod' || p.typ === 'chod-lub-wolne' || p.typ === 'dom' || (p.tryb === 'bieznia' && p.rozgrzewka.co === 'Walking pad');
     const przed = minutyDnia(teraz()) >= 12 * 60 || minutyDnia(teraz()) < 4 * 60;
@@ -149,15 +151,14 @@ function kartaWizyty(u, p) {
 function banery() {
   const b = [];
   if (stan.podglad) b.push(html`<div class="baner info">${ikona('info')}<span>To podgląd w aplikacji Claude: bez filmu w oknie, aparatu i kopii do pliku, a wpisane dane mogą zniknąć. Do treningu służy aplikacja z ikony na ekranie głównym.</span></div>`);
-  else if (!stanBazy.trwale) b.push(html`<div class="baner">${ikona('warn')}<span>Ta przeglądarka nie pozwala zapisywać danych, więc po zamknięciu wszystko zniknie. To tylko podgląd.</span></div>`);
+  else if (!stanBazy.trwale) b.push(html`<div class="baner">${ikona('warn')}<span>Aplikacja działa bez zapisu danych: po jej zamknięciu wszystko, co wpiszesz, zniknie. To tylko podgląd.</span></div>`);
   else if (stan.wPrzegladarce) b.push(html`<a class="baner info" href="#/instalacja" style="text-decoration:none">${ikona('info')}<span>Aplikacja jest otwarta w przeglądarce. Dane z przeglądarki nie przejdą do ikony na ekranie głównym. <u>Jak zainstalować</u></span></a>`);
-  if (stan.bladZapisu) b.push(html`<div class="baner">${ikona('warn')}<span>Ostatni zapis się nie udał. Zrób kopię danych w ustawieniach i uruchom aplikację ponownie.</span></div>`);
   if (stan.nowaWersja) b.push(html`<button class="baner info" @click=${() => wlaczNowaWersje()}>${ikona('info')}<span>Jest nowa wersja aplikacji. <u>Włącz ją teraz</u> (dane zostają).</span></button>`);
   return b;
 }
 
 export function ekranDzis() {
-  const u = W.ustawieniaPlanu(), p = W.planNaDzis(), w = W.wizytaDnia();
+  const u = W.ustawieniaPlanu(), p = W.planNaDzis(), w = W.aktywna() || W.wizytaDnia();
   return html`<section class="view view-dzis">
     <header class="pagehead"><div class="stack"><span class="t-sub">${dataSlownie(p.dzien)}</span><span class="t-h3">${etykietaTygodnia(p)}</span></div>
       <button class="icon-btn" aria-label="Ustawienia" @click=${() => idz('ustawienia')}>${ikona('gear')}</button></header>

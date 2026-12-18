@@ -11,6 +11,8 @@ const nav = /** @type {any} */ (navigator), okno = /** @type {any} */ (window);
 export async function blokadaEkranu() {
   try {
     if (!navigator.wakeLock) return null;
+    // Jedna blokada naraz: kolejna prośba przy żywej blokadzie zostawiałaby starą bez właściciela i ekran nie gasłby po wizycie.
+    if (blokada && !blokada.released) return true;
     blokada = await navigator.wakeLock.request('screen');
     return true;
   } catch (e) { return false; }
@@ -24,7 +26,8 @@ export function przygotujDzwiek() {
     if (nav.audioSession) nav.audioSession.type = 'ambient';
     const AC = okno.AudioContext || okno.webkitAudioContext;
     if (!audio && AC) audio = new AC();
-    if (audio && audio.state === 'suspended') audio.resume();
+    // Po powrocie z innej aplikacji iPhone zostawia dźwięk w stanie „interrupted”; każdy stan inny niż „running” trzeba wznowić.
+    if (audio && audio.state !== 'running') audio.resume();
   } catch (e) { /* brak dźwięku nie przeszkadza w wizycie */ }
 }
 /** Dwa krótkie tony na koniec przerwy. Podstawą jest obraz na ekranie; dźwięk jest dodatkiem i milknie przy wyciszonym telefonie. */

@@ -3,7 +3,7 @@
 
 export const stan = {
   gotowe: false,          // dane planu i baza są wczytane
-  blad: null,             // błąd startu aplikacji
+  blad: null,             // błąd startu aplikacji: { rodzaj: 'pliki' | 'baza', tekst }
   plan: null,             // data/plan.json
   karty: {},              // karty ćwiczeń po identyfikatorze (T01…)
   filmy: {},              // data/filmy.json
@@ -16,7 +16,8 @@ export const stan = {
   wPrzegladarce: false,   // aplikacja otwarta w karcie Safari, a nie z ekranu głównego
   podglad: false,         // podgląd w aplikacji Claude (artefakt): bez filmu w oknie, aparatu, kopii do pliku i pracy bez sieci
   blokadaEkranu: null,    // true: ekran nie zgaśnie; false: telefon odmówił; null: nie próbowano
-  bladZapisu: false,      // zapis do bazy się nie udał
+  bladZapisu: false,      // zapis do bazy się nie udaje i czeka na naprawę (ostrzeżenie widać na każdym ekranie)
+  bezSieciGotowe: false,  // komplet plików jest w pamięci telefonu, więc aplikacja uruchomi się bez sieci
   ui: {},                 // drobny stan ekranów, np. czy otwarta jest edycja oceny porannej
 };
 
@@ -44,7 +45,7 @@ export function toast(tekst, ms = 2400) {
   zmiana();
 }
 /** Otwiera arkusz. Drobny stan poprzedniego arkusza (wpisywana liczba, włączony film) jest przy tym czyszczony. */
-export function otworzArkusz(arkusz) { stan.arkusz = arkusz; stan.ui = { ...stan.ui, klaw: null, film: null }; zmiana(); }
+export function otworzArkusz(arkusz) { stan.arkusz = { ...arkusz, otwarty: teraz() }; stan.ui = { ...stan.ui, klaw: null, film: null }; zmiana(); }
 export function zamknijArkusz() { if (stan.arkusz) { stan.arkusz = null; zmiana(); } }
 
 /** Nawigacja przez adres: #/dzis, #/cwiczenia/T01. Przycisk „wstecz” i gest cofania działają same. */
