@@ -42,6 +42,54 @@ test('pierwsze uruchomienie i ekran Dziś: poniedziałek tygodnia 1 to Sesja A z
   bezBledow(bledy); await kontekst.close();
 });
 
+test('odliczanie do wyjścia w ciągu doby planu: po północy nie liczy do następnego wieczoru', async () => {
+  const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-21T12:00:00+01:00' });
+  const karta = () => tekst(strona, '.hero');
+  assert.match(await karta(), /21:50\s+wyjście z domu, za 9 h 50 min/);
+  await ustawCzas(strona, '2026-12-21T20:15:00+01:00');
+  assert.match(await karta(), /21:50\s+wyjście z domu, za 1 h 35 min/);
+  await ustawCzas(strona, '2026-12-21T21:15:00+01:00');
+  assert.match(await karta(), /35 min\s+do wyjścia o 21:50/);
+  await ustawCzas(strona, '2026-12-21T22:00:00+01:00');
+  assert.match(await karta(), /21:50\s+czas wychodzić/);
+  await ustawCzas(strona, '2026-12-21T23:00:00+01:00');
+  assert.match(await karta(), /21:50\s+planowa godzina wyjścia/);
+  // Po północy trwa jeszcze poniedziałek planu: ta sama wizyta, godzina wyjścia już minęła.
+  for (const chwila of ['2026-12-22T00:30:00+01:00', '2026-12-22T03:01:00+01:00']) {
+    await ustawCzas(strona, chwila);
+    assert.match(await tekst(strona), /Poniedziałek, 21 grudnia/, chwila);
+    assert.equal(await strona.locator('.hero h1').innerText(), 'Sesja A');
+    assert.match(await karta(), /21:50\s+planowa godzina wyjścia/, chwila);
+    assert.doesNotMatch(await karta(), /za \d+ h/, chwila);
+  }
+  // O 4:00 zaczyna się wtorek planu; rano karta pokazuje trzy godziny bez odliczania, od południa znów odlicza.
+  await ustawCzas(strona, '2026-12-22T04:00:00+01:00');
+  assert.match(await tekst(strona), /Wtorek, 22 grudnia/);
+  assert.match(await karta(), /Wyjście\s+21:50\s+Start\s+22:10/);
+  assert.doesNotMatch(await karta(), /za \d+ h|do wyjścia/);
+  await ustawCzas(strona, '2026-12-22T12:00:00+01:00');
+  assert.match(await karta(), /21:50\s+wyjście z domu, za 9 h 50 min/);
+
+  // Wyjście ustawione po północy (0:30) należy do końca doby planu.
+  await strona.getByRole('button', { name: 'Ustawienia' }).click();
+  await naEkran(strona, 'ustawienia');
+  await strona.locator('input[type="time"]').fill('00:30');
+  await strona.getByRole('button', { name: 'Wróć do ekranu Dziś' }).click();
+  await naEkran(strona, 'dzis');
+  assert.match(await karta(), /0:30\s+wyjście z domu, za 12 h 30 min/);
+  assert.match(await karta(), /Start\s+0:50/);
+  await ustawCzas(strona, '2026-12-22T23:00:00+01:00');
+  assert.match(await karta(), /90 min\s+do wyjścia o 0:30/);
+  await ustawCzas(strona, '2026-12-23T00:10:00+01:00');
+  assert.match(await tekst(strona), /Wtorek, 22 grudnia/);
+  assert.match(await karta(), /20 min\s+do wyjścia o 0:30/);
+  await ustawCzas(strona, '2026-12-23T00:45:00+01:00');
+  assert.match(await karta(), /0:30\s+czas wychodzić/);
+  await ustawCzas(strona, '2026-12-23T02:00:00+01:00');
+  assert.match(await karta(), /0:30\s+planowa godzina wyjścia/);
+  bezBledow(bledy); await kontekst.close();
+});
+
 test('plan podstawowy: środa wolna, wtorek walking pad, ciężka sesja ma 6 ćwiczeń (kryterium 2)', async () => {
   const { strona, kontekst, bledy } = await otworz({ wariant: 'podstawowy', czas: '2026-12-23T18:00:00+01:00' });
   assert.match(await tekst(strona), /Dziś wolne/);

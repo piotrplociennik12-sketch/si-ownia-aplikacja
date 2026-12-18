@@ -12,7 +12,7 @@ Każda sesja zaczyna od zera. Zanim cokolwiek zmienisz, przeczytaj `docs/DECYZJE
 
 ## Twarde zasady
 
-- **Żadnych danych osobowych ani zdrowotnych w repozytorium.** Repozytorium jest lub będzie publiczne, a historia zmian jest trwała. Nie zapisuj rozpoznań, leków, masy ciała ani pełnego dokumentu przekazania. Aplikacja zna tylko ocenę poranną i flagę pogorszenia po wysiłku.
+- **Żadnych danych osobowych ani zdrowotnych w repozytorium.** Repozytorium jest publiczne, a historia zmian jest trwała. Nie zapisuj rozpoznań, leków, masy ciała ani pełnego dokumentu przekazania. Aplikacja zna tylko ocenę poranną i flagę pogorszenia po wysiłku.
 - **Nie zmieniaj planu treningowego na własną rękę.** `data/plan.json` i `data/cwiczenia.json` odzwierciedlają plan ustalony poza tym repozytorium. Karty ćwiczeń generuje `tools/karty-z-planu.py`; nie przepisuj ich ręcznie.
 - **Nie pobieraj stron YouTube automatem i nie podszywaj się pod przeglądarkę.** Filmy sprawdza się oficjalnym interfejsem oEmbed i po miniaturze.
 - Pracuj na gałęzi `claude/…`. Gałąź `gh-pages` jest tym, co widać na stronie; aktualizuj ją dopiero po sprawdzeniu zmian. Gałąź główną zmieniaj tylko za zgodą właściciela.

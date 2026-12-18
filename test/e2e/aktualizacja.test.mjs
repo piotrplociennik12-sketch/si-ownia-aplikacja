@@ -17,7 +17,10 @@ let serwer = null, przegladarka = null;
 after(async () => { if (przegladarka) await przegladarka.close(); if (serwer) await serwer.zamknij(); rmSync(kopia, { recursive: true, force: true }); });
 
 const zbuduj = () => execFileSync('node', [join(REPO, 'tools/build-app.mjs')], { env: { ...process.env, SILOWNIA_APP: join(kopia, 'app') }, encoding: 'utf8' });
-const skrot = () => JSON.parse(readFileSync(join(kopia, 'app/wersja.json'), 'utf8')).skrot;
+const wersja = () => JSON.parse(readFileSync(join(kopia, 'app/wersja.json'), 'utf8'));
+const skrot = () => wersja().skrot;
+/** Nazwa pamięci plików, którą service worker zakłada dla wersji o danym skrócie. */
+const pamiec = (s) => 'silownia-' + wersja().wersja + '-' + s;
 
 test('nowa wersja: pasek na ekranie Dziś, włączenie jednym dotknięciem, dane zostają; bez dotknięcia nic się nie przeładowuje', async () => {
   cpSync(join(REPO, 'app'), join(kopia, 'app'), { recursive: true });
@@ -57,7 +60,7 @@ test('nowa wersja: pasek na ekranie Dziś, włączenie jednym dotknięciem, dane
   await strona.locator('.scr[data-screen="ustawienia"]').waitFor();
   assert.match(await strona.locator('.scr').innerText(), new RegExp('\\(' + nowy + '\\)'), 'po przeładowaniu działa nowa wersja');
   assert.match(await strona.evaluate(() => fetch('css/powloka.css').then((r) => r.text())), /zmiana w nowej wersji/, 'pliki pochodzą z nowej pamięci aplikacji');
-  assert.deepEqual(await strona.evaluate(() => caches.keys()), ['silownia-2A.1-' + nowy], 'stara pamięć została usunięta');
+  assert.deepEqual(await strona.evaluate(() => caches.keys()), [pamiec(nowy)], 'stara pamięć została usunięta');
   assert.deepEqual(bledy, []);
   await kontekst.close();
 });
@@ -99,7 +102,7 @@ test('nowa wersja z plikiem innym niż w jej wykazie nie instaluje się: zostaje
   assert.match(await wersjaZUstawien(strona), new RegExp('\\(' + stary + '\\)'));
   await strona.getByRole('button', { name: 'Sprawdź' }).click();
   await strona.locator('.toast', { hasText: 'nie udało się jej pobrać' }).waitFor({ timeout: 20000 });
-  assert.deepEqual(await strona.evaluate(() => caches.keys()), ['silownia-2A.1-' + stary], 'niepełna pamięć nowej wersji została usunięta');
+  assert.deepEqual(await strona.evaluate(() => caches.keys()), [pamiec(stary)], 'niepełna pamięć nowej wersji została usunięta');
   await strona.reload();
   await strona.locator('.scr[data-screen="ustawienia"]').waitFor();
   assert.match(await strona.locator('.scr').innerText(), new RegExp('\\(' + stary + '\\)'), 'aplikacja dalej działa w starej wersji');

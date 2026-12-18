@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { plan, codzienny, podstawowy, puste, ciezka, lekka, ocena, serie, pelnyTydzienCodzienny } from './pomoc.mjs';
-import { dzienPlanu, tydzienPlanu, dzienTygodnia, dodajDni, roznicaDni, poniedzialek, czyDzien } from '../../app/js/logika/czas.js';
+import { dzienPlanu, tydzienPlanu, dzienTygodnia, dodajDni, roznicaDni, poniedzialek, czyDzien, minutyDnia, minutyDniaPlanu } from '../../app/js/logika/czas.js';
 import { dzienWPlanie, poziomTygodnia, przegladTygodnia, pozycjaWKolejce, nastepnyDzienCiezki } from '../../app/js/logika/harmonogram.js';
 import { bazaOceny, korektaDnia } from '../../app/js/logika/korekty.js';
 import { planWizyty, pozycjeSesji, sesjaPoId, sumaSerii } from '../../app/js/logika/sesja.js';
@@ -18,6 +18,18 @@ test('doba planu kończy się o 4:00', () => {
   assert.equal(dzienPlanu(lokalnie(2026, 12, 17, 4, 0)), '2026-12-17');
   assert.equal(dzienPlanu(lokalnie(2026, 12, 16, 23, 30)), '2026-12-16');
   assert.equal(dzienPlanu(lokalnie(2027, 1, 1, 0, 30)), '2026-12-31');
+});
+
+test('godziny po północy liczą się w dobie planu dalej, a nie od zera', () => {
+  // 3:01 w nocy z czwartku na piątek to wciąż czwartek planu: od jego północy minęło 27 h 1 min.
+  assert.equal(minutyDniaPlanu(minutyDnia(lokalnie(2026, 12, 18, 3, 1))), 27 * 60 + 1);
+  assert.equal(minutyDniaPlanu(0), 24 * 60);
+  assert.equal(minutyDniaPlanu(3 * 60 + 59), 27 * 60 + 59);
+  // Od 4:00 zaczyna się nowy dzień planu i minuty liczą się zwyczajnie.
+  assert.equal(minutyDniaPlanu(4 * 60), 4 * 60);
+  assert.equal(minutyDniaPlanu(21 * 60 + 50), 21 * 60 + 50);
+  // Wyjście 21:50 jest więc o 3:01 „5 h 11 min temu”, a nie „za 18 h 49 min”.
+  assert.equal((21 * 60 + 50) - minutyDniaPlanu(minutyDnia(lokalnie(2026, 12, 18, 3, 1))), -(5 * 60 + 11));
 });
 
 test('rachunki na dniach nie gubią się na przełomie roku ani przy zmianie czasu', () => {

@@ -10,7 +10,8 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | A2. Dziś i plan | zrobione 17.12.2026 | Korekty z oceny porannej działają już w silniku planu. |
 | A3. Sesja | zrobione 17.12.2026 | |
 | Niezależna recenzja kodu 2A | zrobione 18.12.2026 | 15 ustaleń, wszystkie obsłużone; tabela niżej. |
-| Punkt kontrolny 2A: sprawdzenie na telefonie właściciela | czeka na właściciela | Lista: `ODBIOR-2A.md`. Wymaga włączonej strony projektu (GitHub Pages). Pytania B1–B9 właściciel rozstrzygnął 18.12.2026: zostają ustawienia, z którymi aplikacja została zbudowana. |
+| Strona projektu (GitHub Pages) | działa od 18.12.2026 | Właściciel upublicznił repozytorium i włączył stronę. Sprawdzona plik po pliku i w przeglądarce; opis niżej. |
+| Punkt kontrolny 2A: sprawdzenie na telefonie właściciela | czeka na właściciela | Lista: `ODBIOR-2A.md`. Właściciel zapowiedział instalację na 18.12.2026 rano. Pytania B1–B9 rozstrzygnął 18.12.2026: zostają ustawienia, z którymi aplikacja została zbudowana. |
 | B1. Regularność | nie zaczęty | Kody stanów dnia są już w `app/js/logika/regularnosc.js`. |
 | B2. Reguły | nie zaczęty | Zostało: interfejs wersji skróconej na żądanie z rezerwą, wpis wsteczny, Dom D do wyboru. |
 | C1. Check-in i postęp | nie zaczęty | |
@@ -43,6 +44,12 @@ Niezależny recenzent przeszedł kod i uruchomił 16 własnych sond w przegląda
 
 Uwagi recenzenta, które da się rozstrzygnąć tylko na telefonie, są dopisane do `ODBIOR-2A.md`.
 
+## Po włączeniu strony (18.12.2026)
+
+- Strona projektu podaje komplet plików aplikacji w wersji z repozytorium (`tools/sprawdz-publikacje.mjs`), a aplikacja pod prawdziwym adresem przechodzi pierwsze uruchomienie, pracę bez sieci, sprawdzenie wersji i instrukcję instalacji (`tools/przejdz-strone.mjs`, przeglądarka Chromium bez okna). To nie zastępuje sprawdzenia na iPhonie.
+- Przy tym sprawdzeniu wyszedł błąd w wersji 2A.1: między północą a 4:00 trwa jeszcze poprzedni dzień planu, a karta wyjścia liczyła czas do 21:50 następnego wieczoru („za 18 h 48 min” pod nagłówkiem z wczorajszą datą). Wersja 2A.2 liczy godziny w dobie planu (`minutyDniaPlanu` w `app/js/logika/czas.js`), więc po północy karta pokazuje „planowa godzina wyjścia”. Wyjście ustawione po północy (np. 0:30) należy do końca doby planu. Testy: `test/logika/plan.test.mjs` i „odliczanie do wyjścia…” w `test/e2e/aplikacja.test.mjs`.
+- Do rozważenia w 2B, bez decyzji: po planowej godzinie wyjścia karta nadal pokazuje planowy start i koniec. Można by wtedy liczyć koniec od bieżącej chwili („jeśli wyjdziesz teraz, skończysz ok. …”).
+
 ## Jak uruchomić i sprawdzić
 
 ```bash
@@ -63,7 +70,7 @@ npm run sprawdz
 
 Architektura:
 
-- Kod aplikacji jest w `app/js` jako moduły ES i nie wymaga kompilacji. `tools/build-app.mjs` kopiuje dane planu do `app/dane/`, liczy skrót plików (`app/wersja.json`) i generuje `app/sw.js`. Tych trzech miejsc nie edytuje się ręcznie. Etykietę wersji (`WERSJA` w skrypcie, teraz `2A.1`) podbija się przy każdej publikacji dla właściciela.
+- Kod aplikacji jest w `app/js` jako moduły ES i nie wymaga kompilacji. `tools/build-app.mjs` kopiuje dane planu do `app/dane/`, liczy skrót plików (`app/wersja.json`) i generuje `app/sw.js`. Tych trzech miejsc nie edytuje się ręcznie. Etykietę wersji (`WERSJA` w skrypcie, teraz `2A.2`) podbija się przy każdej publikacji dla właściciela.
 - `app/js/logika/` to czyste funkcje planu bez ekranu i bez bazy; testy w `test/logika/`. `app/js/wizyta.js` steruje wizytą i jest jedynym miejscem, które zmienia rekord wizyty. `app/js/baza/magazyn.js` trzyma migawkę danych w pamięci (`dane`) i zapisuje każdą zmianę do IndexedDB.
 - Ekran rysuje `main.js` przez lit-html po każdym `zmiana()`. Stan interfejsu jest w `stan.js`, adres ekranu w części po `#`. `straznik()` w `main.js` pilnuje pierwszego uruchomienia i ekranów, których nie ma do czego pokazać.
 - Typy sprawdza TypeScript na plikach JS (`npm run typy`); opisy typów lit-html leżą obok plików w `app/vendor/lit-html/` i nie trafiają do telefonu.
@@ -91,7 +98,7 @@ Zachowanie:
 
 Publikacja:
 
-- Gałąź `gh-pages` to ten sam stan co gałąź robocza (cała zawartość repozytorium). Aktualizuje się ją przez przesunięcie na sprawdzony commit. Aplikacja jest pod `/si-ownia-aplikacja/app/`. Po publikacji: `node tools/sprawdz-publikacje.mjs https://piotrplociennik12-sketch.github.io/si-ownia-aplikacja/app/` (strona potrafi przez kilka minut podawać pliki poprzedniej wersji; telefon wtedy nie zainstaluje aktualizacji i spróbuje później).
+- Gałąź `gh-pages` to ten sam stan co gałąź robocza (cała zawartość repozytorium). Aktualizuje się ją przez przesunięcie na sprawdzony commit. Aplikacja jest pod `/si-ownia-aplikacja/app/`. Po publikacji: `node tools/sprawdz-publikacje.mjs https://piotrplociennik12-sketch.github.io/si-ownia-aplikacja/app/` (strona potrafi przez kilka minut podawać pliki poprzedniej wersji; telefon wtedy nie zainstaluje aktualizacji i spróbuje później). Gdy pliki się zgadzają, `node tools/przejdz-strone.mjs https://piotrplociennik12-sketch.github.io/si-ownia-aplikacja/` przechodzi aplikację w przeglądarce pod tym adresem.
 
 ## Podgląd w aplikacji Claude
 
@@ -106,8 +113,10 @@ Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osad
 
 ## Czeka na właściciela
 
-1. Włączenie strony projektu: repozytorium publiczne i GitHub Pages z gałęzi `gh-pages`. Po włączeniu uruchom `node tools/sprawdz-publikacje.mjs https://piotrplociennik12-sketch.github.io/si-ownia-aplikacja/app/`.
-2. Sprawdzenie na telefonie według `ODBIOR-2A.md`. Dopiero po nim zaczyna się krok B1.
+1. Sprawdzenie na telefonie według `ODBIOR-2A.md`. Dopiero po nim zaczyna się krok B1.
+2. Po akceptacji 2A: zgoda na przesunięcie gałęzi głównej na stan gałęzi roboczej.
+
+Strona projektu jest włączona (18.12.2026), więc ten warunek jest spełniony.
 
 Adres e-mail w polu autora pierwszego commitu zostaje (decyzja właściciela z 18.12.2026, opis w `../DECYZJE.md`).
 

@@ -15,7 +15,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Etykieta wersji dla ludzi: punkt kontrolny i numer wydania. Zmieniaj przy publikacji; skrót plików liczy się sam. */
-const WERSJA = '2A.1';
+const WERSJA = '2A.2';
 
 // SILOWNIA_APP pozwala zbudować kopię aplikacji w innym katalogu (test aktualizacji buduje w ten sposób „nową wersję”).
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..'), APP = process.env.SILOWNIA_APP || join(REPO, 'app');

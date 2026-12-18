@@ -5,7 +5,7 @@ import { stan, teraz, idz, ustawUi, otworzArkusz } from '../stan.js';
 import { wlaczNowaWersje } from '../platforma/aktualizacja.js';
 import { dane, stanBazy, ustawienie, zapiszUstawienie } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
-import { czesci, dzienTygodnia, minutyDnia } from '../logika/czas.js';
+import { czesci, dzienTygodnia, minutyDnia, minutyDniaPlanu } from '../logika/czas.js';
 import { DNI_PELNE, MIESIACE_D, ile, SERIA, CWICZENIE, MINUTA, mala, godzina, minutyZ, zakres, liczba } from '../logika/tekst.js';
 import { nazwa } from '../logika/nazwy.js';
 import { sumaSerii } from '../logika/sesja.js';
@@ -77,11 +77,13 @@ export function doWyjscia(wyjscieMin, terazMin) {
   return { v: g, t: m > -30 ? 'czas wychodzić' : 'planowa godzina wyjścia' };
 }
 function czasy(u, p) {
-  const wyj = minutyZ(u.godzinaWyjscia) ?? 21 * 60 + 50, start = wyj + u.czasDojscia;
+  // Godziny liczą się w dobie planu (4:00–4:00): wyjście ustawione np. na 0:30 należy do końca dnia, a nie do jego początku.
+  const wyj = minutyDniaPlanu(minutyZ(u.godzinaWyjscia) ?? 21 * 60 + 50), start = wyj + u.czasDojscia;
   return { wyj, start, koniec: start + p.czasMin };
 }
 function wyjscieKarta(u, p) {
-  const c = czasy(u, p), w = doWyjscia(c.wyj, minutyDnia(teraz()));
+  // Po północy trwa jeszcze poprzedni dzień planu, więc jego godzina wyjścia już minęła; karta nie odlicza do następnego wieczoru.
+  const c = czasy(u, p), w = doWyjscia(c.wyj, minutyDniaPlanu(minutyDnia(teraz())));
   return html`<div class="leave"><div class="pre-count"><span class="num" data-fit>${w.v}</span><span class="t-sub">${w.t}</span></div>
     <dl class="facts two"><div><dt>Start</dt><dd class="num">${godzina(c.start)}</dd></div><div><dt>Koniec ok.</dt><dd class="num">${godzina(c.koniec)}</dd></div></dl></div>${listaRzeczy()}`;
 }

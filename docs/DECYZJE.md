@@ -85,7 +85,7 @@ Właściciel zaakceptował `docs/etap-2/PLAN.md` słowami „Akceptuję plan”.
 
 Założenia, którym właściciel się nie sprzeciwił: iOS 26 albo nowszy; system projektowy jako strona-galeria w repozytorium (bez osobnej kanwy w Claude Design); przewidywany czas wizyty 65 minut do czasu trzech własnych wizyt; zdanie celu i godzina wyjścia jako ustawienia; aplikacja sama pobiera nową wersję; praca na gałęzi `claude/etap-2-aplikacja`.
 
-Nadal potrzebne od właściciela: włączenie strony projektu (repozytorium publiczne i GitHub Pages z gałęzi `gh-pages`). Narzędzia sesji nie mają dostępu do tych ustawień. Bez tego aplikacji nie da się zainstalować na telefonie.
+Strona projektu działa od 18.12.2026: właściciel upublicznił repozytorium i włączył GitHub Pages z gałęzi `gh-pages`. Narzędzia sesji nie mają dostępu do tych ustawień, więc każdą ich zmianę robi właściciel.
 
 Sprawdzenie przed zmianą widoczności na publiczną (18.12.2026): pliki repozytorium nie zawierają danych osobowych ani zdrowotnych, ale pierwszy commit („Initial commit” z 15.12.2026, utworzony na GitHubie przy zakładaniu repozytorium) ma w polu autora prywatny adres e-mail właściciela. Decyzja właściciela z 18.12.2026: adres zostaje, historii nie przepisujemy. Nie wracaj do tego tematu bez jego prośby.
 

@@ -2,7 +2,7 @@
 
 Ta wersja ma wystarczyć na prawdziwą wizytę: ekran Dziś, prowadzenie przez ćwiczenia, zapis serii, timer przerwy, film do każdego ćwiczenia, ustawienie i zdjęcie maszyny, kopia danych. Testy w przeglądarce na komputerze przechodzą, ale kilku rzeczy nie da się sprawdzić nigdzie poza Twoim iPhone'em. Ta lista prowadzi przez nie w kolejności, w jakiej i tak je zrobisz.
 
-Adres aplikacji: `https://piotrplociennik12-sketch.github.io/si-ownia-aplikacja/app/` (działa po włączeniu strony projektu w ustawieniach repozytorium).
+Adres aplikacji: `https://piotrplociennik12-sketch.github.io/si-ownia-aplikacja/app/` (strona projektu działa od 18.12.2026).
 
 ## 1. Instalacja (około 2 minut)
 

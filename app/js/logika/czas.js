@@ -36,3 +36,6 @@ export function tydzienPlanu(dzien, dataStartu) {
 export function poczatekTygodnia(tydzien, dataStartu) { return dodajDni(dataStartu, (tydzien - 1) * 7); }
 /** Minuty od północy w czasie lokalnym. */
 export function minutyDnia(chwila) { const d = new Date(+chwila); return d.getHours() * 60 + d.getMinutes(); }
+/** Minuty zegara przeliczone na dobę planu: między północą a 4:00 trwa jeszcze poprzedni dzień planu, więc 0:30 to 1470, a nie 30.
+ *  Dzięki temu godzinę z planu dnia (np. wyjście 21:50) da się porównać z bieżącą chwilą także po północy. */
+export function minutyDniaPlanu(minuty) { return minuty < GRANICA_DOBY_H * 60 ? minuty + 24 * 60 : minuty; }
