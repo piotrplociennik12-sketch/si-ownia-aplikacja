@@ -87,25 +87,29 @@ Założenia, którym właściciel się nie sprzeciwił: iOS 26 albo nowszy; syst
 
 Nadal potrzebne od właściciela: włączenie strony projektu (repozytorium publiczne i GitHub Pages z gałęzi `gh-pages`). Narzędzia sesji nie mają dostępu do tych ustawień. Bez tego aplikacji nie da się zainstalować na telefonie.
 
+## Decyzje z budowy: punkt kontrolny 2A (18.12.2026)
+
+Reguły, których plan ani specyfikacja nie rozstrzygały. Właściciel potwierdził 18.12.2026 wszystkie ustawienia, z którymi aplikacja została zbudowana („Zostają rekomendacje”). Zmiana którejkolwiek wymaga jego decyzji.
+
+| Nr | Pytanie | Ustalenie | Odrzucona alternatywa |
+|---|---|---|---|
+| B1 | Ciężka sesja przerwana w trakcie | Przerwana przed połową serii wraca na następny ciężki dzień; po połowie kolejka idzie dalej. | Każda niepełna sesja wraca albo żadna nie wraca. |
+| B2 | Zaokrąglenie bazy oceny porannej | Średnia z 4 ocen zaokrąglona do całości, połówki w dół (2,5 daje 2), czyli korekta włącza się wcześniej. | Połówki w górę albo baza z jednym miejscem po przecinku. |
+| B3 | „4 dni po objawach” | Dzień z flagą jest pierwszym z czterech. | Cztery dni po dniu z flagą. |
+| B4 | Dom D zrobiony zamiast ciężkiej sesji | Liczy się do kolejki i awansu. Wybór Dom D w aplikacji dochodzi w 2B. | Nie liczy się. |
+| B5 | Druga wizyta tego samego dnia | Aplikacja prowadzi jedną wizytę dziennie. | Osobny wpis walking padu obok wizyty. |
+| B6 | Numer alarmowy w zasadach bezpieczeństwa | Aplikacja pokazuje teksty z planu i dopisek „Objawy z tej listy zgłoś lekarzowi”. | Dopisek o numerze 112. |
+| B7 | Nazwa na ekranie głównym i ikona | „Siłownia”, ikona ze schodami z kratek siatki. | Inna nazwa albo znak. |
+| B8 | Punkt odniesienia dla podpowiedzi „ciężar o jeden poziom wyżej” | Ostatnia wizyta tej samej sesji (A z A, L1 z L1). Warunek „górna granica we wszystkich seriach” liczy serie, które były wtedy w planie. | Ostatnia wizyta z tym ćwiczeniem, jakakolwiek była; albo tyle serii, ile ma plan na dziś. |
+| B9 | Ćwiczenie bez dokładanego ciężaru po górnej granicy we wszystkich seriach | Bez podpowiedzi. Aplikacja pokazuje ostatni wynik i nie zmienia liczby powtórzeń. | Tekst podany przez właściciela. |
+
+Do wiadomości: seria pamięta, czy RIR został wpisany, czy jest domyślny z planu (pole `rirWpisany`), żeby wykresy mogły to później rozróżnić. Doszło ustawienie „Najbliższa ciężka sesja” (A albo B), bo pierwsze wizyty odbyły się bez aplikacji; działa do pierwszej zapisanej ciężkiej sesji. Korekty z oceny porannej (plan miał je w kroku B2) działają już w 2A, bo silnik planu liczy je razem z resztą; przycisk „Nie mam dziś siły” dojdzie w 2B.
+
 ## Pytania, które wyszły w budowie
 
-Reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego.
+Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
 
-Stan na 18.12.2026, punkt kontrolny 2A, po niezależnej recenzji. Rekomendacja to ustawienie, które już działa; inna odpowiedź oznacza małą zmianę w kodzie.
-
-| Nr | Pytanie | Ustawienie do czasu decyzji (rekomendacja) | Alternatywa |
-|---|---|---|---|
-| B1 | Ciężka sesja przerwana w połowie: wraca do kolejki czy nie? | Przerwana przed połową serii wraca na następny ciężki dzień; po połowie kolejka idzie dalej. | Każda niepełna sesja wraca albo żadna nie wraca. |
-| B2 | Jak zaokrąglać bazę oceny porannej? | Średnia z 4 ocen zaokrąglona do całości, połówki w dół (2,5 daje 2), czyli ostrożniej: korekta włącza się wcześniej. | Połówki w górę albo baza z jednym miejscem po przecinku. |
-| B3 | „4 dni po objawach”: od kiedy liczyć? | Dzień z flagą jest pierwszym z czterech. | Cztery dni po dniu z flagą. |
-| B4 | Dom D zrobiony zamiast ciężkiej sesji: liczy się do kolejki i awansu? | Tak. Na razie nie da się tego wybrać w aplikacji; dojdzie w 2B. | Nie liczy się. |
-| B5 | Druga wizyta tego samego dnia (walking pad rano i siłownia wieczorem). | Aplikacja prowadzi jedną wizytę dziennie. | Osobny wpis walking padu obok wizyty, bez wpływu na plan. |
-| B6 | Zdanie o numerze alarmowym w zasadach bezpieczeństwa. | Aplikacja pokazuje teksty z planu i dopisek „Objawy z tej listy zgłoś lekarzowi”. | Dopisać, że przy bólu w klatce, omdleniu albo nagłej duszności dzwoni się pod 112. |
-| B7 | Nazwa na ekranie głównym i ikona. | „Siłownia”, ikona ze schodami z kratek siatki. | Inna nazwa albo znak. |
-| B8 | Z czym porównywać przy podpowiedzi „ciężar o jeden poziom wyżej”? | Z ostatnią wizytą tej samej sesji (A z A, L1 z L1). Warunek „górna granica we wszystkich seriach” liczy serie, które były wtedy w planie. Wizyta lekka z tym samym ćwiczeniem nie wycisza podpowiedzi. | Z ostatnią wizytą z tym ćwiczeniem, jakakolwiek była; albo wymagać tylu serii, ile ma plan na dziś (po awansie z 2 na 3 serie podpowiedź czeka wtedy tydzień). |
-| B9 | Ćwiczenie bez dokładanego ciężaru (unoszenie kolan, deska) po górnej granicy we wszystkich seriach: co podpowiadać? | Nic. Aplikacja pokazuje ostatni wynik i nie zmienia liczby powtórzeń; plan mówi tylko o podnoszeniu ciężaru. | Tekst, który podasz, np. trudniejszy wariant albo wolniejsze tempo. |
-
-Do wiadomości, bez decyzji: seria pamięta, czy RIR został wpisany, czy jest domyślny z planu (pole `rirWpisany`), żeby wykresy mogły to później rozróżnić. Doszło też ustawienie „Najbliższa ciężka sesja” (A albo B), bo pierwsze wizyty odbyły się bez aplikacji; działa do pierwszej zapisanej ciężkiej sesji. Korekty z oceny porannej (plan miał je w kroku B2) działają już teraz, bo silnik planu liczy je razem z resztą; przycisk „Nie mam dziś siły” dojdzie w 2B.
+Stan na 18.12.2026: brak otwartych pytań.
 
 ## Czeka na potwierdzenie właściciela
 

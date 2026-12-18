@@ -4,7 +4,7 @@
 import { dodajDni } from './czas.js';
 
 /** Ile dni, licząc od dnia flagi, wizyty lekkie są w wersji skróconej (decyzja właściciela: 4 dni).
- *  Liczenie „od dnia flagi włącznie” jest ustawieniem tymczasowym, patrz „Pytania, które wyszły w budowie”. */
+ *  Dzień z flagą jest pierwszym z czterech: decyzja właściciela z 18.12.2026 (B3 w docs/DECYZJE.md). */
 export const DNI_PO_FLADZE = 4;
 
 /** Oceny, z których powstaje baza: pierwsze N ocen po ostatnim „ustal bazę od nowa” (albo od początku). */
@@ -14,7 +14,7 @@ export function ocenyBazy(plan, dane) {
   for (const z of dane.dziennik || []) if (z.typ === 'baza-od-nowa' && z.dzien > od) od = z.dzien;
   return dane.oceny.filter((o) => o.ocena != null && o.dzien >= od).sort((a, b) => (a.dzien < b.dzien ? -1 : 1)).slice(0, ile);
 }
-/** Baza oceny porannej: średnia z pierwszych N ocen, zaokrąglona do całości (połówki w dół, czyli ostrożniej).
+/** Baza oceny porannej: średnia z pierwszych N ocen, zaokrąglona do całości (połówki w dół, czyli ostrożniej; decyzja B2).
  *  Dopóki ocen jest mniej niż N, bazy nie ma i plan idzie bez korekt. */
 export function bazaOceny(plan, dane) {
   const potrzeba = plan.reguly.ocenaPoranna.bazaZIluOcen, o = ocenyBazy(plan, dane);

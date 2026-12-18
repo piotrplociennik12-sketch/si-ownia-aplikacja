@@ -22,7 +22,7 @@ export function kolejka(plan, wariant) { return plan.harmonogramy[wariant].kolej
 export function ciezkaZrobiona(w) { return w.kolejka != null && w.stan === 'pelna'; }
 /** Czy wizyta przesuwa kolejkę A, B, A…: sesja zrobiona w całości albo przerwana po co najmniej połowie serii.
  *  Sesja przerwana wcześniej wraca do kolejki, tak jak opuszczona (plan: „następna ciężka sesja to kolejna w kolejności”).
- *  Próg połowy serii jest ustawieniem tymczasowym, patrz „Pytania, które wyszły w budowie” w docs/DECYZJE.md. */
+ *  Próg połowy serii to decyzja właściciela z 18.12.2026 (B1 w docs/DECYZJE.md). */
 export function przesuwaKolejke(w) {
   if (w.kolejka == null) return false;
   if (w.stan === 'pelna') return true;

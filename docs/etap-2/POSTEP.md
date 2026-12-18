@@ -10,7 +10,7 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | A2. Dziś i plan | zrobione 17.12.2026 | Korekty z oceny porannej działają już w silniku planu. |
 | A3. Sesja | zrobione 17.12.2026 | |
 | Niezależna recenzja kodu 2A | zrobione 18.12.2026 | 15 ustaleń, wszystkie obsłużone; tabela niżej. |
-| Punkt kontrolny 2A: sprawdzenie na telefonie właściciela | czeka na właściciela | Lista: `ODBIOR-2A.md`. Wymaga włączonej strony projektu (GitHub Pages). Do decyzji właściciela: pytania B1–B9 w `../DECYZJE.md`. |
+| Punkt kontrolny 2A: sprawdzenie na telefonie właściciela | czeka na właściciela | Lista: `ODBIOR-2A.md`. Wymaga włączonej strony projektu (GitHub Pages). Pytania B1–B9 właściciel rozstrzygnął 18.12.2026: zostają ustawienia, z którymi aplikacja została zbudowana. |
 | B1. Regularność | nie zaczęty | Kody stanów dnia są już w `app/js/logika/regularnosc.js`. |
 | B2. Reguły | nie zaczęty | Zostało: interfejs wersji skróconej na żądanie z rezerwą, wpis wsteczny, Dom D do wyboru. |
 | C1. Check-in i postęp | nie zaczęty | |
@@ -28,7 +28,7 @@ Niezależny recenzent przeszedł kod i uruchomił 16 własnych sond w przegląda
 | 1 | Po nieudanym zapisie aplikacja pracowała tylko w pamięci i nie próbowała naprawy. | Naprawa: ponowne otwarcie bazy i zapis całej migawki jedną transakcją; ponawiana przy zapisie, po powrocie do aplikacji i co kilka sekund. Ostrzeżenie na każdym ekranie, z przyciskiem kopii danych. | `odpornosc.test.mjs` |
 | 2 | Podwójne dotknięcie „Usuń zapis tej wizyty” kasowało wizytę. | Usunięcie nie działa przez 0,7 s od otwarcia potwierdzenia; bezpieczny przycisk jest na dole. „Zrobione” jest też chwilowo nieczynne po „Pomiń”. | `odpornosc.test.mjs` |
 | 3 | Błąd otwarcia bazy przy starcie wyglądał jak pusta aplikacja. | Trzy próby z limitem czasu, potem ekran błędu z ponowieniem; tryb bez zapisu tylko po świadomym wyborze albo w podglądzie. | `odpornosc.test.mjs` |
-| 4 | Podpowiedź progresji była wyciszana przez wizyty lekkie i zmianę liczby serii. | Punkt odniesienia to ostatnia wizyta tej samej sesji; warunek liczy serie zaplanowane wtedy. Ćwiczenia bez ciężaru nie dostają podpowiedzi. Do decyzji właściciela: B8, B9. | `recenzja-2a.test.mjs` |
+| 4 | Podpowiedź progresji była wyciszana przez wizyty lekkie i zmianę liczby serii. | Punkt odniesienia to ostatnia wizyta tej samej sesji; warunek liczy serie zaplanowane wtedy. Ćwiczenia bez ciężaru nie dostają podpowiedzi. Potwierdzone przez właściciela (B8, B9). | `recenzja-2a.test.mjs` |
 | 5 | Zepsute wydanie nie naprawiało się samo. | `app/js/ratunek.js`: osobny skrypt rejestruje service workera niezależnie od startu i po 15 s bez ekranu pokazuje „Napraw aplikację”. | `aktualizacja.test.mjs` |
 | 6 | Strona `app/system/` pod service workerem pokazywała martwy ekran startowy. | Stroną aplikacji jest tylko jej adres główny; inne strony idą z sieci. | `aktualizacja.test.mjs` |
 | 7 | „Sprawdź” mówiło „Masz najnowszą wersję”, gdy pobranie się nie udało. | Osobne komunikaty: pobrana, pobiera się, nieudana. W Ustawieniach wiersz „Praca bez sieci”. | `aktualizacja.test.mjs` |
@@ -106,7 +106,7 @@ Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osad
 
 ## Znane ograniczenia wersji 2A
 
-- Jedna wizyta dziennie (pytanie B5 w `../DECYZJE.md`).
+- Jedna wizyta dziennie (decyzja B5 w `../DECYZJE.md`).
 - Import kopii, siatka 12 tygodni, passa, ekran powrotu, wpis wsteczny, check-in i wykresy są w dalszych krokach.
 - Galeria systemu projektowego wymaga sieci (nie jest w pamięci aplikacji).
 

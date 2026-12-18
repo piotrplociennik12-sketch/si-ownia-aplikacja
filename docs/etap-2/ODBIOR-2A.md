@@ -88,6 +88,6 @@ Jeśli w Ustawieniach pojawi się ramka „Aplikacja zapisała błąd”, dotkni
 | Przycisk „Nie mam dziś siły” (wersja skrócona na żądanie) | punkt kontrolny 2B |
 | Niedzielny check-in, wykresy, przywracanie danych z kopii, instrukcja | punkt kontrolny 2C |
 | Powiadomienia | etap 3 |
-| Druga wizyta tego samego dnia (np. walking pad rano i siłownia wieczorem) | do decyzji, patrz pytania w `docs/DECYZJE.md` |
+| Druga wizyta tego samego dnia (np. walking pad rano i siłownia wieczorem) | nie jest planowana: aplikacja prowadzi jedną wizytę dziennie (decyzja B5) |
 
 Reguły oceny porannej (o serię mniej, wersja skrócona) już działają, ale potrzebują bazy z pierwszych 4 ocen, więc przez pierwsze dni plan idzie bez zmian.
