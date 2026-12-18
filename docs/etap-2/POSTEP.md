@@ -9,7 +9,8 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | A1. Fundament i system projektowy | zrobione 17.12.2026 | Galeria: `app/system/`. |
 | A2. Dziś i plan | zrobione 17.12.2026 | Korekty z oceny porannej działają już w silniku planu. |
 | A3. Sesja | zrobione 17.12.2026 | |
-| Punkt kontrolny 2A: sprawdzenie na telefonie właściciela | czeka na właściciela | Lista: `ODBIOR-2A.md`. Wymaga włączonej strony projektu (GitHub Pages). |
+| Niezależna recenzja kodu 2A | zrobione 18.12.2026 | 15 ustaleń, wszystkie obsłużone; tabela niżej. |
+| Punkt kontrolny 2A: sprawdzenie na telefonie właściciela | czeka na właściciela | Lista: `ODBIOR-2A.md`. Wymaga włączonej strony projektu (GitHub Pages). Do decyzji właściciela: pytania B1–B9 w `../DECYZJE.md`. |
 | B1. Regularność | nie zaczęty | Kody stanów dnia są już w `app/js/logika/regularnosc.js`. |
 | B2. Reguły | nie zaczęty | Zostało: interfejs wersji skróconej na żądanie z rezerwą, wpis wsteczny, Dom D do wyboru. |
 | C1. Check-in i postęp | nie zaczęty | |
@@ -99,7 +100,7 @@ Dwa prywatne artefakty właściciela, składane przez `node tools/build-podglad.
 | Artefakt | Identyfikator | Uwagi |
 |---|---|---|
 | System projektowy: aplikacja Siłownia | `e1777885-46e1-4129-ab2b-6b62acf059d1` | Kopia `app/system/`. |
-| Siłownia: podgląd aplikacji | PODGLAD_APLIKACJI | Kopia `app/` w trybie podglądu (`window.__PODGLAD`). |
+| Siłownia: podgląd aplikacji | `fc9e4455-8102-4bae-b713-961006de49a2` | Kopia `app/` w trybie podglądu (`window.__PODGLAD`). |
 
 Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osadzony film, aparat, pobieranie pliku kopii ani praca bez sieci.
 
