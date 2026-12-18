@@ -104,6 +104,12 @@ Dwa prywatne artefakty właściciela, składane przez `node tools/build-podglad.
 
 Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osadzony film, aparat, pobieranie pliku kopii ani praca bez sieci.
 
+## Czeka na właściciela
+
+1. Decyzja o adresie e-mail w polu autora pierwszego commitu, przed upublicznieniem repozytorium (opis w `../DECYZJE.md`).
+2. Włączenie strony projektu: repozytorium publiczne i GitHub Pages z gałęzi `gh-pages`.
+3. Sprawdzenie na telefonie według `ODBIOR-2A.md`. Dopiero po nim zaczyna się krok B1.
+
 ## Znane ograniczenia wersji 2A
 
 - Jedna wizyta dziennie (decyzja B5 w `../DECYZJE.md`).
