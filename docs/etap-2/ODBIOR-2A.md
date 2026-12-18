@@ -11,6 +11,7 @@ Adres aplikacji: `https://piotrplociennik12-sketch.github.io/si-ownia-aplikacja/
 3. Otwórz aplikację z nowej ikony. Powinien pojawić się ekran „Ustaw plan” z gotowymi wartościami.
 4. Jeśli byłeś już na siłowni bez aplikacji, w polu „Najbliższa ciężka sesja” wybierz tę, która jest teraz następna (A albo B).
 5. Dotknij „Gotowe, pokaż dzisiejszy dzień”.
+6. Dla pewności: w Ustawieniach (ikona w prawym górnym rogu), w sekcji „Aplikacja”, powinna być wersja 2A.2 albo nowsza i wiersz „Praca bez sieci: Gotowa”.
 
 Od tej chwili korzystaj tylko z ikony. Dane wpisane w Safari i dane z ikony to dwa osobne zestawy.
 
