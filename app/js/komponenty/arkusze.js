@@ -4,7 +4,7 @@ import { html, nothing } from '../../vendor/lit-html/lit-html.js';
 import { stan, zamknijArkusz, otworzArkusz, ustawUi, teraz } from '../stan.js';
 import * as W from '../wizyta.js';
 import * as M from '../maszyny.js';
-import { ile, SERIA, liczba, wielka } from '../logika/tekst.js';
+import { ile, odm, SERIA, liczba, wielka } from '../logika/tekst.js';
 import { nazwa, nazwaWariantu, NAZWY, maMaszyne, klucz } from '../logika/nazwy.js';
 import { zamienniki, pozycjaZamiennika, planowa } from '../logika/zamienniki.js';
 import { ikona } from './ikony.js';
@@ -157,7 +157,7 @@ function arkuszUsuniecia(a) {
   const n = W.serieWizyty(w).length;
   const usun = () => { if (teraz() - (a.otwarty || 0) >= OCHRONA_USUWANIA_MS) W.usunDzisiejsza(); };
   return html`${glowa('Usunąć zapis tej wizyty?')}
-    <p>${n ? 'Zniknie ' + ile(n, SERIA) + ' tej wizyty.' : 'Nie ma w niej jeszcze żadnej zapisanej serii.'} Tego nie da się cofnąć.</p>
+    <p>${n ? odm(n, ['Zniknie', 'Znikną', 'Zniknie']) + ' ' + ile(n, SERIA) + ' tej wizyty.' : 'Nie ma w niej jeszcze żadnej zapisanej serii.'} Tego nie da się cofnąć.</p>
     <button class="btn btn-second" @click=${usun}>${ikona('trash', 20)}Usuń zapis</button>
     <button class="btn btn-primary" @click=${zamknijArkusz}>Zostawiam zapis</button>`;
 }
