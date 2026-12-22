@@ -5,6 +5,7 @@ Każda sesja zaczyna od zera. Zanim cokolwiek zmienisz, przeczytaj `docs/DECYZJE
 ## Kim jest właściciel i czego oczekuje
 
 - Jedna osoba, nie programista, chce rozumieć logikę pracy. Pisz po polsku. Przy każdym kroku krótko: co robisz, dlaczego, jak sprawdzić efekt, co może pójść źle.
+- Pytania i podsumowania pisz zwykłą polszczyzną, zrozumiałą bez znajomości wcześniejszej rozmowy: bez numerów wersji, numerów założeń i nazw kroków używanych jako skróty. Pytanie ma mówić, o co chodzi i co się stanie po każdej odpowiedzi. (Uwaga właściciela z 22.12.2026 do pytania „czy osiem założeń zostaje jak zbudowane”: „nie po polsku; nic nie rozumiem”.)
 - Cel numer jeden aplikacji: trening ma dochodzić do skutku. Funkcja, która nie zwiększa szansy na dzisiejszą wizytę, czeka.
 - Pracuj małymi, sprawdzalnymi etapami. Większa zmiana zaczyna się od planu i struktury plików. Nie buduj niczego, czego właściciel nie zaakceptował.
 - Miejsc oznaczonych w specyfikacji jako otwarte nie uzupełniaj sam: zapytaj.
