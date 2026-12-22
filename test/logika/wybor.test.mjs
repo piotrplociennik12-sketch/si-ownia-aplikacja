@@ -226,7 +226,7 @@ test('plan 5–16: deload i koniec planu są w planie dnia, a siatka zna dni bez
   const deload = planWizyty(plan, u516('3x'), puste(), dodajDni(START, 21), p5);
   assert.deepEqual([deload.tydzien, deload.deload, deload.pozycje.find((c) => c.slot === 'KL_PRESS').serie], [8, true, 2]);
   const po = planWizyty(plan, u516('3x'), puste(), dodajDni(START, 12 * 7), p5);
-  assert.deepEqual([po.tydzien, po.poPlanie, po.blok, po.tb, po.nazwa], [17, true, 3, 3, 'Sesja A']);
+  assert.deepEqual([po.tydzien, po.poPlanie, po.blok, po.tb, po.nazwa], [17, true, 3, 1, 'Sesja A']);
   // Siatka: w trybie 3× wtorek jest wolny z planu, a opuszczony poniedziałek to dzień opuszczony.
   const dzis = dodajDni(START, 3), u = u516('3x');
   assert.equal(kodDnia(plan, u, puste(), dodajDni(START, 1), dzis, null, p5), 'R');
@@ -287,4 +287,122 @@ test('plan 5–16: każda sesja daje plan dnia na siłowni i w domu, w każdym t
       assert.ok(karty.some((k) => k.id === c.id), opis + ' ' + c.id + ': karta');
     }
   }
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Poprawki po niezależnym przeglądzie 2B.1
+// ---------------------------------------------------------------------------------------------------------------------
+import { skutekPlanu } from '../../app/js/logika/wybor.js';
+import { tydzienSiatki } from '../../app/js/logika/regularnosc.js';
+import { wersjaSkrocona } from '../../app/js/logika/sesja.js';
+
+const R0 = { limit: 2, uzyte: 0 };
+
+test('skutek wyboru mówi prawdę także wtedy, gdy reguła oceny porannej już skróciła dzień', () => {
+  const sr = '2026-12-23';
+  // Pełny Dom D zamiast sesji A: liczy się jak sesja z kolejki.
+  const domD = planWizyty(plan, codzienny, puste(), sr, { wybor: { co: 'plan', gdzie: 'dom' } });
+  assert.match(skutekPlanu(domD, R0), /^Dom D liczy się jak sesja z kolejki/);
+  // Baza + 3 i dom: reguła daje wersję skróconą, więc sesja A wraca do kolejki; opis nie obiecuje sesji z kolejki ani nie liczy rezerwy.
+  const zReguly = planWizyty(plan, codzienny, zOcena(sr, 5), sr, { wybor: { co: 'plan', gdzie: 'dom' } });
+  assert.deepEqual([zReguly.tryb, zReguly.zReguly], ['skrot', true]);
+  assert.equal(skutekPlanu(zReguly, R0), 'Sesja A wraca do kolejki, dzień zaliczony.');
+  // Wersja skrócona na żądanie: to samo i stan rezerwy razem z dzisiejszym dniem.
+  const naZadanie = planWizyty(plan, codzienny, puste(), sr, { wybor: { co: 'skrot', gdzie: 'silownia' } });
+  assert.equal(skutekPlanu(naZadanie, R0), 'Sesja A wraca do kolejki, dzień zaliczony. Rezerwa: wykorzystane 0 z 2 w tym tygodniu, dzisiejszy dzień będzie kolejnym.');
+  // Wizyta lekka skrócona na żądanie niczego nie zwraca do kolejki; zamiennik wizyty L w domu to po prostu dzień zaliczony.
+  const wt = '2026-12-22';
+  assert.match(skutekPlanu(planWizyty(plan, codzienny, puste(), wt, { wybor: { co: 'skrot', gdzie: 'silownia' } }), R0), /^Dzień zaliczony\. Rezerwa/);
+  assert.equal(skutekPlanu(planWizyty(plan, codzienny, puste(), wt, { wybor: { co: 'plan', gdzie: 'dom' } }), R0), 'Dzień zaliczony jako wizyta w domu.');
+  // Plan podstawowy przy bazie + 3: walking pad albo odpoczynek, sesja wraca do kolejki.
+  const czw = '2026-12-24', pad = planWizyty(plan, podstawowy, zOcena(czw, 5), czw, {});
+  assert.equal(skutekPlanu(pad, R0), 'Sesja A wraca do kolejki.');
+  // Plan z harmonogramu na siłowni, dzień wolny, walking pad: nie ma nic do dodania.
+  assert.equal(skutekPlanu(planWizyty(plan, codzienny, puste(), sr, {}), R0), '');
+  assert.equal(skutekPlanu(planWizyty(plan, podstawowy, puste(), sr, {}), R0), '');
+  // Plan 5–16 w domu: pełna sesja to „ta sama sesja z wariantami domowymi”; skrócona z reguły już nie.
+  const pelna516 = planWizyty(plan, u516('codzienny'), puste(), START, { ...p5, wybor: { co: 'plan', gdzie: 'dom' } });
+  assert.match(skutekPlanu(pelna516, R0), /ta sama sesja z wariantami domowymi/);
+  const skr516 = planWizyty(plan, u516('codzienny'), zBaza516(START, 5), START, { ...p5, wybor: { co: 'plan', gdzie: 'dom' } });
+  assert.equal(skutekPlanu(skr516, R0), 'Sesja A wraca do kolejki, dzień zaliczony.');
+  // Sesja rdzenia przesunięta na dziś.
+  const rdzen = planWizyty(plan, u516('3x'), puste(), dodajDni(START, 1), { ...p5, wybor: { co: 'rdzen', gdzie: 'silownia' } });
+  assert.equal(skutekPlanu(rdzen, R0), 'Jutro nie wypadnie druga sesja rdzenia pod rząd.');
+});
+
+test('bez zapisanego wyboru arkusz daje dokładnie plan z harmonogramu: oba plany, każdy wariant i każda korekta', () => {
+  // Niezmiennik wydania: kto nie dotknie „Inny plan na dziś”, dostaje to samo, co przed tą funkcją.
+  const skrot = (p) => [p.sesjaId, p.nazwa, p.typ, p.tryb, p.kolejka, p.miejsce, p.zamiast || null, p.zReguly, p.pozycje.map((c) => c.id + ':' + c.wariant + ':' + c.serie).join(' '), p.rozgrzewka ? p.rozgrzewka.co + p.rozgrzewka.minuty.join('-') : ''];
+  const przypadki = [[codzienny, '2026-12-21', {}], [podstawowy, '2026-12-21', {}], [u516('3x'), START, p5], [u516('4x'), START, p5], [u516('codzienny'), START, p5]];
+  for (const [u, pierwszy, opcje] of przypadki) for (let n = 0; n < 14; n++) for (const dzisiaj of [null, 2, 4, 5, 'flaga']) {
+    const d = dodajDni(pierwszy, n), baza = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'].map((x) => ocena(x, 2));
+    const dane = { ...puste(), oceny: dzisiaj == null ? baza : [...baza, dzisiaj === 'flaga' ? ocena(d, 2, true) : ocena(d, dzisiaj)] };
+    const bez = planWizyty(plan, u, dane, d, opcje), o = opcjeDnia(plan, u, dane, d, opcje), zArkusza = o.plan(o.wybrane.co, o.wybrane.gdzie);
+    assert.deepEqual(skrot(zArkusza), skrot(bez), `${u.wariant}/${u.plan516Tryb || '1-4'} ${d} ocena ${dzisiaj}`);
+    assert.equal(o.zmieniony, false);
+  }
+});
+
+test('plan dnia pamięta sesję z harmonogramu (pole zaplanowana), także gdy właściciel wybrał coś innego', () => {
+  const pon = '2026-12-21', wt = '2026-12-22';
+  assert.equal(planWizyty(plan, codzienny, puste(), pon, {}).zaplanowana, 'CODZ_A');
+  assert.equal(planWizyty(plan, codzienny, puste(), pon, { wybor: { co: 'plan', gdzie: 'dom' } }).zaplanowana, 'CODZ_A');
+  assert.equal(planWizyty(plan, codzienny, puste(), wt, { wybor: { co: 'plan', gdzie: 'dom' } }).zaplanowana, 'CODZ_L1');
+  assert.equal(planWizyty(plan, podstawowy, puste(), wt, {}).zaplanowana, 'WALKING_PAD');
+  assert.equal(planWizyty(plan, podstawowy, puste(), '2026-12-23', {}).zaplanowana, null);
+  // Plan 5–16: sesja rdzenia przesunięta na wtorek trybu 3× nie była tam zaplanowana; w trybie codziennym zastąpiła wizytę L1.
+  assert.equal(planWizyty(plan, u516('3x'), puste(), START, p5).zaplanowana, '516_A');
+  assert.equal(planWizyty(plan, u516('3x'), puste(), dodajDni(START, 1), { ...p5, wybor: { co: 'rdzen', gdzie: 'silownia' } }).zaplanowana, 'WALKING_PAD');
+  assert.equal(planWizyty(plan, u516('codzienny'), puste(), dodajDni(START, 1), { ...p5, wybor: { co: 'rdzen', gdzie: 'silownia' } }).zaplanowana, '516_L1');
+});
+
+test('zmiana trybu działa od dnia zmiany: wcześniejsze dni zostają przy trybie, który wtedy obowiązywał', () => {
+  // Start 18.01 w trybie 3×, sesja A w poniedziałek. W czwartek 21.01 zmiana na tryb codzienny.
+  const przed = { ...u516('3x'), plan516Tryby: [{ od: '2027-01-10', tryb: '3x' }] };
+  const po = { ...u516('codzienny'), plan516Tryby: [{ od: '2027-01-10', tryb: '3x' }, { od: '2027-01-21', tryb: 'codzienny' }] };
+  const dane = { ...puste(), wizyty: [wizyta516(START, 'A', 0)] }, czw = dodajDni(START, 3);
+  for (const u of [przed, po]) {
+    assert.equal(kodDnia(plan, u, dane, dodajDni(START, 1), czw, null, p5), 'R', 'wtorek był dniem bez sesji');
+    assert.equal(kodDnia(plan, u, dane, dodajDni(START, 2), czw, null, p5), 'R', 'środa była dniem bez sesji');
+  }
+  // Od czwartku obowiązuje tryb codzienny: czwartek to wizyta L2, piątek sesja rdzenia z kolejki, a plan dnia zna tryb dnia.
+  assert.deepEqual([planWizyty(plan, po, dane, czw, p5).nazwa, planWizyty(plan, po, dane, czw, p5).trybTygodnia], ['Wizyta L2', 'codzienny']);
+  assert.equal(planWizyty(plan, po, dane, dodajDni(START, 4), p5).nazwa, 'Sesja B');
+  assert.equal(planWizyty(plan, po, dane, dodajDni(START, 1), p5).trybTygodnia, '3x');
+  // Bez historii (starszy zapis ustawień) obowiązuje bieżący tryb, jak dotąd.
+  assert.equal(planWizyty(plan, u516('codzienny'), dane, dodajDni(START, 1), p5).nazwa, 'Wizyta L1');
+});
+
+test('ponowne włączenie planu 5–16 z nową datą zaczyna kolejkę od sesji A', () => {
+  // Próba planu w styczniu (sesje A i B), potem właściwy start 1 lutego: liczą się wizyty od daty startu.
+  const u = { ...codzienny, plan516Start: '2027-02-01', plan516Tryb: '3x' };
+  const dane = { ...puste(), wizyty: [wizyta516('2027-01-18', 'A', 0), wizyta516('2027-01-21', 'B', 1)] };
+  const p = planWizyty(plan, u, dane, '2027-02-01', p5);
+  assert.deepEqual([p.nazwa, p.kolejka, p.tydzien], ['Sesja A', 0, 5]);
+  // Wizyta z dnia startu i późniejsze liczą się normalnie.
+  const dalej = { ...dane, wizyty: [...dane.wizyty, wizyta516('2027-02-01', 'A', 0)] };
+  assert.equal(planWizyty(plan, u, dalej, '2027-02-04', p5).nazwa, 'Sesja B');
+});
+
+test('licznik tygodnia: w trybie 3× planowe są trzy dni, a dzień bez sesji liczy się dopiero, gdy coś w nim zrobiono', () => {
+  const dzis = dodajDni(START, 2), planowe = (u, dane) => tydzienSiatki(plan, u, dane, dzis, null, p5).map((x) => x.planowy);
+  assert.deepEqual(planowe(u516('3x'), puste()), [true, false, false, true, false, true, false]);
+  assert.deepEqual(planowe(u516('4x'), puste()), [true, true, false, true, false, true, false]);
+  assert.deepEqual(planowe(u516('codzienny'), puste()), [true, true, true, true, true, true, true]);
+  // Plany 1–4: codzienny ma siedem dni planowych, podstawowy pięć (środa wolna, niedziela do wyboru).
+  const t14 = (u) => tydzienSiatki(plan, u, puste(), '2026-12-23', null, {}).map((x) => x.planowy);
+  assert.deepEqual(t14(codzienny), [true, true, true, true, true, true, true]);
+  assert.deepEqual(t14(podstawowy), [true, true, false, true, true, true, false]);
+});
+
+test('wersja skrócona nie przenosi dopisku o ostatniej serii bliżej upadku', () => {
+  // Tydzień 15 (blok 3, tydzień 3): brzuch ma „RIR 1, w ostatniej serii 0–1”. W dniu chronionym regułą zostaje samo RIR 1.
+  const pon15 = dodajDni(START, 70), pelna = planWizyty(plan, u516('codzienny'), puste(), pon15, p5);
+  assert.deepEqual([pelna.pozycje[0].rirTxt, pelna.pozycje[0].ostatniaSeria], ['1, w ostatniej serii 0–1', '0–1']);
+  const skrocona = planWizyty(plan, u516('codzienny'), { ...puste(), oceny: [ocena(pon15, 2, true)] }, pon15, p5);
+  assert.deepEqual([skrocona.tryb, skrocona.pozycje.length, skrocona.pozycje[0].rirTxt, skrocona.pozycje[0].ostatniaSeria], ['skrot', 1, '1', null]);
+  assert.deepEqual(wersjaSkrocona(pelna.pozycje).map((c) => [c.serie, c.rirTxt, c.ostatniaSeria]), [[1, '1', null]]);
+  // Wizyta lekka planu 1–4 ma RIR podany zakresem („3–4”): skrócenie go nie zmienia.
+  const l1 = planWizyty(plan, codzienny, puste(), '2026-12-22', {}), barki = l1.pozycje.find((c) => c.id === 'T06');
+  assert.equal(wersjaSkrocona([barki])[0].rirTxt, '3–4');
 });

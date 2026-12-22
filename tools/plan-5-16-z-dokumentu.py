@@ -270,8 +270,18 @@ def main(zrodlo, cel):
     # Przerwa po pierwszym ćwiczeniu pary to górna granica z dokumentu (30–60 s), po drugim 90 s.
     dane["superseria"] = {"sesja": superseria.group(1), "sloty": ["BICEPS", "TRICEPS"], "przerwySek": [60, 90], "tekst": superseria.group(0)}
 
-    # --- reguły (tekstem, do pokazania)
-    dane["rules"] = [{"regula": w[0], "opis": w[1]} for w in tabele(sekcja(linie, r"^11\. Reguły", 2))[0][1:]]
+    # --- reguły (tekstem, do pokazania); znaczniki kodu z dokumentu nie są częścią tekstu
+    bez_kodu = lambda tekst: tekst.replace("`", "")
+    dane["rules"] = [{"regula": w[0], "opis": bez_kodu(w[1])} for w in tabele(sekcja(linie, r"^11\. Reguły", 2))[0][1:]]
+    # --- równoważność dom ↔ siłownia: sześć numerowanych reguł z sekcji 5
+    dane["equivalence"] = []
+    for l in sekcja(linie, r"^5\. Równoważność", 2):
+        # Reguła 2 nie ma myślnika po pogrubieniu („**…** co w wersji siłownianej”), pozostałe mają.
+        m = re.match(r"^(\d)\. \*\*(.+?)\*\*(?: —)? (.+)$", l.strip())
+        if m:
+            dane["equivalence"].append({"nr": int(m.group(1)), "regula": m.group(2), "opis": bez_kodu(m.group(3)).rstrip(".")})
+    if [r["nr"] for r in dane["equivalence"]] != [1, 2, 3, 4, 5, 6]:
+        blad("sekcja 5 nie ma sześciu reguł równoważności")
 
     # --- objętość tygodniowa: tabele kontrolne
     dane["weeklyVolume"] = {}

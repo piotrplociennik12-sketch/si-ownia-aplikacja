@@ -178,7 +178,8 @@
 .opt.wybor[aria-pressed="true"] .radio { background: var(--accent); color: var(--on-accent); box-shadow: inset 0 0 0 1px var(--cta-edge, transparent); }
 /* niedostępna pozycja zostaje czytelna, bo jej podpis mówi, dlaczego jest niedostępna */
 .opt.wybor[disabled] { opacity: 1; }
-.opt.wybor[disabled] b, .opt.wybor[disabled] .radio { opacity: .5; }
+.opt.wybor[disabled] b { color: var(--text3); }
+.opt.wybor[disabled] .radio { opacity: .5; }
 
 /* ---------- sesja ---------- */
 .view-sesja { gap: 16px; }

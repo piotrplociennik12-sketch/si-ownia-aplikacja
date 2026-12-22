@@ -43,6 +43,13 @@ export function nazwaWariantu(plan, id, klucz) {
   const w = (plan.warianty[id] || []).find((x) => x.klucz === klucz);
   return w ? w.nazwa : '';
 }
+/** Punkty kluczowe ćwiczenia w wariancie. Karta może opisywać dwa ruchy (T31: wyciskanie i rozpiętki na podłodze);
+ *  drugi ma wtedy własną notatkę „Wykonanie (nazwa wariantu)” i to ona jest jego opisem, a nie kroki pierwszego ruchu. */
+export function krokiWariantu(karta, wariant) {
+  const bezOgonkow = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').toLowerCase().trim();
+  const wlasne = wariant ? (karta.notes || []).find((n) => { const m = /^Wykonanie \((.+)\)$/.exec(n.label || ''); return !!m && bezOgonkow(m[1]) === bezOgonkow(wariant); }) : null;
+  return wlasne ? [wlasne.text] : karta.steps;
+}
 /** Jeden spis wariantów sprzętowych dla ekranów: warianty planu 1–4 i te, które dopisał plan 5–16 (bez powtórzeń).
  *  Nie zmienia danych wejściowych. */
 export function wariantyRazem(warianty14, warianty516) {

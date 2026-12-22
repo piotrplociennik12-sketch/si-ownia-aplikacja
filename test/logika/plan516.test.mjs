@@ -130,8 +130,12 @@ test('tydzień planu wyznacza blok i tydzień bloku; tygodnie 8, 12 i 16 to delo
   assert.deepEqual(tydzien516(dzien(9, 0), START), { tydzien: 9, blok: 2, tb: 1, deload: false, poPlanie: false });
   assert.deepEqual(tydzien516(dzien(12, 3), START), { tydzien: 12, blok: 2, tb: 4, deload: true, poPlanie: false });
   assert.deepEqual(tydzien516(dzien(16, 6), START), { tydzien: 16, blok: 3, tb: 4, deload: true, poPlanie: false });
-  // Po tygodniu 16 plan milczy: zostają parametry ostatniego tygodnia roboczego (blok 3, tydzień 3).
-  assert.deepEqual(tydzien516(dzien(17, 0), START), { tydzien: 17, blok: 3, tb: 3, deload: false, poPlanie: true });
+  // Po tygodniu 16 plan milczy: aplikacja powtarza blok 3 w tym samym rytmie, więc deload wraca co czwarty tydzień.
+  assert.deepEqual(tydzien516(dzien(17, 0), START), { tydzien: 17, blok: 3, tb: 1, deload: false, poPlanie: true });
+  assert.deepEqual(tydzien516(dzien(19, 0), START), { tydzien: 19, blok: 3, tb: 3, deload: false, poPlanie: true });
+  assert.deepEqual(tydzien516(dzien(20, 6), START), { tydzien: 20, blok: 3, tb: 4, deload: true, poPlanie: true });
+  assert.deepEqual(tydzien516(dzien(21, 0), START), { tydzien: 21, blok: 3, tb: 1, deload: false, poPlanie: true });
+  assert.deepEqual(objetoscTygodnia(plan516, '3x', 20), objetoscTygodnia(plan516, '3x', 16), 'objętość po planie liczy się jak w bloku 3');
 });
 
 test('deload: w tygodniach 8, 12 i 16 sesja A ma serie i RIR deloadu (kryterium 3 z dokumentu)', () => {
@@ -251,6 +255,9 @@ test('wariant wybrany wcześniej w slocie zostaje; nieznany albo z innego slotu 
   assert.equal(klucze(pozycje516(plan516, plan, 'A', kiedy(5), 'dom', { PL_VERT: 'T03:wyciag' }))[2], 'T23:hantel');
   assert.deepEqual(wariantySlotu(plan516, 'PL_VERT', 'silownia').map((w) => w.id + ':' + w.wariant), ['T03:wyciag', 'T03:talerze', 'T23:hantel', 'T16:hantel']);
   assert.deepEqual(wariantySlotu(plan516, 'PL_VERT', 'dom').map((w) => w.id + ':' + w.wariant), ['T23:hantel', 'T16:hantel']);
+  // Ten sam wariant bywa na liście siłownianej i domowej slotu (deska bokiem): na siłowni pokazuje się raz.
+  assert.deepEqual(wariantySlotu(plan516, 'BRZ_STAB', 'silownia').map((w) => w.id + ':' + w.wariant), ['T11:wyciag', 'T19:mata', 'T18:mata']);
+  for (const slot of Object.keys(plan516.slots)) { const k = wariantySlotu(plan516, slot, 'silownia').map((w) => w.id + ':' + w.wariant); assert.equal(new Set(k).size, k.length, slot); }
 });
 
 test('stabilizacja: zakres zależy od ćwiczenia i nie ma RIR; blok 3 dopuszcza RIR 0–1 w ostatniej serii izolacji', () => {
@@ -289,9 +296,12 @@ test('zamiana wariantu w slocie: nowe ćwiczenie bierze własny zakres, a liczb�
   // Wizyta po korekcie „o serię mniej”: zamiennik zostaje przy zmniejszonej liczbie serii i RIR + 1.
   const mniej = mniejSerii(a).find((c) => c.slot === 'KL_PRESS'), poKorekcie = pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'silownia', mniej, 'T29:lawka-skos');
   assert.deepEqual([poKorekcie.serie, poKorekcie.rir, poKorekcie.rirTxt], [2, 3, '3']);
-  // Na siłowni wolno wziąć wariant domowy slotu: zakres powtórzeń zostaje siłowniany, ćwiczenie bez ciężaru nie ma serii rozgrzewkowej.
+  // Na siłowni wolno wziąć wariant domowy slotu. Ćwiczenie bez ciężaru (pompki) nie ma czym dobrać obciążenia, więc dostaje
+  // zakres domowy do 30 i nie ma serii rozgrzewkowej; wariant domowy z hantlem zostaje przy zakresie siłownianym.
   const pompki = pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'silownia', klatka, 'T15:podloga');
-  assert.deepEqual([pompki.id, pompki.powt, pompki.bezObc, pompki.rozgrzewkowa, pompki.uwaga], ['T15', [8, 12], true, false, 'domyślnie T01; potem nogi na podwyższeniu']);
+  assert.deepEqual([pompki.id, pompki.powt, pompki.bezObc, pompki.rozgrzewkowa, pompki.uwaga], ['T15', [8, 30], true, false, 'domyślnie T01; potem nogi na podwyższeniu']);
+  assert.deepEqual(pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'silownia', klatka, 'T31:wyciskanie').powt, [8, 12]);
+  assert.deepEqual(pozycje516(plan516, plan, 'B', kiedy(5), 'silownia').find((c) => c.id === 'T10').powt, plan516.categories['1'].ABS.powt, 'unoszenie kolan to wariant siłowniany: zakres kategorii');
   // W domu: pompki → wyciskanie hantli na podłodze; dochodzi seria rozgrzewkowa, bo pojawia się ciężar.
   const dom = pozycje516(plan516, plan, 'A', kiedy(5), 'dom').find((c) => c.slot === 'KL_PRESS');
   const hantle = pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'dom', dom, 'T31:wyciskanie');
@@ -370,4 +380,40 @@ test('kratka siatki: sesja zrobiona w domu ma stan „dom”, także gdy jest se
   assert.equal(kodWizyty({ stan: 'pelna', zr: 12, ws: 12, rodzaj: 'dom' }), 'W');
   assert.equal(kodWizyty({ ...pelna, stan: 'niepelna', zr: 3, miejsce: 'dom' }), 'P');
   assert.equal(kodWizyty({ ...pelna, stan: 'skrocona', zr: 1, ws: 1, miejsce: 'dom' }), 'S');
+});
+
+import { krokiWariantu } from '../../app/js/logika/nazwy.js';
+import { trybDnia } from '../../app/js/logika/plan516.js';
+
+test('punkty kluczowe idą za wariantem: rozpiętki na podłodze mają własny opis wykonania, nie opis wyciskania', () => {
+  const t31 = karty.find((k) => k.id === 'T31');
+  assert.deepEqual(krokiWariantu(t31, 'wyciskanie'), t31.steps);
+  const rozpietki = krokiWariantu(t31, 'rozpietki');
+  assert.equal(rozpietki.length, 1);
+  assert.match(rozpietki[0], /łukiem w bok/);
+  assert.doesNotMatch(rozpietki.join(' '), /Wypchnij do wyprostu/);
+  // Karty bez osobnego opisu wariantu zostają przy swoich krokach, także dla nieznanego wariantu.
+  const t01 = karty.find((k) => k.id === 'T01');
+  assert.deepEqual(krokiWariantu(t01, 'talerze-skos'), t01.steps);
+  assert.deepEqual(krokiWariantu(t31, null), t31.steps);
+});
+
+test('tryb dnia: historia zmian trybu, a bez niej bieżące ustawienie', () => {
+  const u = { plan516Tryb: 'codzienny', plan516Tryby: [{ od: '2027-01-21', tryb: 'codzienny' }, { od: '2027-01-10', tryb: '3x' }] };
+  assert.equal(trybDnia(u, '2027-01-20'), '3x');
+  assert.equal(trybDnia(u, '2027-01-21'), 'codzienny');
+  assert.equal(trybDnia(u, '2027-06-01'), 'codzienny');
+  // Dzień sprzed pierwszego wpisu: tryb, od którego historia się zaczyna. Wpis z nieznanym trybem jest pomijany.
+  assert.equal(trybDnia(u, '2027-01-01'), '3x');
+  assert.equal(trybDnia({ plan516Tryb: '4x', plan516Tryby: [{ od: '2027-01-05', tryb: 'co-drugi-dzien' }] }, '2027-01-06'), '4x');
+  assert.equal(trybDnia({ plan516Tryb: '4x' }, '2027-01-06'), '4x');
+});
+
+test('dane planu 5–16 mają reguły równoważności dom ↔ siłownia i regułę o upadku mięśniowym', () => {
+  assert.equal(plan516.equivalence.length, 6);
+  assert.match(plan516.equivalence[3].opis, /^trudniejszy wariant zamiast większej liczby powtórzeń: tempo 3 s w dół/);
+  assert.match(plan516.equivalence[5].opis, /powtórzenia → tempo i pauzy → trudniejszy wariant → większy ciężar hantla/);
+  const upadek = plan516.rules.find((r) => r.regula === 'Upadek mięśniowy');
+  assert.match(upadek.opis, /tylko na maszynie lub z bezpiecznym odłożeniem ciężaru/);
+  assert.doesNotMatch(JSON.stringify([plan516.equivalence, plan516.rules.filter((r) => r.regula !== 'Bieg w M0')]), /DO USTALENIA/);
 });

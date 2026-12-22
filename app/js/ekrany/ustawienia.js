@@ -70,8 +70,13 @@ function sekcjaPlanu516() {
     if (pon !== v) toast('Tydzień planu zaczyna się w poniedziałek: ' + dzienSlownie(pon), 3600);
     zmiana();
   };
-  const tryb = (t) => { zapiszUstawienie('plan516Tryb', t); zmiana(); };
-  const wylacz = () => { usunUstawienie('plan516Start'); usunUstawienie('plan516Tryb'); toast('Plan 5–16 wyłączony. Wraca plan 1–4.', 3200); zmiana(); };
+  // Zmiana trybu działa od dziś: wpis w historii (plan516Tryby) sprawia, że wcześniejsze dni zostają przy trybie,
+  // który wtedy obowiązywał. Druga zmiana tego samego dnia zastępuje pierwszą.
+  const tryb = (t) => {
+    const historia = (u.plan516Tryby || []).filter((z) => z && z.od !== d).concat([{ od: d, tryb: t }]).sort((a, b) => (a.od < b.od ? -1 : 1));
+    zapiszUstawienie('plan516Tryby', historia); zapiszUstawienie('plan516Tryb', t); zmiana();
+  };
+  const wylacz = () => { usunUstawienie('plan516Start'); usunUstawienie('plan516Tryb'); usunUstawienie('plan516Tryby'); toast('Plan 5–16 wyłączony. Wraca plan 1–4.', 3200); zmiana(); };
   const maTryb = TRYBY.includes(u.plan516Tryb);
   let stanPlanu;
   if (!u.plan516Start) stanPlanu = 'Wyłączony. Ustaw poniedziałek tygodnia 5 i tryb tygodnia.';
@@ -79,19 +84,19 @@ function sekcjaPlanu516() {
   else if (!aktywny516(u, d)) stanPlanu = 'Zacznie działać ' + dzienSlownie(u.plan516Start) + '. Do tego dnia obowiązuje plan 1–4.';
   else {
     const k = tydzien516(d, u.plan516Start);
-    stanPlanu = k.poPlanie ? 'Plan ukończony (tydzień ' + k.tydzien + '). Aplikacja prowadzi według jego ostatniego tygodnia; następny plan jest do ustalenia.'
+    stanPlanu = k.poPlanie ? 'Plan ukończony (tydzień ' + k.tydzien + '). Aplikacja powtarza jego blok 3; następny plan jest do ustalenia.'
       : 'Działa: tydzień ' + k.tydzien + ', blok ' + k.blok + (k.deload ? ' (deload)' : '') + ', tryb ' + NAZWA_TRYBU[u.plan516Tryb] + '.';
   }
   const OPIS_TRYBU = { '3x': 'rdzeń: ' + dniRdzenia('3x'), '4x': 'rdzeń i dodatek we wt.', codzienny: 'rdzeń i 4 wizyty lekkie' };
   const ETYKIETA = { '3x': '3×', '4x': '4×', codzienny: 'Codzienny' };
   return html`<section class="stack" style="gap:14px" data-dzial="plan516"><h2 class="t-h3">Plan 5–16</h2>
-    <p class="t-sub">Plan na tygodnie 5–16: trzy bloki po 4 tygodnie, sesje rdzenia A, B i C, co czwarty tydzień deload. W planie: ${p516.meta.status}, stan na ${p516.meta.stanNa}.</p>
+    <p class="t-sub">Plan na tygodnie 5–16: trzy bloki po 4 tygodnie, sesje rdzenia A, B i C, co czwarty tydzień deload. Status w dokumencie planu: ${p516.meta.status} (${p516.meta.stanNa}).</p>
     <div class="baner info">${ikona('info')}<span><b>${stanPlanu}</b></span></div>
     <label class="pole"><span>Poniedziałek tygodnia 5</span><input type="date" .value=${u.plan516Start || ''} @change=${start}>
       <small>Według kalendarza planu 1–4 tydzień 5 zaczyna się ${dzienSlownie(dodajDni(u.dataStartu, 28))}. Dni sprzed tej daty idą planem 1–4.</small></label>
     <div class="stack" style="gap:8px"><span class="t-label">Tryb tygodnia</span>
       <div class="seg" role="group" aria-label="Tryb tygodnia">${TRYBY.map((t) => html`<button aria-pressed=${u.plan516Tryb === t} @click=${() => tryb(t)}>${ETYKIETA[t]}<small>${OPIS_TRYBU[t]}</small></button>`)}</div>
-      <span class="t-cap">Tryb można zmieniać w trakcie planu: numer tygodnia i kolejka sesji A, B, C zostają.</span></div>
+      <span class="t-cap">Tryb można zmieniać w trakcie planu: działa od dnia zmiany, a numer tygodnia i kolejka sesji A, B, C zostają.</span></div>
     ${u.plan516Start || maTryb ? html`<button class="btn-quiet" @click=${wylacz}>${ikona('undo', 18)}<u>Wyłącz plan 5–16</u></button>` : nothing}
   </section>`;
 }

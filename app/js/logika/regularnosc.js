@@ -7,7 +7,7 @@
 
 import { typDnia } from './harmonogram.js';
 import { poniedzialek, dodajDni } from './czas.js';
-import { aktywny516, sesjaDnia516, rdzenDzienPozniej } from './plan516.js';
+import { aktywny516, sesjaDnia516, rdzenDzienPozniej, zTrybu } from './plan516.js';
 
 export const ZALICZONE = new Set(['F', 'P', 'S', 'W', 'Z']);
 
@@ -53,9 +53,19 @@ export function kodDnia(plan, ustawienia, dane, dzien, dzis, pierwszyDzien, opcj
   if (dzien >= dzis) return '';
   return typ === 'chod-lub-wolne' ? 'R' : 'M';
 }
-/** Siedem dni tygodnia (poniedziałek–niedziela), w którym leży `dzis`: [{ dzien, kod }].
+/** Czy plan przewiduje na ten dzień wizytę (sesję, wizytę lekką albo walking pad). Dzień wolny i dzień „do wyboru”
+ *  (niedziela planu podstawowego, dzień bez sesji w planie 5–16) nie są planowe: liczą się dopiero, gdy coś w nich zrobiono. */
+export function dzienPlanowy(plan, ustawienia, dzien, opcje = {}) {
+  if (opcje.p516 && aktywny516(ustawienia, dzien)) return !!zTrybu(opcje.p516, ustawienia, dzien);
+  const typ = typDnia(plan, ustawienia.wariant, dzien);
+  return typ !== 'wolne' && typ !== 'chod-lub-wolne';
+}
+/** Siedem dni tygodnia (poniedziałek–niedziela), w którym leży `dzis`: [{ dzien, kod, planowy }].
  *  Tydzień planu zaczyna się w poniedziałek, więc tydzień kalendarzowy i tydzień planu to te same dni. */
 export function tydzienSiatki(plan, ustawienia, dane, dzis, pierwszyDzien, opcje = {}) {
   const pon = poniedzialek(dzis);
-  return Array.from({ length: 7 }, (_, i) => { const d = dodajDni(pon, i); return { dzien: d, kod: kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje) }; });
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = dodajDni(pon, i);
+    return { dzien: d, kod: kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje), planowy: dzienPlanowy(plan, ustawienia, d, opcje) };
+  });
 }

@@ -3,7 +3,7 @@
 import { html, nothing } from '../../vendor/lit-html/lit-html.js';
 import { stan, idz, ustawUi, toast, zmiana } from '../stan.js';
 import { ustawienie, zapiszUstawienie, usunUstawienie } from '../baza/magazyn.js';
-import { NAZWY, nazwa } from '../logika/nazwy.js';
+import { NAZWY, nazwa, krokiWariantu } from '../logika/nazwy.js';
 import { wielka } from '../logika/tekst.js';
 import { ikona } from '../komponenty/ikony.js';
 import { film, zOdnosnika, przyciskFilmu } from '../komponenty/wspolne.js';
@@ -48,7 +48,7 @@ function szczegoly(id) {
     ${w.length > 1 ? html`<div class="chips" role="group" aria-label="Wariant sprzętowy">${w.map((x) => html`<button class="chip ${x.klucz === wariant ? 'on' : ''}" aria-pressed=${x.klucz === wariant} @click=${() => ustawUi({ wariant: { ...(stan.ui.wariant || {}), [id]: x.klucz }, film: null })}>${wielka(x.nazwa)}</button>`)}</div>` : nothing}
     ${odtwarzacz(id, wariant, false)}
     ${linkYouTube(id, wariant)}
-    <ol class="cues">${k.steps.map((s) => html`<li>${wielka(s)}</li>`)}</ol>
+    <ol class="cues">${krokiWariantu(k, wariant).map((s) => html`<li>${wielka(s)}</li>`)}</ol>
     ${blokMaszyny(id, wariant)}
     ${pelnaKarta(k)}
     ${innyFilm(id, wariant)}

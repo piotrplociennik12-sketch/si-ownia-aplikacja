@@ -5,7 +5,7 @@ import { stan, zamknijArkusz, otworzArkusz, ustawUi, teraz } from '../stan.js';
 import * as W from '../wizyta.js';
 import * as M from '../maszyny.js';
 import { ile, odm, SERIA, liczba, wielka, mala } from '../logika/tekst.js';
-import { nazwa, nazwaWariantu, NAZWY, maMaszyne, klucz } from '../logika/nazwy.js';
+import { nazwa, nazwaWariantu, NAZWY, maMaszyne, klucz, krokiWariantu } from '../logika/nazwy.js';
 import { zamienniki, pozycjaZamiennika, planowa } from '../logika/zamienniki.js';
 import { ikona } from './ikony.js';
 import { cel, opisPozycji, film, adresYouTube, przyciskFilmu, maszyna, zdjecieUrl, glowaArkusza } from './wspolne.js';
@@ -55,7 +55,7 @@ function arkuszFilmu(a) {
   if (!k) return null;
   return html`${glowa(nazwa(a), k.muscles.join(', ').toLowerCase())}
     ${zFilmem ? html`${odtwarzacz(a.id, a.wariant, a.auto)}${linkYouTube(a.id, a.wariant)}` : nothing}
-    <ol class="cues">${k.steps.map((s) => html`<li>${wielka(s)}</li>`)}</ol>
+    <ol class="cues">${krokiWariantu(k, a.wariant).map((s) => html`<li>${wielka(s)}</li>`)}</ol>
     ${blokMaszyny(a.id, a.wariant)}
     ${zFilmem ? html`<button class="btn-quiet" @click=${() => otworzArkusz({ typ: 'karta', id: a.id, wariant: a.wariant, zFilmu: true })}><u>Pełna karta: ustawienie, błędy i korekty</u></button>`
       : html`${pelnaKarta(k)}<button class="btn btn-second" @click=${() => otworzArkusz({ typ: 'film', id: a.id, wariant: a.wariant, auto: true })}>${ikona('play', 20)}Film z techniką</button>`}`;

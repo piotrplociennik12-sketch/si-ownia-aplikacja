@@ -28,22 +28,40 @@ export function aktywny516(u, dzien) {
 }
 
 /** Tydzień planu (5, 6, …), blok (1–3) i tydzień bloku (1–3, czwarty to deload).
- *  Po tygodniu 16 plan milczy: zostają parametry ostatniego tygodnia roboczego (blok 3, tydzień 3) i znacznik `poPlanie`. */
+ *  Po tygodniu 16 plan milczy: aplikacja powtarza blok 3 w tym samym rytmie (trzy tygodnie robocze i deload), żeby deload
+ *  nie zniknął, i ustawia znacznik `poPlanie`. Nowy plan ustala właściciel. */
 export function tydzien516(dzien, start) {
-  const n = Math.floor(roznicaDni(start, dzien) / 7), tydzien = 5 + n;
-  if (tydzien > 16) return { tydzien, blok: 3, tb: 3, deload: false, poPlanie: true };
-  const tb = (n % 4) + 1;
-  return { tydzien, blok: Math.floor(n / 4) + 1, tb, deload: tb === 4, poPlanie: false };
+  const n = Math.floor(roznicaDni(start, dzien) / 7), tydzien = 5 + n, tb = (n % 4) + 1;
+  return { tydzien, blok: blokTygodnia(tydzien), tb, deload: tb === 4, poPlanie: tydzien > 16 };
+}
+/** Blok dla numeru tygodnia planu; po tygodniu 16 zostaje blok 3. */
+function blokTygodnia(tydzien) { return Math.min(3, Math.floor((tydzien - 5) / 4) + 1); }
+
+/** Tryb tygodnia obowiązujący danego dnia. Zmiana trybu działa od dnia, w którym właściciel ją ustawił (historia w
+ *  u.plan516Tryby: [{ od, tryb }]), więc dni wcześniejsze zostają przy trybie, który wtedy obowiązywał. Dzień sprzed
+ *  pierwszego wpisu bierze tryb, od którego historia się zaczyna; bez historii obowiązuje bieżące ustawienie. */
+export function trybDnia(u, dzien) {
+  let przed = null, pierwszy = null;
+  for (const z of u.plan516Tryby || []) {
+    if (!z || !TRYBY.includes(z.tryb) || typeof z.od !== 'string') continue;
+    if (z.od <= dzien && (!przed || z.od > przed.od)) przed = z;
+    if (!pierwszy || z.od < pierwszy.od) pierwszy = z;
+  }
+  return przed ? przed.tryb : pierwszy ? pierwszy.tryb : u.plan516Tryb;
 }
 
 // ---------- sesja dnia ----------
+/** Sesja, którą tryb obowiązujący danego dnia przypisuje do jego dnia tygodnia (litera albo null). */
+export function zTrybu(p516, u, dzien) { return p516.modes[trybDnia(u, dzien)].dni[DNI_KLUCZ[dzienTygodnia(dzien)]] || null; }
 const wizyty516 = (dane) => (dane.wizyty || []).filter((w) => w.plan === '5-16');
 const cosZrobiono = (w) => w.zr > 0 || !!(w.rozgrzewka && w.rozgrzewka.zrobioneMin);
 
-/** Pozycja w kolejce A → B → C sesji rdzenia, która przypada na dany dzień, licząc wizyty planu 5–16 sprzed tego dnia. */
-export function kolejkaRdzenia(dane, dzien) {
+/** Pozycja w kolejce A → B → C sesji rdzenia, która przypada na dany dzień, licząc wizyty planu 5–16 sprzed tego dnia.
+ *  `od` to data startu tygodnia 5: wizyty sprzed niej (np. z wcześniejszej próby planu) się nie liczą, więc plan
+ *  włączony z nową datą zaczyna od sesji A. */
+export function kolejkaRdzenia(dane, dzien, od = null) {
   let ost = null;
-  for (const w of wizyty516(dane)) if (w.dzien < dzien && przesuwaKolejke(w) && (!ost || w.dzien > ost.dzien)) ost = w;
+  for (const w of wizyty516(dane)) if (w.dzien < dzien && (!od || w.dzien >= od) && przesuwaKolejke(w) && (!ost || w.dzien > ost.dzien)) ost = w;
   return ost ? (ost.kolejka + 1) % RDZEN.length : 0;
 }
 /** Czy danego dnia zrobiono sesję rdzenia (w całości albo co najmniej w połowie serii). */
@@ -58,13 +76,13 @@ function zrobionaSesja(dane, dzien, sesja) {
  *  rdzenia, dzień rdzenia staje się dniem wczorajszego, niezrobionego dodatku, a gdy takiego nie było, dniem bez sesji
  *  (`zamiastRdzenia`). `planowany` to litera sesji z samego trybu, bez tych poprawek. */
 export function sesjaDnia516(p516, u, dane, dzien) {
-  const dni = p516.modes[u.plan516Tryb].dni, planowany = dni[DNI_KLUCZ[dzienTygodnia(dzien)]] || null;
+  const planowany = zTrybu(p516, u, dzien);
   const wynik = (typ, sesjaId, kolejka, zamiastRdzenia) => ({ typ, sesjaId, kolejka, zamiastRdzenia, planowany });
   if (!planowany) return wynik('brak', null, null, false);
   if (!RDZEN.includes(planowany)) return wynik(p516.sessions[planowany].rodzaj, planowany, null, false);
   const wczoraj = dodajDni(dzien, -1);
-  if (!rdzenWDniu(dane, wczoraj)) { const k = kolejkaRdzenia(dane, dzien); return wynik('rdzen', RDZEN[k], k, false); }
-  const zWczoraj = wczoraj >= u.plan516Start ? dni[DNI_KLUCZ[dzienTygodnia(wczoraj)]] : null;
+  if (!rdzenWDniu(dane, wczoraj)) { const k = kolejkaRdzenia(dane, dzien, u.plan516Start); return wynik('rdzen', RDZEN[k], k, false); }
+  const zWczoraj = wczoraj >= u.plan516Start ? zTrybu(p516, u, wczoraj) : null;
   if (zWczoraj && !RDZEN.includes(zWczoraj) && !zrobionaSesja(dane, wczoraj, zWczoraj)) return wynik(p516.sessions[zWczoraj].rodzaj, zWczoraj, null, true);
   return wynik('brak', null, null, true);
 }
@@ -78,8 +96,8 @@ export function rdzenMozliwy(p516, u, dane, dzien) {
  *  Taki dzień nie jest opuszczony: plan pozwala przesuwać dni sesji. Gdy następny dzień ma własną sesję (dodatek albo
  *  wizytę lekką), przesunięcie ją zabiera, więc dzień zostaje opuszczony. */
 export function rdzenDzienPozniej(p516, u, dane, dzien) {
-  const dni = p516.modes[u.plan516Tryb].dni, jutro = dodajDni(dzien, 1);
-  return RDZEN.includes(dni[DNI_KLUCZ[dzienTygodnia(dzien)]]) && !dni[DNI_KLUCZ[dzienTygodnia(jutro)]] && rdzenWDniu(dane, jutro);
+  const jutro = dodajDni(dzien, 1);
+  return RDZEN.includes(zTrybu(p516, u, dzien)) && !zTrybu(p516, u, jutro) && rdzenWDniu(dane, jutro);
 }
 
 // ---------- pozycje sesji ----------
@@ -96,7 +114,10 @@ const NA_STRONE = new Set(['T06:wyciag', 'T06:hantel-jednoracz', 'T08:hantel-jed
  *  (reguła równoważności: wolno wziąć wariant domowy pojedynczego slotu, gdy sprzęt jest zajęty); w domu tylko domowe. */
 export function wariantySlotu(p516, slot, miejsce) {
   const s = p516.slots[slot], z = (lista, m) => lista.map((w) => ({ ...w, miejsce: m }));
-  return miejsce === 'dom' ? z(s.dom, 'dom') : [...z(s.silownia, 'silownia'), ...z(s.dom, 'dom')];
+  if (miejsce === 'dom') return z(s.dom, 'dom');
+  // Wariant, który slot wymienia i na siłowni, i w domu (np. deska bokiem), pokazuje się raz, jako siłowniany.
+  const silownia = z(s.silownia, 'silownia'), sa = new Set(silownia.map((w) => w.id + ':' + w.wariant));
+  return [...silownia, ...z(s.dom, 'dom').filter((w) => !sa.has(w.id + ':' + w.wariant))];
 }
 /** Wariant dla slotu w sesji: zapamiętany wybór właściciela, potem wariant wskazany w uwadze sesji, potem pierwszy z listy. */
 function wariantSlotu(p516, sesja, slot, miejsce, pamiec) {
@@ -118,14 +139,18 @@ export function pozycje516(p516, plan, sesja, kiedy, miejsce, pamiec = {}) {
       // zostaje zakres z jego wiersza w planie 1–4.
       const wg = k.wg[w.id] || wierszPlanu(plan, w.id, 'codzienny') || {};
       powt = wg.powt || null; czas = wg.czasSek || null; naStrone = naStrone || !!wg.naStrone;
-    } else if (miejsce === 'dom') powt = [Math.max(DOM_POWT[0], powt[0]), DOM_POWT[1]];
+    // Zakres domowy (do 30) ma sesja robiona w domu oraz wariant domowy bez dokładanego ciężaru wzięty na siłowni:
+    // pompek ani odwrotnych spięć nie da się „dociążyć”, więc zakres siłowniany byłby dla nich nie do utrzymania.
+    } else if (miejsce === 'dom' || (w.miejsce === 'dom' && BEZ_OBCIAZENIA.has(w.id))) powt = [Math.max(DOM_POWT[0], powt[0]), DOM_POWT[1]];
     const bezObc = BEZ_OBCIAZENIA.has(w.id), rir = k.rir && !czas ? k.rir[t] : null;
-    const ostatnia = k.ostatniaSeria ? k.ostatniaSeria[t] : null;
+    const ostatnia = k.ostatniaSeria && rir != null ? k.ostatniaSeria[t] : null;
     const partia = Z_ROZGRZEWKA[slot.partia] || null, pierwsza = i === 0 || (partia && !byly.has(partia));
     if (partia) byly.add(partia);
     return {
       id: w.id, wariant: w.wariant, modul: MODUL[slot.partia], serie: k.serie[t], powt, czas, rir,
       rirTxt: rir == null ? null : String(rir) + (ostatnia ? ', w ostatniej serii ' + ostatnia : ''),
+      // Blok 3, tydzień 3: w ostatniej serii plan dopuszcza zejście do RIR 0–1 (pod warunkiem z reguły „Upadek mięśniowy”).
+      ostatniaSeria: ostatnia || null,
       przerwa: k.przerwaSek[1], naStrone, bezObc, opcja: false, rozgrzewkowa: !!pierwsza && !bezObc, plan: null,
       slot: p.slot, kategoria: p.kategoria, partia: slot.partia, miejsce, uwaga: [p.uwaga, w.uwaga].filter(Boolean).join('; '),
       // Uwaga sesji dotyczy doboru wariantu („inny wariant niż w A”), uwaga wariantu samego ćwiczenia („łokieć do biodra”).
@@ -176,14 +201,13 @@ export function nazwaSesji(plan, p516, id) {
 
 /** Najbliższy dzień po podanym, na który tryb tygodnia przewiduje sesję rdzenia (do tekstu „wraca do kolejki na czwartek”). */
 export function nastepnyDzienRdzenia(p516, u, dzien) {
-  const dni = p516.modes[u.plan516Tryb].dni;
-  for (let k = 1; k <= 7; k++) { const d = dodajDni(dzien, k); if (RDZEN.includes(dni[DNI_KLUCZ[dzienTygodnia(d)]])) return d; }
+  for (let k = 1; k <= 7; k++) { const d = dodajDni(dzien, k); if (RDZEN.includes(zTrybu(p516, u, d))) return d; }
   return null;
 }
 
 /** Serie robocze na partię w tygodniu planu (5–16) dla trybu: to samo, co dokument podaje w tabelach objętości. */
 export function objetoscTygodnia(p516, tryb, tydzien) {
-  const n = tydzien - 5, kat = p516.categories[String(Math.floor(n / 4) + 1)], t = n % 4, suma = {};
+  const n = tydzien - 5, kat = p516.categories[String(blokTygodnia(tydzien))], t = n % 4, suma = {};
   for (const sesja of Object.values(p516.modes[tryb].dni)) {
     if (!sesja) continue;
     for (const p of p516.sessions[sesja].pozycje) { const partia = p516.slots[p.slot].partia; suma[partia] = (suma[partia] || 0) + kat[p.kategoria].serie[t]; }

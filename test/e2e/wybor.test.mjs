@@ -147,6 +147,7 @@ test('dzień lekki: wybór domu jednym arkuszem, wizyta domowa daje kratkę „d
   await gotowe(strona, arkusz);
   assert.equal(await h1(strona), 'Walking pad i dead bug');
   assert.match(await tekst(strona), /W domu zamiast wizyty L1/);
+  assert.match(await tekst(strona, '.hero'), /Twój wybór na dziś \(plan z harmonogramu: Wizyta L1\)/);
   assert.doesNotMatch(await tekst(strona, '.hero'), /do wyjścia|Koniec ok\./, 'wizyta w domu nie ma odliczania do wyjścia');
   assert.deepEqual(await strona.locator('.exlist .exrow-t b').allInnerTexts(), ['Dead bug']);
   await dobryUklad(strona, 'Dziś po wyborze domu');
@@ -155,6 +156,7 @@ test('dzień lekki: wybór domu jednym arkuszem, wizyta domowa daje kratkę „d
   const b = await zBazy(strona), w = b.wizyty[0];
   assert.deepEqual([w.sesja, w.nazwa, w.rodzaj, w.miejsce, w.zamiast, w.kolejka, w.stan, w.plan, w.zr, w.ws], ['DOM_L', 'Walking pad i dead bug', 'dom', 'dom', 'Wizyta L1', null, 'pelna', '1-4', 1, 1]);
   assert.deepEqual(b.ustawienia.find((x) => x.klucz === 'wybor:2026-12-22').wartosc, { co: 'plan', gdzie: 'dom' });
+  assert.equal(w.zaplanowana, 'CODZ_L1', 'zapis pamięta sesję z harmonogramu');
   await strona.getByRole('button', { name: 'Zobacz regularność' }).click(); await naEkran(strona, 'regularnosc');
   assert.match(await kratkaDnia(strona, 1), /s-W/);
   // Po wizycie wyboru już nie ma: działa do startu.
@@ -179,7 +181,7 @@ test('dzień ciężki w domu: Dom D zamiast Sesji A liczy się jak sesja z kolej
   assert.doesNotMatch(await tekst(strona), /zadanie zero/);
   await calaWizyta(strona, { ciezar: '8' });
   const b = await zBazy(strona), w = b.wizyty[0];
-  assert.deepEqual([w.sesja, w.rodzaj, w.miejsce, w.zamiast, w.kolejka, w.stan, w.zr, w.ws], ['DOM_D', 'dom', 'dom', 'Sesja A', 0, 'pelna', 16, 16]);
+  assert.deepEqual([w.sesja, w.rodzaj, w.miejsce, w.zamiast, w.kolejka, w.stan, w.zr, w.ws, w.zaplanowana], ['DOM_D', 'dom', 'dom', 'Sesja A', 0, 'pelna', 16, 16, 'CODZ_A']);
   // Środa: kolejka poszła dalej.
   await ustawCzas(strona, '2026-12-23T18:00:00+01:00'); await naDzis(strona);
   assert.equal(await h1(strona), 'Sesja B');
@@ -249,6 +251,7 @@ test('plan podstawowy: wtorek od poziomu 3 to Dom D albo walking pad, bez wyboru
   await gotowe(strona, arkusz);
   assert.equal(await h1(strona), 'Walking pad');
   assert.match(await tekst(strona), /20–40 min/);
+  assert.match(await tekst(strona, '.hero'), /Twój wybór na dziś \(plan z harmonogramu: Dom D\)/);
   // Środa wolna: nie ma odnośnika.
   await ustawCzas(strona, '2027-01-06T18:00:00+01:00');
   assert.equal(await h1(strona), 'Dziś wolne');
@@ -277,6 +280,7 @@ test('Ustawienia: plan 5–16 włącza się datą poniedziałku i trybem, a wył
   // Do dnia startu działa plan 1–4.
   await strona.getByRole('button', { name: 'Wróć do ekranu Dziś' }).click(); await naEkran(strona, 'dzis');
   assert.equal(await h1(strona), 'Sesja A'); assert.match(await tekst(strona), /Tydzień 1 planu/);
+  assert.doesNotMatch(await tekst(strona), /Plan 5–16 włączysz/, 'w tygodniach 1–4 nie ma przypomnienia');
   // W dniu startu: tydzień 5, blok 1.
   await ustawCzas(strona, '2027-01-18T18:00:00+01:00');
   assert.match(await tekst(strona), /Tydzień 5 planu, blok 1/);
@@ -292,6 +296,8 @@ test('Ustawienia: plan 5–16 włącza się datą poniedziałku i trybem, a wył
   assert.equal(b.ustawienia.some((x) => x.klucz === 'plan516Start' || x.klucz === 'plan516Tryb'), false);
   await strona.getByRole('button', { name: 'Wróć do ekranu Dziś' }).click(); await naEkran(strona, 'dzis');
   assert.match(await tekst(strona), /Tydzień 5 planu/); assert.doesNotMatch(await tekst(strona), /blok/);
+  // Plan 1–4 ma cztery tygodnie: od piątego ekran Dziś przypomina o planie 5–16, dopóki nie jest włączony.
+  assert.match(await tekst(strona), /Plan 1–4 ma cztery tygodnie\. Plan 5–16 włączysz w Ustawieniach/);
   bezBledow(bledy); await kontekst.close();
 });
 
@@ -309,6 +315,7 @@ test('plan 5–16 w domu: warianty domowe, zamiana wariantu w slocie i zapamięt
   assert.deepEqual(await strona.locator('.exlist .exrow-t b').allInnerTexts(), ['Spięcia brzucha z hantlem', 'Pompki na podłodze', 'Pullover z hantlem', 'Wznosy bokiem', 'Prostowanie ramienia nad głową', 'Przysiad z hantlem']);
   assert.match(await strona.locator('.exlist .exrow').nth(1).innerText(), /3 serie, 8–30 powt\., RIR 2/);
   await strona.getByRole('button', { name: 'Zaczynam' }).click(); await naEkran(strona, 'sesja');
+  assert.doesNotMatch(await tekst(strona), /Zadanie zero/, 'w domu nie ma maszyn do sfotografowania');
   await minelo(strona, 11 * 60); await strona.getByRole('button', { name: 'Walking pad zrobiony' }).click();
   // Ćwiczenie w leżeniu z planu 5–16 też ma przypomnienie o powolnym wstawaniu.
   assert.equal(await strona.locator('.ex-title h1').innerText(), 'Spięcia brzucha z hantlem');
@@ -384,7 +391,7 @@ test('plan 5–16: sesja rdzenia przesunięta na dzień bez sesji, deload i koni
   await ustawCzas(strona, '2027-04-12T18:00:00+01:00');
   assert.match(await tekst(strona), /Plan 5–16 ukończony/);
   assert.equal(await h1(strona), 'Sesja A');
-  assert.match(await tekst(strona), /następny plan jest do ustalenia/);
+  assert.match(await tekst(strona), /aplikacja powtarza jego blok 3, a następny plan jest do ustalenia/);
   bezBledow(bledy); await kontekst.close();
 });
 
@@ -396,6 +403,7 @@ test('plan 5–16 na siłowni: „Zajęta?” pokazuje warianty slotu, najpierw 
   await minelo(strona, 11 * 60); await strona.getByRole('button', { name: 'Bieżnia zrobiona' }).click();
   for (let i = 0; i < 3; i++) { await zrobione(strona, '30'); if (await strona.getByRole('button', { name: 'Pomiń' }).count()) await pomin(strona); }
   assert.equal(await strona.locator('.ex-title h1').innerText(), 'Wyciskanie na maszynie');
+  assert.doesNotMatch(await tekst(strona), /Z planu: domyślnie/, 'sama informacja o wariancie domyślnym nie jest wskazówką');
   await strona.getByRole('button', { name: 'Zajęta?' }).click();
   const zamiana = strona.locator('.sheet[data-typ="zamien"]'); await zamiana.waitFor();
   assert.deepEqual(await zamiana.locator('.opt b').allInnerTexts(), ['Zrób później', 'Wyciskanie hantli na skosie', 'Wyciskanie na maszynie na talerze', 'Pompki na podłodze', 'Wyciskanie hantli na podłodze']);
@@ -411,6 +419,7 @@ test('plan 5–16 na siłowni: „Zajęta?” pokazuje warianty slotu, najpierw 
   await zamiana.getByRole('button', { name: 'Zamknij' }).click();
   // Wtorek w trybie codziennym: wizyta lekka z planu 5–16 mówi, kiedy są sesje rdzenia.
   await strona.getByRole('button', { name: 'Wróć do ekranu Dziś' }).click(); await naEkran(strona, 'dzis');
+  assert.equal(await strona.getByRole('button', { name: 'Inny plan na dziś' }).count(), 0, 'w trakcie wizyty wyboru już nie ma');
   await strona.getByRole('button', { name: 'Usuń zapis tej wizyty' }).click();
   await minelo(strona, 1); await strona.getByRole('button', { name: 'Usuń zapis', exact: true }).click(); await naEkran(strona, 'dzis');
   await ustawCzas(strona, '2027-01-19T18:00:00+01:00');
@@ -418,6 +427,12 @@ test('plan 5–16 na siłowni: „Zajęta?” pokazuje warianty slotu, najpierw 
   assert.match(await tekst(strona), /Dzień lekki z planu: 2 ćwiczenia, 4 serie, ok\. 53 min\. Sesje rdzenia są w pon\., śr\. i pt\./);
   const arkusz = await otworzWybor(strona);
   assert.deepEqual(await opcje(arkusz), ['Wizyta L1', 'Wersja skrócona', 'Sesja A dziś']);
+  await gotowe(strona, arkusz);
+  // Uwaga z planu do tej wizyty („wariant lżejszy niż w A/C”) stoi przy pierwszej serii.
+  await strona.getByRole('button', { name: 'Zaczynam wizytę' }).click(); await naEkran(strona, 'sesja');
+  await minelo(strona, 21 * 60); await strona.getByRole('button', { name: 'Bieżnia zrobiona' }).click();
+  assert.equal(await strona.locator('.ex-title h1').innerText(), 'Spięcia brzucha');
+  assert.match(await tekst(strona), /Z planu: wariant lżejszy niż w A\/C\./);
   bezBledow(bledy); await kontekst.close();
 });
 
@@ -427,7 +442,7 @@ test('plan 5–16: wersja skrócona zamiast sesji rdzenia zalicza dzień, a sesj
   await naDzis(strona);
   const arkusz = await otworzWybor(strona);
   await arkusz.locator('.opt[data-co="skrot"]').click();
-  assert.match(await arkusz.innerText(), /Sesja A wraca do kolejki, dzień zaliczony\. Rezerwa: wykorzystane 0 z 2 w tym tygodniu\./);
+  assert.match(await arkusz.innerText(), /Sesja A wraca do kolejki, dzień zaliczony\. Rezerwa: wykorzystane 0 z 2 w tym tygodniu, dzisiejszy dzień będzie kolejnym\./);
   await gotowe(strona, arkusz);
   assert.equal(await h1(strona), 'Wersja skrócona');
   assert.match(await tekst(strona), /Zamiast Sesji A: bieżnia 15–20 min i 1 seria, spięcia brzucha\. Ok\. 25 min\./);
@@ -441,5 +456,141 @@ test('plan 5–16: wersja skrócona zamiast sesji rdzenia zalicza dzień, a sesj
   // Czwartek: z kolejki nadal wypada sesja A.
   await ustawCzas(strona, '2027-01-21T18:00:00+01:00'); await naDzis(strona);
   assert.equal(await h1(strona), 'Sesja A');
+  bezBledow(bledy); await kontekst.close();
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Po niezależnym przeglądzie 2B.1
+// ---------------------------------------------------------------------------------------------------------------------
+test('dzień ciężki skrócony przez ocenę poranną: arkusz i pasek oceny mówią, że sesja wraca do kolejki, także przy wyborze domu', async () => {
+  const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-23T18:00:00+01:00' });
+  await wpiszDoBazy(strona, { oceny: oceny('2026-12-23', 5) });
+  await naDzis(strona);
+  assert.equal(await h1(strona), 'Wersja skrócona');
+  assert.match(await strona.locator('.status').innerText(), /Ocena poranna 5, baza 2: wersja skrócona, dzień zaliczony/);
+  const arkusz = await otworzWybor(strona);
+  await miejsce(arkusz, 'Dom').click();
+  const t = await arkusz.innerText();
+  assert.match(t, /Zamiast Sesji A: walking pad 15–20 min i 1 seria, dead bug\. Ok\. 25 min\. Sesja A wraca do kolejki, dzień zaliczony\./);
+  assert.doesNotMatch(t, /liczy się jak sesja z kolejki|Rezerwa/);
+  await gotowe(strona, arkusz);
+  await calaWizyta(strona);
+  assert.match(await tekst(strona), /Sesja A wraca do kolejki na piątek\./);
+  const w = (await zBazy(strona)).wizyty[0];
+  assert.deepEqual([w.sesja, w.zaplanowana, w.kolejka, w.stan, w.zReguly, w.naZadanie], ['DOM_D', 'CODZ_A', null, 'skrocona', true, false]);
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('wersja skrócona na żądanie nie jest przypisywana ocenie porannej', async () => {
+  const { strona, kontekst, bledy } = await otworz();
+  await wpiszDoBazy(strona, { oceny: oceny('2026-12-21', 2) });
+  await naDzis(strona);
+  const arkusz = await otworzWybor(strona);
+  await arkusz.locator('.opt[data-co="skrot"]').click();
+  assert.match(await arkusz.innerText(), /Rezerwa: wykorzystane 0 z 2 w tym tygodniu, dzisiejszy dzień będzie kolejnym\./);
+  await gotowe(strona, arkusz);
+  assert.equal(await h1(strona), 'Wersja skrócona');
+  // Ocena jest w granicach bazy, więc pasek oceny mówi „plan bez zmian”; o skróceniu mówi karta: to wybór właściciela.
+  assert.match(await strona.locator('.status').innerText(), /Ocena poranna 2, baza 2: plan bez zmian/);
+  assert.match(await tekst(strona, '.hero'), /Twój wybór na dziś \(plan z harmonogramu: Sesja A\)/);
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('zmiana trybu w trakcie planu 5–16 nie przepisuje wcześniejszych dni tygodnia', async () => {
+  // Czwartek tygodnia 5: tryb 3× od początku, sesja A zrobiona w poniedziałek.
+  const { strona, kontekst, bledy } = await otworz({ czas: '2027-01-21T18:00:00+01:00' });
+  // Aplikacja jest na telefonie od dawna (dni sprzed pierwszego uruchomienia mają w siatce osobny stan i nie są oceniane).
+  await wpiszDoBazy(strona, { ustawienia: { plan516Start: START516, plan516Tryb: '3x', plan516Tryby: [{ od: '2027-01-10', tryb: '3x' }], pierwszyDzien: '2026-12-18' },
+    wizyty: [gotowaWizyta('2027-01-18', { plan: '5-16', sesja: '516_A', kolejka: 0, miejsce: 'silownia' })] });
+  await naDzis(strona);
+  assert.equal(await h1(strona), 'Sesja B');
+  await karta(strona, 'Regularność');
+  assert.match(await kratkaDnia(strona, 1), /s-R/); assert.match(await kratkaDnia(strona, 2), /s-R/);
+  assert.match(await strona.locator('.tile').first().innerText(), /1\s*z 3/, 'w trybie 3× planowe są trzy dni');
+  // Zmiana na tryb codzienny: od dziś wizyta L2, a wtorek i środa zostają dniami bez sesji.
+  await karta(strona, 'Dziś');
+  await strona.getByRole('button', { name: 'Ustawienia' }).click(); await naEkran(strona, 'ustawienia');
+  await strona.locator('section[data-dzial="plan516"] .seg button', { hasText: /^Codzienny/ }).click();
+  const b = await zBazy(strona);
+  assert.deepEqual(b.ustawienia.find((x) => x.klucz === 'plan516Tryby').wartosc, [{ od: '2027-01-10', tryb: '3x' }, { od: '2027-01-21', tryb: 'codzienny' }]);
+  await strona.getByRole('button', { name: 'Wróć do ekranu Dziś' }).click(); await naEkran(strona, 'dzis');
+  assert.equal(await h1(strona), 'Wizyta L2');
+  await karta(strona, 'Regularność');
+  assert.match(await kratkaDnia(strona, 1), /s-R/); assert.match(await kratkaDnia(strona, 2), /s-R/);
+  assert.match(await strona.locator('.tile').first().innerText(), /1\s*z 5/, 'poniedziałek i cztery dni trybu codziennego');
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('rozpiętki na podłodze mają własne punkty kluczowe, a blok 3 pokazuje warunek z planu przy ostatniej serii', async () => {
+  // Poniedziałek tygodnia 15 (blok 3, tydzień 3), tryb codzienny.
+  const { strona, kontekst, bledy } = await otworz({ czas: '2027-03-29T21:15:00+02:00' });
+  await wpiszDoBazy(strona, plan516('codzienny'));
+  await strona.evaluate(() => { location.hash = '#/cwiczenia/T31'; });
+  await strona.locator('.pagehead .t-sub', { hasText: 'T31' }).waitFor();
+  assert.equal(await strona.locator('.cues li').count(), 3);
+  assert.match(await strona.locator('.cues li').first().innerText(), /aż ramię lekko dotknie podłogi/);
+  await strona.locator('.chips button', { hasText: 'Rozpiętki na podłodze' }).click();
+  assert.equal(await strona.locator('.cues li').count(), 1);
+  assert.match(await strona.locator('.cues li').first().innerText(), /ramiona prowadzisz łukiem w bok/);
+  // Wizyta: pierwsze ćwiczenie (brzuch) ma cel z dopiskiem o ostatniej serii i warunek z planu.
+  await naDzis(strona);
+  assert.match(await tekst(strona), /Tydzień 15 planu, blok 3/);
+  await strona.getByRole('button', { name: 'Zaczynam wizytę' }).click(); await naEkran(strona, 'sesja');
+  await minelo(strona, 11 * 60); await strona.getByRole('button', { name: 'Bieżnia zrobiona' }).click();
+  assert.match(await tekst(strona), /Seria 1 z 4, cel 10–20 powt\., RIR 1, w ostatniej serii 0–1/);
+  assert.match(await tekst(strona), /Z planu: upadek mięśniowy tylko w bloku 3, tylko w ostatniej serii ćwiczeń izolowanych \(ISO, ABS\) i tylko na maszynie lub z bezpiecznym odłożeniem ciężaru\./);
+  await dobryUklad(strona, 'ćwiczenie z warunkiem ostatniej serii');
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('w domu po górnej granicy powtórzeń aplikacja podpowiada trudniejszy wariant, nie większy ciężar', async () => {
+  // Poprzednia sesja A w domu: spięcia brzucha z hantlem 3 × 30 z zapasem 2. Potem B i C, więc dziś znowu A.
+  const { strona, kontekst, bledy } = await otworz({ czas: '2027-01-25T18:00:00+01:00' });
+  const poprzednia = gotowaWizyta('2027-01-18', { plan: '5-16', sesja: '516_A', kolejka: 0, miejsce: 'dom',
+    pozycje: [{ id: 'T25', wariant: 'hantel', serie: 3, rir: 2, powt: [10, 30], slot: 'BRZ_ZGIECIE' }], kolej: [0], zr: 3, ws: 3 });
+  const serie = [1, 2, 3].map((nr) => ({ id: 'ser-' + nr, wizytaId: poprzednia.id, dzien: '2027-01-18', sesja: '516_A', pozycja: 0, cwiczenie: 'T25', wariant: 'hantel', nr,
+    obciazenie: 6, jednostka: 'kg', powtorzenia: 30, sekundy: null, rir: 2, rirWpisany: true, czas: poprzednia.start + nr * 120000 }));
+  await wpiszDoBazy(strona, { ...plan516('3x'), serie, wizyty: [poprzednia,
+    gotowaWizyta('2027-01-21', { plan: '5-16', sesja: '516_B', nazwa: 'Sesja B', kolejka: 1 }), gotowaWizyta('2027-01-23', { plan: '5-16', sesja: '516_C', nazwa: 'Sesja C', kolejka: 2 })] });
+  await wpiszDoBazy(strona, { ustawienia: { 'wybor:2027-01-25': { co: 'plan', gdzie: 'dom' } } });
+  await naDzis(strona);
+  assert.equal(await h1(strona), 'Sesja A');
+  await strona.getByRole('button', { name: 'Zaczynam' }).click(); await naEkran(strona, 'sesja');
+  await minelo(strona, 11 * 60); await strona.getByRole('button', { name: 'Walking pad zrobiony' }).click();
+  assert.equal(await strona.locator('.ex-title h1').innerText(), 'Spięcia brzucha z hantlem');
+  const t = await tekst(strona);
+  assert.match(t, /Ostatnio górna granica we wszystkich seriach\. W domu plan każe wtedy wziąć trudniejszy wariant zamiast większej liczby powtórzeń: tempo 3 s w dół/);
+  assert.doesNotMatch(t, /ciężar o jeden poziom wyżej/);
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('zapisy sprzed wersji 2B.1 (bez pól planu i miejsca) działają na wszystkich ekranach, także po włączeniu planu 5–16', async () => {
+  const { strona, kontekst, bledy } = await otworz({ czas: START516 + 'T21:15:00+01:00' });
+  // Wizyty i serie w kształcie z wersji 2A: bez plan, miejsce, slot, zaplanowana jako sesja z harmonogramu.
+  const stara = (dzien, sesja, nazwa, kolejka) => { const w = gotowaWizyta(dzien, { sesja, nazwa, kolejka, zaplanowana: sesja, tydzien: 4, poziom: 4, zr: 3, ws: 3,
+    pozycje: [{ id: 'T01', wariant: 'maszyna', modul: 'M1', serie: 3, powt: [8, 12], czas: null, rir: 3, rirTxt: '3', przerwa: 120, naStrone: false, bezObc: false, opcja: false, rozgrzewkowa: true, plan: null }], kolej: [0] }); return w; };
+  const w1 = stara('2027-01-13', 'CODZ_A', 'Sesja A', 0), w2 = stara('2027-01-15', 'CODZ_B', 'Sesja B', 1);
+  const serie = [w1, w2].flatMap((w) => [1, 2, 3].map((nr) => ({ id: w.id + '-' + nr, wizytaId: w.id, dzien: w.dzien, sesja: w.sesja, tydzien: 4, poziom: 4, pozycja: 0, cwiczenie: 'T01', wariant: 'maszyna', zamiennikZa: null, nr,
+    obciazenie: 42.5, jednostka: 'kg', powtorzenia: 10, sekundy: null, rir: 3, rirWpisany: true, czas: w.start + nr * 120000 })));
+  await wpiszDoBazy(strona, { ...plan516('3x'), wizyty: [w1, w2, gotowaWizyta('2027-01-16', { sesja: 'CODZ_L1', nazwa: 'Wizyta L1', rodzaj: 'lekka', kolejka: null, zr: 4, ws: 4 })], serie });
+  await naDzis(strona);
+  assert.equal(await h1(strona), 'Sesja A');
+  assert.match(await tekst(strona), /Tydzień 5 planu, blok 1/);
+  await karta(strona, 'Regularność');
+  assert.match(await tekst(strona), /Sesja B zrobiona/); assert.match(await tekst(strona), /Wizyta L1 zrobiona/);
+  await karta(strona, 'Postęp');
+  assert.match(await tekst(strona), /Wyciskanie na maszynie/); assert.match(await tekst(strona), /42,5 kg/);
+  await karta(strona, 'Dziś');
+  // Pierwsza sesja planu 5–16 podpowiada ciężar z planu 1–4 i mówi, skąd go ma.
+  await strona.getByRole('button', { name: 'Zaczynam wizytę' }).click(); await naEkran(strona, 'sesja');
+  await minelo(strona, 11 * 60); await strona.getByRole('button', { name: 'Bieżnia zrobiona' }).click();
+  for (let i = 0; i < 3; i++) { await zrobione(strona, '30'); if (await strona.getByRole('button', { name: 'Pomiń' }).count()) await pomin(strona); }
+  assert.equal(await strona.locator('.ex-title h1').innerText(), 'Wyciskanie na maszynie');
+  assert.match(await tekst(strona), /42,5/); assert.match(await tekst(strona), /Ostatnio \(Sesja B\): 42,5 kg × 10, 10, 10/);
+  await strona.locator('.prog').click(); await strona.locator('.sheet[data-typ="lista"]').waitFor();
+  await strona.keyboard.press('Escape');
+  await strona.getByRole('button', { name: 'Wróć do ekranu Dziś' }).click(); await naEkran(strona, 'dzis');
+  await strona.getByRole('button', { name: 'Ustawienia' }).click(); await naEkran(strona, 'ustawienia');
+  assert.match(await strona.locator('section[data-dzial="plan516"]').innerText(), /Działa: tydzień 5, blok 1, tryb 3×/);
   bezBledow(bledy); await kontekst.close();
 });

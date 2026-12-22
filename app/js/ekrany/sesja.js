@@ -5,7 +5,7 @@ import { stan, teraz, idz, otworzArkusz } from '../stan.js';
 import { dane } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
 import { liczba, mmss, przerwaTxt, zakres, wielka, mala } from '../logika/tekst.js';
-import { nazwa, nazwaWariantu, NAZWY, maMaszyne, WOLNE_WSTAWANIE_516 } from '../logika/nazwy.js';
+import { nazwa, nazwaWariantu, NAZWY, maMaszyne, WOLNE_WSTAWANIE_516, krokiWariantu } from '../logika/nazwy.js';
 import { planowa } from '../logika/zamienniki.js';
 import { nazwaSesji } from '../logika/plan516.js';
 import { ikona } from '../komponenty/ikony.js';
@@ -25,7 +25,8 @@ function naglowekSesji(w, zPaskiem) {
 // ---------- bieżnia ----------
 function bieznia(w) {
   const r = w.rozgrzewka, sek = Math.max(0, (teraz() - r.start) / 1000), walking = r.co === 'Walking pad', b = stan.plan.bezpieczenstwo;
-  const pierwszyRaz = !dane.maszyny.length && w.pozycje.length > 0;
+  // Zadanie zero (zdjęcia i ustawienia maszyn) dotyczy siłowni; w domu nie ma czego fotografować.
+  const pierwszyRaz = !dane.maszyny.length && w.pozycje.length > 0 && w.miejsce !== 'dom' && w.rodzaj !== 'dom';
   return html`<section class="view view-sesja">${naglowekSesji(w, false)}
     <div class="ex-title"><h1 class="t-h2">${r.co}</h1><p class="t-sub">${zakres(r.minuty)} min${r.predkosc ? ', ' + liczba(r.predkosc[0]) + '–' + liczba(r.predkosc[1]) + ' km/h' : ''}. Tempo, przy którym możesz swobodnie rozmawiać.</p></div>
     <div class="timer"><div class="ring"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44" stroke-dasharray=${OBWOD} stroke-dashoffset=${OBWOD * (1 - Math.min(1, sek / (r.minuty[1] * 60)))}/></svg>
@@ -68,6 +69,13 @@ function rirBlok(w) {
   return html`<div class="rir"><span class="t-label">Ile zostało w zapasie?${inne ? ' Ostatnia seria: ' + mala(nazwa({ id: s.cwiczenie, wariant: s.wariant })) + '.' : ''}</span>
     <div class="rir-opts">${[1, 2, 3, 4, 5].map((n) => html`<button class="num" aria-pressed=${s.rir === n} aria-label=${'RIR ' + n + (n === 5 ? ' lub więcej' : '')} @click=${() => W.ustawRir(n)}>${n}${n === 5 ? '+' : ''}</button>`)}</div></div>`;
 }
+/** Co zrobić po osiągnięciu górnej granicy we wszystkich seriach. Na siłowni ciężar idzie poziom wyżej; w sesji planu 5–16
+ *  robionej w domu plan każe najpierw wziąć trudniejszy wariant (reguła 4 równoważności dom ↔ siłownia). */
+function progresja(w, c) {
+  const od = 'od ' + (c.czas ? c.czas[0] + ' s' : c.powt[0] + ' powtórzeń');
+  const wDomu = c.slot && w.miejsce === 'dom' && stan.plan516 ? stan.plan516.equivalence.find((r) => r.nr === 4) : null;
+  return wDomu ? 'W domu plan każe wtedy wziąć ' + wDomu.opis + '. Dziś ' + od + '.' : 'Dziś ciężar o jeden poziom wyżej, ' + od + '.';
+}
 function kontrolkaSerii(w, c, v) {
   const idx = W.biezacyIdx(w), zrobione = W.seriePozycji(w, idx).length, ost = w.roboczy.ost;
   if (zrobione >= c.serie) {
@@ -92,7 +100,7 @@ function kontrolkaSerii(w, c, v) {
       <div class="steprow"><span class="t-label">${ileEtykieta}</span>${stepper('ile', v.ile, c.czas ? 's' : '')}</div></div>`;
   }
   return html`<div class="target"><div class="target-top"><span class="t-label">${etykieta}</span></div>${cialo}${przyciskSerii(w, zrobione + 1 >= c.serie && w.kolej.every((x, k) => k === w.roboczy.i || W.zrobiona(w, x)))}
-    ${v.podnies ? html`<p class="t-sub"><b class="accent">Ostatnio górna granica we wszystkich seriach.</b> Dziś ciężar o jeden poziom wyżej, od ${c.czas ? c.czas[0] + ' s' : c.powt[0] + ' powtórzeń'}.</p>` : nothing}
+    ${v.podnies ? html`<p class="t-sub"><b class="accent">Ostatnio górna granica we wszystkich seriach.</b> ${progresja(w, c)}</p>` : nothing}
     ${podpis ? html`<p class="t-cap">${podpis}</p>` : nothing}</div>`;
 }
 
@@ -124,8 +132,13 @@ function wskazowki(c, m, v, l, przerwa) {
   const pierwszyRaz = !m && maMaszyne(c) && !v.ostatnie, zdania = [];
   if (pierwszyRaz) zdania.push('Pierwszy raz na tej maszynie: dotknij „Ustawienie”, zrób zdjęcie z tabliczką i zapisz numer otworu.');
   if (c.rozgrzewkowa) zdania.push('Najpierw seria rozgrzewkowa z ok. połową ciężaru; jej nie zapisujesz.');
-  // Uwaga z planu 5–16 do tego wariantu ćwiczenia (np. „łokieć do biodra”).
-  if (c.uwagaWariantu) zdania.push('Z planu: ' + c.uwagaWariantu + '.');
+  // Uwagi z planu 5–16: do tej pozycji sesji (np. „wariant lżejszy niż w A/C”) i do wariantu ćwiczenia („łokieć do biodra”).
+  // Sama informacja o wariancie domyślnym i o superserii nie jest wskazówką: pierwszą widać po ćwiczeniu, drugą w podtytule.
+  const zSesji = c.uwagaSesji && !/^superseria/.test(c.uwagaSesji) && !/^domyślnie T\d\d$/.test(c.uwagaSesji) ? c.uwagaSesji.replace(/T\d\d/g, (id) => (NAZWY[id] ? mala(NAZWY[id]) : id)) : null;
+  for (const u of [zSesji, c.uwagaWariantu]) if (u) zdania.push('Z planu: ' + u + '.');
+  // Blok 3: ostatnia seria może zejść do RIR 0–1, ale tylko pod warunkiem z planu. Warunek stoi tu dosłownie.
+  const upadek = c.ostatniaSeria && stan.plan516 ? stan.plan516.rules.find((r) => r.regula === 'Upadek mięśniowy') : null;
+  if (upadek) zdania.push('Z planu: upadek mięśniowy ' + upadek.opis + '.');
   return zdania.length ? html`<div class="hint first">${ikona(pierwszyRaz ? 'cam' : 'info')}<span>${zdania.join(' ')}</span></div>` : nothing;
 }
 function wolneWstawanie(c) { const po = stan.plan.bezpieczenstwo.wolneWstawanie.po; return po.includes(c.id) || po.includes(c.id + ':' + c.wariant) || WOLNE_WSTAWANIE_516.has(c.id); }
@@ -146,7 +159,7 @@ function cwiczenie(w) {
     <div class="sets">${Array.from({ length: c.serie }, (_, i) => { const s = l[i]; return html`<span class="setpill ${s ? 'done' : i === l.length ? 'cur' : ''}">${s ? html`${ikona('check', 14)}${seriaTxt(s)}` : 'seria ' + (i + 1)}</span>`; })}</div>
     ${przerwa ? pierscienPrzerwy(w, c) : kontrolkaSerii(w, c, v)}
     ${powolneWstawanie(c, poprz, l)}
-    ${karta ? html`<ol class="cues">${karta.steps.map((s) => html`<li>${wielka(s)}</li>`)}</ol>` : nothing}
+    ${karta ? html`<ol class="cues">${krokiWariantu(karta, c.wariant).map((s) => html`<li>${wielka(s)}</li>`)}</ol>` : nothing}
   </section>`;
 }
 

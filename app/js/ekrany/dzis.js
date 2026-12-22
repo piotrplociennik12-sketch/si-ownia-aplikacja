@@ -10,7 +10,7 @@ import { DNI_KLUCZ, czesci, dzienTygodnia, minutyDnia, minutyDniaPlanu } from '.
 import { DNI_PELNE, MIESIACE_D, ile, SERIA, CWICZENIE, MINUTA, mala, godzina, minutyZ, zakres, liczba } from '../logika/tekst.js';
 import { nazwa } from '../logika/nazwy.js';
 import { sumaSerii } from '../logika/sesja.js';
-import { RDZEN } from '../logika/plan516.js';
+import { RDZEN, TRYBY } from '../logika/plan516.js';
 import { ikona } from '../komponenty/ikony.js';
 import { opisPozycji, przyciskFilmu } from '../komponenty/wspolne.js';
 
@@ -22,8 +22,10 @@ export function etykietaTygodnia(p) {
 }
 /** „Zamiast Sesji A”, „zamiast wizyty L1”. */
 function wDopelniaczu(n) { return n.replace(/^Sesja /, 'Sesji ').replace(/^Wizyta /, 'wizyty '); }
-/** Skutek korekty jednym zdaniem, takim samym na pasku oceny i w karcie wizyty. */
+/** Skutek oceny porannej jednym zdaniem. Wersja skrócona, którą właściciel wybrał sam, nie jest skutkiem oceny:
+ *  pasek oceny mówi wtedy „plan bez zmian”, a o wyborze mówi karta wizyty. */
 function skutek(p) {
+  if (!p.zReguly) return 'plan bez zmian';
   if (p.tryb === 'mniej') return 'o 1 serię mniej w każdym ćwiczeniu, RIR +1';
   if (p.tryb === 'skrot') return 'wersja skrócona, dzień zaliczony';
   if (p.tryb === 'bieznia') return '15–20 min ' + (p.rozgrzewka.co === 'Walking pad' ? 'walking padu' : 'bieżni') + ' albo odpoczynek, dzień zaliczony';
@@ -49,7 +51,7 @@ function ocenaBlok(wpis) {
 function ocenaStatus(p, wpis) {
   const k = p.korekta, otworz = () => ustawUi({ ocenaEdycja: true });
   if (!wpis || (wpis.ocena == null && !wpis.flaga)) {
-    if (k.poFladze && p.tryb === 'skrot') return html`<button class="status" aria-label="Wpisz ocenę poranną" @click=${otworz}><span class="dot">${ikona('warn', 18)}</span><span>Kilka dni po objawach: <b>wizyta lekka w wersji skróconej</b>. Ocena poranna jeszcze niewpisana.</span></button>`;
+    if (k.poFladze && p.tryb === 'skrot' && p.zReguly) return html`<button class="status" aria-label="Wpisz ocenę poranną" @click=${otworz}><span class="dot">${ikona('warn', 18)}</span><span>Kilka dni po objawach: <b>wizyta lekka w wersji skróconej</b>. Ocena poranna jeszcze niewpisana.</span></button>`;
     return html`<button class="status" @click=${otworz}><span class="dot">${ikona('info', 18)}</span><span>Ocena poranna jeszcze niewpisana. <b>Wpisz</b></span></button>`;
   }
   const pocz = wpis.ocena == null ? 'Bez oceny porannej' : 'Ocena poranna ' + wpis.ocena + (k.baza != null ? ', baza ' + k.baza : '');
@@ -157,7 +159,7 @@ export function opisPlanu(p, u) {
   else zdania.push(liczby);
   if (nowy && p.zamiastRdzenia) zdania.push('Wczoraj była sesja rdzenia, więc dziś wypada wczorajsza wizyta zamiast niej');
   if (nowy && p.deload) zdania.push('Deload: mniej serii i RIR 4, ciężary bez zmian');
-  if (nowy && p.poPlanie) zdania.push('Plan 5–16 jest ukończony: aplikacja prowadzi według jego ostatniego tygodnia, a następny plan jest do ustalenia');
+  if (nowy && p.poPlanie) zdania.push('Plan 5–16 jest ukończony: aplikacja powtarza jego blok 3, a następny plan jest do ustalenia');
   // Jedno zdanie zostaje bez kropki (jak dotąd w karcie); kilka zdań łączy kropka i kropka kończy całość.
   return zdania.length > 1 ? zdania.map((z) => z.replace(/\.$/, '')).join('. ') + '.' : zdania[0];
 }
@@ -186,7 +188,10 @@ function kartaWizyty(u, p, o) {
     tytul = tytulPlanu(p); meta = opisPlanu(p, u);
     // Pierwszy tydzień bloku planu 5–16: karta mówi, co się w tym bloku zmienia (tekst z planu).
     const blok = p.generacja === '5-16' && p.tb === 1 && !p.poPlanie && p.typ === 'ciezka' && zCwiczeniami ? stan.plan516.blocks.find((x) => x.nr === p.blok) : null;
-    dodatek = html`${!dane.maszyny.length && zCwiczeniami && !domowa ? html`<p class="t-sub">oraz zadanie zero: zdjęcia i ustawienia maszyn</p>` : nothing}
+    // Gdy plan na dziś jest wyborem właściciela, karta mówi to wprost i podaje, co było w harmonogramie.
+    const zHarmonogramu = o.zmieniony ? tytulPlanu(o.plan('plan', o.miejscaDla('plan')[0])) : null;
+    dodatek = html`${zHarmonogramu ? html`<p class="t-sub">Twój wybór na dziś (plan z harmonogramu: ${zHarmonogramu}).</p>` : nothing}
+      ${!dane.maszyny.length && zCwiczeniami && !domowa ? html`<p class="t-sub">oraz zadanie zero: zdjęcia i ustawienia maszyn</p>` : nothing}
       ${blok ? html`<p class="t-sub">Blok ${p.blok}: ${blok.zmiana}.</p>` : nothing}`;
     srodek = wToku || domowa ? nothing : przed ? wyjscieKarta(u, p) : trzyGodziny(u, p);
     // Wybór innego planu działa do startu wizyty. Odnośnik jest wtedy, gdy plan daje dziś cokolwiek do wyboru.
@@ -201,11 +206,15 @@ function kartaWizyty(u, p, o) {
     ${srodek}<div class="hero-actions">${przyciski}</div></section>`;
 }
 
-function banery() {
+function banery(p, u) {
   const b = [];
   if (stan.podglad) b.push(html`<div class="baner info">${ikona('info')}<span>To podgląd w aplikacji Claude: bez filmu w oknie, aparatu i kopii do pliku, a wpisane dane mogą zniknąć. Do treningu służy aplikacja z ikony na ekranie głównym.</span></div>`);
   else if (!stanBazy.trwale) b.push(html`<div class="baner">${ikona('warn')}<span>Aplikacja działa bez zapisu danych: po jej zamknięciu wszystko, co wpiszesz, zniknie. To tylko podgląd.</span></div>`);
   else if (stan.wPrzegladarce) b.push(html`<a class="baner info" href="#/instalacja" style="text-decoration:none">${ikona('info')}<span>Aplikacja jest otwarta w przeglądarce. Dane z przeglądarki nie przejdą do ikony na ekranie głównym. <u>Jak zainstalować</u></span></a>`);
+  // Plan 1–4 ma cztery tygodnie. Od piątego ekran przypomina o planie 5–16, dopóki właściciel nie ustawi jego startu i trybu.
+  if (p.generacja === '1-4' && p.tydzien >= 5 && stan.plan516 && !(u.plan516Start && TRYBY.includes(u.plan516Tryb))) {
+    b.push(html`<a class="baner info" href="#/ustawienia" style="text-decoration:none">${ikona('info')}<span>Plan 1–4 ma cztery tygodnie. Plan 5–16 włączysz w Ustawieniach, podając poniedziałek startu i tryb tygodnia. <u>Otwórz Ustawienia</u></span></a>`);
+  }
   if (stan.nowaWersja) b.push(html`<button class="baner info" @click=${() => wlaczNowaWersje()}>${ikona('info')}<span>Jest nowa wersja aplikacji. <u>Włącz ją teraz</u> (dane zostają).</span></button>`);
   return b;
 }
@@ -215,7 +224,7 @@ export function ekranDzis() {
   return html`<section class="view view-dzis">
     <header class="pagehead"><div class="stack"><span class="t-sub">${dataSlownie(p.dzien)}</span><span class="t-h3">${etykietaTygodnia(p)}</span></div>
       <button class="icon-btn" aria-label="Ustawienia" @click=${() => idz('ustawienia')}>${ikona('gear')}</button></header>
-    ${banery()}
+    ${banery(p, u)}
     ${ocena(p)}
     ${kartaWizyty(u, p, o)}
     ${w && w.stan !== 'w-toku' ? nothing : listaCwiczen(p)}

@@ -8,7 +8,7 @@
 import { BEZ_OBCIAZENIA, MODULY_Z_ROZGRZEWKA } from './nazwy.js';
 import { dzienWPlanie } from './harmonogram.js';
 import { korektaDnia } from './korekty.js';
-import { aktywny516, tydzien516, sesjaDnia516, pozycje516, kolejkaRdzenia, rdzenMozliwy, idSesji516, RDZEN } from './plan516.js';
+import { aktywny516, tydzien516, sesjaDnia516, pozycje516, kolejkaRdzenia, rdzenMozliwy, idSesji516, trybDnia, RDZEN } from './plan516.js';
 
 /** Czas wersji skróconej i samej bieżni przy korekcie (plan: „Bieżnia 15–20 min i 1 seria ćwiczenia nr 1”). */
 export const BIEZNIA_SKROCONA = [15, 20];
@@ -58,12 +58,14 @@ export function sumaSerii(lista) { return lista.reduce((a, c) => a + c.serie, 0)
 
 /** Korekta „baza + 2”: o jedną serię mniej w każdym ćwiczeniu (nie mniej niż jedna) i RIR o 1 wyżej. */
 export function mniejSerii(lista) {
-  return lista.map((c) => ({ ...c, serie: Math.max(1, c.serie - 1), rir: c.rir == null ? null : c.rir + 1, rirTxt: c.rir == null ? null : String(c.rir + 1) }));
+  return lista.map((c) => ({ ...c, serie: Math.max(1, c.serie - 1), rir: c.rir == null ? null : c.rir + 1, rirTxt: c.rir == null ? null : String(c.rir + 1), ...(c.ostatniaSeria ? { ostatniaSeria: null } : {}) }));
 }
-/** Wersja skrócona: jedna seria pierwszego ćwiczenia brzucha z dzisiejszej wizyty (gdy brzucha nie ma, pierwszego ćwiczenia). */
+/** Wersja skrócona: jedna seria pierwszego ćwiczenia brzucha z dzisiejszej wizyty (gdy brzucha nie ma, pierwszego ćwiczenia).
+ *  Dopisek planu 5–16 o ostatniej serii bliżej upadku znika: wersja skrócona jest na dni, w których robi się mniej. */
 export function wersjaSkrocona(lista) {
   const c = lista.find((x) => x.modul === 'M6') || lista[0];
-  return c ? [{ ...c, serie: 1, rozgrzewkowa: false }] : [];
+  if (!c) return [];
+  return [{ ...c, serie: 1, rozgrzewkowa: false, ...(c.ostatniaSeria ? { ostatniaSeria: null, rirTxt: String(c.rir) } : {}) }];
 }
 
 /** Szacunek czasu wizyty w minutach. Dopóki nie ma trzech własnych pełnych wizyt tego rodzaju, jest to środek przedziału
@@ -88,16 +90,19 @@ export function czasWizyty(sesja, pw, dane) {
 /** Dzień planu 1–4 po wyborze właściciela: która sesja, czym ją zastąpiono i którą regułą oceny porannej idzie.
  *  W domu sesję ciężką zastępuje Dom D (zachowuje miejsce w kolejce), a wizytę lekką walking pad i dead bug.
  *  We wtorek planu podstawowego od poziomu 3 zamiast Dom D można wybrać walking pad (plan: „walking pad lub Dom D”). */
-function dzien14(plan, u, dane, dzien, co, wDomu) {
+function dzien14(plan, u, dane, dzien, co, wDomu, kor) {
   const d = dzienWPlanie(plan, u, dane, dzien), lekka = d.typ === 'lekka';
   let sesja = d.sesjaId ? sesjaPoId(plan, d.sesjaId) : null, typ = d.typ, zamiast = null;
+  // Plan podstawowy przy bazie + 3 zamienia sesję ciężką na walking pad albo odpoczynek. To już jest w domu, więc wybór
+  // „dom” niczego nie zmienia i sesja z harmonogramu zostaje sobą (w zapisie to nadal Sesja A, nie Dom D).
+  const samPad = typ === 'ciezka' && kor.rodzaj === 'skrot' && u.wariant === 'podstawowy';
   if (typ === 'dom' && co === 'chod') { typ = 'chod'; sesja = sesjaPoId(plan, 'WALKING_PAD'); }
-  else if (wDomu && sesja && (typ === 'ciezka' || lekka)) {
+  else if (wDomu && sesja && !samPad && (typ === 'ciezka' || lekka)) {
     const dom = sesjaPoId(plan, lekka ? 'DOM_L' : 'DOM_D');
     if (dom) { zamiast = sesja.nazwa; sesja = dom; typ = 'dom'; }
   }
   return {
-    pola: { ...d, typ, sesjaId: sesja ? sesja.id : null, generacja: '1-4', zamiast },
+    pola: { ...d, typ, sesjaId: sesja ? sesja.id : null, generacja: '1-4', zamiast, zaplanowana: d.sesjaId },
     sesja, lekka, miejsce: 'silownia',
     pozycje: () => pozycjeSesji(plan, sesja, d.poziom, u.wariant),
     // Baza + 3 albo objawy w dniu ciężkim: plan podstawowy podaje walking pad albo odpoczynek, plan codzienny wersję skróconą.
@@ -108,12 +113,14 @@ function dzien14(plan, u, dane, dzien, co, wDomu) {
 /** Dzień planu 5–16 po wyborze właściciela. Sesje rdzenia i dodatek idą regułą sesji ciężkiej, wizyty L regułą wizyty lekkiej.
  *  `pamiec` to zapamiętane warianty: { 'sesja:slot:miejsce': 'Txx:wariant' }. */
 function dzien516(plan, p516, u, dane, dzien, co, wDomu, pamiec) {
-  const kiedy = tydzien516(dzien, u.plan516Start), s = sesjaDnia516(p516, u, dane, dzien);
+  const kiedy = tydzien516(dzien, u.plan516Start), s = sesjaDnia516(p516, u, dane, dzien), tryb = trybDnia(u, dzien);
   let lit = s.sesjaId, kolejka = s.kolejka, przesuniety = false;
-  if (co === 'rdzen' && rdzenMozliwy(p516, u, dane, dzien)) { kolejka = kolejkaRdzenia(dane, dzien); lit = RDZEN[kolejka]; przesuniety = true; }
+  if (co === 'rdzen' && rdzenMozliwy(p516, u, dane, dzien)) { kolejka = kolejkaRdzenia(dane, dzien, u.plan516Start); lit = RDZEN[kolejka]; przesuniety = true; }
   const wspolne = {
     dzien, tydzien: kiedy.tydzien, poziom: null, generacja: '5-16', blok: kiedy.blok, tb: kiedy.tb, deload: kiedy.deload, poPlanie: kiedy.poPlanie,
-    trybTygodnia: u.plan516Tryb, zamiast: null, zamiastRdzenia: s.zamiastRdzenia, przesuniety, planowany: s.planowany,
+    trybTygodnia: tryb, zamiast: null, zamiastRdzenia: s.zamiastRdzenia, przesuniety, planowany: s.planowany,
+    // Sesja, która wypadała dziś z trybu i kolejki, zanim właściciel cokolwiek wybrał.
+    zaplanowana: s.sesjaId ? idSesji516(s.sesjaId) : 'WALKING_PAD',
   };
   // Dzień bez sesji: walking pad opcjonalnie, z parametrami walking padu z planu 1–4 (plan 5–16 mówi tylko „opcjonalnie”).
   if (!lit) return { pola: { ...wspolne, typ: 'chod-lub-wolne', sesjaId: 'WALKING_PAD', sesja516: null, kolejka: null }, sesja: sesjaPoId(plan, 'WALKING_PAD'), lekka: false, miejsce: 'dom', pozycje: () => [], ciezkaPoSkrocie: 'pad' };
@@ -131,7 +138,7 @@ function dzien516(plan, p516, u, dane, dzien, co, wDomu, pamiec) {
     lekka, miejsce,
     pozycje: () => pozycje516(p516, plan, lit, kiedy, miejsce, pamiecSlotow),
     // Jak w planach 1–4: tryb codzienny zamienia sesję na wersję skróconą, tryby z dniami wolnymi na walking pad albo odpoczynek.
-    ciezkaPoSkrocie: u.plan516Tryb === 'codzienny' ? 'skrot' : 'pad',
+    ciezkaPoSkrocie: tryb === 'codzienny' ? 'skrot' : 'pad',
   };
 }
 
@@ -145,13 +152,14 @@ function dzien516(plan, p516, u, dane, dzien, co, wDomu, pamiec) {
  *  opcje.pamiec: zapamiętane warianty slotów planu 5–16.
  *  opcje.naZadanie: starszy zapis wyboru wersji skróconej (to samo co wybor.co = 'skrot').
  *  Wynik ma m.in.: generacja ('1-4' albo '5-16'), miejsce ('silownia', 'dom' albo null w dniu wolnym), zamiast (nazwa sesji
- *  zastąpionej wersją domową), a w planie 5–16 także sesja516, blok, tb (tydzień bloku), deload, poPlanie, trybTygodnia. */
+ *  zastąpionej wersją domową), zaplanowana (sesja z harmonogramu sprzed wyboru właściciela), a w planie 5–16 także
+ *  sesja516, blok, tb (tydzień bloku), deload, poPlanie, trybTygodnia (tryb obowiązujący tego dnia). */
 export function planWizyty(plan, ustawienia, dane, dzien, opcje = {}) {
   const wybor = opcje.wybor || {}, co = opcje.naZadanie ? 'skrot' : wybor.co, wDomu = wybor.gdzie === 'dom';
   const kor = korektaDnia(plan, dane, dzien);
   const dz = opcje.p516 && aktywny516(ustawienia, dzien)
     ? dzien516(plan, opcje.p516, ustawienia, dane, dzien, co, wDomu, opcje.pamiec)
-    : dzien14(plan, ustawienia, dane, dzien, co, wDomu);
+    : dzien14(plan, ustawienia, dane, dzien, co, wDomu, kor);
   const sesja = dz.sesja, typ = dz.pola.typ, wDomuZTypu = typ === 'chod' || typ === 'chod-lub-wolne' || typ === 'dom';
   const wynik = {
     ...dz.pola, nazwa: sesja ? sesja.nazwa : 'Dzień wolny', korekta: kor, tryb: 'pelna', zReguly: false, naZadanie: false,

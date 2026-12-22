@@ -1420,7 +1420,7 @@
   },
   {
    "regula": "Upadek mięśniowy",
-   "opis": "tylko w bloku 3, tylko w ostatniej serii ćwiczeń izolowanych (`ISO`, `ABS`) i tylko na maszynie lub z bezpiecznym odłożeniem ciężaru"
+   "opis": "tylko w bloku 3, tylko w ostatniej serii ćwiczeń izolowanych (ISO, ABS) i tylko na maszynie lub z bezpiecznym odłożeniem ciężaru"
   },
   {
    "regula": "Rozgrzewka",
@@ -1433,6 +1433,38 @@
   {
    "regula": "Bieg w M0",
    "opis": "zamiast chodu możliwy marszobieg w tempie biegu ok. 7–8 min/km (jak wcześniej); proporcje i moment wprowadzenia [DO USTALENIA]"
+  }
+ ],
+ "equivalence": [
+  {
+   "nr": 1,
+   "regula": "Ten sam slot",
+   "opis": "ta sama partia i ten sam wzorzec ruchu"
+  },
+  {
+   "nr": 2,
+   "regula": "Ta sama liczba serii i ten sam RIR",
+   "opis": "co w wersji siłownianej"
+  },
+  {
+   "nr": 3,
+   "regula": "Zakres powtórzeń może być wyższy",
+   "opis": "dopuszczalne 8–30 powtórzeń. Mięśnie rosną podobnie przy lekkim i ciężkim obciążeniu, jeśli seria kończy się blisko upadku"
+  },
+  {
+   "nr": 4,
+   "regula": "Powyżej 30 powtórzeń przy zadanym RIR",
+   "opis": "trudniejszy wariant zamiast większej liczby powtórzeń: tempo 3 s w dół, pauza 1–2 s w najtrudniejszym punkcie, wersja jednorącz, podwyższenie (pompki), dłuższe dźwignie (brzuch)"
+  },
+  {
+   "nr": 5,
+   "regula": "Zamiana całej sesji albo pojedynczego slotu",
+   "opis": "np. cała sesja B w domu albo na siłowni tylko PL_VERT z wariantu domowego, gdy wyciąg jest zajęty"
+  },
+  {
+   "nr": 6,
+   "regula": "Progresja domowa",
+   "opis": "kolejno: powtórzenia → tempo i pauzy → trudniejszy wariant → większy ciężar hantla"
   }
  ],
  "weeklyVolume": {

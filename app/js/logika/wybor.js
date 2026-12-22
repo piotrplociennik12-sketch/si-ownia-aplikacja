@@ -22,6 +22,28 @@ export function rezerwaSkrotu(dane, dzien) {
   return { limit: LIMIT_SKROTU, uzyte: dni.size };
 }
 
+/** Co plan dnia zmienia poza samą listą ćwiczeń: kolejka sesji, zaliczenie dnia, rezerwa. Jedno, dwa zdania albo pusty
+ *  napis. Najpierw patrzy na to, czym dzień faktycznie jest (wersja skrócona, sama bieżnia), a dopiero potem na miejsce:
+ *  gdy reguła oceny porannej skróciła dzień, wizyta w domu nie jest już „sesją z kolejki”. */
+export function skutekPlanu(p, rezerwa) {
+  const zdania = [], zKolejki = p.kolejka != null ? (p.zamiast || p.nazwa) : null;
+  if (p.tryb === 'skrot') {
+    // Do kolejki wraca tylko sesja, która z niej pochodzi (A, B, w planie 5–16 także C); wizyty lekkiej i dodatku się nie nadrabia.
+    zdania.push(zKolejki ? zKolejki + ' wraca do kolejki, dzień zaliczony' : 'Dzień zaliczony');
+    if (p.naZadanie) zdania.push('Rezerwa: wykorzystane ' + rezerwa.uzyte + ' z ' + rezerwa.limit + ' w tym tygodniu, dzisiejszy dzień będzie kolejnym');
+  } else if (p.tryb === 'bieznia') {
+    if (zKolejki) zdania.push(zKolejki + ' wraca do kolejki');
+  } else if (p.tryb === 'pelna' || p.tryb === 'mniej') {
+    if (p.generacja === '1-4' && p.miejsce === 'dom' && p.zamiast) {
+      zdania.push(p.kolejka != null ? p.nazwa + ' liczy się jak sesja z kolejki: następna ciężka sesja będzie kolejną w kolejności' : 'Dzień zaliczony jako wizyta w domu');
+    } else if (p.generacja === '5-16') {
+      if (p.przesuniety) zdania.push('Jutro nie wypadnie druga sesja rdzenia pod rząd');
+      if (p.miejsce === 'dom') zdania.push('To ta sama sesja z wariantami domowymi: te same serie i RIR, powtórzenia do 30');
+    }
+  }
+  return zdania.length ? zdania.join('. ') + '.' : '';
+}
+
 /** Co można dziś wybrać.
  *  `opcje`: { p516, pamiec, wybor } jak w planWizyty; `wybor` to zapis właściciela na ten dzień (albo brak).
  *  Wynik:

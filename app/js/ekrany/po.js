@@ -7,8 +7,8 @@ import { ile, SERIA, MINUTA, CWICZENIE, liczba, DNI_NA } from '../logika/tekst.j
 import { nazwa } from '../logika/nazwy.js';
 import { dowodPostepu, maHistorie } from '../logika/progresja.js';
 import { kodWizyty, tydzienSiatki, ZALICZONE } from '../logika/regularnosc.js';
-import { nastepnyDzienCiezki, typDnia } from '../logika/harmonogram.js';
-import { RDZEN, nastepnyDzienRdzenia, aktywny516 } from '../logika/plan516.js';
+import { nastepnyDzienCiezki } from '../logika/harmonogram.js';
+import { RDZEN, nastepnyDzienRdzenia, aktywny516, sesja516ZId, nazwaSesji } from '../logika/plan516.js';
 import { dzienTygodnia } from '../logika/czas.js';
 import { ikona } from '../komponenty/ikony.js';
 import { dataSlownie, tytulSkonczonej } from './dzis.js';
@@ -43,12 +43,15 @@ export function ekranPo() {
   if (!w || !kod) { queueMicrotask(() => idz(W.aktywna() ? 'sesja' : 'dzis', { zastap: true })); return nothing; }
   const min = Math.max(1, Math.round((w.koniec - w.start) / 60000)), cwiczen = w.kolej.filter((i) => W.seriePozycji(w, i).length).length;
   // Wersja skrócona zamiast sesji z kolejki: sesja wraca na najbliższy dzień, na który plan ją przewiduje.
-  const u = W.ustawieniaPlanu(), nowy = w.plan === '5-16' && !!stan.plan516 && aktywny516(u, w.dzien);
-  const zamiastCiezkiej = kod === 'S' && (nowy ? RDZEN.includes(w.sesja516) : typDnia(stan.plan, u.wariant, w.dzien) === 'ciezka');
-  const wraca = zamiastCiezkiej ? (nowy ? nastepnyDzienRdzenia(stan.plan516, u, w.dzien) : nastepnyDzienCiezki(stan.plan, u.wariant, w.dzien)) : null;
+  // O tym, czy dzień miał sesję z kolejki, mówi zapis wizyty (pole `zaplanowana`), a nie dzisiejsze ustawienia.
+  const u = W.ustawieniaPlanu(), nowy = w.plan === '5-16', zKolejki14 = Object.values(stan.plan.harmonogramy).flatMap((h) => h.kolejkaStart);
+  const zamiastCiezkiej = kod === 'S' && (nowy ? RDZEN.includes(sesja516ZId(w.zaplanowana)) : zKolejki14.includes(w.zaplanowana));
+  const wraca = !zamiastCiezkiej ? null : !nowy ? nastepnyDzienCiezki(stan.plan, u.wariant, w.dzien)
+    : stan.plan516 && aktywny516(u, w.dzien) ? nastepnyDzienRdzenia(stan.plan516, u, w.dzien) : null;
+  const wracajaca = wraca ? nazwaSesji(stan.plan, stan.plan516, w.zaplanowana) || w.nazwa : null;
   return html`<section class="view view-po">
     <div class="stack" style="gap:8px"><span class="t-label">${dataSlownie(w.dzien)}</span><h1 class="t-title">${tytulSkonczonej(w)}</h1>
-      <p class="t-sub">${w.ws ? w.zr + ' z ' + ile(w.ws, SERIA) + ', ' + ile(cwiczen, CWICZENIE) + ', ' : ''}${ile(min, MINUTA)}${wraca ? '. ' + (w.zamiast || w.nazwa) + ' wraca do kolejki na ' + DNI_NA[dzienTygodnia(wraca)] + '.' : ''}</p></div>
+      <p class="t-sub">${w.ws ? w.zr + ' z ' + ile(w.ws, SERIA) + ', ' + ile(cwiczen, CWICZENIE) + ', ' : ''}${ile(min, MINUTA)}${wraca ? '. ' + wracajaca + ' wraca do kolejki na ' + DNI_NA[dzienTygodnia(wraca)] + '.' : ''}</p></div>
     ${kratka(w, kod)}
     ${dowod(w, kod)}
     <div class="hint">${ikona('warn')}<span>Wstań powoli i wypij wodę. Jutro rano wpisz ocenę poranną.</span></div>

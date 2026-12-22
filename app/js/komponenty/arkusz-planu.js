@@ -6,6 +6,7 @@ import * as W from '../wizyta.js';
 import { nazwa } from '../logika/nazwy.js';
 import { zakres } from '../logika/tekst.js';
 import { RDZEN, kolejkaRdzenia } from '../logika/plan516.js';
+import { skutekPlanu } from '../logika/wybor.js';
 import { dane } from '../baza/magazyn.js';
 import { ikona } from './ikony.js';
 import { glowaArkusza } from './wspolne.js';
@@ -13,27 +14,11 @@ import { dataSlownie, tytulPlanu, opisPlanu, dniCiezkie, dniRdzenia, NAZWA_TRYBU
 
 const MIEJSCE = { silownia: 'Siłownia', dom: 'Dom' };
 
-/** Co wybór zmienia poza samą listą ćwiczeń: kolejka, zaliczenie dnia, rezerwa. Jedno, dwa zdania. */
-function skutek(p, o) {
-  const zdania = [];
-  if (p.tryb === 'skrot' && p.naZadanie) {
-    // Do kolejki wraca tylko sesja, która z niej pochodzi (A, B, w planie 5–16 także C); wizyta lekka i dodatek nie są nadrabiane.
-    zdania.push(p.kolejka != null ? (p.zamiast || p.nazwa) + ' wraca do kolejki, dzień zaliczony' : 'Dzień zaliczony');
-    zdania.push('Rezerwa: wykorzystane ' + o.rezerwa.uzyte + ' z ' + o.rezerwa.limit + ' w tym tygodniu');
-  } else if (p.generacja === '1-4' && p.miejsce === 'dom' && p.zamiast) {
-    zdania.push(p.kolejka != null ? p.nazwa + ' liczy się jak sesja z kolejki: następna ciężka sesja będzie kolejną w kolejności' : 'Dzień zaliczony jako wizyta w domu');
-  } else if (p.generacja === '5-16' && p.pozycje.length) {
-    if (p.przesuniety) zdania.push('Jutro nie wypadnie druga sesja rdzenia pod rząd');
-    if (p.miejsce === 'dom') zdania.push('To ta sama sesja z wariantami domowymi: te same serie i RIR, powtórzenia do 30');
-  }
-  return zdania.length ? zdania.join('. ') + '.' : '';
-}
-
 /** Układ tygodnia: gdzie są sesje ciężkie i która jest następna w kolejce. Lista dni kończy się skrótem z kropką
  *  („pon., śr. i pt.”), więc zdanie nie dostaje drugiej. */
 function uklad(p, u) {
   if (p.generacja === '5-16') {
-    return 'Tryb ' + NAZWA_TRYBU[p.trybTygodnia] + ': sesje rdzenia w ' + dniRdzenia(p.trybTygodnia) + ' Następna z kolejki: Sesja ' + RDZEN[kolejkaRdzenia(dane, p.dzien)] + '.';
+    return 'Tryb ' + NAZWA_TRYBU[p.trybTygodnia] + ': sesje rdzenia w ' + dniRdzenia(p.trybTygodnia) + ' Następna z kolejki: Sesja ' + RDZEN[kolejkaRdzenia(dane, p.dzien, u.plan516Start)] + '.';
   }
   return 'Ciężkie sesje w tym planie: ' + dniCiezkie(u.wariant);
 }
@@ -59,7 +44,7 @@ export function arkuszPlanu() {
   const opcja = (x) => html`<button class="opt wybor" data-co=${x.id} aria-pressed=${w.co === x.id} ?disabled=${!x.dostepna} @click=${() => W.ustawWybor(x.id, miejsca.length > 1 ? w.gdzie : null)}>
     <i class="radio" aria-hidden="true">${w.co === x.id ? ikona('check', 16) : nothing}</i><span class="grow"><b>${tytul[x.id]}</b><small>${x.dostepna ? pod[x.id] : x.powod}</small></span></button>`;
   const przyciskMiejsca = (m) => html`<button aria-pressed=${w.gdzie === m} @click=${() => W.ustawWybor(w.co, m)}>${MIEJSCE[m]}<small>ok. ${o.plan(w.co, m).czasMin} min</small></button>`;
-  const dodatkowo = skutek(p, o);
+  const dodatkowo = skutekPlanu(p, o.rezerwa);
   return html`${glowaArkusza('Plan na dziś', dataSlownie(p.dzien) + '. Wybór dotyczy tylko dzisiejszego dnia.')}
     ${regulaSkraca ? html`<div class="hint">${ikona('warn')}<span>Ocena poranna skraca dziś wizytę. Lista pokazuje to, co z niej wynika.</span></div>` : nothing}
     <div class="stack" style="gap:8px"><span class="t-label">Co robisz</span><div class="opts" role="group" aria-label="Co robisz">${o.co.map(opcja)}</div></div>

@@ -39,7 +39,7 @@ export function ustawieniaPlanu() {
     godzinaWyjscia: ustawienie('godzinaWyjscia', DOMYSLNE.godzinaWyjscia), czasDojscia: ustawienie('czasDojscia', DOMYSLNE.czasDojscia),
     cel: ustawienie('cel', DOMYSLNE.cel), pierwszaCiezka: ustawienie('pierwszaCiezka', DOMYSLNE.pierwszaCiezka),
     // Plan 5–16 działa od poniedziałku, który właściciel ustawi jako start tygodnia 5, w wybranym trybie (3x, 4x, codzienny).
-    plan516Start: ustawienie('plan516Start', null), plan516Tryb: ustawienie('plan516Tryb', null),
+    plan516Start: ustawienie('plan516Start', null), plan516Tryb: ustawienie('plan516Tryb', null), plan516Tryby: ustawienie('plan516Tryby', null),
   };
 }
 export function dzis() { return dzienPlanu(teraz()); }
@@ -72,6 +72,7 @@ export function opcjeNaDzis() {
 export function planNaDzis() { const o = opcjeNaDzis(); return o.plan(o.wybrane.co, o.wybrane.gdzie); }
 /** Zapisuje wybór na dziś. Wybór działa do startu wizyty; trwającej wizyty nie zmienia. */
 export function ustawWybor(co, gdzie) {
+  if (aktywna() || wizytaDnia()) return;
   const d = dzis();
   usunUstawienie('skrot:' + d);
   zapiszUstawienie('wybor:' + d, { co: co || 'plan', gdzie: gdzie || null });
@@ -79,6 +80,7 @@ export function ustawWybor(co, gdzie) {
 }
 /** „Jak w planie”: dzień wraca do tego, co wynika z harmonogramu. */
 export function wyczyscWybor() {
+  if (aktywna() || wizytaDnia()) return;
   const d = dzis();
   usunUstawienie('wybor:' + d); usunUstawienie('skrot:' + d);
   zmiana();
@@ -130,7 +132,8 @@ export function zacznij() {
     w = {
       id: noweId(), dzien: p.dzien, sesja: p.sesjaId, nazwa: p.nazwa, rodzaj: p.typ === 'lekka' ? 'lekka' : p.typ === 'dom' ? 'dom' : p.typ === 'ciezka' ? 'ciezka' : 'chod',
       // Wersja skrócona zamiast ciężkiej sesji nie przesuwa kolejki: sesja A albo B wraca na następny ciężki dzień.
-      kolejka: p.tryb === 'pelna' || p.tryb === 'mniej' ? p.kolejka : null, zaplanowana: p.sesjaId,
+      // `zaplanowana` to sesja z harmonogramu sprzed wyboru właściciela (np. Sesja A, gdy zrobił Dom D).
+      kolejka: p.tryb === 'pelna' || p.tryb === 'mniej' ? p.kolejka : null, zaplanowana: p.zaplanowana,
       tydzien: p.tydzien, poziom: p.poziom, tryb: p.tryb, korekta: p.korekta.rodzaj, zReguly: p.zReguly, naZadanie: p.naZadanie,
       plan: p.generacja, miejsce: p.miejsce, zamiast: p.zamiast || null,
       ...(p.generacja === '5-16' ? { sesja516: p.sesja516, blok: p.blok, tydzienBloku: p.tb, deload: p.deload, trybTygodnia: p.trybTygodnia, przesuniety: p.przesuniety } : {}),
@@ -376,7 +379,7 @@ export function cofnijOdpoczynek() {
 export function odpoczynekZReguly() {
   const p = planNaDzis(); if (!p.odpoczynekDozwolony || wizytaDnia()) return;
   const t = teraz();
-  zapisz('wizyty', { id: noweId(), dzien: p.dzien, sesja: p.sesjaId, nazwa: p.nazwa, rodzaj: 'odpoczynek', kolejka: null, zaplanowana: p.sesjaId, tydzien: p.tydzien, poziom: p.poziom, tryb: p.tryb, korekta: p.korekta.rodzaj, zReguly: true, naZadanie: false, plan: p.generacja, miejsce: null, stan: 'odpoczynek', start: t, koniec: t, rozgrzewka: null, schlodzenie: null, pozycje: [], kolej: [], zr: 0, ws: 0, roboczy: { faza: 'koniec', i: 0, edycja: {}, przerwa: null, ost: null, blysk: false } });
+  zapisz('wizyty', { id: noweId(), dzien: p.dzien, sesja: p.sesjaId, nazwa: p.nazwa, rodzaj: 'odpoczynek', kolejka: null, zaplanowana: p.zaplanowana, tydzien: p.tydzien, poziom: p.poziom, tryb: p.tryb, korekta: p.korekta.rodzaj, zReguly: true, naZadanie: false, plan: p.generacja, miejsce: null, stan: 'odpoczynek', start: t, koniec: t, rozgrzewka: null, schlodzenie: null, pozycje: [], kolej: [], zr: 0, ws: 0, roboczy: { faza: 'koniec', i: 0, edycja: {}, przerwa: null, ost: null, blysk: false } });
   toast('Dzień zaliczony: odpoczynek z reguły'); zmiana();
 }
 /** Wizyty zostawione „w toku” z poprzednich dni są domykane przy starcie aplikacji: stan z zapisanych serii, koniec w chwili ostatniej serii. */
