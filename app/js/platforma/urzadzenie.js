@@ -48,6 +48,39 @@ export function sygnal() {
 export function zEkranuGlownego() {
   try { return nav.standalone === true || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; }
 }
+/** Wymiary, które telefon podaje aplikacji: ekran, okno, obszar aplikacji i wcięcia (pod zegar i nad kreskę ekranu głównego).
+ *  Służy do diagnozy układu na telefonie właściciela (wiersz „Ekran” w Ustawieniach); niczego nie zmienia. */
+export function wymiaryEkranu() {
+  const wynik = { ekran: null, okno: null, strona: null, widok: null, aplikacja: null, wciecia: null, zIkony: zEkranuGlownego(), pion: true, gestosc: 1 };
+  try {
+    wynik.ekran = [screen.width, screen.height];
+    wynik.okno = [window.innerWidth, window.innerHeight];
+    wynik.strona = [document.documentElement.clientWidth, document.documentElement.clientHeight];
+    if (window.visualViewport) wynik.widok = [Math.round(window.visualViewport.width), Math.round(window.visualViewport.height)];
+    const app = document.getElementById('app');
+    if (app) { const r = app.getBoundingClientRect(); wynik.aplikacja = [Math.round(r.top), Math.round(r.bottom)]; }
+    // Wartości env() nie da się odczytać wprost, więc dostaje je jako dopełnienie niewidoczny element i z niego się je czyta.
+    const sonda = document.createElement('div');
+    sonda.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;'
+      + 'padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    document.body.appendChild(sonda);
+    const s = getComputedStyle(sonda);
+    wynik.wciecia = [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map((x) => Math.round(parseFloat(x) || 0));
+    sonda.remove();
+    wynik.pion = window.innerHeight >= window.innerWidth;
+    wynik.gestosc = window.devicePixelRatio || 1;
+  } catch (e) { /* pomiar jest tylko informacją */ }
+  return wynik;
+}
+/** Wymiary w jednej linii, do pokazania w Ustawieniach i skopiowania do rozmowy. */
+export function opisEkranu(w = wymiaryEkranu()) {
+  const para = (p) => (p ? p[0] + '×' + p[1] : '?');
+  return 'ekran ' + para(w.ekran) + ', okno ' + para(w.okno) + ', strona ' + para(w.strona) + (w.widok ? ', widok ' + para(w.widok) : '')
+    + ', aplikacja ' + (w.aplikacja ? w.aplikacja[0] + '–' + w.aplikacja[1] : '?')
+    + ', wcięcia ' + (w.wciecia ? w.wciecia.join('/') : '?')
+    + ', ' + (w.zIkony ? 'z ikony' : 'w przeglądarce') + ', ' + (w.pion ? 'pion' : 'poziom') + ', gęstość ' + w.gestosc;
+}
+
 /** Czy to iPhone albo iPad (tam instalacja jest ręczna i dane karty Safari są oddzielone od danych aplikacji). */
 export function czyIOS() {
   const ua = navigator.userAgent || '';

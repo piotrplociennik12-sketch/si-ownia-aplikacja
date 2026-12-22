@@ -11,6 +11,7 @@ import { MIESIACE_D, minutyZ, godzina, ile, WIZYTA, SERIA } from '../logika/teks
 import { ikona } from '../komponenty/ikony.js';
 import { sprawdzAktualizacje } from '../platforma/aktualizacja.js';
 import { bledy, wyczyscBledy } from '../platforma/bledy.js';
+import { opisEkranu } from '../platforma/urzadzenie.js';
 
 const dwa = (n) => String(n).padStart(2, '0');
 function dzienSlownie(d) { const c = czesci(d); return c.dzien + ' ' + MIESIACE_D[c.miesiac - 1] + ' ' + c.rok; }
@@ -100,10 +101,17 @@ function sekcjaAplikacji() {
   const w = stan.wersja, blokada = stan.blokadaEkranu === true ? 'Ekran pozostaje włączony w trakcie wizyty.' : stan.blokadaEkranu === false ? 'Telefon nie pozwolił utrzymać włączonego ekranu, więc w trakcie wizyty może on zgasnąć.' : 'Blokada wygaszania ekranu włącza się po rozpoczęciu wizyty.';
   const WYNIK = { nowa: 'Jest nowa wersja: włącz ją na ekranie Dziś', aktualna: 'Masz najnowszą wersję', pobieram: 'Nowa wersja jeszcze się pobiera', nieudana: 'Nowa wersja jest, ale nie udało się jej pobrać. Spróbuj później.', blad: 'Nie udało się sprawdzić (brak sieci?)' };
   const sprawdz = async () => toast(WYNIK[await sprawdzAktualizacje()], 3200);
+  // Wymiary ekranu służą do diagnozy układu na telefonie (np. pusty pas pod dolnym paskiem); wystarczy je skopiować do rozmowy.
+  const ekran = opisEkranu();
+  const kopiujEkran = async () => {
+    try { await navigator.clipboard.writeText('Ekran: ' + ekran + '. Wersja ' + (w ? w.wersja + ' ' + w.skrot : '?') + '.'); toast('Wymiary ekranu skopiowane'); }
+    catch (e) { toast('Nie udało się skopiować. Zrób zrzut tego ekranu.', 3200); }
+  };
   return html`<section class="stack" style="gap:10px"><h2 class="t-h3">Aplikacja</h2>
     <div class="rows">
       <div class="row"><span class="grow"><b>Wersja</b><small>${w ? w.wersja + ' (' + w.skrot + ')' : 'nieznana'}</small></span><button class="chip" @click=${sprawdz}>Sprawdź</button></div>
       <div class="row"><span class="grow"><b>Praca bez sieci</b><small>${stan.podglad ? 'Nie działa w podglądzie.' : stan.bezSieciGotowe ? 'Gotowa: komplet plików jest w pamięci telefonu.' : 'Jeszcze niegotowa: pierwsze uruchomienie wymaga sieci i kilku sekund.'}</small></span></div>
+      <div class="row"><span class="grow"><b>Ekran</b><small data-ekran>${ekran}</small></span><button class="chip" @click=${kopiujEkran}>Kopiuj</button></div>
       <a class="row" href="#/instalacja"><span class="grow"><b>Instalacja na ekranie głównym</b><small>${stan.wPrzegladarce ? 'Teraz aplikacja działa w przeglądarce.' : 'Instrukcja krok po kroku.'}</small></span>${ikona('right', 20)}</a>
       ${stan.podglad ? nothing : html`<a class="row" href="system/" target="_blank" rel="noopener"><span class="grow"><b>System projektowy</b><small>Kolory, kroje i komponenty tej aplikacji.</small></span>${ikona('ext', 20)}</a>`}
     </div>

@@ -7,9 +7,9 @@ body { margin: 0; height: 100%; overflow: hidden; background: var(--bg2); color:
 #app { position: fixed; inset: 0; width: auto; height: auto; margin: 0 auto; max-width: 560px; }
 @media (min-width: 600px) { #app { box-shadow: 0 0 0 1.5px var(--line); } }
 
-/* Pas pod zegarem i baterią. Tekst paska stanu w aplikacji z ekranu głównego jest biały, więc pas jest ciemny
-   w obu trybach kolorów. W przeglądarce pas ma wysokość 0. */
-.pasek-stanu { position: absolute; left: 0; right: 0; top: 0; height: env(safe-area-inset-top); background: #070B11; z-index: 50; pointer-events: none; }
+/* Pas pod zegarem i baterią ma kolor tła ekranu, więc idzie za trybem kolorów. Na iPhonie właściciela (zrzut z 22.12.2026,
+   tryb jasny) zegar i bateria są ciemne, więc pas stale ciemny dawał szarą smugę. W przeglądarce pas ma wysokość 0. */
+.pasek-stanu { position: absolute; left: 0; right: 0; top: 0; height: env(safe-area-inset-top); background: var(--bg); z-index: 50; pointer-events: none; }
 
 /* Ekran widoczny, zanim wczytają się dane (ułamek sekundy; bez sieci przy pierwszym uruchomieniu zostaje). */
 .wczytywanie { height: 100%; display: grid; place-items: center; text-align: center; padding: 32px; color: var(--text2); font-size: 17px; }

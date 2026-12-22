@@ -107,11 +107,30 @@ Reguły, których plan ani specyfikacja nie rozstrzygały. Właściciel potwierd
 
 Do wiadomości: seria pamięta, czy RIR został wpisany, czy jest domyślny z planu (pole `rirWpisany`), żeby wykresy mogły to później rozróżnić. Doszło ustawienie „Najbliższa ciężka sesja” (A albo B), bo pierwsze wizyty odbyły się bez aplikacji; działa do pierwszej zapisanej ciężkiej sesji. Korekty z oceny porannej (plan miał je w kroku B2) działają już w 2A, bo silnik planu liczy je razem z resztą; przycisk „Nie mam dziś siły” dojdzie w 2B.
 
+## Ustalenia z 22.12.2026
+
+Właściciel używa aplikacji na iPhonie (zrzut z wtorku tygodnia 1). Jego wiadomość z tego dnia zawiera jedną zasadę stałą, jedną prośbę o funkcję i jedno pytanie.
+
+- **Zasada stała: jeden plik „Pod ręką”.** Po każdej dłuższej sesji i po każdym zamkniętym wątku właściciel dostaje jeden plik, w którym jest wszystko, do czego ma się odnieść, zapoznać się albo podjąć decyzję: bez odsyłania do podfolderów i wcześniejszych rozmów, razem z adresami i dostępami. Realizacja: prywatny artefakt „Siłownia: pod ręką” składany z `pod-reka/tresc.mjs` (zasady w `CLAUDE.md`).
+- **Prośba: wybór planu danej wizyty** (dom albo siłownia, różna długość). Projekt i pytania czekają na odpowiedź właściciela; nic nie jest zbudowane.
+- **Pytanie: czy krótki plan wizyty L1 to błąd.** Nie: wtorek w wariancie codziennym jest dniem lekkim. Źródła (dokument przekazania i oba dokumenty planu) nie zawierają listy równoważnych planów jednej wizyty z wyborem długości albo trudności; zawierają wersję skróconą, korekty z oceny porannej i odpowiedniki domowe (Dom D, walking pad z dead bugiem).
+
+Decyzja robocza Claude (do odwołania przez właściciela): raport z telefonu po punkcie 2A przestaje być warunkiem dalszej budowy, bo właściciel używa aplikacji i prosi o kolejną funkcję. Punkt 2B rusza po jego odpowiedzi na decyzję o wyborze planu.
+
 ## Pytania, które wyszły w budowie
 
 Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
 
-Stan na 18.12.2026: brak otwartych pytań.
+Stan na 22.12.2026: cztery decyzje czekają na właściciela w pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`).
+
+| Nr w pliku | Pytanie | Rekomendacja | Bez odpowiedzi |
+|---|---|---|---|
+| D1 | Czy budować wybór planu na dziś z tego, co plan już definiuje | Tak, teraz; nowe plany dojdą do listy później | Wybór planu nie powstaje, reszta 2B czeka |
+| D2 | Czy właściciel dopisuje nowe plany wizyt (np. dłuższą wizytę lekką) | Na razie nie; powrót przy przeglądzie po 2 tygodniach | Plan bez zmian |
+| D3 | Godzina końca wizyty po planowej godzinie wyjścia | Liczyć od bieżącej chwili | Zostają planowe godziny |
+| D4 | Przesunięcie gałęzi głównej na aktualny stan | Zgoda | Gałąź główna bez zmian |
+
+Do tego dwie informacje z telefonu: wersja iOS i wiersz „Ekran” z Ustawień aplikacji (diagnoza pustego pasa pod dolnym paskiem).
 
 ## Czeka na potwierdzenie właściciela
 

@@ -10,6 +10,14 @@ Każda sesja zaczyna od zera. Zanim cokolwiek zmienisz, przeczytaj `docs/DECYZJE
 - Miejsc oznaczonych w specyfikacji jako otwarte nie uzupełniaj sam: zapytaj.
 - Każde twierdzenie z badań lub dobrych praktyk ma mieć link do źródła. Zweryfikowane źródła są w `docs/etap-1/zrodla-*.md`.
 
+## Plik „Pod ręką”: jedno miejsce dla właściciela (zasada z 22.12.2026)
+
+- Właściciel chce mieć **jeden plik**, w którym jest wszystko, do czego ma się odnieść: stan, decyzje, kroki do wykonania, adresy i dostępy. Nie odsyłaj go do plików w repozytorium ani do wcześniejszych rozmów. To, czego potrzebuje, żeby odpowiedzieć albo coś zrobić (lista kroków, szablon, adres), ma być w tym pliku w całości.
+- Po każdej dłuższej sesji i po każdym zamkniętym wątku (skończona funkcja, wydanie, rozstrzygnięta sprawa) zaktualizuj `pod-reka/tresc.mjs`, zbuduj `node tools/build-pod-reka.mjs <katalog>` i wgraj wynik jako nowe wydanie prywatnego artefaktu „Siłownia: pod ręką” (identyfikator w `docs/etap-2/POSTEP.md`). Adres pliku zostaje ten sam.
+- W wiadomości na koniec podaj link do pliku i streść go w kilku zdaniach; szczegóły zostają w pliku.
+- Każda decyzja ma opcje, jedną rekomendację z uzasadnieniem i zdanie „jeśli nie odpowiesz”. Rozstrzygnięte pozycje usuwaj z pliku, a ustalenia zapisuj w `docs/DECYZJE.md`.
+- Hasła i tokeny, gdyby się pojawiły, wpisuj tylko do prywatnego artefaktu (dział „Hasła i dostępy”), nigdy do repozytorium.
+
 ## Twarde zasady
 
 - **Żadnych danych osobowych ani zdrowotnych w repozytorium.** Repozytorium jest publiczne, a historia zmian jest trwała. Nie zapisuj rozpoznań, leków, masy ciała ani pełnego dokumentu przekazania. Aplikacja zna tylko ocenę poranną i flagę pogorszenia po wysiłku.
@@ -36,7 +44,8 @@ Każda sesja zaczyna od zera. Zanim cokolwiek zmienisz, przeczytaj `docs/DECYZJE
 - Jedna rzecz zmienia rekord wizyty: `app/js/wizyta.js`. Ekrany tylko czytają i wołają jego funkcje.
 - Sprawdzenie całości: `npm run sprawdz`. Nowe zachowanie dostaje test: reguła planu w `test/logika/`, zachowanie ekranu w `test/e2e/aplikacja.test.mjs` (pomocniki i zegar w `test/e2e/pomoc.mjs`).
 - Podgląd w aplikacji Claude to dwa prywatne artefakty (aplikacja i system projektowy) składane przez `node tools/build-podglad.mjs <katalog>`; ich identyfikatory są w `docs/etap-2/POSTEP.md`. W podglądzie aplikacja ustawia `stan.podglad` (bez osadzonego filmu, kopii do pliku i service workera).
-- Ustalenia techniczne i znane ograniczenia są w `docs/etap-2/POSTEP.md`; lista rzeczy do sprawdzenia tylko na telefonie w `docs/etap-2/ODBIOR-2A.md`.
+- Ustalenia techniczne i znane ograniczenia są w `docs/etap-2/POSTEP.md`; lista rzeczy do sprawdzenia tylko na telefonie w `docs/etap-2/ODBIOR-2A.md` (właściciel dostaje ją w pliku „Pod ręką”).
+- Po publikacji na `gh-pages`: `node tools/sprawdz-publikacje.mjs <adres>/app/`, potem `node tools/przejdz-strone.mjs <adres>/`.
 
 ## Sprawdzanie zmian
 

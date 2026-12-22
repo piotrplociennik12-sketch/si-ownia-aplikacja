@@ -5,7 +5,7 @@ import { stan, teraz, idz, ustawUi, otworzArkusz } from '../stan.js';
 import { wlaczNowaWersje } from '../platforma/aktualizacja.js';
 import { dane, stanBazy, ustawienie, zapiszUstawienie } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
-import { czesci, dzienTygodnia, minutyDnia, minutyDniaPlanu } from '../logika/czas.js';
+import { DNI_KLUCZ, czesci, dzienTygodnia, minutyDnia, minutyDniaPlanu } from '../logika/czas.js';
 import { DNI_PELNE, MIESIACE_D, ile, SERIA, CWICZENIE, MINUTA, mala, godzina, minutyZ, zakres, liczba } from '../logika/tekst.js';
 import { nazwa } from '../logika/nazwy.js';
 import { sumaSerii } from '../logika/sesja.js';
@@ -113,6 +113,13 @@ function tytulSkonczonej(w) {
 }
 export { tytulSkonczonej };
 
+/** Dni tygodnia z ciężką sesją w harmonogramie wariantu, np. „pon., śr. i pt.”. */
+const SKROTY_DNI = { pon: 'pon.', wt: 'wt.', sr: 'śr.', czw: 'czw.', pt: 'pt.', sob: 'sob.', nd: 'niedz.' };
+export function dniCiezkie(wariant) {
+  const dni = stan.plan.harmonogramy[wariant].dni, lista = DNI_KLUCZ.filter((k) => dni[k] === 'ciezka').map((k) => SKROTY_DNI[k]);
+  return lista.length > 1 ? lista.slice(0, -1).join(', ') + ' i ' + lista[lista.length - 1] : lista.join('');
+}
+
 function kartaWizyty(u, p) {
   // Wizyta w toku ma pierwszeństwo, także gdy zaczęła się przed 4:00 i należy do poprzedniego dnia planu.
   const w = W.aktywna() || W.wizytaDnia(), skonczona = w && w.stan !== 'w-toku', wToku = w && w.stan === 'w-toku';
@@ -138,7 +145,11 @@ function kartaWizyty(u, p) {
     if (p.tryb === 'skrot') meta = 'Zamiast ' + wDopelniaczu(p.nazwa) + ': bieżnia 15–20 min i 1 seria, ' + mala(nazwa(p.pozycje[0])) + '. Ok. ' + p.czasMin + ' min.';
     else if (p.tryb === 'bieznia') meta = 'Zamiast ' + wDopelniaczu(p.nazwa) + ': 15–20 min w spokojnym tempie. Możesz też odpocząć, dzień będzie zaliczony.';
     else if (p.tryb === 'chod') meta = zakres(p.rozgrzewka.minuty) + ' min, tempo swobodnej rozmowy.' + (p.opcjonalna ? ' Dziś możesz też mieć wolne.' : '');
-    else meta = ile(p.pozycje.length, CWICZENIE) + ', ' + ile(sumaSerii(p.pozycje), SERIA) + (p.tryb === 'mniej' ? ' (o 1 mniej w każdym)' : '') + ', ok. ' + p.czasMin + ' min';
+    else {
+      meta = ile(p.pozycje.length, CWICZENIE) + ', ' + ile(sumaSerii(p.pozycje), SERIA) + (p.tryb === 'mniej' ? ' (o 1 mniej w każdym)' : '') + ', ok. ' + p.czasMin + ' min';
+      // Wizyta lekka jest krótka celowo: plan przedziela nią ciężkie sesje. Napis ma to powiedzieć, żeby krótki plan nie wyglądał na błąd.
+      if (p.typ === 'lekka' && p.tryb === 'pelna') meta = 'Dzień lekki z planu: ' + meta + '. Ciężkie sesje są w ' + dniCiezkie(u.wariant);
+    }
     if (!dane.maszyny.length && (p.tryb === 'pelna' || p.tryb === 'mniej') && !domowa) dodatek = html`<p class="t-sub">oraz zadanie zero: zdjęcia i ustawienia maszyn</p>`;
     srodek = wToku || domowa ? nothing : przed ? wyjscieKarta(u, p) : trzyGodziny(u, p);
     przyciski = html`<button class="btn btn-primary" @click=${() => W.zacznij()}>${wToku ? 'Wracam do wizyty' : (domowa ? 'Zaczynam' : 'Zaczynam wizytę')}</button>

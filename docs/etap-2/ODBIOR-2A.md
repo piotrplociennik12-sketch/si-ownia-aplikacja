@@ -1,5 +1,7 @@
 # Punkt kontrolny 2A: sprawdzenie na telefonie
 
+Od 22.12.2026 ta lista jest częścią pliku „Pod ręką” (dział „Odpowiedz”, raport z telefonu) i jest opcjonalna: właściciel używa aplikacji, a dalsza budowa nie czeka na raport. Ten dokument zostaje jako pełny opis sprawdzeń.
+
 Ta wersja ma wystarczyć na prawdziwą wizytę: ekran Dziś, prowadzenie przez ćwiczenia, zapis serii, timer przerwy, film do każdego ćwiczenia, ustawienie i zdjęcie maszyny, kopia danych. Testy w przeglądarce na komputerze przechodzą, ale kilku rzeczy nie da się sprawdzić nigdzie poza Twoim iPhone'em. Ta lista prowadzi przez nie w kolejności, w jakiej i tak je zrobisz.
 
 Adres aplikacji: `https://piotrplociennik12-sketch.github.io/si-ownia-aplikacja/app/` (strona projektu działa od 18.12.2026).
@@ -28,7 +30,7 @@ Włącz tryb samolotowy, zamknij aplikację (przesuń ją w górę na liście ap
 | 3 | Sygnał końca przerwy | Dwa krótkie tony w słuchawkach przy grającej muzyce. Sprawdź też przy wyciszonym telefonie (wtedy sygnału może nie być; ekran i tak pokaże koniec przerwy). |
 | 4 | Ekran nie gaśnie | W trakcie wizyty ekran ma zostać włączony. Stan widać w Ustawieniach aplikacji, w sekcji „Aplikacja”. |
 | 5 | Powrót z innej aplikacji | W trakcie przerwy przejdź do odtwarzacza muzyki i wróć. Aplikacja ma być na tym samym ćwiczeniu, a przerwa ma liczyć się dalej. |
-| 6 | Góra i dół ekranu | Zegar i bateria mają być czytelne na ciemnym pasie u góry. Główny przycisk ma być nad kreską ekranu głównego. Wieczorem przycisk filmu pierwszego ćwiczenia ma być widać na ekranie Dziś bez przewijania. |
+| 6 | Góra i dół ekranu | Zegar i bateria mają być czytelne na pasie u góry (pas ma kolor tła ekranu). Główny przycisk ma być nad kreską ekranu głównego. Wieczorem przycisk filmu pierwszego ćwiczenia ma być widać na ekranie Dziś bez przewijania. |
 | 7 | Wpisywanie ciężaru | Pierwsze „Zrobione” na nowej maszynie otwiera klawiaturę liczb. Czy przyciski są wystarczająco duże i czy „Zapisz serię” działa od razu. |
 | 8 | Ustawienie i zdjęcie maszyny | Dotknij „Ustawienie”, wybierz numer, dotknij „Zrób zdjęcie”. Ma otworzyć się aparat, a zdjęcie ma być widać w arkuszu. Wpisz coś w „Uwagi” i sprawdź, czy klawiatura telefonu nie zasłania pola. |
 | 9 | „Zajęta?” | Wypróbuj „Zrób później” na jednym ćwiczeniu. Ma wrócić na końcu wizyty. |

@@ -90,6 +90,30 @@ test('odliczanie do wyjścia w ciągu doby planu: po północy nie liczy do nast
   bezBledow(bledy); await kontekst.close();
 });
 
+test('wizyta lekka mówi, że to dzień lekki z planu; Ustawienia pokazują wymiary ekranu do diagnozy układu', async () => {
+  // Wtorek tygodnia 1, godzina ze zrzutu właściciela: krótki plan wizyty L1 wyglądał na błąd, bo ekran nie mówił, że to dzień lekki.
+  const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-22T20:29:00+01:00' });
+  assert.equal(await strona.locator('.hero h1').innerText(), 'Wizyta L1');
+  assert.match(await tekst(strona, '.hero'), /Dzień lekki z planu: 3 ćwiczenia, 4 serie, ok\. 55 min\. Ciężkie sesje są w pon\., śr\. i pt\./);
+  await dobryUklad(strona, 'Dziś, wizyta lekka');
+  // Ciężka sesja nie dostaje dopisku (w czystej instalacji kolejka zaczyna od Sesji A, bo poniedziałkowa nie została zapisana).
+  await ustawCzas(strona, '2026-12-23T20:29:00+01:00');
+  assert.equal(await strona.locator('.hero h1').innerText(), 'Sesja A');
+  assert.doesNotMatch(await tekst(strona, '.hero'), /Dzień lekki/);
+
+  await strona.getByRole('button', { name: 'Ustawienia' }).click();
+  await naEkran(strona, 'ustawienia');
+  const ekran = await strona.locator('[data-ekran]').innerText();
+  assert.match(ekran, /^ekran \d+×\d+, okno 440×956, strona 440×956/);
+  assert.match(ekran, /aplikacja 0–956, wcięcia 0\/0\/0\/0, w przeglądarce, pion, gęstość 1$/);
+  await kontekst.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await strona.getByRole('button', { name: 'Kopiuj', exact: true }).click();
+  await strona.locator('.toast', { hasText: 'Wymiary ekranu skopiowane' }).waitFor();
+  assert.match(await strona.evaluate(() => navigator.clipboard.readText()), /^Ekran: ekran .* gęstość 1\. Wersja 2A\.\d+ [0-9a-f]{8}\.$/);
+  await dobryUklad(strona, 'Ustawienia z wierszem Ekran');
+  bezBledow(bledy); await kontekst.close();
+});
+
 test('plan podstawowy: środa wolna, wtorek walking pad, ciężka sesja ma 6 ćwiczeń (kryterium 2)', async () => {
   const { strona, kontekst, bledy } = await otworz({ wariant: 'podstawowy', czas: '2026-12-23T18:00:00+01:00' });
   assert.match(await tekst(strona), /Dziś wolne/);

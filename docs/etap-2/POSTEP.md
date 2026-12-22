@@ -11,14 +11,17 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | A3. Sesja | zrobione 17.12.2026 | |
 | Niezależna recenzja kodu 2A | zrobione 18.12.2026 | 15 ustaleń, wszystkie obsłużone; tabela niżej. |
 | Strona projektu (GitHub Pages) | działa od 18.12.2026 | Właściciel upublicznił repozytorium i włączył stronę. Sprawdzona plik po pliku i w przeglądarce; opis niżej. |
-| Punkt kontrolny 2A: sprawdzenie na telefonie właściciela | czeka na właściciela | Lista: `ODBIOR-2A.md`. Właściciel zapowiedział instalację na 18.12.2026 rano. Pytania B1–B9 rozstrzygnął 18.12.2026: zostają ustawienia, z którymi aplikacja została zbudowana. |
+| Punkt kontrolny 2A: sprawdzenie na telefonie właściciela | w użyciu od 18.12.2026 | Właściciel zainstalował aplikację i z niej korzysta (zrzut z 22.12). Formalnego raportu nie przysłał; od 22.12 raport jest opcjonalny i jest częścią pliku „Pod ręką”. |
+| Wersja 2A.3 (22.12.2026) | wydana | Po zrzucie właściciela: pas pod zegarem w kolorze tła, wiersz „Ekran” w Ustawieniach, dopisek o dniu lekkim. Opis niżej. |
+| Plik „Pod ręką” | pierwsze wydanie 22.12.2026 | Zasada właściciela: jeden plik ze wszystkim, do czego ma się odnieść. Źródło `pod-reka/tresc.mjs`, generator `tools/build-pod-reka.mjs`. |
+| Wybór planu na dziś | projekt czeka na decyzję D1 | Prośba właściciela z 22.12. Projekt i zasady są w pliku „Pod ręką” (dział „Wybór planu”); nic nie jest zbudowane. |
 | B1. Regularność | nie zaczęty | Kody stanów dnia są już w `app/js/logika/regularnosc.js`. |
-| B2. Reguły | nie zaczęty | Zostało: interfejs wersji skróconej na żądanie z rezerwą, wpis wsteczny, Dom D do wyboru. |
+| B2. Reguły | nie zaczęty | Zostało: wersja skrócona na żądanie z rezerwą i Dom D do wyboru (jeśli D1 = A, oba wchodzą do listy „Plan na dziś” zamiast osobnego przycisku), wpis wsteczny. |
 | C1. Check-in i postęp | nie zaczęty | |
 | C2. Kopia w obie strony | nie zaczęty | Eksport działa; `zastapWszystko` w magazynie czeka na import. |
 | C3. Recenzja i odbiór | nie zaczęty | |
 
-Nie zaczynaj kroku B1 przed odpowiedzią właściciela po punkcie 2A.
+Nie zaczynaj punktu 2B przed odpowiedzią właściciela na decyzję D1 z pliku „Pod ręką” (wybór planu na dziś). Raport z telefonu nie jest już warunkiem.
 
 ## Recenzja 2A (18.12.2026)
 
@@ -51,6 +54,23 @@ Uwagi recenzenta, które da się rozstrzygnąć tylko na telefonie, są dopisane
 - Wersja 2A.2 jest na stronie od 18.12.2026; po publikacji oba sprawdzenia przeszły (63 pliki zgodne z wykazem, 20 z 20 w przeglądarce), a podgląd aplikacji w artefakcie ma tę samą wersję.
 - Do rozważenia w 2B, bez decyzji: po planowej godzinie wyjścia karta nadal pokazuje planowy start i koniec. Można by wtedy liczyć koniec od bieżącej chwili („jeśli wyjdziesz teraz, skończysz ok. …”).
 
+## Po zrzucie z telefonu (22.12.2026)
+
+Właściciel przysłał zrzut ekranu Dziś z iPhone'a (tryb jasny, wtorek tygodnia 1, wizyta L1) z pytaniem, czy krótki plan to błąd, i z prośbą o wybór planu wizyty.
+
+- **Krótki plan nie jest błędem.** Wizyta L jest lekka z założenia planu. Ekran nie mówił tego wprost, więc od 2A.3 karta wizyty lekkiej ma dopisek „Dzień lekki z planu: … Ciężkie sesje są w pon., śr. i pt.” (`dniCiezkie` w `app/js/ekrany/dzis.js`, dni z `plan.harmonogramy`).
+- **Pas pod zegarem.** Na zrzucie zegar i bateria są ciemne (tryb jasny), a pas, który aplikacja rysowała stale ciemny, wyszedł jako szara smuga. Założenie „tekst paska stanu jest zawsze biały” nie zgadza się z telefonem właściciela. Od 2A.3 pas ma kolor tła ekranu (`.pasek-stanu { background: var(--bg) }`). Wynik na telefonie niezweryfikowany.
+- **Pusty pas pod dolnym paskiem kart.** Na zrzucie pasek kart kończy się o wysokość wcięcia pod zegar (ok. 62 pt) nad dołem ekranu; w emulacji z wcięciami 62/34 pasek sięga dołu. Apple podaje w informacjach o wydaniu Safari 26.1: „Fixed a bottom gap appearing on layouts with viewport-sized fixed containers on iOS” (https://developer.apple.com/documentation/safari-release-notes/safari-26_1-release-notes), a `#app` jest takim kontenerem (`position: fixed; inset: 0`). To dopasowanie objawu do opisu, nie pomiar. Nie wprowadzałem obejścia na ślepo, bo przesunięcie paska kart w obszar, którego telefon być może nie obsługuje dotykiem, mogłoby odebrać nawigację.
+- **Wiersz „Ekran” w Ustawieniach** (`wymiaryEkranu` i `opisEkranu` w `app/js/platforma/urzadzenie.js`) pokazuje i kopiuje: ekran, okno, stronę, widok, położenie `#app`, wcięcia, sposób uruchomienia. Właściciel ma podać tę linię i wersję iOS.
+
+Co zrobić, gdy przyjdą te dwie informacje:
+
+| Wersja iOS | Linia „Ekran” | Działanie |
+|---|---|---|
+| niższa niż 26.1 | `aplikacja 0–N`, gdzie N jest mniejsze od wysokości ekranu o wcięcie górne | Najpierw aktualizacja systemu (decyzja właściciela), potem ponowny zrzut. |
+| 26.1 albo wyższa | jw. | Błąd jest inny albo wrócił: obejście w aplikacji (wysokość `#app` z pomiaru albo układ bez `position: fixed`), sprawdzane zrzutem właściciela. |
+| dowolna | `aplikacja 0–N`, N równe wysokości ekranu | Kontener ma pełną wysokość; przyczyny szukać w dopełnieniu paska kart (`--sab`) i w `.scr`. |
+
 ## Jak uruchomić i sprawdzić
 
 ```bash
@@ -71,7 +91,7 @@ npm run sprawdz
 
 Architektura:
 
-- Kod aplikacji jest w `app/js` jako moduły ES i nie wymaga kompilacji. `tools/build-app.mjs` kopiuje dane planu do `app/dane/`, liczy skrót plików (`app/wersja.json`) i generuje `app/sw.js`. Tych trzech miejsc nie edytuje się ręcznie. Etykietę wersji (`WERSJA` w skrypcie, teraz `2A.2`) podbija się przy każdej publikacji dla właściciela.
+- Kod aplikacji jest w `app/js` jako moduły ES i nie wymaga kompilacji. `tools/build-app.mjs` kopiuje dane planu do `app/dane/`, liczy skrót plików (`app/wersja.json`) i generuje `app/sw.js`. Tych trzech miejsc nie edytuje się ręcznie. Etykietę wersji (`WERSJA` w skrypcie, teraz `2A.3`) podbija się przy każdej publikacji dla właściciela.
 - `app/js/logika/` to czyste funkcje planu bez ekranu i bez bazy; testy w `test/logika/`. `app/js/wizyta.js` steruje wizytą i jest jedynym miejscem, które zmienia rekord wizyty. `app/js/baza/magazyn.js` trzyma migawkę danych w pamięci (`dane`) i zapisuje każdą zmianę do IndexedDB.
 - Ekran rysuje `main.js` przez lit-html po każdym `zmiana()`. Stan interfejsu jest w `stan.js`, adres ekranu w części po `#`. `straznik()` w `main.js` pilnuje pierwszego uruchomienia i ekranów, których nie ma do czego pokazać.
 - Typy sprawdza TypeScript na plikach JS (`npm run typy`); opisy typów lit-html leżą obok plików w `app/vendor/lit-html/` i nie trafiają do telefonu.
@@ -94,7 +114,7 @@ Zachowanie:
 - Aktualizacja: nowa wersja pobiera się w tle, a włącza po dotknięciu paska na ekranie Dziś albo przy następnym uruchomieniu od zera. Nic nie przeładowuje się samo w trakcie wizyty. Instalacja sprawdza skrót każdego pliku; przy niezgodności zostaje stara wersja.
 - `app/js/ratunek.js` jest celowo osobnym, zwykłym skryptem bez zależności: ma działać, gdy reszta aplikacji się nie wczyta. Aplikacja zgłasza mu gotowość przez `__aplikacjaGotowa()`.
 - Ekran podsumowania i usuwanie dotyczą wizyty „właśnie zakończonej” (`doPodsumowania`, do 3 godzin), bo wizyta może skończyć się po granicy doby.
-- Pas pod zegarem telefonu jest ciemny w obu trybach kolorów, bo aplikacja z ekranu głównego ma biały tekst paska stanu.
+- Pas pod zegarem telefonu ma kolor tła ekranu i idzie za trybem kolorów (od 2A.3; wcześniej był stale ciemny, co na telefonie właściciela w trybie jasnym dawało szarą smugę pod ciemnym zegarem).
 - Strona ma politykę treści (CSP): skrypty i style tylko własne, ramka tylko z `youtube-nocookie.com`.
 
 Publikacja:
@@ -103,21 +123,23 @@ Publikacja:
 
 ## Podgląd w aplikacji Claude
 
-Dwa prywatne artefakty właściciela, składane przez `node tools/build-podglad.mjs <katalog>` i wgrywane narzędziem do publikacji z plików (lista plików powstaje obok katalogu jako `*.lista.json`). Przy ponownej publikacji trzeba podać bieżącą wersję artefaktu.
+Prywatne artefakty właściciela. Dwa pierwsze składa `node tools/build-podglad.mjs <katalog>` i wgrywane narzędziem do publikacji z plików (lista plików powstaje obok katalogu jako `*.lista.json`). Przy ponownej publikacji trzeba podać bieżącą wersję artefaktu.
 
 | Artefakt | Identyfikator | Uwagi |
 |---|---|---|
 | System projektowy: aplikacja Siłownia | `e1777885-46e1-4129-ab2b-6b62acf059d1` | Kopia `app/system/`. |
 | Siłownia: podgląd aplikacji | `fc9e4455-8102-4bae-b713-961006de49a2` | Kopia `app/` w trybie podglądu (`window.__PODGLAD`). |
+| Siłownia: pod ręką | `948a0ad8-1e64-4c2d-8614-5fae1cb73002` | Plik zbiorczy właściciela, adres https://claude.ai/artifact/KLrMUQK3u4vfnPMZBuqcqw. Jeden plik `index.html` z `node tools/build-pod-reka.mjs <katalog>`; przypięty w panelu bocznym właściciela. |
 
 Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osadzony film, aparat, pobieranie pliku kopii ani praca bez sieci.
 
 ## Czeka na właściciela
 
-1. Sprawdzenie na telefonie według `ODBIOR-2A.md`. Dopiero po nim zaczyna się krok B1.
-2. Po akceptacji 2A: zgoda na przesunięcie gałęzi głównej na stan gałęzi roboczej.
+Wszystko, na co czekamy, jest w pliku „Pod ręką” (treść w `pod-reka/tresc.mjs`); tu tylko skrót dla kolejnej sesji.
 
-Strona projektu jest włączona (18.12.2026), więc ten warunek jest spełniony.
+1. Decyzje D1–D4: wybór planu na dziś, nowe plany wizyt, godzina końca przy późniejszym wyjściu, gałąź główna.
+2. Informacje z telefonu: wersja iOS i linia „Ekran” z Ustawień aplikacji.
+3. Raport z telefonu (16 punktów), opcjonalny.
 
 Adres e-mail w polu autora pierwszego commitu zostaje (decyzja właściciela z 18.12.2026, opis w `../DECYZJE.md`).
 
@@ -126,6 +148,7 @@ Adres e-mail w polu autora pierwszego commitu zostaje (decyzja właściciela z 1
 - Jedna wizyta dziennie (decyzja B5 w `../DECYZJE.md`).
 - Import kopii, siatka 12 tygodni, passa, ekran powrotu, wpis wsteczny, check-in i wykresy są w dalszych krokach.
 - Galeria systemu projektowego wymaga sieci (nie jest w pamięci aplikacji).
+- Na iPhonie właściciela pod dolnym paskiem kart jest pusty pas (opis w dziale „Po zrzucie z telefonu”).
 
 ## Do sprawdzenia na telefonie właściciela
 
