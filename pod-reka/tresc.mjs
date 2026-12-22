@@ -345,6 +345,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>${e(SPRAWDZENIA.testy)}</li>
           <li>${e(SPRAWDZENIA.kryteria)}</li>
           <li>${e(SPRAWDZENIA.przeglad)}</li>
+          <li>${e(SPRAWDZENIA.strona)}</li>
           <li>Nowe ekrany obejrzałem na zrzutach w trybie ciemnym i jasnym, w szerokości 440 i 375 punktów oraz na szerokim ekranie.</li>
         </ul>
         <h3>Czego nie zweryfikowałem</h3>
@@ -413,4 +414,5 @@ const SPRAWDZENIA = {
   testy: 'Komplet testów przechodzi: 94 testy reguł planu, 320 sprawdzeń kolorów i 60 scenariuszy w przeglądarce, w tym 19 nowych dla wyboru planu i planu 5–16.',
   kryteria: 'Cztery kryteria akceptacji z dokumentu planu 5–16 są testami: zmiana trybu nie zmienia tygodnia ani sesji rdzenia, sesja w domu ma te same serie i RIR, tygodnie 8, 12 i 16 to deload, objętość tygodniowa zgadza się z tabelami.',
   przeglad: 'Kod przeszedł niezależny przegląd przed wydaniem. Recenzent nie znalazł błędów krytycznych, potwierdził zgodność danych z dokumentem i brak danych osobowych w repozytorium. Cztery ważne i dziesięć mniejszych ustaleń poprawiłem, każde z testem, który je wykrywa; sześć drobnych jest na liście wyżej.',
+  strona: 'Strona projektu podaje wersję 2B.1: wszystkie 67 plików aplikacji zgadza się z wykazem, a przebieg pod prawdziwym adresem (pierwsze uruchomienie, praca bez sieci, sprawdzenie wersji, instrukcja instalacji) przeszedł 20 z 20 sprawdzeń.',
 };
