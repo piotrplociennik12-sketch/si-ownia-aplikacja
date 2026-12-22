@@ -29,6 +29,7 @@ export function rezerwaSkrotu(dane, dzien) {
  *    miejsca   miejsca, między którymi dziś jest jakikolwiek wybór (pusta lista w dniu wolnym);
  *    miejscaDla(co)  miejsca dla jednej pozycji listy (walking pad jest tylko w domu, sesję można zrobić tu i tu);
  *    wybrane   { co, gdzie }: zapis właściciela sprowadzony do tego, co dziś jest dostępne (domyślnie plan z harmonogramu);
+ *    zmieniony czy wybrane różni się od planu z harmonogramu (do napisu „plan zmieniony na dziś”);
  *    rezerwa   { limit, uzyte } wersji skróconej na żądanie;
  *    plan(co, gdzie)  plan dnia dla pary z listy (ten sam kształt co planWizyty). */
 export function opcjeDnia(plan, u, dane, dzien, opcje = {}) {
@@ -39,7 +40,7 @@ export function opcjeDnia(plan, u, dane, dzien, opcje = {}) {
     return gotowe.get(k);
   };
   const zPlanu = zrob('plan', 'silownia'), rezerwa = rezerwaSkrotu(dane, dzien);
-  if (zPlanu.tryb === 'wolne') return { co: [], miejsca: [], miejscaDla: () => [], wybrane: { co: 'plan', gdzie: null }, rezerwa, plan: zrob };
+  if (zPlanu.tryb === 'wolne') return { co: [], miejsca: [], miejscaDla: () => [], wybrane: { co: 'plan', gdzie: null }, zmieniony: false, rezerwa, plan: zrob };
 
   // Reguła oceny porannej już skróciła dzień: nie ma czego skracać na żądanie ani sensu dokładać sesji.
   const regulaSkraca = zPlanu.zReguly && (zPlanu.tryb === 'skrot' || zPlanu.tryb === 'bieznia');
@@ -58,5 +59,6 @@ export function opcjeDnia(plan, u, dane, dzien, opcje = {}) {
   const dostepne = co.filter((x) => x.dostepna).map((x) => x.id);
   const miejsca = MIEJSCA.filter((m) => dostepne.some((id) => miejscaDla(id).includes(m)));
   const zapis = opcje.wybor || {}, wybraneCo = dostepne.includes(zapis.co) ? zapis.co : 'plan', tu = miejscaDla(wybraneCo);
-  return { co, miejsca, miejscaDla, wybrane: { co: wybraneCo, gdzie: tu.includes(zapis.gdzie) ? zapis.gdzie : tu[0] }, rezerwa, plan: zrob };
+  const wybrane = { co: wybraneCo, gdzie: tu.includes(zapis.gdzie) ? zapis.gdzie : tu[0] };
+  return { co, miejsca, miejscaDla, wybrane, zmieniony: wybrane.co !== 'plan' || wybrane.gdzie !== miejscaDla('plan')[0], rezerwa, plan: zrob };
 }

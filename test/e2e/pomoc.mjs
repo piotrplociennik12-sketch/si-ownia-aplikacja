@@ -112,6 +112,33 @@ export async function calaWizyta(strona, opcje = {}) {
   await strona.locator('.scr[data-screen="po"]').waitFor();
 }
 
+/** Wpisuje rekordy prosto do bazy aplikacji i otwiera ją ponownie: { ustawienia: { klucz: wartość }, wizyty: [...], serie: [...] }.
+ *  Służy do ustawienia sytuacji, do której na ekranie dochodzi się tygodniami (np. trzecia sesja kolejki planu 5–16). */
+export async function wpiszDoBazy(strona, rekordy) {
+  await strona.evaluate((r) => new Promise((ok, zle) => {
+    const q = indexedDB.open('silownia');
+    q.onerror = () => zle(q.error);
+    q.onsuccess = () => {
+      const db = q.result, nazwy = Object.keys(r), t = db.transaction(nazwy, 'readwrite');
+      for (const n of nazwy) {
+        const lista = n === 'ustawienia' ? Object.entries(r[n]).map(([klucz, wartosc]) => ({ klucz, wartosc })) : r[n];
+        for (const x of lista) t.objectStore(n).put(x);
+      }
+      t.oncomplete = () => { db.close(); ok(null); };
+      t.onerror = () => zle(t.error);
+    };
+  }), rekordy);
+  await strona.reload();
+  await strona.locator('.scr').waitFor();
+}
+/** Skończona wizyta do wpisania prosto do bazy (bez serii): tyle pól, ile potrzebują kolejka, siatka i lista wizyt. */
+export function gotowaWizyta(dzien, pola = {}) {
+  const start = new Date(dzien + 'T22:10:00+01:00').getTime();
+  return { id: 'test-' + dzien + '-' + (pola.sesja || ''), dzien, nazwa: 'Sesja A', rodzaj: 'ciezka', kolejka: 0, stan: 'pelna', tryb: 'pelna', korekta: 'brak', zReguly: false, naZadanie: false,
+    start, koniec: start + 60 * 60000, rozgrzewka: null, schlodzenie: null, pozycje: [], kolej: [], zr: 17, ws: 17,
+    roboczy: { faza: 'koniec', i: 0, edycja: {}, przerwa: null, ost: null, blysk: false }, ...pola };
+}
+
 /** Zawartość bazy danych aplikacji (IndexedDB), czytana tak, jak zrobiłby to eksport. */
 export function zBazy(strona) {
   return strona.evaluate(() => new Promise((ok, zle) => {

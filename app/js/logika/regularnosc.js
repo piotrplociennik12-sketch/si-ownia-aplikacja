@@ -21,7 +21,8 @@ export function kodWizyty(w) {
   if (!cosZrobiono(w)) return null;
   if (w.stan === 'niepelna') return 'P';
   if (w.stan === 'skrocona') return 'S';
-  if (w.rodzaj === 'dom' || w.rodzaj === 'chod') return 'W';
+  // Sesja zrobiona w domu (Dom D, zamiennik wizyty L, sesja planu 5–16 z wariantami domowymi) i walking pad mają jeden stan.
+  if (w.rodzaj === 'dom' || w.rodzaj === 'chod' || w.miejsce === 'dom') return 'W';
   return 'F';
 }
 const WAGA = { F: 5, W: 4, S: 3, P: 2, Z: 1 };

@@ -4,7 +4,8 @@
 export const stan = {
   gotowe: false,          // dane planu i baza są wczytane
   blad: null,             // błąd startu aplikacji: { rodzaj: 'pliki' | 'baza', tekst }
-  plan: null,             // data/plan.json
+  plan: null,             // data/plan.json (ze spisem wariantów sprzętowych rozszerzonym o warianty planu 5–16)
+  plan516: null,          // data/plan-5-16.json: plan na tygodnie 5–16
   karty: {},              // karty ćwiczeń po identyfikatorze (T01…)
   filmy: {},              // data/filmy.json
   ekran: 'dzis',          // z adresu: dzis, sesja, po, regularnosc, postep, cwiczenia, ustawienia, start, instalacja

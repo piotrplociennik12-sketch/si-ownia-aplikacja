@@ -8,7 +8,7 @@ import { polaPlanu } from './ustawienia.js';
 async function zacznij() {
   // Wartości domyślne też trafiają do bazy, żeby późniejsza zmiana domyślnych w kodzie nie zmieniła czyjegoś planu.
   const u = W.ustawieniaPlanu();
-  for (const [k, v] of Object.entries(u)) if (ustawienie(k, null) == null) zapiszUstawienie(k, v);
+  for (const [k, v] of Object.entries(u)) if (v != null && ustawienie(k, null) == null) zapiszUstawienie(k, v);
   if (!ustawienie('pierwszyDzien', null)) zapiszUstawienie('pierwszyDzien', W.dzis());
   await zapiszUstawienie('skonfigurowano', true);
   idz('dzis', { zastap: true });

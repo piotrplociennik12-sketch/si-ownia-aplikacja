@@ -40,5 +40,15 @@ export function nazwaWariantu(plan, id, klucz) {
   const w = (plan.warianty[id] || []).find((x) => x.klucz === klucz);
   return w ? w.nazwa : '';
 }
+/** Jeden spis wariantów sprzętowych dla ekranów: warianty planu 1–4 i te, które dopisał plan 5–16 (bez powtórzeń).
+ *  Nie zmienia danych wejściowych. */
+export function wariantyRazem(warianty14, warianty516) {
+  const wynik = { ...warianty14 };
+  for (const [id, lista] of Object.entries(warianty516 || {})) {
+    const sa = wynik[id] || [];
+    wynik[id] = [...sa, ...lista.filter((w) => !sa.some((x) => x.klucz === w.klucz))];
+  }
+  return wynik;
+}
 /** Klucz ćwiczenia w wariancie: „T01:maszyna”. */
 export function klucz(c) { return c.id + ':' + c.wariant; }

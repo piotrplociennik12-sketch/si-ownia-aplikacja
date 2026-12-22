@@ -142,6 +142,43 @@ export function pozycje516(p516, plan, sesja, kiedy, miejsce, pamiec = {}) {
   return lista;
 }
 
+/** Pozycja po zamianie wariantu w slocie (gdy sprzęt jest zajęty albo właściciel woli inny wariant).
+ *  Nowe ćwiczenie bierze własny zakres, stronność i uwagę, a liczbę serii i RIR zostawia z bieżącej wizyty (mogły być
+ *  zmniejszone korektą z oceny porannej). Zwraca null, gdy wariant nie należy do slotu w tym miejscu albo jest już wybrany. */
+export function pozycjaWariantu(p516, plan, sesja, kiedy, miejsce, obecna, klucz) {
+  if (!obecna || !obecna.slot || obecna.id + ':' + obecna.wariant === klucz) return null;
+  if (!wariantySlotu(p516, obecna.slot, miejsce).some((w) => w.id + ':' + w.wariant === klucz)) return null;
+  const nowa = pozycje516(p516, plan, sesja, kiedy, miejsce, { [obecna.slot]: klucz }).find((c) => c.slot === obecna.slot);
+  if (!nowa) return null;
+  return { ...nowa, serie: obecna.serie, rir: nowa.czas ? null : obecna.rir, rirTxt: nowa.czas ? null : obecna.rirTxt };
+}
+
+/** Superseria: dokąd przejść po zapisaniu serii pozycji `idx` i ile trwa przerwa przed serią drugiego ćwiczenia pary.
+ *  `zrobione(i)` podaje liczbę zapisanych serii pozycji `i` (razem z tą zapisaną przed chwilą).
+ *  Zwraca { idx, przerwa } albo null: pozycja nie ma pary, para ma już komplet serii albo superserię wyłączono na tę wizytę
+ *  (po „Zrób później”, żeby aplikacja nie odsyłała do zajętego sprzętu). */
+export function superseriaPoSerii(pozycje, idx, zrobione, wylaczona = false) {
+  const c = pozycje[idx], ss = c ? c.superseria : null;
+  if (!ss || wylaczona) return null;
+  const para = pozycje[ss.z];
+  return para && zrobione(ss.z) < para.serie ? { idx: ss.z, przerwa: ss.przerwa } : null;
+}
+
+/** Nazwa sesji z identyfikatora w zapisie wizyty albo serii: „516_A” (plan 5–16) albo „CODZ_A” (plan 1–4). Nieznany: null. */
+export function nazwaSesji(plan, p516, id) {
+  const lit = sesja516ZId(id);
+  if (lit) return p516 && p516.sessions[lit] ? p516.sessions[lit].nazwa : null;
+  const s = plan.sesje.find((x) => x.id === id);
+  return s ? s.nazwa : null;
+}
+
+/** Najbliższy dzień po podanym, na który tryb tygodnia przewiduje sesję rdzenia (do tekstu „wraca do kolejki na czwartek”). */
+export function nastepnyDzienRdzenia(p516, u, dzien) {
+  const dni = p516.modes[u.plan516Tryb].dni;
+  for (let k = 1; k <= 7; k++) { const d = dodajDni(dzien, k); if (RDZEN.includes(dni[DNI_KLUCZ[dzienTygodnia(d)]])) return d; }
+  return null;
+}
+
 /** Serie robocze na partię w tygodniu planu (5–16) dla trybu: to samo, co dokument podaje w tabelach objętości. */
 export function objetoscTygodnia(p516, tryb, tydzien) {
   const n = tydzien - 5, kat = p516.categories[String(Math.floor(n / 4) + 1)], t = n % 4, suma = {};

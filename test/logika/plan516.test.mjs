@@ -275,3 +275,99 @@ test('seria rozgrzewkowa: przed pierwszym ćwiczeniem sesji oraz pierwszym klatk
   const aDom = pozycje516(plan516, plan, 'A', kiedy(5), 'dom');
   assert.equal(aDom.find((c) => c.id === 'T15').rozgrzewkowa, false, 'pompki nie mają ciężaru do połowienia');
 });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Pomocnicze funkcje dla sterowania wizytą
+// ---------------------------------------------------------------------------------------------------------------------
+import { pozycjaWariantu, superseriaPoSerii, nazwaSesji, nastepnyDzienRdzenia } from '../../app/js/logika/plan516.js';
+import { mniejSerii } from '../../app/js/logika/sesja.js';
+
+test('zamiana wariantu w slocie: nowe ćwiczenie bierze własny zakres, a liczbę serii i RIR zostawia z wizyty', () => {
+  const a = pozycje516(plan516, plan, 'A', kiedy(5), 'silownia'), klatka = a.find((c) => c.slot === 'KL_PRESS');
+  const skos = pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'silownia', klatka, 'T29:lawka-skos');
+  assert.deepEqual([skos.id, skos.wariant, skos.slot, skos.serie, skos.rir, skos.powt, skos.przerwa, skos.rozgrzewkowa, skos.miejsce], ['T29', 'lawka-skos', 'KL_PRESS', 3, 2, [8, 12], 120, true, 'silownia']);
+  // Wizyta po korekcie „o serię mniej”: zamiennik zostaje przy zmniejszonej liczbie serii i RIR + 1.
+  const mniej = mniejSerii(a).find((c) => c.slot === 'KL_PRESS'), poKorekcie = pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'silownia', mniej, 'T29:lawka-skos');
+  assert.deepEqual([poKorekcie.serie, poKorekcie.rir, poKorekcie.rirTxt], [2, 3, '3']);
+  // Na siłowni wolno wziąć wariant domowy slotu: zakres powtórzeń zostaje siłowniany, ćwiczenie bez ciężaru nie ma serii rozgrzewkowej.
+  const pompki = pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'silownia', klatka, 'T15:podloga');
+  assert.deepEqual([pompki.id, pompki.powt, pompki.bezObc, pompki.rozgrzewkowa, pompki.uwaga], ['T15', [8, 12], true, false, 'domyślnie T01; potem nogi na podwyższeniu']);
+  // W domu: pompki → wyciskanie hantli na podłodze; dochodzi seria rozgrzewkowa, bo pojawia się ciężar.
+  const dom = pozycje516(plan516, plan, 'A', kiedy(5), 'dom').find((c) => c.slot === 'KL_PRESS');
+  const hantle = pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'dom', dom, 'T31:wyciskanie');
+  assert.deepEqual([hantle.id, hantle.powt, hantle.bezObc, hantle.rozgrzewkowa, hantle.miejsce], ['T31', [8, 30], false, true, 'dom']);
+  // Stabilizacja: Pallof (powtórzenia na stronę) → deska bokiem (sekundy), dalej bez RIR.
+  const stab = pozycje516(plan516, plan, 'B', kiedy(5), 'silownia').find((c) => c.slot === 'BRZ_STAB');
+  const deska = pozycjaWariantu(plan516, plan, 'B', kiedy(5), 'silownia', stab, 'T19:mata');
+  assert.deepEqual([deska.id, deska.czas, deska.powt, deska.rir, deska.rirTxt, deska.serie], ['T19', [20, 45], null, null, null, 2]);
+  // Wariant spoza slotu, wariant siłowniany w domu i ten sam wariant: brak zamiany.
+  assert.equal(pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'silownia', klatka, 'T08:maszyna'), null);
+  assert.equal(pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'dom', dom, 'T01:maszyna'), null);
+  assert.equal(pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'silownia', klatka, 'T01:maszyna'), null);
+  // Superseria przechodzi na nowy wariant (para zostaje ta sama).
+  const c = pozycje516(plan516, plan, 'C', kiedy(5), 'silownia'), bi = c.find((x) => x.slot === 'BICEPS');
+  assert.deepEqual(pozycjaWariantu(plan516, plan, 'C', kiedy(5), 'silownia', bi, 'T08:hantle').superseria, bi.superseria);
+});
+
+test('superseria: po serii jednego ćwiczenia idzie seria drugiego, dopóki drugie ma serie do zrobienia', () => {
+  const c = pozycje516(plan516, plan, 'C', kiedy(5), 'silownia'), bi = c.findIndex((x) => x.slot === 'BICEPS'), tri = c.findIndex((x) => x.slot === 'TRICEPS');
+  const zr = (stan) => (i) => stan[i] || 0;
+  // Biceps 1/3 → triceps po 60 s; triceps 1/3 → biceps po 90 s.
+  assert.deepEqual(superseriaPoSerii(c, bi, zr({ [bi]: 1 })), { idx: tri, przerwa: 60 });
+  assert.deepEqual(superseriaPoSerii(c, tri, zr({ [bi]: 1, [tri]: 1 })), { idx: bi, przerwa: 90 });
+  // Ostatnia seria bicepsa: jeszcze jedna zmiana, bo triceps ma serię do zrobienia; po ostatniej serii tricepsa para jest skończona.
+  assert.deepEqual(superseriaPoSerii(c, bi, zr({ [bi]: 3, [tri]: 2 })), { idx: tri, przerwa: 60 });
+  assert.equal(superseriaPoSerii(c, tri, zr({ [bi]: 3, [tri]: 3 })), null);
+  // Drugie ćwiczenie zrobione wcześniej w całości (np. po „Zrób później”): zostają zwykłe serie pierwszego.
+  assert.equal(superseriaPoSerii(c, bi, zr({ [bi]: 1, [tri]: 3 })), null);
+  // Pozycja bez pary, superseria wyłączona na tę wizytę, indeks spoza listy.
+  assert.equal(superseriaPoSerii(c, 0, zr({ 0: 1 })), null);
+  assert.equal(superseriaPoSerii(c, bi, zr({ [bi]: 1 }), true), null);
+  assert.equal(superseriaPoSerii(c, 99, zr({})), null);
+});
+
+test('nazwa sesji z identyfikatora w zapisie działa dla obu generacji planu', () => {
+  assert.equal(nazwaSesji(plan, plan516, 'CODZ_A'), 'Sesja A');
+  assert.equal(nazwaSesji(plan, plan516, '516_C'), 'Sesja C');
+  assert.equal(nazwaSesji(plan, plan516, '516_L3'), 'Wizyta L3');
+  assert.equal(nazwaSesji(plan, plan516, 'DOM_L'), 'Walking pad i dead bug');
+  assert.equal(nazwaSesji(plan, plan516, '516_X'), null);
+  assert.equal(nazwaSesji(plan, null, '516_A'), null, 'bez danych planu 5–16 nazwy nie ma');
+  assert.equal(nazwaSesji(plan, plan516, null), null);
+});
+
+test('najbliższy dzień sesji rdzenia po podanym dniu wynika z trybu tygodnia', () => {
+  assert.equal(nastepnyDzienRdzenia(plan516, u516('3x'), START), dzien(5, 3));                  // po poniedziałku czwartek
+  assert.equal(nastepnyDzienRdzenia(plan516, u516('3x'), dzien(5, 5)), dzien(6, 0));            // po sobocie poniedziałek
+  assert.equal(nastepnyDzienRdzenia(plan516, u516('codzienny'), START), dzien(5, 2));           // tryb codzienny: środa
+});
+
+import { wariantyRazem, nazwaWariantu } from '../../app/js/logika/nazwy.js';
+import { kodWizyty } from '../../app/js/logika/regularnosc.js';
+
+test('ekrany mają jeden spis wariantów sprzętowych: plan 1–4 i warianty dopisane przez plan 5–16', () => {
+  const razem = wariantyRazem(plan.warianty, plan516.warianty);
+  assert.deepEqual(razem.T15.map((w) => w.klucz), [...plan.warianty.T15.map((w) => w.klucz), 'pauza-2s']);
+  assert.deepEqual(razem.T29.map((w) => w.klucz), ['lawka-skos']);
+  assert.deepEqual(razem.T01, plan.warianty.T01, 'ćwiczenie bez nowych wariantów zostaje bez zmian');
+  assert.equal(nazwaWariantu({ warianty: razem }, 'T29', 'lawka-skos'), 'ławka skośna ok. 30°');
+  assert.equal(nazwaWariantu({ warianty: razem }, 'T01', 'maszyna'), nazwaWariantu(plan, 'T01', 'maszyna'));
+  // Dane wejściowe nie są zmieniane, a ten sam klucz nie pojawia się dwa razy.
+  assert.equal(plan.warianty.T29, undefined);
+  assert.deepEqual(wariantyRazem(razem, plan516.warianty).T15.map((w) => w.klucz), razem.T15.map((w) => w.klucz));
+  assert.deepEqual(wariantyRazem(plan.warianty, null), plan.warianty);
+  // Każdy wariant używany przez sloty ma w spisie opis do pokazania na ekranie.
+  for (const [slot, s] of Object.entries(plan516.slots)) for (const w of [...s.silownia, ...s.dom]) assert.ok(nazwaWariantu({ warianty: razem }, w.id, w.wariant), slot + ' ' + w.id + ':' + w.wariant);
+});
+
+test('kratka siatki: sesja zrobiona w domu ma stan „dom”, także gdy jest sesją rdzenia planu 5–16', () => {
+  const pelna = { stan: 'pelna', zr: 17, ws: 17, rodzaj: 'ciezka', plan: '5-16' };
+  assert.equal(kodWizyty({ ...pelna, miejsce: 'silownia' }), 'F');
+  assert.equal(kodWizyty({ ...pelna, miejsce: 'dom' }), 'W');
+  assert.equal(kodWizyty({ ...pelna, rodzaj: 'lekka', miejsce: 'dom' }), 'W');
+  // Starsze rekordy bez pola miejsca liczą się po staremu, a stan niepełny i skrócony mają pierwszeństwo przed miejscem.
+  assert.equal(kodWizyty({ stan: 'pelna', zr: 12, ws: 12, rodzaj: 'ciezka' }), 'F');
+  assert.equal(kodWizyty({ stan: 'pelna', zr: 12, ws: 12, rodzaj: 'dom' }), 'W');
+  assert.equal(kodWizyty({ ...pelna, stan: 'niepelna', zr: 3, miejsce: 'dom' }), 'P');
+  assert.equal(kodWizyty({ ...pelna, stan: 'skrocona', zr: 1, ws: 1, miejsce: 'dom' }), 'S');
+});

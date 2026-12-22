@@ -3,24 +3,31 @@
 // więc po przeładowaniu aplikacji albo powrocie z odtwarzacza muzyki wszystko jest tam, gdzie było.
 //
 // Rekord wizyty:
-//   id, dzien, sesja (np. 'CODZ_A'), nazwa, rodzaj ('ciezka' | 'lekka' | 'dom' | 'chod'), kolejka (0, 1 albo null),
+//   id, dzien, sesja (np. 'CODZ_A', w planie 5–16 '516_A'), nazwa, rodzaj ('ciezka' | 'lekka' | 'dom' | 'chod'),
+//   kolejka (miejsce w kolejce sesji ciężkich albo null), plan ('1-4' | '5-16'), miejsce ('silownia' | 'dom'),
+//   zamiast (nazwa sesji zastąpionej wersją domową albo null),
+//   w planie 5–16 także: sesja516 ('A'…'L4'), blok, tydzienBloku, deload, trybTygodnia, przesuniety,
 //   tydzien, poziom, tryb ('pelna' | 'mniej' | 'skrot' | 'bieznia' | 'chod'), korekta, zReguly, naZadanie, zaplanowana,
 //   stan ('w-toku' | 'pelna' | 'niepelna' | 'skrocona' | 'odpoczynek'), start, koniec,
 //   rozgrzewka { co, minuty, predkosc, start, zrobioneMin }, schlodzenie,
 //   pozycje (lista pozycji; przy zamianie na parę może urosnąć), kolej (kolejność wykonywania: indeksy w pozycje), zr, ws,
-//   roboczy { faza ('bieznia' | 'cw' | 'koniec'), i, edycja, przerwa { do, razem, przejscie }, ost { pozycja, seriaId }, blysk }
+//   roboczy { faza ('bieznia' | 'cw' | 'koniec'), i, edycja, przerwa { do, razem, przejscie }, ost { pozycja, seriaId }, blysk,
+//             bezSuperserii (po „Zrób później” w superserii: ćwiczenia pary idą już zwykłymi seriami) }
 // Rekord serii:
 //   id, wizytaId, dzien, sesja, tydzien, poziom, pozycja, cwiczenie, wariant, zamiennikZa, nr, obciazenie,
-//   jednostka ('kg' | 'otwor' | 'brak'), powtorzenia, sekundy, rir, rirWpisany (false: RIR jest domyślny z planu), czas
+//   jednostka ('kg' | 'otwor' | 'brak'), powtorzenia, sekundy, rir, rirWpisany (false: RIR jest domyślny z planu), czas,
+//   plan, miejsce, slot (plan 5–16; w planie 1–4 null), a w planie 5–16 także kategoria, blok, tydzienBloku, trybTygodnia.
+//   Seria ma wszystko, czego potrzebuje płaska tabela do eksportu, bez sięgania do rekordu wizyty.
 
 import { dane, zapisz, zmien, usun, usunWizyte, noweId, ustawienie, zapiszUstawienie, usunUstawienie } from './baza/magazyn.js';
 import { stan, teraz, zmiana, toast, idz, ustaw } from './stan.js';
 import { dzienPlanu } from './logika/czas.js';
-import { planWizyty } from './logika/sesja.js';
+import { opcjeDnia } from './logika/wybor.js';
+import { superseriaPoSerii } from './logika/plan516.js';
 import { punktOdniesienia, wartosciStartowe } from './logika/progresja.js';
 import { pozycjaZamiennika, planowa } from './logika/zamienniki.js';
 import { nazwa } from './logika/nazwy.js';
-import { zakres } from './logika/tekst.js';
+import { zakres, mala } from './logika/tekst.js';
 import { blokadaEkranu, zwolnijEkran, przygotujDzwiek, sygnal } from './platforma/urzadzenie.js';
 
 export const DOMYSLNE = { wariant: 'codzienny', dataStartu: '2026-12-21', godzinaWyjscia: '21:50', czasDojscia: 20, cel: 'Sylwetka do zdjęć i modelingu w ok. 6 miesięcy.', pierwszaCiezka: 0 };
@@ -31,6 +38,8 @@ export function ustawieniaPlanu() {
     wariant: ustawienie('wariant', DOMYSLNE.wariant), dataStartu: ustawienie('dataStartu', DOMYSLNE.dataStartu),
     godzinaWyjscia: ustawienie('godzinaWyjscia', DOMYSLNE.godzinaWyjscia), czasDojscia: ustawienie('czasDojscia', DOMYSLNE.czasDojscia),
     cel: ustawienie('cel', DOMYSLNE.cel), pierwszaCiezka: ustawienie('pierwszaCiezka', DOMYSLNE.pierwszaCiezka),
+    // Plan 5–16 działa od poniedziałku, który właściciel ustawi jako start tygodnia 5, w wybranym trybie (3x, 4x, codzienny).
+    plan516Start: ustawienie('plan516Start', null), plan516Tryb: ustawienie('plan516Tryb', null),
   };
 }
 export function dzis() { return dzienPlanu(teraz()); }
@@ -41,10 +50,38 @@ export function wizytaDnia(dzien = dzis()) {
   const tego = dane.wizyty.filter((w) => w.dzien === dzien);
   return tego.find((w) => w.stan === 'w-toku') || tego.sort((a, b) => (b.start || 0) - (a.start || 0))[0] || null;
 }
-/** Plan na dziś po korektach z oceny porannej. */
-export function planNaDzis() {
+/** Wybór właściciela na dany dzień: { co, gdzie } albo null, gdy dzień idzie według planu.
+ *  Starszy zapis „wersja skrócona na żądanie” (klucz skrot:<dzień>) czyta się tak samo. */
+export function wyborDnia(dzien = dzis()) {
+  const w = ustawienie('wybor:' + dzien, null);
+  if (w && typeof w === 'object') return { co: w.co || 'plan', gdzie: w.gdzie || null };
+  return ustawienie('skrot:' + dzien, false) === true ? { co: 'skrot', gdzie: null } : null;
+}
+/** Zapamiętane warianty slotów planu 5–16: { 'A:KL_PRESS:silownia': 'T29:lawka-skos' } (klucz: sesja, slot, miejsce). */
+export function pamiecWariantow() {
+  const wynik = {};
+  for (const [k, v] of Object.entries(dane.ustawienia)) if (k.startsWith('w516:') && typeof v === 'string') wynik[k.slice(5)] = v;
+  return wynik;
+}
+/** Co można dziś wybrać i co jest wybrane (lista do arkusza „Plan na dziś”). */
+export function opcjeNaDzis() {
   const d = dzis();
-  return planWizyty(stan.plan, ustawieniaPlanu(), dane, d, { naZadanie: ustawienie('skrot:' + d, false) === true });
+  return opcjeDnia(stan.plan, ustawieniaPlanu(), dane, d, { p516: stan.plan516, pamiec: pamiecWariantow(), wybor: wyborDnia(d) });
+}
+/** Plan na dziś po wyborze właściciela i po korektach z oceny porannej. */
+export function planNaDzis() { const o = opcjeNaDzis(); return o.plan(o.wybrane.co, o.wybrane.gdzie); }
+/** Zapisuje wybór na dziś. Wybór działa do startu wizyty; trwającej wizyty nie zmienia. */
+export function ustawWybor(co, gdzie) {
+  const d = dzis();
+  usunUstawienie('skrot:' + d);
+  zapiszUstawienie('wybor:' + d, { co: co || 'plan', gdzie: gdzie || null });
+  zmiana();
+}
+/** „Jak w planie”: dzień wraca do tego, co wynika z harmonogramu. */
+export function wyczyscWybor() {
+  const d = dzis();
+  usunUstawienie('wybor:' + d); usunUstawienie('skrot:' + d);
+  zmiana();
 }
 
 // ---------- odczyt stanu wizyty ----------
@@ -95,6 +132,8 @@ export function zacznij() {
       // Wersja skrócona zamiast ciężkiej sesji nie przesuwa kolejki: sesja A albo B wraca na następny ciężki dzień.
       kolejka: p.tryb === 'pelna' || p.tryb === 'mniej' ? p.kolejka : null, zaplanowana: p.sesjaId,
       tydzien: p.tydzien, poziom: p.poziom, tryb: p.tryb, korekta: p.korekta.rodzaj, zReguly: p.zReguly, naZadanie: p.naZadanie,
+      plan: p.generacja, miejsce: p.miejsce, zamiast: p.zamiast || null,
+      ...(p.generacja === '5-16' ? { sesja516: p.sesja516, blok: p.blok, tydzienBloku: p.tb, deload: p.deload, trybTygodnia: p.trybTygodnia, przesuniety: p.przesuniety } : {}),
       stan: 'w-toku', start: t, koniec: null,
       rozgrzewka: p.rozgrzewka ? { ...p.rozgrzewka, start: t, zrobioneMin: null } : null, schlodzenie: p.schlodzenie,
       pozycje: p.pozycje, kolej: p.pozycje.map((_, i) => i), zr: 0, ws: p.pozycje.reduce((a, c) => a + c.serie, 0),
@@ -164,10 +203,17 @@ export function zapiszSerie() {
     cwiczenie: c.id, wariant: c.wariant, zamiennikZa: planowa(c) ? null : c.plan.id, nr: n + 1,
     obciazenie: c.bezObc ? null : v.obciazenie, jednostka: v.jednostka,
     powtorzenia: c.czas ? null : v.ile, sekundy: c.czas ? v.ile : null, rir: c.rir, rirWpisany: false, czas: t,
+    plan: w.plan || '1-4', miejsce: w.miejsce || null, slot: c.slot || null,
+    ...(c.slot ? { kategoria: c.kategoria, blok: w.blok, tydzienBloku: w.tydzienBloku, trybTygodnia: w.trybTygodnia } : {}),
   };
   zapisz('serie', s);
   const rob = { ...w.roboczy, ost: { pozycja: idx, seriaId: s.id }, edycja: c.bezObc ? {} : { obciazenie: v.obciazenie, jednostka: v.jednostka }, blysk: false };
-  if (n + 1 < c.serie) rob.przerwa = { do: t + c.przerwa * 1000, razem: c.przerwa, przejscie: false };
+  const para = superseriaPoSerii(w.pozycje, idx, (i) => seriePozycji(w, i).length, !!w.roboczy.bezSuperserii), kPary = para ? w.kolej.indexOf(para.idx) : -1;
+  if (kPary >= 0) {
+    // Superseria: po tej serii idzie seria drugiego ćwiczenia pary. Ekran od razu należy do niego, a przerwa trwa.
+    if (!seriePozycji(w, para.idx).length) toast('Superseria: serie na zmianę z: ' + mala(nazwa(w.pozycje[para.idx])), 3200);
+    rob.i = kPary; rob.edycja = {}; rob.przerwa = { do: t + para.przerwa * 1000, razem: para.przerwa, przejscie: true };
+  } else if (n + 1 < c.serie) rob.przerwa = { do: t + c.przerwa * 1000, razem: c.przerwa, przejscie: false };
   else {
     // Ostatnia seria ćwiczenia: ekran od razu należy do następnego, a przerwa trwa. Dzięki temu „Zajęta?”, film
     // i ustawienie dotyczą maszyny, do której właśnie idziesz.
@@ -224,7 +270,8 @@ export function zrobPozniej() {
   let znal = -1;
   for (let k = 0; k < n; k++) { const p = (w.roboczy.i + k) % n; if (kolej[p] !== idx && seriePozycji(w, kolej[p]).length < w.pozycje[kolej[p]].serie) { znal = p; break; } }
   const i = znal >= 0 ? znal : kolej.indexOf(idx);
-  popraw(w, { kolej, roboczy: { ...w.roboczy, i, edycja: {} } });
+  // Ćwiczenie z superserii odłożone na później: para idzie już zwykłymi seriami, żeby aplikacja nie odsyłała do zajętego sprzętu.
+  popraw(w, { kolej, roboczy: { ...w.roboczy, i, edycja: {}, bezSuperserii: w.roboczy.bezSuperserii || !!w.pozycje[idx].superseria } });
   stan.arkusz = null;
   toast('Przesunięte na koniec wizyty. Teraz: ' + nazwa(w.pozycje[kolej[i]]));
 }
@@ -301,7 +348,7 @@ export function cofnijOdpoczynek() {
 export function odpoczynekZReguly() {
   const p = planNaDzis(); if (!p.odpoczynekDozwolony || wizytaDnia()) return;
   const t = teraz();
-  zapisz('wizyty', { id: noweId(), dzien: p.dzien, sesja: p.sesjaId, nazwa: p.nazwa, rodzaj: 'odpoczynek', kolejka: null, zaplanowana: p.sesjaId, tydzien: p.tydzien, poziom: p.poziom, tryb: p.tryb, korekta: p.korekta.rodzaj, zReguly: true, naZadanie: false, stan: 'odpoczynek', start: t, koniec: t, rozgrzewka: null, schlodzenie: null, pozycje: [], kolej: [], zr: 0, ws: 0, roboczy: { faza: 'koniec', i: 0, edycja: {}, przerwa: null, ost: null, blysk: false } });
+  zapisz('wizyty', { id: noweId(), dzien: p.dzien, sesja: p.sesjaId, nazwa: p.nazwa, rodzaj: 'odpoczynek', kolejka: null, zaplanowana: p.sesjaId, tydzien: p.tydzien, poziom: p.poziom, tryb: p.tryb, korekta: p.korekta.rodzaj, zReguly: true, naZadanie: false, plan: p.generacja, miejsce: null, stan: 'odpoczynek', start: t, koniec: t, rozgrzewka: null, schlodzenie: null, pozycje: [], kolej: [], zr: 0, ws: 0, roboczy: { faza: 'koniec', i: 0, edycja: {}, przerwa: null, ost: null, blysk: false } });
   toast('Dzień zaliczony: odpoczynek z reguły'); zmiana();
 }
 /** Wizyty zostawione „w toku” z poprzednich dni są domykane przy starcie aplikacji: stan z zapisanych serii, koniec w chwili ostatniej serii. */
@@ -316,14 +363,9 @@ export function domknijZalegle() {
   }
 }
 
-// ---------- ocena poranna i wersja skrócona na żądanie ----------
+// ---------- ocena poranna ----------
 export function ocenaDnia(dzien = dzis()) { return dane.oceny.find((o) => o.dzien === dzien) || null; }
 export function zapiszOcene(pola) {
   const d = dzis(), jest = ocenaDnia(d) || { dzien: d, ocena: null, flaga: false, masa: null };
   zapisz('oceny', { ...jest, ...pola, czas: teraz() }); zmiana();
-}
-export function ustawSkrotNaZadanie(wlacz) {
-  const k = 'skrot:' + dzis();
-  if (wlacz) zapiszUstawienie(k, true); else usunUstawienie(k);
-  zmiana();
 }

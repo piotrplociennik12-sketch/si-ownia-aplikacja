@@ -130,6 +130,19 @@ test('reguła oceny porannej ma pierwszeństwo przed wyborem', () => {
   assert.deepEqual([idCo(o4), o4.plan('plan', 'silownia').tryb, o4.plan('plan', 'dom').tryb, o4.plan('plan', 'dom').rozgrzewka.co], [['plan'], 'skrot', 'skrot', 'Walking pad']);
 });
 
+test('znacznik „plan zmieniony”: prawda tylko wtedy, gdy wybór różni się od planu z harmonogramu', () => {
+  const wt = '2026-12-22', o = (wybor) => opcjeDnia(plan, codzienny, puste(), wt, { wybor });
+  assert.equal(o(null).zmieniony, false);
+  assert.equal(o({ co: 'plan', gdzie: 'silownia' }).zmieniony, false);
+  assert.equal(o({ co: 'plan', gdzie: null }).zmieniony, false);
+  assert.equal(o({ co: 'plan', gdzie: 'dom' }).zmieniony, true);
+  assert.equal(o({ co: 'skrot', gdzie: 'silownia' }).zmieniony, true);
+  assert.equal(o({ co: 'rdzen', gdzie: 'ogrod' }).zmieniony, false, 'zapis bez zastosowania to dalej plan');
+  // Dzień wolny i dzień z jednym miejscem (walking pad w domu) nie mają czego zmieniać.
+  assert.equal(opcjeDnia(plan, podstawowy, puste(), '2026-12-23', { wybor: { co: 'skrot', gdzie: 'dom' } }).zmieniony, false);
+  assert.equal(opcjeDnia(plan, podstawowy, puste(), wt, { wybor: { co: 'plan', gdzie: 'dom' } }).zmieniony, false);
+});
+
 test('nieznany albo niepasujący wybór wraca do planu z harmonogramu', () => {
   const wt = '2026-12-22';
   assert.deepEqual(opcjeDnia(plan, codzienny, puste(), wt, { wybor: { co: 'rdzen', gdzie: 'ogrod' } }).wybrane, { co: 'plan', gdzie: 'silownia' });
