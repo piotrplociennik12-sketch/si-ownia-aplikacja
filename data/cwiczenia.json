@@ -863,5 +863,342 @@
         "videoId": "wLR8VJJk7W8"
       }
     ]
+  },
+  {
+    "id": "T23",
+    "name": "Pullover z hantlem na podłodze",
+    "muscles": [
+      "Najszerszy grzbietu",
+      "klatka"
+    ],
+    "place": "Slot PL_VERT (dom).",
+    "setup": "leżysz na plecach na podłodze, kolana ugięte, stopy na ziemi. Hantel ciężki trzymasz oburącz za jeden talerz nad klatką, łokcie lekko ugięte.",
+    "steps": [
+      "Prowadź hantel łukiem za głowę, aż ramiona będą przy uszach albo hantel dotknie podłogi.",
+      "Poczuj rozciągnięcie pod pachami.",
+      "Wróć tym samym łukiem nad klatkę, myśląc o „ciągnięciu łokciami” do bioder."
+    ],
+    "goodIf": "łokcie mają stałe ugięcie, a odcinek lędźwiowy nie odrywa się od podłogi.",
+    "errors": [
+      {
+        "error": "Zginanie i prostowanie łokci (ruch jak triceps)",
+        "fix": "zablokuj ugięcie łokci."
+      },
+      {
+        "error": "Wygięcie lędźwi przy opuszczaniu",
+        "fix": "napnij brzuch, mniejszy zakres."
+      },
+      {
+        "error": "Zbyt szybki powrót",
+        "fix": "2 s w każdą stronę."
+      }
+    ],
+    "notes": [],
+    "media": []
+  },
+  {
+    "id": "T24",
+    "name": "Odwrotne spięcia brzucha (leżąc)",
+    "muscles": [
+      "Brzuch",
+      "szczególnie dolna część"
+    ],
+    "place": "Slot BRZ_DOL (dom).",
+    "setup": "leżysz na plecach, ręce wzdłuż tułowia lub trzymasz się nogi łóżka/kanapy za głową, kolana ugięte pod kątem ok. 90°, uda pionowo.",
+    "steps": [
+      "Zwiń miednicę: kolana idą w stronę klatki, pośladki odrywają się od podłogi.",
+      "Pauza 1 s w zwinięciu.",
+      "Opuszczaj powoli, aż pośladki dotkną podłogi; nogi nie opadają na ziemię."
+    ],
+    "goodIf": "ruch wykonuje miednica, a nie wymach nóg.",
+    "errors": [
+      {
+        "error": "Wymach nogami",
+        "fix": "wolniej, pauza na dole."
+      },
+      {
+        "error": "Lędźwie odrywają się na dole",
+        "fix": "mniejszy zakres."
+      },
+      {
+        "error": "Pchanie rękami w podłogę",
+        "fix": "ręce tylko stabilizują."
+      }
+    ],
+    "notes": [
+      {
+        "label": "Progresja",
+        "text": "proste nogi zamiast ugiętych, wolniejsze opuszczanie (3 s)."
+      }
+    ],
+    "media": []
+  },
+  {
+    "id": "T25",
+    "name": "Spięcia brzucha z hantlem (leżąc)",
+    "muscles": [
+      "Mięsień prosty brzucha"
+    ],
+    "place": "Slot BRZ_ZGIECIE (dom).",
+    "setup": "leżysz na plecach, kolana ugięte, stopy na podłodze. Hantel trzymasz oburącz na klatce piersiowej.",
+    "steps": [
+      "Wydech i zwinięcie tułowia: żebra idą w stronę miednicy, łopatki odrywają się od podłogi.",
+      "Pauza 1 s w spięciu.",
+      "Powrót w 2 s, bez kładzenia głowy na podłodze między powtórzeniami."
+    ],
+    "goodIf": "czujesz brzuch, a nie szyję; lędźwie zostają na podłodze.",
+    "errors": [
+      {
+        "error": "Ciągnięcie głową",
+        "fix": "broda lekko przyciągnięta, wzrok w sufit."
+      },
+      {
+        "error": "Siad zamiast spięcia",
+        "fix": "mniejszy zakres, tylko łopatki w górę."
+      },
+      {
+        "error": "Za szybko",
+        "fix": "pauza w spięciu."
+      }
+    ],
+    "notes": [
+      {
+        "label": "Progresja",
+        "text": "hantel wyżej (nad klatką na wyprostowanych rękach), cięższy hantel, wolniejsze opuszczanie."
+      }
+    ],
+    "media": []
+  },
+  {
+    "id": "T26",
+    "name": "Pompki wąskie",
+    "muscles": [
+      "Triceps",
+      "klatka"
+    ],
+    "place": "Slot TRICEPS (dom).",
+    "setup": "dłonie pod barkami lub nieco węziej, palce do przodu; ciało w jednej linii. Łatwiej: dłonie na biurku lub łóżku.",
+    "steps": [
+      "Opuszczaj się ok. 2 s, łokcie blisko tułowia, skierowane do tyłu.",
+      "Wypchnij się do pełnego wyprostu łokci."
+    ],
+    "goodIf": "łokcie nie uciekają na boki, a biodra nie opadają.",
+    "errors": [
+      {
+        "error": "Łokcie na boki",
+        "fix": "węższe ustawienie dłoni, łokcie przy żebrach."
+      },
+      {
+        "error": "Biodra opadają",
+        "fix": "napnij pośladki albo wyższe podparcie."
+      },
+      {
+        "error": "Ból nadgarstków",
+        "fix": "dłonie nieco szerzej albo pięści/uchwyty hantli."
+      }
+    ],
+    "notes": [],
+    "media": []
+  },
+  {
+    "id": "T27",
+    "name": "Rumuński martwy ciąg z hantlami",
+    "muscles": [
+      "Tył uda",
+      "pośladki"
+    ],
+    "place": "Slot NOGI_TYL (siłownia i dom).",
+    "setup": "stoisz na szerokość bioder, hantle przed udami, kolana lekko ugięte.",
+    "steps": [
+      "Cofaj biodra do tyłu, hantle suną blisko ud i goleni.",
+      "Schodź, aż poczujesz mocne rozciągnięcie z tyłu ud (zwykle hantle w okolicy połowy goleni), plecy proste.",
+      "Wróć, wypychając biodra do przodu."
+    ],
+    "goodIf": "ruch dzieje się w biodrach, a plecy się nie zaokrąglają.",
+    "errors": [
+      {
+        "error": "Zaokrąglone plecy",
+        "fix": "mniejszy zakres, klatka do przodu."
+      },
+      {
+        "error": "Przysiad zamiast zawiasu",
+        "fix": "kolana prawie nieruchome, biodra do tyłu."
+      },
+      {
+        "error": "Hantle daleko od nóg",
+        "fix": "prowadź je po nogach."
+      }
+    ],
+    "notes": [],
+    "media": [
+      {
+        "role": "Film",
+        "label": "Rumuński martwy ciąg — czego nie robić — Piotr „Szmexy” Tomaszewski",
+        "url": "https://www.youtube.com/watch?v=AWIzVCGszz0",
+        "kind": "youtube",
+        "videoId": "AWIzVCGszz0"
+      }
+    ]
+  },
+  {
+    "id": "T28",
+    "name": "Przysiad bułgarski",
+    "muscles": [
+      "Czworogłowe",
+      "pośladki"
+    ],
+    "place": "Slot NOGI_PRZOD (siłownia i dom).",
+    "setup": "tylna stopa na ławce lub krześle, przednia stopa ok. 60–90 cm przed nim. W domu bez obciążenia albo z hantlem ciężkim w ręce po stronie tylnej nogi.",
+    "steps": [
+      "Schodź pionowo w dół, aż przednie udo będzie mniej więcej równoległe do podłogi.",
+      "Wstań, pchając przednią piętą i śródstopiem.",
+      "Najpierw wszystkie powtórzenia jedną nogą, potem drugą."
+    ],
+    "goodIf": "przednie kolano idzie w linii palców, a tułów jest stabilny.",
+    "errors": [
+      {
+        "error": "Kolano do środka",
+        "fix": "lżej, kolano nad palcami."
+      },
+      {
+        "error": "Utrata równowagi",
+        "fix": "przytrzymaj się ściany lub oparcia."
+      },
+      {
+        "error": "Zbyt krótki rozstaw",
+        "fix": "odsuń przednią stopę."
+      }
+    ],
+    "notes": [],
+    "media": [
+      {
+        "role": "Film",
+        "label": "Przysiady bułgarskie — jak się ustawić — Kamil Nosal",
+        "url": "https://www.youtube.com/watch?v=P06vJJjWbGk",
+        "kind": "youtube",
+        "videoId": "P06vJJjWbGk"
+      }
+    ]
+  },
+  {
+    "id": "T29",
+    "name": "Wyciskanie hantli na ławce skośnej",
+    "muscles": [
+      "Górna część klatki",
+      "przód barków",
+      "triceps"
+    ],
+    "place": "Slot KL_PRESS (siłownia).",
+    "setup": "ławka pod kątem ok. 30°, hantle na udach; po położeniu się hantle przy klatce, łopatki ściągnięte.",
+    "steps": [
+      "Wypchnij hantle nad górną część klatki, lekko do siebie.",
+      "Opuszczaj ok. 2 s, łokcie ok. 45–60° od tułowia, do poczucia rozciągnięcia klatki.",
+      "Po serii odłóż hantle na uda, zanim usiądziesz."
+    ],
+    "goodIf": "łopatki zostają ściągnięte, a hantle poruszają się stabilnie.",
+    "errors": [
+      {
+        "error": "Za wysoki kąt ławki",
+        "fix": "obniż do ok. 30°."
+      },
+      {
+        "error": "Łokcie szeroko na boki",
+        "fix": "bliżej tułowia."
+      },
+      {
+        "error": "Odbijanie hantli na dole",
+        "fix": "pauza 1 s."
+      }
+    ],
+    "notes": [],
+    "media": [
+      {
+        "role": "Film",
+        "label": "Wyciskanie hantli na ławce skośnej — Seba Kot THE FACELESS",
+        "url": "https://www.youtube.com/watch?v=RXRgw3DVG-E",
+        "kind": "youtube",
+        "videoId": "RXRgw3DVG-E"
+      }
+    ]
+  },
+  {
+    "id": "T30",
+    "name": "Wyciskanie hantli nad głowę siedząc",
+    "muscles": [
+      "Przód i bok barków",
+      "triceps"
+    ],
+    "place": "Slot BARK_PRESS (siłownia i dom).",
+    "setup": "siedzisz z oparciem (ławka z oparciem pionowym albo krzesło w domu), hantle na wysokości barków, nadgarstki nad łokciami.",
+    "steps": [
+      "Wypchnij hantle w górę, lekko do środka, do prawie pełnego wyprostu.",
+      "Opuszczaj ok. 2 s do wysokości uszu lub nieco niżej."
+    ],
+    "goodIf": "plecy zostają na oparciu, a odcinek lędźwiowy się nie wygina.",
+    "errors": [
+      {
+        "error": "Wygięcie lędźwi",
+        "fix": "napnij brzuch, lżej."
+      },
+      {
+        "error": "Łokcie daleko z tyłu",
+        "fix": "łokcie lekko przed tułowiem."
+      },
+      {
+        "error": "Za krótki zakres",
+        "fix": "opuszczaj do wysokości uszu."
+      }
+    ],
+    "notes": [],
+    "media": [
+      {
+        "role": "Film",
+        "label": "Wyciskanie hantli nad głowę siedząc — bartek_sm",
+        "url": "https://www.youtube.com/watch?v=BX1gASaKmLc",
+        "kind": "youtube",
+        "videoId": "BX1gASaKmLc"
+      }
+    ]
+  },
+  {
+    "id": "T31",
+    "name": "Wyciskanie hantli leżąc na podłodze (i wariant: rozpiętki na podłodze)",
+    "muscles": [
+      "Klatka",
+      "triceps"
+    ],
+    "place": "Sloty KL_PRESS i KL_FLY (dom).",
+    "setup": "leżysz na plecach, kolana ugięte, hantle (ciężki w jednej ręce, drugi tak samo ustawiony albo wersja jednorącz) nad klatką.",
+    "steps": [
+      "Opuszczaj ok. 2 s, aż ramię lekko dotknie podłogi; łokcie ok. 45° od tułowia.",
+      "Krótka pauza na podłodze bez rozluźniania.",
+      "Wypchnij do wyprostu."
+    ],
+    "goodIf": "podłoga ogranicza zakres, a barki nie wychodzą do przodu.",
+    "errors": [
+      {
+        "error": "Uderzanie łokciami o podłogę",
+        "fix": "wolniejsze opuszczanie."
+      },
+      {
+        "error": "Łokcie szeroko",
+        "fix": "bliżej tułowia (wyciskanie)."
+      },
+      {
+        "error": "Zginanie łokci w rozpiętkach",
+        "fix": "stałe ugięcie."
+      }
+    ],
+    "notes": [
+      {
+        "label": "Wykonanie (rozpiętki)",
+        "text": "łokcie lekko ugięte i „zamrożone”, ramiona prowadzisz łukiem w bok, aż łokcie dotkną podłogi, i wracasz łukiem nad klatkę."
+      },
+      {
+        "label": "Uwaga",
+        "text": "jeśli hantle mają różne ciężary (ciężki/lekki), wykonuj wersję jednorącz, drugą rękę opierając na brzuchu."
+      }
+    ],
+    "media": []
   }
 ]

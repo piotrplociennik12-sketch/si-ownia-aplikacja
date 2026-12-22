@@ -9,18 +9,26 @@ export const NAZWY = {
   T13: 'Prostowanie nóg', T14: 'Uginanie nóg', T15: 'Pompki od podwyższenia', T16: 'Wiosłowanie hantlem',
   T17: 'Prostowanie ramienia nad głową', T18: 'Dead bug', T19: 'Deska bokiem', T20: 'Przysiad z hantlem',
   T21: 'Przyciąganie liny do twarzy', T22: 'Dipy z asystą',
+  // Karty planu 5–16.
+  T23: 'Pullover z hantlem', T24: 'Odwrotne spięcia brzucha', T25: 'Spięcia brzucha z hantlem', T26: 'Pompki wąskie',
+  T27: 'Rumuński martwy ciąg', T28: 'Przysiad bułgarski', T29: 'Wyciskanie hantli na skosie', T30: 'Wyciskanie hantli nad głowę',
+  T31: 'Wyciskanie hantli na podłodze',
 };
 /** Nazwy wariantów, w których krótka nazwa wprowadzałaby w błąd (np. „Rozpiętki na maszynie” na bramie). */
 export const NAZWY_WARIANTOW = {
   'T02:brama': 'Rozpiętki na bramie', 'T01:talerze-skos': 'Wyciskanie na maszynie na talerze', 'T03:talerze': 'Ściąganie na maszynie na talerze',
   'T09:wyciag-kleczac': 'Spięcia brzucha na wyciągu', 'T06:wyciag': 'Wznosy bokiem na wyciągu', 'T06:hantle': 'Wznosy bokiem z hantlami',
+  // Plan 5–16: karta T15 to „pompki od podwyższenia”, a slot klatki używa jej na podłodze; T31 ma dwa ruchy na jednej karcie.
+  'T15:podloga': 'Pompki na podłodze', 'T15:pauza-2s': 'Pompki z pauzą na dole', 'T31:rozpietki': 'Rozpiętki na podłodze',
 };
 /** Moduł „Ramiona” łączy dwie funkcje, więc zamiennik musi mieć tę samą (triceps nie zamienia się w biceps). */
 export const FUNKCJA = { T07: 'triceps', T22: 'triceps', T17: 'triceps', T08: 'biceps' };
 /** Ćwiczenia bez dokładanego ciężaru: zapisuje się same powtórzenia albo sekundy. */
-export const BEZ_OBCIAZENIA = new Set(['T10', 'T15', 'T18', 'T19']);
+export const BEZ_OBCIAZENIA = new Set(['T10', 'T15', 'T18', 'T19', 'T24', 'T26']);
 /** Warianty sprzętowe bez maszyny i bez regulacji: mata, blat, hantle. Dla nich nie ma ustawienia ani zdjęcia. */
-const BEZ_MASZYNY = new Set(['mata', 'blat', 'krzeslo', 'podloga', 'hantel', 'hantle', 'hantel-jednoracz', 'hantel-dom']);
+const BEZ_MASZYNY = new Set(['mata', 'blat', 'krzeslo', 'podloga', 'hantel', 'hantle', 'hantel-jednoracz', 'hantel-dom',
+  // plan 5–16: wolne ciężary i podłoga; ławka skośna i ławka z oparciem mają ustawienie (kąt), więc ich tu nie ma
+  'pauza-2s', 'oparcie-lawka', 'silownia', 'dom', 'wyciskanie', 'rozpietki']);
 export function maMaszyne(c) { return !BEZ_MASZYNY.has(c.wariant); }
 /** Partie, przed których pierwszym ćwiczeniem idzie seria rozgrzewkowa (założenie 8 z 15.12.2026): klatka, plecy, nogi. */
 export const MODULY_Z_ROZGRZEWKA = new Set(['M1', 'M2', 'M3', 'M7']);

@@ -2,6 +2,10 @@
 import fs from 'node:fs';
 
 export const plan = JSON.parse(fs.readFileSync(new URL('../../data/plan.json', import.meta.url), 'utf8'));
+/** Plan na tygodnie 5–16 (dane generowane z dokumentu planu przez tools/plan-5-16-z-dokumentu.py). */
+export const plan516 = JSON.parse(fs.readFileSync(new URL('../../data/plan-5-16.json', import.meta.url), 'utf8'));
+/** Karty techniczne ćwiczeń. */
+export const karty = JSON.parse(fs.readFileSync(new URL('../../data/cwiczenia.json', import.meta.url), 'utf8'));
 
 /** Ustawienia właściciela: wariant codzienny, tydzień 1 od poniedziałku 21.12.2026 (decyzja z 17.12.2026). */
 export const codzienny = { wariant: 'codzienny', dataStartu: '2026-12-21', godzinaWyjscia: '21:50', czasDojscia: 20 };

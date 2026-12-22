@@ -34,6 +34,8 @@ function zapisz(sciezka, tresc) {
 const json = (p) => JSON.parse(readFileSync(join(REPO, p), 'utf8'));
 zapisz(join(APP, 'dane/plan.json'), JSON.stringify(json('data/plan.json')));
 zapisz(join(APP, 'dane/cwiczenia.json'), JSON.stringify(json('data/cwiczenia.json')));
+// Plan na tygodnie 5–16 jest osobnym plikiem: aplikacja używa go od dnia, który właściciel ustawi jako start tygodnia 5.
+zapisz(join(APP, 'dane/plan-5-16.json'), JSON.stringify(json('data/plan-5-16.json')));
 const filmy = Object.fromEntries(Object.entries(json('data/filmy.json')).map(([k, f]) => [k, { videoId: f.videoId, start: f.start || 0, title: f.title, kanal: f.kanal }]));
 zapisz(join(APP, 'dane/filmy.json'), JSON.stringify(filmy));
 
