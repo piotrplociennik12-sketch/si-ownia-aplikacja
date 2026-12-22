@@ -69,6 +69,19 @@ export function sesjaDnia516(p516, u, dane, dzien) {
   return wynik('brak', null, null, true);
 }
 
+/** Czy sesję rdzenia wolno przesunąć na dzień, na który z trybu nie wypada: ani wczoraj, ani dziś jej nie zrobiono
+ *  (reguła przełączania: między sesjami rdzenia co najmniej dzień przerwy albo lekka wizyta). */
+export function rdzenMozliwy(p516, u, dane, dzien) {
+  return sesjaDnia516(p516, u, dane, dzien).typ !== 'rdzen' && !rdzenWDniu(dane, dodajDni(dzien, -1)) && !rdzenWDniu(dane, dzien);
+}
+/** Czy sesja rdzenia z danego dnia została zrobiona dzień później, w dniu, na który tryb nie przewiduje żadnej sesji.
+ *  Taki dzień nie jest opuszczony: plan pozwala przesuwać dni sesji. Gdy następny dzień ma własną sesję (dodatek albo
+ *  wizytę lekką), przesunięcie ją zabiera, więc dzień zostaje opuszczony. */
+export function rdzenDzienPozniej(p516, u, dane, dzien) {
+  const dni = p516.modes[u.plan516Tryb].dni, jutro = dodajDni(dzien, 1);
+  return RDZEN.includes(dni[DNI_KLUCZ[dzienTygodnia(dzien)]]) && !dni[DNI_KLUCZ[dzienTygodnia(jutro)]] && rdzenWDniu(dane, jutro);
+}
+
 // ---------- pozycje sesji ----------
 /** Do których modułów planu 1–4 należy partia (reszta aplikacji rozpoznaje brzuch po module M6). */
 const MODUL = { 'klatka': 'M1', 'plecy': 'M2', 'tył barków': 'M3', 'bok barków': 'M4', 'przód barków': 'M4', 'biceps': 'M5', 'triceps': 'M5',

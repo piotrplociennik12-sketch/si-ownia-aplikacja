@@ -29,17 +29,18 @@ export function przesuwaKolejke(w) {
   return w.stan === 'niepelna' && w.ws > 0 && w.zr * 2 >= w.ws;
 }
 
-/** Pozycja w kolejce (0 albo 1) ciężkiej sesji, która przypada na dany dzień, licząc wizyty sprzed tego dnia.
+/** Pozycja w kolejce (0 albo 1) ciężkiej sesji, która przypada na dany dzień, licząc wizyty planu 1–4 sprzed tego dnia.
  *  `pierwsza` to pozycja, od której kolejka rusza, zanim aplikacja zapisze pierwszą ciężką sesję (ustawienie
  *  „najbliższa ciężka sesja”: przydaje się, gdy pierwsze wizyty odbyły się jeszcze bez aplikacji). */
 export function pozycjaWKolejce(plan, wariant, dane, dzien, pierwsza = 0) {
   const n = kolejka(plan, wariant).length;
   let ost = null;
-  for (const w of dane.wizyty) if (w.dzien < dzien && przesuwaKolejke(w) && (!ost || w.dzien > ost.dzien)) ost = w;
+  for (const w of dane.wizyty) if (w.plan !== '5-16' && w.dzien < dzien && przesuwaKolejke(w) && (!ost || w.dzien > ost.dzien)) ost = w;
   return ost ? (ost.kolejka + 1) % n : ((pierwsza || 0) % n);
 }
-/** Czy jakakolwiek zapisana wizyta przesunęła już kolejkę (wtedy ustawienie „najbliższa ciężka sesja” przestaje działać). */
-export function kolejkaRuszyla(dane) { return dane.wizyty.some(przesuwaKolejke); }
+/** Czy jakakolwiek zapisana wizyta przesunęła już kolejkę (wtedy ustawienie „najbliższa ciężka sesja” przestaje działać).
+ *  Wizyty planu 5–16 mają własną kolejkę (A, B, C) i tej nie dotyczą. */
+export function kolejkaRuszyla(dane) { return dane.wizyty.some((w) => w.plan !== '5-16' && przesuwaKolejke(w)); }
 
 /** Fakty o tygodniu planu potrzebne do awansu: ile ciężkich sesji zrobiono, czy była flaga pogorszenia po wysiłku. */
 export function przegladTygodnia(plan, ustawienia, dane, tydzien) {

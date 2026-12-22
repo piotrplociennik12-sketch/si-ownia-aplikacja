@@ -7,6 +7,7 @@
 
 import { typDnia } from './harmonogram.js';
 import { poniedzialek, dodajDni } from './czas.js';
+import { aktywny516, sesjaDnia516, rdzenDzienPozniej } from './plan516.js';
 
 export const ZALICZONE = new Set(['F', 'P', 'S', 'W', 'Z']);
 
@@ -34,11 +35,18 @@ export function wizytaDniaDoSiatki(dane, dzien) {
   }
   return naj ? { wizyta: naj, kod } : null;
 }
-/** Stan dnia w siatce. `dzis` to bieżący dzień planu, `pierwszyDzien` to dzień pierwszego uruchomienia aplikacji. */
-export function kodDnia(plan, ustawienia, dane, dzien, dzis, pierwszyDzien) {
+/** Stan dnia w siatce. `dzis` to bieżący dzień planu, `pierwszyDzien` to dzień pierwszego uruchomienia aplikacji,
+ *  `opcje.p516` to dane planu 5–16 (bez nich każdy dzień liczy się z planu 1–4). */
+export function kodDnia(plan, ustawienia, dane, dzien, dzis, pierwszyDzien, opcje = {}) {
   const z = wizytaDniaDoSiatki(dane, dzien);
   if (z) return z.kod;
   if (pierwszyDzien && dzien < pierwszyDzien) return 'pre';
+  if (opcje.p516 && aktywny516(ustawienia, dzien)) {
+    // Plan 5–16: dzień bez sesji ma opcjonalny walking pad (jak niedziela planu podstawowego). Dzień sesji rdzenia jest
+    // dniem przerwy, gdy rdzeń zrobiono dzień wcześniej, i nie jest opuszczony, gdy zrobiono go dzień później w dniu bez sesji.
+    if (dzien >= dzis) return '';
+    return sesjaDnia516(opcje.p516, ustawienia, dane, dzien).typ === 'brak' || rdzenDzienPozniej(opcje.p516, ustawienia, dane, dzien) ? 'R' : 'M';
+  }
   const typ = typDnia(plan, ustawienia.wariant, dzien);
   if (typ === 'wolne') return 'R';
   if (dzien >= dzis) return '';
@@ -46,7 +54,7 @@ export function kodDnia(plan, ustawienia, dane, dzien, dzis, pierwszyDzien) {
 }
 /** Siedem dni tygodnia (poniedziałek–niedziela), w którym leży `dzis`: [{ dzien, kod }].
  *  Tydzień planu zaczyna się w poniedziałek, więc tydzień kalendarzowy i tydzień planu to te same dni. */
-export function tydzienSiatki(plan, ustawienia, dane, dzis, pierwszyDzien) {
+export function tydzienSiatki(plan, ustawienia, dane, dzis, pierwszyDzien, opcje = {}) {
   const pon = poniedzialek(dzis);
-  return Array.from({ length: 7 }, (_, i) => { const d = dodajDni(pon, i); return { dzien: d, kod: kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien) }; });
+  return Array.from({ length: 7 }, (_, i) => { const d = dodajDni(pon, i); return { dzien: d, kod: kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje) }; });
 }

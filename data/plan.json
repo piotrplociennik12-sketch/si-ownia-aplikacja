@@ -135,6 +135,16 @@
     {
       "id": "WALKING_PAD", "wariant": "oba", "rodzaj": "chod", "nazwa": "Walking pad",
       "akcent": "tempo swobodnej rozmowy", "czasMin": [20, 40], "predkoscKmh": [4, 5.5]
+    },
+    {
+      "id": "DOM_L", "wariant": "oba", "rodzaj": "dom-lekka", "nazwa": "Walking pad i dead bug",
+      "akcent": "zamiennik wizyty L w domu", "czasMin": [20, 40],
+      "czasMinZrodlo": "czas walking padu; plan nie podaje czasu całości, a 1–2 serie dead buga to 2–3 minuty",
+      "zrodlo": "plan codzienny, wersje skrócone: „Zamiennik wizyty L w domu: walking pad 20–40 min i T18 dead bug, 1–2 serie”. Prędkość jak w wierszu walking padu, zakres powtórzeń i przerwa dead buga jak w Dom D; liczba serii: poziomy 1–2 jedna, poziomy 3–4 dwie (tak samo aplikacja czyta zakresy serii w Dom D).",
+      "rozgrzewka": {"co": "Walking pad", "minuty": [20, 40], "predkoscKmh": [4, 5.5]},
+      "pozycje": [
+        {"modul": "M6", "cwiczenie": "T18", "wariant": "mata", "serieZakres": [1, 2], "powt": [8, 10], "naStrone": true, "przerwaSek": [45, 45]}
+      ]
     }
   ],
   "wersjeSkrocone": {

@@ -136,7 +136,8 @@ test('kryterium 3: T01 w tygodniu 3 to 3 serie, 8–12 powtórzeń, RIR 3, przer
 });
 
 test('liczby serii, powtórzeń, RIR i przerw każdej sesji zgadzają się z plan.json na każdym poziomie', () => {
-  for (const s of plan.sesje.filter((x) => x.pozycje && x.id !== 'DOM_D')) for (let poziom = 1; poziom <= 4; poziom++) {
+  // Sesje domowe (Dom D, zamiennik wizyty L) mają serie podane zakresem, a nie na poziomy: sprawdzają je testy wyboru i Dom D.
+  for (const s of plan.sesje.filter((x) => x.pozycje && x.id !== 'DOM_D' && x.id !== 'DOM_L')) for (let poziom = 1; poziom <= 4; poziom++) {
     const lista = pozycjeSesji(plan, s, poziom, s.wariant);
     assert.equal(lista.length, s.pozycje.length);
     s.pozycje.forEach((p, i) => {
