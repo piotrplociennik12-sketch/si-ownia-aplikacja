@@ -46,9 +46,19 @@ export function nazwaWariantu(plan, id, klucz) {
 /** Punkty kluczowe ćwiczenia w wariancie. Karta może opisywać dwa ruchy (T31: wyciskanie i rozpiętki na podłodze);
  *  drugi ma wtedy własną notatkę „Wykonanie (nazwa wariantu)” i to ona jest jego opisem, a nie kroki pierwszego ruchu. */
 export function krokiWariantu(karta, wariant) {
-  const bezOgonkow = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').toLowerCase().trim();
-  const wlasne = wariant ? (karta.notes || []).find((n) => { const m = /^Wykonanie \((.+)\)$/.exec(n.label || ''); return !!m && bezOgonkow(m[1]) === bezOgonkow(wariant); }) : null;
+  const wlasne = wykonanieWariantu(karta, wariant);
   return wlasne ? [wlasne.text] : karta.steps;
+}
+/** Uwagi karty do pokazania przy wariancie: bez tej, która stała się jego punktami kluczowymi (nie powtarza się niżej). */
+export function notatkiWariantu(karta, wariant) {
+  const wlasne = wykonanieWariantu(karta, wariant);
+  return (karta.notes || []).filter((n) => n !== wlasne);
+}
+/** Notatka „Wykonanie (nazwa wariantu)” pasująca do klucza wariantu, albo null. */
+function wykonanieWariantu(karta, wariant) {
+  const bezOgonkow = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').toLowerCase().trim();
+  if (!wariant) return null;
+  return (karta.notes || []).find((n) => { const m = /^Wykonanie \((.+)\)$/.exec(n.label || ''); return !!m && bezOgonkow(m[1]) === bezOgonkow(wariant); }) || null;
 }
 /** Jeden spis wariantów sprzętowych dla ekranów: warianty planu 1–4 i te, które dopisał plan 5–16 (bez powtórzeń).
  *  Nie zmienia danych wejściowych. */

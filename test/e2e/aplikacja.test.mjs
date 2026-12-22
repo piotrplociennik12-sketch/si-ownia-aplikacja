@@ -109,7 +109,7 @@ test('wizyta lekka mówi, że to dzień lekki z planu; Ustawienia pokazują wymi
   await kontekst.grantPermissions(['clipboard-read', 'clipboard-write']);
   await strona.getByRole('button', { name: 'Kopiuj', exact: true }).click();
   await strona.locator('.toast', { hasText: 'Wymiary ekranu skopiowane' }).waitFor();
-  assert.match(await strona.evaluate(() => navigator.clipboard.readText()), /^Ekran: ekran .* gęstość 1\. Wersja 2A\.\d+ [0-9a-f]{8}\.$/);
+  assert.match(await strona.evaluate(() => navigator.clipboard.readText()), /^Ekran: ekran .* gęstość 1\. Wersja 2[A-C]\.\d+ [0-9a-f]{8}\.$/);
   await dobryUklad(strona, 'Ustawienia z wierszem Ekran');
   bezBledow(bledy); await kontekst.close();
 });

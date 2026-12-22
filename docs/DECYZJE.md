@@ -112,23 +112,92 @@ Do wiadomości: seria pamięta, czy RIR został wpisany, czy jest domyślny z pl
 Właściciel używa aplikacji na iPhonie (zrzut z wtorku tygodnia 1). Jego wiadomość z tego dnia zawiera jedną zasadę stałą, jedną prośbę o funkcję i jedno pytanie.
 
 - **Zasada stała: jeden plik „Pod ręką”.** Po każdej dłuższej sesji i po każdym zamkniętym wątku właściciel dostaje jeden plik, w którym jest wszystko, do czego ma się odnieść, zapoznać się albo podjąć decyzję: bez odsyłania do podfolderów i wcześniejszych rozmów, razem z adresami i dostępami. Realizacja: prywatny artefakt „Siłownia: pod ręką” składany z `pod-reka/tresc.mjs` (zasady w `CLAUDE.md`).
-- **Prośba: wybór planu danej wizyty** (dom albo siłownia, różna długość). Projekt i pytania czekają na odpowiedź właściciela; nic nie jest zbudowane.
+- **Prośba: wybór planu danej wizyty** (dom albo siłownia, różna długość). Zbudowany tego samego dnia w wersji 2B.1; opis w dziale „Plan 5–16 i wybór planu na dziś”.
 - **Pytanie: czy krótki plan wizyty L1 to błąd.** Nie: wtorek w wariancie codziennym jest dniem lekkim. Źródła (dokument przekazania i oba dokumenty planu) nie zawierają listy równoważnych planów jednej wizyty z wyborem długości albo trudności; zawierają wersję skróconą, korekty z oceny porannej i odpowiedniki domowe (Dom D, walking pad z dead bugiem).
 
-Decyzja robocza Claude (do odwołania przez właściciela): raport z telefonu po punkcie 2A przestaje być warunkiem dalszej budowy, bo właściciel używa aplikacji i prosi o kolejną funkcję. Punkt 2B rusza po jego odpowiedzi na decyzję o wyborze planu.
+Decyzja robocza Claude (do odwołania przez właściciela): raport z telefonu po punkcie 2A przestaje być warunkiem dalszej budowy, bo właściciel używa aplikacji i prosi o kolejną funkcję.
+
+## Plan 5–16 i wybór planu na dziś (22.12.2026, wieczorem)
+
+Właściciel przysłał trzy dokumenty: „Plan treningowy — tygodnie 5–16 (plany właściwe)” (najnowszy, status w dokumencie: propozycja do akceptacji) oraz oba plany tygodni 1–4. Jego polecenie: „Najpierw je przetraw, następnie buduj. Poprawki po zbudowaniu”. To zamyka dwie decyzje z pierwszego wydania pliku „Pod ręką”:
+
+- **D1 (wybór planu na dziś): zbudowany**, bez czekania na osobną odpowiedź. Wersja 2B.1.
+- **D2 (nowe plany wizyt): odpowiedzią jest plan 5–16.** Plany 1–4 w przysłanych plikach są identyczne z kopią, z której powstały dane aplikacji (różni się tylko nagłówek z datą), więc ich dane zostają bez zmian.
+
+Dokumenty źródłowe nie są częścią repozytorium (zawierają dane osobowe). Do repozytorium trafiają tylko dane pochodne: `data/plan-5-16.json` (generuje `tools/plan-5-16-z-dokumentu.py`) i karty T23–T31 w `data/cwiczenia.json` (generuje `tools/karty-z-planu.py --dopisz`).
+
+### Co zostało zbudowane
+
+- **Wybór „Plan na dziś”.** Pod przyciskiem „Zaczynam wizytę” jest odnośnik „Inny plan na dziś”. Arkusz ma dwie kontrolki: *co robisz* (plan z harmonogramu, wersja skrócona, a zależnie od dnia walking pad zamiast Dom D albo sesja rdzenia przesunięta na dziś) i *gdzie* (siłownia albo dom). Wybór dotyczy jednego dnia, działa do startu wizyty i da się go cofnąć („Jak w planie”). Start wizyty z harmonogramu to nadal jedno dotknięcie.
+- **Dom w planach 1–4.** Sesję ciężką zastępuje Dom D (zachowuje miejsce w kolejce), wizytę lekką walking pad 20–40 min i dead bug. Oba zamienniki są w dokumentach planu.
+- **Plan 5–16.** Trzy bloki po 4 tygodnie z tygodniem deload, sesje rdzenia A, B, C w kolejce, dodatek D, wizyty lekkie L1–L4, tryby 3×, 4× i codzienny, 14 slotów z wariantami na siłownię i do domu, superseria w sesji C. Działa od poniedziałku, który właściciel ustawi w Ustawieniach jako start tygodnia 5, w wybranym przez niego trybie; bez tych dwóch ustawień aplikacja prowadzi planem 1–4.
+- **Pierwszeństwo reguły oceny porannej.** Gdy reguła skraca dzień, lista wyboru pokazuje tylko to, co z niej wynika.
+- **Zapis.** Wizyta i każda seria mają pola `plan` i `miejsce`, a w planie 5–16 także `slot`, `kategoria`, `blok`, `tydzienBloku`, `trybTygodnia` (pod płaską tabelę eksportu).
+
+### Otwarte w samym planie 5–16
+
+Dokument oznacza te rzeczy jako nieustalone i aplikacja ich nie uzupełnia: data startu tygodnia 5 i tryb startowy (ustawia je właściciel w aplikacji), filmy do kart T23, T24, T25, T26 i T31, maszyna do wyciskania nad głowę (po zadaniu zero), marszobieg w rozgrzewce, plan po tygodniu 16.
+
+### Założenia przyjęte przy budowie, do poprawek właściciela
+
+Rzeczy, których dokumenty nie rozstrzygają, a aplikacja musi coś zrobić. Każde jest w jednym miejscu kodu i ma test. Właściciel dostaje je w pliku „Pod ręką”; po jego odpowiedzi przechodzą do tabeli decyzji albo są poprawiane.
+
+| Nr | Założenie | Skąd |
+|---|---|---|
+| Z1 | Ocena poranna w planie 5–16 działa jak w planach 1–4. Sesje rdzenia i dodatek D idą regułą sesji ciężkiej: baza + 2 to o serię mniej i RIR + 1; baza + 3 albo objawy to w trybie codziennym wersja skrócona, a w trybach 3× i 4× walking pad 15–20 min albo odpoczynek. Wizyty L idą regułą wizyty lekkiej. | Dokument 5–16 pomija uwagi zdrowotne; zdjęcie ochrony byłoby zmianą na gorsze. Rozróżnienie trybów odpowiada planom codziennemu i podstawowemu. |
+| Z2 | Wersja skrócona w planie 5–16: bieżnia (w domu walking pad) 15–20 min i 1 seria pierwszego ćwiczenia brzucha. | Definicja z planu 1–4; każda sesja 5–16 zaczyna się od brzucha. |
+| Z3 | Dzień bez sesji w planie 5–16: opcjonalny walking pad 20–40 min, 4–5,5 km/h. | Dokument mówi tylko „walking pad opcjonalnie”; parametry z planu 1–4. |
+| Z4 | Dead bug (T18) w kategorii stabilizacji: 8–10 powtórzeń na stronę. | Tabela kategorii podaje tylko T11 i T19; wartość z planu 1–4. |
+| Z5 | Zakres powtórzeń w domu: od dolnej granicy kategorii (nie mniej niż 8) do 30. Dotyczy sesji robionej w domu oraz wariantu domowego bez dokładanego ciężaru (pompki, odwrotne spięcia) wziętego na siłowni; wariant domowy z hantlem wzięty na siłowni zostaje przy zakresie siłownianym. | Reguła równoważności: „dopuszczalne 8–30”. |
+| Z6 | Sesja C w domu bierze drugi wariant slotu tam, gdzie A bierze pierwszy: wyciskanie hantli na podłodze zamiast pompek, wiosłowanie hantlem zamiast pullovera. | „Inny wariant niż w A”. |
+| Z7 | Po tygodniu 16 aplikacja mówi, że plan jest ukończony, i powtarza blok 3 w tym samym rytmie: trzy tygodnie robocze i deload. (Pierwsza wersja powtarzała bez końca tydzień 15; zmienione po przeglądzie, żeby deload nie zniknął.) | Plan po tygodniu 16 jest otwarty. |
+| Z8 | Tydzień planu 5–16 jest ukończony od 2 sesji rdzenia (na razie napis w Regularności; passa dojdzie w kroku B1). | „Tydzień minimalny”. |
+| Z9 | Przypomnienie o powolnym wstawaniu także po T23, T24, T25, T26, T29 i T31; schłodzenie po bieżni w wizytach L jak w planie 1–4. | Zasada z planów 1–4: „z ławki, maszyny i podłogi wstawaj powoli”. |
+| Z10 | Superseria: przerwa po serii bicepsa 60 s (plan: 30–60 s), po serii tricepsa 90 s. | Aplikacja wszędzie bierze górną granicę przerwy. |
+| Z11 | Dane planu 5–16 powstały z dokumentu, bo pliku JSON wspomnianego w dokumencie nie było wśród przysłanych. Zgodność sprawdzają tabele objętości z dokumentu: 3 tryby × 12 tygodni × 11 partii. | — |
+| Z12 | Blok 3, tydzień 3, kategorie ISO i ABS: serie przed ostatnią mają RIR 1, ostatnia 0–1. Przy ćwiczeniu stoi dosłownie warunek z planu („tylko na maszynie lub z bezpiecznym odłożeniem ciężaru”); w wersji skróconej i po korekcie „o serię mniej” dopisku nie ma. | Tabela podaje tylko „0–1 w ostatniej serii”; warunek jest w regułach planu. |
+| Z13 | Zamiennik wizyty L w domu (plany 1–4): walking pad 20–40 min i dead bug, 1 seria na poziomach 1–2, 2 serie na poziomach 3–4. | Plan: „walking pad 20–40 min i T18 dead bug, 1–2 serie”. |
+| Z14 | Siatka: sesja rdzenia zrobiona dzień później, w dniu bez sesji, nie zostawia dnia opuszczonego. | Plan pozwala przesuwać dni sesji. |
+| Z15 | Po sesji rdzenia zrobionej dzień wcześniej dzień rdzenia przejmuje wczorajszą, niezrobioną wizytę lekką albo dodatek, a gdy takiej nie było, jest dniem bez sesji. | „Między sesjami rdzenia co najmniej 1 dzień przerwy albo lekka wizyta L”. |
+| Z16 | Sesja zrobiona w domu ma w siatce stan „dom, walking pad”; do kolejki liczy się jak sesja ciężka. | Tak dotąd działał Dom D. |
+| Z17 | Zamiana wariantu w slocie działa na bieżącą wizytę; stałym wariantem sesji robi go przełącznik „Zapamiętaj ten wariant”. | Jednorazowa zamiana (zajęta maszyna) nie powinna przestawiać planu na kolejne tygodnie, a plan każe trzymać wariant w obrębie bloku. |
+| Z18 | Rezerwa wersji skróconej na żądanie: 2 dni w tygodniu liczonym od poniedziałku. Wersja skrócona z reguły oceny porannej rezerwy nie zużywa. | Plan etapu 2 (17.12.2026) podaje samą liczbę. |
+| Z19 | Sesję rdzenia można przesunąć na dzień, na który nie wypada, tylko gdy ani wczoraj, ani dziś jej nie było. | Reguła przełączania z planu. |
+| Z20 | Seria rozgrzewkowa w planie 5–16: przed pierwszym ćwiczeniem sesji oraz pierwszym ćwiczeniem klatki, pleców i nóg. | Jak założenie 8 z 15.12.2026. |
+| Z21 | Czas wizyty to środek przedziału z planu (osobno siłownia i dom), potem średnia z własnych wizyt. Tydzień deload nie skraca tego szacunku. | Jak w planach 1–4. |
+| Z22 | W sesji C bok barków i triceps mają ten sam wariant domyślny co w sesji A. | Tabela sesji C zaznacza „inny wariant niż w A” tylko przy brzuchu, klatce i plecach; reguła ogólna planu mówi o różnych wariantach A i C. Do decyzji właściciela. |
+| Z23 | Slot „plecy – wiosłowanie” ma na siłowni oba ustawienia karty T04: maszynę i wyciąg dolny. | Dokument wymienia „T04”, a karta T04 opisuje oba ustawienia. |
+| Z24 | Zmiana trybu tygodnia działa od dnia zmiany. Wcześniejsze dni zostają przy trybie, który wtedy obowiązywał (historia trybów w ustawieniu `plan516Tryby`). | Plan: „zmiana trybu od dowolnego tygodnia; numer tygodnia, blok i parametry zostają”. |
+| Z25 | Plan 5–16 włączony ponownie z nową datą zaczyna kolejkę od sesji A: liczą się wizyty od daty startu. | Wcześniejsza próba planu nie powinna przestawiać jego pierwszego tygodnia. |
+| Z26 | Kolejka A, B, C jest ciągła między tygodniami; „tydzień minimalny” (dwie sesje rdzenia) jest progiem ukończenia tygodnia, nie zerowaniem kolejki. | Dokument zawiera obie reguły: kolejkę i tydzień minimalny. |
+
+### Niezależny przegląd kodu 2B.1 (22.12.2026)
+
+Przed wydaniem kod przejrzał recenzent w świeżym kontekście. Potwierdził zgodność danych z dokumentem (oba generatory odtwarzają pliki bajt w bajt, tabele kategorii, sesji i trybów zgadzają się z dokumentem) i brak danych osobowych w zakresie zmian. Uruchomił własne symulacje: 300 przebiegów 17 tygodni planu 5–16 i 400 przebiegów 6 tygodni planu 1–4 z losowymi wyborami, bez naruszenia kolejki, odstępu sesji rdzenia, rezerwy ani pierwszeństwa reguły oceny.
+
+Werdykt: do wydania po poprawkach. Bez błędów krytycznych; cztery ustalenia ważne i dziesięć mniejszych zostały poprawione przed wydaniem, każde z testem, który je wykrywa:
+
+- arkusz podawał nieprawdziwy skutek wyboru, gdy reguła oceny porannej już skróciła dzień;
+- zmiana trybu przepisywała wcześniejsze dni w siatce (teraz Z24);
+- rozpiętki na podłodze pokazywały punkty kluczowe wyciskania;
+- dopisek „w ostatniej serii 0–1” nie miał warunku z planu i trafiał do wersji skróconej (teraz Z12), a tydzień 15 powtarzał się bez końca (teraz Z7);
+- w planie podstawowym przy bazie + 3 sesja z harmonogramu stawała się w zapisie Dom D;
+- drobniejsze: licznik tygodnia w trybach 3× i 4×, pasek oceny przypisujący ocenie wybór właściciela, zdublowany wariant na liście, zadanie zero w domu, ukryta uwaga wizyty L1, kolejka po ponownym starcie planu (Z25), zakres wariantu bez ciężaru na siłowni (Z5), podpowiedź progresji w domu, pole `zaplanowana` w zapisie.
+
+Doszły też dwie rzeczy, których plan wdrożenia nie miał: przypomnienie o planie 5–16 po czterech tygodniach planu 1–4 oraz linia „Twój wybór na dziś (plan z harmonogramu: …)” w karcie wizyty.
+
+Odłożone drobiazgi (do decyzji właściciela albo na kolejny krok): wyłączenie planu 5–16 jednym dotknięciem bez potwierdzenia; brak przycisku RIR 0; wskazówka o „tabliczce i numerze otworu” przy ławce; funkcje tekstu planu dnia w `ekrany/dzis.js` zamiast we wspólnym module; brak testów w przeglądarce dla superserii z cofnięciem serii, „Zrób później” i wznowieniem (ścieżki prześledzone ręcznie); szacunek czasu wizyty w planie 5–16 niezależny od liczby serii.
 
 ## Pytania, które wyszły w budowie
 
 Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
 
-Stan na 22.12.2026: cztery decyzje czekają na właściciela w pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`).
+Stan na 22.12.2026 po wydaniu 2B.1: w pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają na właściciela dwie starsze decyzje i założenia Z1–Z26 z działu wyżej.
 
-| Nr w pliku | Pytanie | Rekomendacja | Bez odpowiedzi |
-|---|---|---|---|
-| D1 | Czy budować wybór planu na dziś z tego, co plan już definiuje | Tak, teraz; nowe plany dojdą do listy później | Wybór planu nie powstaje, reszta 2B czeka |
-| D2 | Czy właściciel dopisuje nowe plany wizyt (np. dłuższą wizytę lekką) | Na razie nie; powrót przy przeglądzie po 2 tygodniach | Plan bez zmian |
-| D3 | Godzina końca wizyty po planowej godzinie wyjścia | Liczyć od bieżącej chwili | Zostają planowe godziny |
-| D4 | Przesunięcie gałęzi głównej na aktualny stan | Zgoda | Gałąź główna bez zmian |
+| Pytanie | Rekomendacja | Bez odpowiedzi |
+|---|---|---|
+| Godzina końca wizyty po planowej godzinie wyjścia | Liczyć od bieżącej chwili | Zostają planowe godziny |
+| Przesunięcie gałęzi głównej na aktualny stan | Zgoda | Gałąź główna bez zmian |
 
 Do tego dwie informacje z telefonu: wersja iOS i wiersz „Ekran” z Ustawień aplikacji (diagnoza pustego pasa pod dolnym paskiem).
 
@@ -164,6 +233,12 @@ Jedna rzecz ma jedną nazwę w interfejsie, w kodzie i w dokumentach.
 | seria | Seria ćwiczenia. Ciąg zaliczonych dni to passa, nigdy „seria”. |
 | ustawienie maszyny | Numer otworu albo pozycji, zapisywany przy pierwszej wizycie. Obejmuje siedzisko, ale też wyciąg, który siedziska nie ma. |
 | poziom planu | Wiersz progresji 1–4. Tydzień kalendarzowy liczy się osobno, a wiersz 0 siatki to rozruch. |
+| plan na dziś | To, co aplikacja proponuje danego dnia po wyborze właściciela i po regule oceny porannej. Arkusz wyboru nazywa się „Plan na dziś”, odnośnik do niego „Inny plan na dziś”. |
+| sesja rdzenia | Sesja A, B albo C planu 5–16. Idą kolejką A, B, C; opuszczona wraca jako następna. |
+| dodatek | Sesja D (tryb 4×) i wizyty lekkie L1–L4 (tryb codzienny) planu 5–16. Opuszczonego dodatku się nie nadrabia. |
+| tryb | Układ tygodnia planu 5–16: 3×, 4× albo codzienny. W planach 1–4 to samo pojęcie nazywa się wariantem planu (codzienny, podstawowy). |
+| blok, deload | Blok to 4 tygodnie planu 5–16; czwarty tydzień bloku to deload (mniej serii, RIR 4, ciężary bez zmian). |
+| slot, wariant | Slot to miejsce w sesji planu 5–16 dla jednej funkcji mięśnia (np. „klatka – wyciskanie”); wariant to konkretne ćwiczenie na konkretnym sprzęcie, które je wypełnia na siłowni albo w domu. |
 
 ## Decyzje techniczne etapu 1
 

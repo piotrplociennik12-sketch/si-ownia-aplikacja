@@ -137,6 +137,11 @@ pre.zawin { white-space: pre-wrap; overflow-wrap: anywhere; }
 .blok dd { margin: 0; }
 
 /* szkic ekranu aplikacji */
+/* zrzuty ekranu aplikacji: dwa obok siebie na szerszym ekranie, jeden pod drugim na telefonie */
+.zrzuty { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: start; }
+.zrzut { margin: 0; display: grid; gap: 8px; }
+.zrzut img { display: block; width: 100%; max-width: 360px; height: auto; border-radius: 18px; box-shadow: 0 0 0 1px var(--edge); }
+.zrzut figcaption { font-size: 15px; color: var(--text2); }
 .makieta { margin: 0; display: grid; gap: 8px; }
 .makieta figcaption { font-size: 15px; color: var(--text2); }
 .m-karta { background: var(--surface); border: 1.5px solid var(--edge); border-radius: 22px; padding: 16px; display: grid; gap: 8px; max-width: 400px; }

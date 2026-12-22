@@ -7,7 +7,7 @@
 // Wynik wgrywa się jako prywatny artefakt właściciela (identyfikator w docs/etap-2/POSTEP.md). Strona jest samowystarczalna:
 // style, skrypt i kroje są w środku, nic nie ładuje się z zewnątrz.
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,11 +19,20 @@ const e = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const cel = process.argv[2];
 if (!cel) { console.error('Podaj katalog wyjściowy albo --sprawdz.'); process.exit(2); }
 
+/** Zrzut ekranu wpisany do strony (pliki JPEG z pod-reka/obrazy/, robi je tools/zrzuty-pod-reka.mjs). Strona zostaje
+ *  samowystarczalna: obraz jest w niej w całości, nic nie ładuje się z zewnątrz. Brak pliku to błąd treści. */
+const brakujace = [];
+function obraz(plik, alt, podpis) {
+  const sciezka = join(REPO, 'pod-reka/obrazy', plik);
+  if (!existsSync(sciezka)) { brakujace.push(plik); return ''; }
+  return `<figure class="zrzut"><img src="data:image/jpeg;base64,${readFileSync(sciezka).toString('base64')}" alt="${e(alt)}" loading="lazy">${podpis ? `<figcaption>${podpis}</figcaption>` : ''}</figure>`;
+}
 const kontekst = {
   plan: JSON.parse(czytaj('data/plan.json')),
+  plan516: JSON.parse(czytaj('data/plan-5-16.json')),
   cwiczenia: JSON.parse(czytaj('data/cwiczenia.json')),
   wersja: JSON.parse(czytaj('app/wersja.json')),
-  e,
+  e, obraz,
 };
 const { default: tresc } = await import(new URL('../pod-reka/tresc.mjs', import.meta.url).href);
 const t = tresc(kontekst);
@@ -31,6 +40,7 @@ const t = tresc(kontekst);
 // ---------- sprawdzenie treści ----------
 const bledy = [], idy = new Set();
 const blad = (m) => bledy.push(m);
+for (const plik of brakujace) blad('Brak zrzutu ekranu pod-reka/obrazy/' + plik + ' (zrób: node tools/zrzuty-pod-reka.mjs)');
 const pozycje = t.odpowiedz.grupy.flatMap((g) => g.pozycje);
 for (const p of pozycje) {
   if (!/^[a-z0-9-]+$/.test(p.id || '')) blad('Pozycja bez poprawnego identyfikatora: ' + JSON.stringify(p.tytul));
@@ -147,9 +157,11 @@ ${czytaj('pod-reka/skrypt.js')}
 `;
 
 // Plik ma zawierać tylko to, co wolno pokazać właścicielowi; adres e-mail i słowa-wypełniacze oznaczają błąd w treści.
-if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/.test(strona.replace(/data:font\/woff2;base64,[A-Za-z0-9+/=]+/g, ''))) blad('W treści jest adres e-mail');
-if (/DO USTALENIA|TODO|lorem ipsum/i.test(strona)) blad('W treści został wypełniacz (DO USTALENIA / TODO)');
-if (/undefined|\[object Object\]/.test(strona.replace(/<script>[\s\S]*<\/script>/, ''))) blad('W treści jest „undefined” albo obiekt zamiast tekstu');
+// Kroje i zrzuty wpisane do strony (data:…;base64) nie są tekstem: ciąg liter mógłby przypadkiem dać fałszywy alarm.
+const tekstStrony = strona.replace(/data:[a-z0-9/+.-]+;base64,[A-Za-z0-9+/=]+/g, '');
+if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/.test(tekstStrony)) blad('W treści jest adres e-mail');
+if (/DO USTALENIA|TODO|lorem ipsum/i.test(tekstStrony)) blad('W treści został wypełniacz (DO USTALENIA / TODO)');
+if (/undefined|\[object Object\]/.test(tekstStrony.replace(/<script>[\s\S]*<\/script>/, ''))) blad('W treści jest „undefined” albo obiekt zamiast tekstu');
 
 if (bledy.length) { console.error('Plik „Pod ręką” ma błędy w treści:\n  ' + bledy.join('\n  ')); process.exit(1); }
 if (cel === '--sprawdz') { console.log('Treść pliku „Pod ręką” jest poprawna: wydanie ' + t.wydanie + ', pozycji do odpowiedzi: ' + pozycje.length + '.'); process.exit(0); }

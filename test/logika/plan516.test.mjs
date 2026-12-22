@@ -417,3 +417,16 @@ test('dane planu 5–16 mają reguły równoważności dom ↔ siłownia i regu�
   assert.match(upadek.opis, /tylko na maszynie lub z bezpiecznym odłożeniem ciężaru/);
   assert.doesNotMatch(JSON.stringify([plan516.equivalence, plan516.rules.filter((r) => r.regula !== 'Bieg w M0')]), /DO USTALENIA/);
 });
+
+import { notatkiWariantu } from '../../app/js/logika/nazwy.js';
+
+test('opis wykonania, który stał się punktami kluczowymi wariantu, nie powtarza się w uwagach karty', () => {
+  const t31 = karty.find((k) => k.id === 'T31');
+  assert.equal(t31.notes.some((n) => n.label === 'Wykonanie (rozpiętki)'), true);
+  assert.equal(notatkiWariantu(t31, 'rozpietki').some((n) => n.label === 'Wykonanie (rozpiętki)'), false);
+  assert.equal(notatkiWariantu(t31, 'rozpietki').length, t31.notes.length - 1);
+  // W wariancie wyciskania notatka zostaje: mówi, jak wygląda drugi ruch z tej samej karty.
+  assert.deepEqual(notatkiWariantu(t31, 'wyciskanie'), t31.notes);
+  const t01 = karty.find((k) => k.id === 'T01');
+  assert.deepEqual(notatkiWariantu(t01, 'maszyna'), t01.notes);
+});

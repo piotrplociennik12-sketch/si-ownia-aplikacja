@@ -61,7 +61,14 @@ Aplikacja nie przechowuje rozpoznań ani leków. Nie zastępuje lekarza: komunik
 13. Kopia zapasowa: eksport i import JSON.
 14. Zadanie zero jako część pierwszej wizyty, razem z ustawieniami maszyn (numer otworu) i zdjęciami.
 
-Poza MVP: powiadomienia (osobny etap z Web Push), zdjęcia sylwetki (zostają w galerii telefonu), plan na tydzień 5 i dalej, eksport do arkusza, bieg zamiast części chodu.
+Poza MVP: powiadomienia (osobny etap z Web Push), zdjęcia sylwetki (zostają w galerii telefonu), eksport do arkusza, bieg zamiast części chodu.
+
+### Dodane 22.12.2026 na prośbę właściciela (wersja 2B.1)
+
+15. **Wybór planu na dziś.** Właściciel może na każdy dzień wybrać, gdzie ćwiczy (siłownia albo dom) i co robi (plan z harmonogramu, wersja skrócona na żądanie z rezerwą 2 dni w tygodniu, a zależnie od dnia walking pad zamiast Dom D albo sesja rdzenia przesunięta na dziś). Lista powstaje wyłącznie z tego, co definiują plany; plan z harmonogramu zostaje domyślny i zaczyna się jednym dotknięciem; reguła oceny porannej ma pierwszeństwo przed wyborem.
+16. **Plan na tygodnie 5–16** (dokument właściciela z 22.12.2026, status: propozycja do akceptacji): bloki, deload, sesje rdzenia A, B, C w kolejce, dodatek D, wizyty L1–L4, tryby 3×, 4× i codzienny, sloty z wariantami na siłownię i do domu, superseria. Działa od poniedziałku i w trybie, które właściciel ustawi w aplikacji. Kryteria akceptacji z dokumentu planu (zmiana trybu nie zmienia tygodnia ani sesji rdzenia; sesja w domu ma te same serie i RIR; deload w tygodniach 8, 12, 16; objętość tygodniowa zgodna z tabelami) są testami w `test/logika/plan516.test.mjs`.
+
+Rzeczy, które dokument planu 5–16 zostawia otwarte (data startu, tryb startowy, filmy do pięciu kart, maszyna do wyciskania nad głowę, marszobieg, plan po tygodniu 16), aplikacja zostawia otwarte. Założenia przyjęte przy budowie są w `docs/DECYZJE.md` (Z1–Z26).
 
 ## 5. Monitoring
 
@@ -93,7 +100,7 @@ Aplikacja pokazuje dane i reguły przeglądu po 2 i 4 tygodniach, ale poza zasad
 4. Ocena poranna o 2 powyżej bazy i o 3 powyżej bazy albo flaga zmieniają wizytę dokładnie według tabeli.
 5. Flaga w tygodniu blokuje awans na kolejny poziom.
 6. Każdą serię da się zapisać, a przy następnej sesji widać poprzedni wynik i podpowiedź zwiększenia ciężaru, gdy warunek jest spełniony.
-7. Każde z 22 ćwiczeń ma kartę z działającym materiałem; „zamień” pokazuje odpowiedniki.
+7. Każde z 22 ćwiczeń planów 1–4 ma kartę z działającym materiałem; „zamień” pokazuje odpowiedniki. (Od 2B.1 kart jest 31; pięć kart planu 5–16 czeka na film od właściciela i mówi to wprost.)
 8. Wizyta skrócona liczy się jako dzień zaliczony; siatka pokazuje passę i licznik tygodnia.
 9. Check-in zapisuje się i pojawia na wykresach masy i talii.
 10. Eksport i import JSON na czystej instalacji odtwarzają wszystkie dane.

@@ -21,7 +21,7 @@ Każda sesja zaczyna od zera. Zanim cokolwiek zmienisz, przeczytaj `docs/DECYZJE
 ## Twarde zasady
 
 - **Żadnych danych osobowych ani zdrowotnych w repozytorium.** Repozytorium jest publiczne, a historia zmian jest trwała. Nie zapisuj rozpoznań, leków, masy ciała ani pełnego dokumentu przekazania. Aplikacja zna tylko ocenę poranną i flagę pogorszenia po wysiłku.
-- **Nie zmieniaj planu treningowego na własną rękę.** `data/plan.json` i `data/cwiczenia.json` odzwierciedlają plan ustalony poza tym repozytorium. Karty ćwiczeń generuje `tools/karty-z-planu.py`; nie przepisuj ich ręcznie.
+- **Nie zmieniaj planu treningowego na własną rękę.** `data/plan.json`, `data/plan-5-16.json` i `data/cwiczenia.json` odzwierciedlają plany ustalone poza tym repozytorium. Karty ćwiczeń generuje `tools/karty-z-planu.py`, a plan 5–16 `tools/plan-5-16-z-dokumentu.py`; nie przepisuj ich ręcznie. Dokumenty źródłowe planów zawierają dane osobowe i nie trafiają do repozytorium.
 - **Nie pobieraj stron YouTube automatem i nie podszywaj się pod przeglądarkę.** Filmy sprawdza się oficjalnym interfejsem oEmbed i po miniaturze.
 - Pracuj na gałęzi `claude/…`. Gałąź `gh-pages` jest tym, co widać na stronie; aktualizuj ją dopiero po sprawdzeniu zmian. Gałąź główną zmieniaj tylko za zgodą właściciela.
 
@@ -38,6 +38,7 @@ Każda sesja zaczyna od zera. Zanim cokolwiek zmienisz, przeczytaj `docs/DECYZJE
 ## Aplikacja (etap 2)
 
 - `app/js` to moduły ES bez kompilacji. `logika/` to czyste funkcje planu (testy w `test/logika/`), `wizyta.js` steruje wizytą, `baza/magazyn.js` to IndexedDB z migawką w pamięci, `ekrany/` i `komponenty/` rysują przez lit-html, `main.js` spina całość.
+- Są dwie generacje planu: tygodnie 1–4 (`data/plan.json`, poziomy, sesje A i B) i tygodnie 5–16 (`data/plan-5-16.json`, bloki, sesje rdzenia A, B, C, sloty z wariantami; silnik w `logika/plan516.js`). Plan 5–16 działa od dnia, który właściciel ustawi w Ustawieniach. Plan dnia dla obu liczy `planWizyty` w `logika/sesja.js`, a listę „Plan na dziś” `opcjeDnia` w `logika/wybor.js`. Reguła oceny porannej ma zawsze pierwszeństwo przed wyborem właściciela.
 - `app/dane/`, `app/sw.js` i `app/wersja.json` generuje `node tools/build-app.mjs`. Nie edytuj ich ręcznie i buduj po każdej zmianie w `app/` albo `data/`. Przy publikacji dla właściciela podbij `WERSJA` w tym skrypcie.
 - `app/vendor/lit-html/` wgrywa `tools/vendor-lit.mjs`; nie zmieniaj tych plików.
 - Kolory aplikacji (`app/css/tokens.css`) muszą być takie same jak kierunek A w `etap-1/src/tokens.css`; pilnuje tego `node tools/kontrast.mjs`.

@@ -532,6 +532,10 @@ test('rozpiętki na podłodze mają własne punkty kluczowe, a blok 3 pokazuje w
   await strona.locator('.chips button', { hasText: 'Rozpiętki na podłodze' }).click();
   assert.equal(await strona.locator('.cues li').count(), 1);
   assert.match(await strona.locator('.cues li').first().innerText(), /ramiona prowadzisz łukiem w bok/);
+  assert.equal(await strona.locator('.kv .t-label', { hasText: 'Wykonanie (rozpiętki)' }).count(), 0, 'opis rozpiętek jest punktem kluczowym, nie powtarza się w uwagach');
+  await strona.locator('.chips button', { hasText: 'Wyciskanie na podłodze' }).click();
+  assert.equal(await strona.locator('.kv .t-label', { hasText: 'Wykonanie (rozpiętki)' }).count(), 1, 'przy wyciskaniu uwaga o drugim ruchu zostaje');
+  await strona.locator('.chips button', { hasText: 'Rozpiętki na podłodze' }).click();
   // Wizyta: pierwsze ćwiczenie (brzuch) ma cel z dopiskiem o ostatniej serii i warunek z planu.
   await naDzis(strona);
   assert.match(await tekst(strona), /Tydzień 15 planu, blok 3/);

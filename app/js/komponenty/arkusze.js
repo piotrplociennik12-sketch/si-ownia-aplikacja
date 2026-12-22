@@ -5,7 +5,7 @@ import { stan, zamknijArkusz, otworzArkusz, ustawUi, teraz } from '../stan.js';
 import * as W from '../wizyta.js';
 import * as M from '../maszyny.js';
 import { ile, odm, SERIA, liczba, wielka, mala } from '../logika/tekst.js';
-import { nazwa, nazwaWariantu, NAZWY, maMaszyne, klucz, krokiWariantu } from '../logika/nazwy.js';
+import { nazwa, nazwaWariantu, NAZWY, maMaszyne, klucz, krokiWariantu, notatkiWariantu } from '../logika/nazwy.js';
 import { zamienniki, pozycjaZamiennika, planowa } from '../logika/zamienniki.js';
 import { ikona } from './ikony.js';
 import { cel, opisPozycji, film, adresYouTube, przyciskFilmu, maszyna, zdjecieUrl, glowaArkusza } from './wspolne.js';
@@ -43,12 +43,12 @@ export function blokMaszyny(id, wariant) {
     <button class="photo-slot" @click=${otworz}>${ikona('seat')}<span><b style="color:var(--text)">${m.ustawienie ? 'Ustawienie ' + m.ustawienie : 'Ustawienie niezapisane'}</b>${m.uwagi ? html`<br>${m.uwagi}` : nothing}${m.zdjecie ? nothing : html`<br>Bez zdjęcia`}</span></button>
   </div>`;
 }
-/** Opis techniki z karty planu: ustawienie, „dobrze, jeśli”, błędy z korektą i uwagi. */
-export function pelnaKarta(k) {
+/** Opis techniki z karty planu: ustawienie, „dobrze, jeśli”, błędy z korektą i uwagi (dla podanego wariantu). */
+export function pelnaKarta(k, wariant = null) {
   return html`<div class="kv"><span class="t-label">Ustawienie</span><p>${wielka(k.setup)}</p></div>
     <div class="kv"><span class="t-label">Dobrze, jeśli</span><p>${wielka(k.goodIf)}</p></div>
     <div class="kv"><span class="t-label">Błąd i korekta</span><ul class="errs">${k.errors.map((e) => html`<li><b>${wielka(e.error)}</b><span>${wielka(e.fix)}</span></li>`)}</ul></div>
-    ${k.notes.map((n) => html`<div class="kv"><span class="t-label">${n.label}</span><p>${wielka(n.text)}</p></div>`)}`;
+    ${notatkiWariantu(k, wariant).map((n) => html`<div class="kv"><span class="t-label">${n.label}</span><p>${wielka(n.text)}</p></div>`)}`;
 }
 function arkuszFilmu(a) {
   const k = stan.karty[a.id], zFilmem = a.typ === 'film';
@@ -58,7 +58,7 @@ function arkuszFilmu(a) {
     <ol class="cues">${krokiWariantu(k, a.wariant).map((s) => html`<li>${wielka(s)}</li>`)}</ol>
     ${blokMaszyny(a.id, a.wariant)}
     ${zFilmem ? html`<button class="btn-quiet" @click=${() => otworzArkusz({ typ: 'karta', id: a.id, wariant: a.wariant, zFilmu: true })}><u>Pełna karta: ustawienie, błędy i korekty</u></button>`
-      : html`${pelnaKarta(k)}<button class="btn btn-second" @click=${() => otworzArkusz({ typ: 'film', id: a.id, wariant: a.wariant, auto: true })}>${ikona('play', 20)}Film z techniką</button>`}`;
+      : html`${pelnaKarta(k, a.wariant)}<button class="btn btn-second" @click=${() => otworzArkusz({ typ: 'film', id: a.id, wariant: a.wariant, auto: true })}>${ikona('play', 20)}Film z techniką</button>`}`;
 }
 
 // ---------- „Zajęta?” ----------

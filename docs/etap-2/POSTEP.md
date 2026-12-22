@@ -14,14 +14,37 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | Punkt kontrolny 2A: sprawdzenie na telefonie właściciela | w użyciu od 18.12.2026 | Właściciel zainstalował aplikację i z niej korzysta (zrzut z 22.12). Formalnego raportu nie przysłał; od 22.12 raport jest opcjonalny i jest częścią pliku „Pod ręką”. |
 | Wersja 2A.3 (22.12.2026) | wydana | Po zrzucie właściciela: pas pod zegarem w kolorze tła, wiersz „Ekran” w Ustawieniach, dopisek o dniu lekkim. Opis niżej. |
 | Plik „Pod ręką” | pierwsze wydanie 22.12.2026 | Zasada właściciela: jeden plik ze wszystkim, do czego ma się odnieść. Źródło `pod-reka/tresc.mjs`, generator `tools/build-pod-reka.mjs`. |
-| Wybór planu na dziś | projekt czeka na decyzję D1 | Prośba właściciela z 22.12. Projekt i zasady są w pliku „Pod ręką” (dział „Wybór planu”); nic nie jest zbudowane. |
-| B1. Regularność | nie zaczęty | Kody stanów dnia są już w `app/js/logika/regularnosc.js`. |
-| B2. Reguły | nie zaczęty | Zostało: wersja skrócona na żądanie z rezerwą i Dom D do wyboru (jeśli D1 = A, oba wchodzą do listy „Plan na dziś” zamiast osobnego przycisku), wpis wsteczny. |
+| Wersja 2B.1 (22.12.2026): wybór planu na dziś i plan 5–16 | wydana | Polecenie właściciela: „przetraw, buduj, poprawki po zbudowaniu”. Plan wdrożenia `PLAN-2B1.md`, opis niżej, założenia Z1–Z26 w `../DECYZJE.md`. |
+| Niezależny przegląd kodu 2B.1 | zrobione 22.12.2026 | Bez błędów krytycznych; 4 ustalenia ważne i 10 mniejszych poprawionych przed wydaniem, 6 drobnych odłożonych. Opis w `../DECYZJE.md`. |
+| B1. Regularność | nie zaczęty | Kody stanów dnia są już w `app/js/logika/regularnosc.js`; siatka zna plan 5–16 (dni bez sesji, przesunięta sesja rdzenia). |
+| B2. Reguły | częściowo | Zrobione w 2B.1: wersja skrócona na żądanie z rezerwą 2 dni i dom do wyboru (arkusz „Plan na dziś”). Zostało: wpis wsteczny, flaga i powtórka tygodnia na ekranach. |
 | C1. Check-in i postęp | nie zaczęty | |
 | C2. Kopia w obie strony | nie zaczęty | Eksport działa; `zastapWszystko` w magazynie czeka na import. |
 | C3. Recenzja i odbiór | nie zaczęty | |
 
-Nie zaczynaj punktu 2B przed odpowiedzią właściciela na decyzję D1 z pliku „Pod ręką” (wybór planu na dziś). Raport z telefonu nie jest już warunkiem.
+Następny krok wyznacza odpowiedź właściciela na plik „Pod ręką” (poprawki do założeń Z1–Z26). Bez odpowiedzi kolejny jest krok B1: siatka 12 tygodni, passa i ekran powrotu.
+
+Uwaga do kroku B1: passa i ukończenie tygodnia mają się liczyć z rekordów wizyt (pola `kolejka`, `plan`, `stan`), a nie z kodów kratek. Sesja rdzenia zrobiona w domu ma w siatce ten sam stan co walking pad („dom”), więc z samej kratki nie widać, że liczy się jak sesja ciężka.
+
+## Wersja 2B.1 (22.12.2026)
+
+Dwie rzeczy naraz, bo druga wypełnia treścią pierwszą: wybór planu na dziś i plan na tygodnie 5–16.
+
+| Co | Gdzie | Uwagi |
+|---|---|---|
+| Dane planu 5–16 | `data/plan-5-16.json`, generator `tools/plan-5-16-z-dokumentu.py <dokument.md> data/plan-5-16.json` | Liczby czytane z tabel dokumentu. Ręcznie wpisane jest tylko rozpisanie slotów na warianty (`WARIANTY` w generatorze); generator zatrzymuje się, gdy tekst slotu w dokumencie jest inny, i sam porównuje objętość tygodniową z tabelami dokumentu. |
+| Karty T23–T31 | `data/cwiczenia.json`, `python3 tools/karty-z-planu.py <dokument.md> data/cwiczenia.json --dopisz` | Generator kart czyta teraz także Markdown; karty T01–T22 wychodzą bajt w bajt jak dotąd. Filmy mają T27–T30 (sprawdzone oEmbed i miniaturą); pięć kart czeka na film od właściciela. |
+| Silnik planu 5–16 | `app/js/logika/plan516.js` | Tydzień, blok, deload, sesja dnia (kolejka A, B, C; nigdy dwa dni rdzenia z rzędu), pozycje dla siłowni i domu, warianty slotu, superseria, objętość. |
+| Wybór dnia | `app/js/logika/wybor.js`, `planWizyty` w `sesja.js` | `planWizyty(plan, u, dane, dzien, { p516, pamiec, wybor: { co, gdzie } })`. `opcjeDnia` zwraca listę, miejsca, zapis sprowadzony do dostępnego i rezerwę. Bez wyboru plan dnia jest taki jak przed 2B.1. |
+| Sterowanie | `app/js/wizyta.js` | Zapis `wybor:<dzień>` (starszy `skrot:<dzień>` czytany dalej), zapamiętane warianty `w516:<sesja>:<slot>:<miejsce>`, nowe pola rekordów, superseria, `zamienWariant`, `zapamietajWariant`. |
+| Ekrany | `komponenty/arkusz-planu.js`, `ekrany/dzis.js`, `ekrany/ustawienia.js`, `komponenty/arkusze.js`, `ekrany/sesja.js` | Jedna funkcja opisuje plan dnia w karcie i w arkuszu (`opisPlanu`). |
+| Dom w planach 1–4 | `data/plan.json`, sesja `DOM_L` | Zapis zdania z planu („walking pad 20–40 min i T18 dead bug, 1–2 serie”) jako sesji; treść planu się nie zmieniła. |
+
+Ustawienia nowe: `plan516Start` (poniedziałek tygodnia 5), `plan516Tryb` (`3x`, `4x`, `codzienny`) i `plan516Tryby` (historia zmian trybu: `[{ od, tryb }]`; tryb danego dnia podaje `trybDnia` w `plan516.js`, więc zmiana trybu nie przepisuje wcześniejszych dni). Bez daty i trybu aplikacja prowadzi planem 1–4. Plan nie podaje ani daty, ani trybu startowego, więc nie mają wartości domyślnych.
+
+Po przeglądzie doszły: `skutekPlanu` w `logika/wybor.js` (zdanie o skutku wyboru, wspólne dla arkusza), `krokiWariantu` w `logika/nazwy.js` (punkty kluczowe dla wariantu, gdy karta opisuje dwa ruchy), reguły równoważności dom ↔ siłownia w danych (`equivalence`), pole `zaplanowana` w planie dnia i w zapisie wizyty (sesja z harmonogramu sprzed wyboru), `dzienPlanowy` w `logika/regularnosc.js` (licznik tygodnia) oraz przypomnienie o planie 5–16 na ekranie Dziś od piątego tygodnia planu 1–4.
+
+Testy: `test/logika/plan516.test.mjs`, `test/logika/wybor.test.mjs` (reguły, w tym cztery kryteria akceptacji z dokumentu planu i niezmiennik „bez wyboru plan dnia jest planem z harmonogramu”) i `test/e2e/wybor.test.mjs` (19 scenariuszy w przeglądarce). Pomocnik `wpiszDoBazy` w `test/e2e/pomoc.mjs` ustawia sytuację, do której na ekranie dochodzi się tygodniami.
 
 ## Recenzja 2A (18.12.2026)
 
@@ -137,15 +160,19 @@ Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osad
 
 Wszystko, na co czekamy, jest w pliku „Pod ręką” (treść w `pod-reka/tresc.mjs`); tu tylko skrót dla kolejnej sesji.
 
-1. Decyzje D1–D4: wybór planu na dziś, nowe plany wizyt, godzina końca przy późniejszym wyjściu, gałąź główna.
-2. Informacje z telefonu: wersja iOS i linia „Ekran” z Ustawień aplikacji.
-3. Raport z telefonu (16 punktów), opcjonalny.
+1. Poprawki do założeń Z1–Z26 planu 5–16 i wyboru planu (osiem jako decyzje z opcjami, reszta do wglądu).
+2. Rzeczy otwarte w samym planie 5–16: data startu tygodnia 5 i tryb (ustawia w aplikacji), filmy do pięciu nowych kart.
+3. Starsze decyzje: godzina końca przy późniejszym wyjściu, gałąź główna.
+4. Informacje z telefonu: wersja iOS i linia „Ekran” z Ustawień aplikacji.
+5. Raport z telefonu, opcjonalny.
 
 Adres e-mail w polu autora pierwszego commitu zostaje (decyzja właściciela z 18.12.2026, opis w `../DECYZJE.md`).
 
-## Znane ograniczenia wersji 2A
+## Znane ograniczenia
 
-- Jedna wizyta dziennie (decyzja B5 w `../DECYZJE.md`).
+- Jedna wizyta dziennie (decyzja B5 w `../DECYZJE.md`). Dlatego wybór planu działa do startu wizyty, a po niej odnośnik znika.
+- Plan 5–16 nie ma jeszcze passy ani ukończenia tygodnia w siatce (krok B1); „tydzień minimalny” jest na razie zdaniem na ekranie Regularność.
+- Odłożone po przeglądzie 2B.1 (lista w `../DECYZJE.md`): potwierdzenie przy wyłączaniu planu 5–16, przycisk RIR 0, wskazówka o tabliczce przy ławce, wspólny moduł tekstów planu dnia, testy superserii z cofnięciem i wznowieniem, szacunek czasu zależny od liczby serii.
 - Import kopii, siatka 12 tygodni, passa, ekran powrotu, wpis wsteczny, check-in i wykresy są w dalszych krokach.
 - Galeria systemu projektowego wymaga sieci (nie jest w pamięci aplikacji).
 - Na iPhonie właściciela pod dolnym paskiem kart jest pusty pas (opis w dziale „Po zrzucie z telefonu”).

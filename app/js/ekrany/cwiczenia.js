@@ -50,7 +50,7 @@ function szczegoly(id) {
     ${linkYouTube(id, wariant)}
     <ol class="cues">${krokiWariantu(k, wariant).map((s) => html`<li>${wielka(s)}</li>`)}</ol>
     ${blokMaszyny(id, wariant)}
-    ${pelnaKarta(k)}
+    ${pelnaKarta(k, wariant)}
     ${innyFilm(id, wariant)}
   </section>`;
 }
