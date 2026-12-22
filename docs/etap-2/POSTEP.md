@@ -14,15 +14,15 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | Punkt kontrolny 2A: sprawdzenie na telefonie właściciela | w użyciu od 18.12.2026 | Właściciel zainstalował aplikację i z niej korzysta (zrzut z 22.12). Formalnego raportu nie przysłał; od 22.12 raport jest opcjonalny i jest częścią pliku „Pod ręką”. |
 | Wersja 2A.3 (22.12.2026) | wydana | Po zrzucie właściciela: pas pod zegarem w kolorze tła, wiersz „Ekran” w Ustawieniach, dopisek o dniu lekkim. Opis niżej. |
 | Plik „Pod ręką” | pierwsze wydanie 22.12.2026 | Zasada właściciela: jeden plik ze wszystkim, do czego ma się odnieść. Źródło `pod-reka/tresc.mjs`, generator `tools/build-pod-reka.mjs`. |
-| Wersja 2B.1 (22.12.2026): wybór planu na dziś i plan 5–16 | wydana | Polecenie właściciela: „przetraw, buduj, poprawki po zbudowaniu”. Plan wdrożenia `PLAN-2B1.md`, opis niżej, założenia Z1–Z26 w `../DECYZJE.md`. |
-| Niezależny przegląd kodu 2B.1 | zrobione 22.12.2026 | Bez błędów krytycznych; 4 ustalenia ważne i 10 mniejszych poprawionych przed wydaniem, 6 drobnych odłożonych. Opis w `../DECYZJE.md`. |
+| Wersja 2B.1 (22.12.2026): wybór planu na dziś i plan 5–16 | wydana | Polecenie właściciela: „przetraw, buduj, poprawki po zbudowaniu”. Plan wdrożenia `PLAN-2B1.md`, opis niżej, założenia Z1–Z28 w `../DECYZJE.md`. |
+| Niezależny przegląd kodu 2B.1 | zrobione 22.12.2026 | Bez błędów krytycznych; 4 ustalenia ważne i 10 mniejszych poprawionych przed wydaniem, 7 drobnych odłożonych. Opis w `../DECYZJE.md`. |
 | B1. Regularność | nie zaczęty | Kody stanów dnia są już w `app/js/logika/regularnosc.js`; siatka zna plan 5–16 (dni bez sesji, przesunięta sesja rdzenia). |
 | B2. Reguły | częściowo | Zrobione w 2B.1: wersja skrócona na żądanie z rezerwą 2 dni i dom do wyboru (arkusz „Plan na dziś”). Zostało: wpis wsteczny, flaga i powtórka tygodnia na ekranach. |
 | C1. Check-in i postęp | nie zaczęty | |
 | C2. Kopia w obie strony | nie zaczęty | Eksport działa; `zastapWszystko` w magazynie czeka na import. |
 | C3. Recenzja i odbiór | nie zaczęty | |
 
-Następny krok wyznacza odpowiedź właściciela na plik „Pod ręką” (poprawki do założeń Z1–Z26). Bez odpowiedzi kolejny jest krok B1: siatka 12 tygodni, passa i ekran powrotu.
+Następny krok wyznacza odpowiedź właściciela na plik „Pod ręką” (poprawki do założeń Z1–Z28). Bez odpowiedzi kolejny jest krok B1: siatka 12 tygodni, passa i ekran powrotu.
 
 Uwaga do kroku B1: passa i ukończenie tygodnia mają się liczyć z rekordów wizyt (pola `kolejka`, `plan`, `stan`), a nie z kodów kratek. Sesja rdzenia zrobiona w domu ma w siatce ten sam stan co walking pad („dom”), więc z samej kratki nie widać, że liczy się jak sesja ciężka.
 
@@ -161,7 +161,7 @@ Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osad
 
 Wszystko, na co czekamy, jest w pliku „Pod ręką” (treść w `pod-reka/tresc.mjs`); tu tylko skrót dla kolejnej sesji.
 
-1. Poprawki do założeń Z1–Z26 planu 5–16 i wyboru planu (osiem jako decyzje z opcjami, reszta do wglądu).
+1. Poprawki do założeń Z1–Z28 planu 5–16 i wyboru planu (osiem jako decyzje z opcjami, reszta do wglądu).
 2. Rzeczy otwarte w samym planie 5–16: data startu tygodnia 5 i tryb (ustawia w aplikacji), filmy do pięciu nowych kart.
 3. Starsze decyzje: godzina końca przy późniejszym wyjściu, gałąź główna.
 4. Informacje z telefonu: wersja iOS i linia „Ekran” z Ustawień aplikacji.
@@ -173,7 +173,7 @@ Adres e-mail w polu autora pierwszego commitu zostaje (decyzja właściciela z 1
 
 - Jedna wizyta dziennie (decyzja B5 w `../DECYZJE.md`). Dlatego wybór planu działa do startu wizyty, a po niej odnośnik znika.
 - Plan 5–16 nie ma jeszcze passy ani ukończenia tygodnia w siatce (krok B1); „tydzień minimalny” jest na razie zdaniem na ekranie Regularność.
-- Odłożone po przeglądzie 2B.1 (lista w `../DECYZJE.md`): potwierdzenie przy wyłączaniu planu 5–16, przycisk RIR 0, wskazówka o tabliczce przy ławce, wspólny moduł tekstów planu dnia, testy superserii z cofnięciem i wznowieniem, szacunek czasu zależny od liczby serii.
+- Odłożone po przeglądzie 2B.1 (lista w `../DECYZJE.md`): potwierdzenie przy wyłączaniu planu 5–16, przycisk RIR 0, wskazówka o tabliczce przy ławce, wspólny moduł tekstów planu dnia, testy superserii z cofnięciem i wznowieniem, szacunek czasu zależny od liczby serii, awans poziomu planu 1–4 po przesunięciu startu planu 5–16.
 - Import kopii, siatka 12 tygodni, passa, ekran powrotu, wpis wsteczny, check-in i wykresy są w dalszych krokach.
 - Galeria systemu projektowego wymaga sieci (nie jest w pamięci aplikacji).
 - Na iPhonie właściciela pod dolnym paskiem kart jest pusty pas (opis w dziale „Po zrzucie z telefonu”).

@@ -170,6 +170,8 @@ Rzeczy, których dokumenty nie rozstrzygają, a aplikacja musi coś zrobić. Ka�
 | Z24 | Zmiana trybu tygodnia działa od dnia zmiany. Wcześniejsze dni zostają przy trybie, który wtedy obowiązywał (historia trybów w ustawieniu `plan516Tryby`). | Plan: „zmiana trybu od dowolnego tygodnia; numer tygodnia, blok i parametry zostają”. |
 | Z25 | Plan 5–16 włączony ponownie z nową datą zaczyna kolejkę od sesji A: liczą się wizyty od daty startu. | Wcześniejsza próba planu nie powinna przestawiać jego pierwszego tygodnia. |
 | Z26 | Kolejka A, B, C jest ciągła między tygodniami; „tydzień minimalny” (dwie sesje rdzenia) jest progiem ukończenia tygodnia, nie zerowaniem kolejki. | Dokument zawiera obie reguły: kolejkę i tydzień minimalny. |
+| Z27 | „Zrób później” na ćwiczeniu z superserii wyłącza naprzemienność do końca wizyty: para idzie zwykłymi seriami z przerwą 90 s. | Inaczej aplikacja po każdej serii odsyłałaby do zajętego sprzętu. |
+| Z28 | Plan 5–16 jest w aplikacji mimo statusu „propozycja do akceptacji” w dokumencie. Nie działa, dopóki właściciel nie ustawi daty i trybu; status jest pokazany w Ustawieniach. | Polecenie właściciela: „przetraw, następnie buduj”. |
 
 ### Niezależny przegląd kodu 2B.1 (22.12.2026)
 
@@ -186,13 +188,13 @@ Werdykt: do wydania po poprawkach. Bez błędów krytycznych; cztery ustalenia w
 
 Doszły też dwie rzeczy, których plan wdrożenia nie miał: przypomnienie o planie 5–16 po czterech tygodniach planu 1–4 oraz linia „Twój wybór na dziś (plan z harmonogramu: …)” w karcie wizyty.
 
-Odłożone drobiazgi (do decyzji właściciela albo na kolejny krok): wyłączenie planu 5–16 jednym dotknięciem bez potwierdzenia; brak przycisku RIR 0; wskazówka o „tabliczce i numerze otworu” przy ławce; funkcje tekstu planu dnia w `ekrany/dzis.js` zamiast we wspólnym module; brak testów w przeglądarce dla superserii z cofnięciem serii, „Zrób później” i wznowieniem (ścieżki prześledzone ręcznie); szacunek czasu wizyty w planie 5–16 niezależny od liczby serii.
+Odłożone drobiazgi (do decyzji właściciela albo na kolejny krok): wyłączenie planu 5–16 jednym dotknięciem bez potwierdzenia; brak przycisku RIR 0; wskazówka o „tabliczce i numerze otworu” przy ławce; funkcje tekstu planu dnia w `ekrany/dzis.js` zamiast we wspólnym module; brak testów w przeglądarce dla superserii z cofnięciem serii, „Zrób później” i wznowieniem (ścieżki prześledzone ręcznie); szacunek czasu wizyty w planie 5–16 niezależny od liczby serii; awans poziomu planu 1–4 może policzyć wizyty planu 5–16, jeśli właściciel po próbie przesunie start planu 5–16 na późniejszą datę.
 
 ## Pytania, które wyszły w budowie
 
 Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
 
-Stan na 22.12.2026 po wydaniu 2B.1: w pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają na właściciela dwie starsze decyzje i założenia Z1–Z26 z działu wyżej.
+Stan na 22.12.2026 po wydaniu 2B.1: w pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają na właściciela dwie starsze decyzje i założenia Z1–Z28 z działu wyżej.
 
 | Pytanie | Rekomendacja | Bez odpowiedzi |
 |---|---|---|

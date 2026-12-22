@@ -68,7 +68,7 @@ Poza MVP: powiadomienia (osobny etap z Web Push), zdjęcia sylwetki (zostają w 
 15. **Wybór planu na dziś.** Właściciel może na każdy dzień wybrać, gdzie ćwiczy (siłownia albo dom) i co robi (plan z harmonogramu, wersja skrócona na żądanie z rezerwą 2 dni w tygodniu, a zależnie od dnia walking pad zamiast Dom D albo sesja rdzenia przesunięta na dziś). Lista powstaje wyłącznie z tego, co definiują plany; plan z harmonogramu zostaje domyślny i zaczyna się jednym dotknięciem; reguła oceny porannej ma pierwszeństwo przed wyborem.
 16. **Plan na tygodnie 5–16** (dokument właściciela z 22.12.2026, status: propozycja do akceptacji): bloki, deload, sesje rdzenia A, B, C w kolejce, dodatek D, wizyty L1–L4, tryby 3×, 4× i codzienny, sloty z wariantami na siłownię i do domu, superseria. Działa od poniedziałku i w trybie, które właściciel ustawi w aplikacji. Kryteria akceptacji z dokumentu planu (zmiana trybu nie zmienia tygodnia ani sesji rdzenia; sesja w domu ma te same serie i RIR; deload w tygodniach 8, 12, 16; objętość tygodniowa zgodna z tabelami) są testami w `test/logika/plan516.test.mjs`.
 
-Rzeczy, które dokument planu 5–16 zostawia otwarte (data startu, tryb startowy, filmy do pięciu kart, maszyna do wyciskania nad głowę, marszobieg, plan po tygodniu 16), aplikacja zostawia otwarte. Założenia przyjęte przy budowie są w `docs/DECYZJE.md` (Z1–Z26).
+Rzeczy, które dokument planu 5–16 zostawia otwarte (data startu, tryb startowy, filmy do pięciu kart, maszyna do wyciskania nad głowę, marszobieg, plan po tygodniu 16), aplikacja zostawia otwarte. Założenia przyjęte przy budowie są w `docs/DECYZJE.md` (Z1–Z28).
 
 ## 5. Monitoring
 

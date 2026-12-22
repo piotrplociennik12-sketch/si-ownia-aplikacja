@@ -1,6 +1,6 @@
 # Wybór planu na dziś i plan 5–16: plan wdrożenia (2B.1)
 
-> **Stan: wykonany 22.12.2026 (wersja 2B.1).** Ten plik jest zapisem planu sprzed budowy. Odstępstwa od niego i końcowa lista założeń (Z1–Z26) są w `docs/DECYZJE.md`, a opis tego, co powstało, w `docs/etap-2/POSTEP.md`.
+> **Stan: wykonany 22.12.2026 (wersja 2B.1).** Ten plik jest zapisem planu sprzed budowy. Odstępstwa od niego i końcowa lista założeń (Z1–Z28) są w `docs/DECYZJE.md`, a opis tego, co powstało, w `docs/etap-2/POSTEP.md`.
 
 > **Dla wykonawcy:** zadania idą po kolei, każde kończy się przechodzącymi testami i commitem. Kroki mają pola wyboru (`- [ ]`). Właściciel prosił 22.12.2026: „najpierw przetraw, następnie buduj, poprawki po zbudowaniu”, więc plan nie czeka na akceptację; wszystkie przyjęte założenia są zebrane w sekcji „Założenia do poprawek” i trafiają do pliku „Pod ręką”.
 

@@ -73,6 +73,8 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     ['Z24', 'Zmiana trybu tygodnia działa od dnia zmiany; wcześniejsze dni zostają przy trybie, który wtedy obowiązywał.', 'plan: zmiana trybu od dowolnego tygodnia, reszta zostaje'],
     ['Z25', 'Plan 5–16 włączony ponownie z nową datą zaczyna kolejkę od sesji A.', 'próba planu nie powinna przestawiać jego pierwszego tygodnia'],
     ['Z26', 'Kolejka A, B, C jest ciągła między tygodniami; „tydzień minimalny” (dwie sesje rdzenia) to próg ukończenia tygodnia, a nie zerowanie kolejki.', 'dokument zawiera obie reguły'],
+    ['Z27', '„Zrób później” na ćwiczeniu z superserii wyłącza naprzemienność do końca wizyty: biceps i triceps idą wtedy zwykłymi seriami z przerwą 90 s.', 'inaczej aplikacja po każdej serii odsyłałaby do zajętego sprzętu'],
+    ['Z28', 'Plan 5–16 jest w aplikacji, choć jego dokument ma status „propozycja do akceptacji”. Nie działa, dopóki nie ustawisz daty i trybu; status widać w Ustawieniach.', 'Twoje polecenie: najpierw przetrawić, potem budować'],
   ];
 
   const zbudowane = 'Zostaje to, co zbudowałem (A).';
@@ -87,7 +89,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
       '<b>Wersja 2B.1 jest gotowa: możesz wybrać plan na dziś.</b> Pod „Zaczynam wizytę” jest odnośnik „Inny plan na dziś”: gdzie ćwiczysz (siłownia albo dom) i co robisz (plan z harmonogramu albo wersja skrócona). Start wizyty z planu to nadal jedno dotknięcie.',
       '<b>Aplikacja zna plan 5–16.</b> Włączasz go w Ustawieniach, podając poniedziałek tygodnia 5 i tryb tygodnia. Do tego dnia nic się nie zmienia: prowadzi plan 1–4.',
       '<b>Plany 1–4 w przysłanych plikach są takie same jak te, z których powstała aplikacja.</b> Ich danych nie zmieniałem.',
-      '<b>Do poprawek masz 8 założeń z opcjami</b> (dział „Odpowiedz”) i 18 mniejszych do wglądu (dział „Założenia”). Jeśli nie odpowiesz, zostaje to, co zbudowałem.',
+      '<b>Do poprawek masz 8 założeń z opcjami</b> (dział „Odpowiedz”) i 20 mniejszych do wglądu (dział „Założenia”). Jeśli nie odpowiesz, zostaje to, co zbudowałem.',
       '<b>Nadal czekam na dwie informacje z telefonu:</b> wersję iOS i linię „Ekran” z Ustawień aplikacji (pusty pas pod dolnym paskiem).',
     ],
 
@@ -193,7 +195,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
             opis: '<p>Plan 5–16 zostawia film otwarty przy pięciu kartach: T23 pullover z hantlem, T24 odwrotne spięcia brzucha, T25 spięcia brzucha z hantlem, T26 pompki wąskie, T31 wyciskanie hantli na podłodze. Do tego czasu karta pokazuje opis i punkty kluczowe i mówi wprost, że filmu jeszcze nie ma.</p>',
             jak: 'Wklej tu odnośniki z YouTube albo ustaw film sam: w aplikacji karta Ćwiczenia, wybrane ćwiczenie, „Inny film do tego ćwiczenia”.',
             poCo: 'Film jednym dotknięciem ma działać przy każdym ćwiczeniu; sam nie dobieram filmów do planu, który ich nie podaje.' },
-          { id: 'uwagi', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Poprawki własnymi słowami', skrot: 'poprawki', podpowiedz: 'Co zmienić w wyborze planu, w planie 5–16 albo w założeniach Z1–Z26',
+          { id: 'uwagi', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Poprawki własnymi słowami', skrot: 'poprawki', podpowiedz: 'Co zmienić w wyborze planu, w planie 5–16 albo w założeniach Z1–Z28',
             opis: '<p>Pole nieobowiązkowe. Wszystko, czego nie ma w opcjach: inna kolejność, inne nazwy, błąd w liczbach, numer założenia z działu „Założenia”.</p>' },
         ] },
         { tytul: 'Raport z telefonu, opcjonalny', zwinieta: true, licznik: '<span data-ile-spr>0 z 20</span>',
@@ -338,6 +340,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>Nie da się zapisać RIR 0: przyciski mają 1–5+. Przyda się dopiero w tygodniu 15, przy ostatniej serii 0–1.</li>
           <li>Wskazówka o „tabliczce i numerze otworu” pojawia się także przy ławce.</li>
           <li>Szacunek czasu wizyty w planie 5–16 nie zależy od liczby serii, dopóki nie masz trzech własnych wizyt danej sesji.</li>
+          <li>Jeśli po próbie planu 5–16 przesuniesz jego start na późniejszą datę, wizyty z tej próby mogą policzyć się do awansu poziomu w planie 1–4.</li>
           <li>Dwie sprawy czysto techniczne: porządek w plikach z tekstami planu dnia i dodatkowe testy superserii (cofnięcie serii, „Zrób później”, wznowienie wizyty).</li>
         </ol>
         <h3>Jak to sprawdziłem</h3>
@@ -402,7 +405,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
       <p>Gdy pojawi się coś do logowania albo token (możliwe przy powiadomieniach w etapie 3), trafi do tego działu z opisem: do czego służy, gdzie go wkleić i jak go wymienić. Tokenów nie zapisuję w repozytorium, bo jest publiczne; ten plik jest prywatny.</p>`,
 
     wydania: [
-      { kiedy: '22.12.2026, wydanie 2', co: 'Wersja 2B.1: wybór planu na dziś i plan 5–16. Założenia Z1–Z26 do Twoich poprawek. Zamknięte dwie decyzje z pierwszego wydania: wybór planu jest zbudowany, a odpowiedzią na pytanie o nowe plany wizyt jest plan 5–16.' },
+      { kiedy: '22.12.2026, wydanie 2', co: 'Wersja 2B.1: wybór planu na dziś i plan 5–16. Założenia Z1–Z28 do Twoich poprawek. Zamknięte dwie decyzje z pierwszego wydania: wybór planu jest zbudowany, a odpowiedzią na pytanie o nowe plany wizyt jest plan 5–16.' },
       { kiedy: '22.12.2026, wydanie 1', co: 'Odpowiedź w sprawie krótkiego planu wizyty L1 (to dzień lekki, nie błąd), projekt wyboru planu na dziś, dwie usterki ekranu z Twojego zrzutu, wersja 2A.3 aplikacji.' },
     ],
     stopka: 'Ten plik aktualizuję po każdym zamkniętym wątku pracy. Adres zostaje ten sam, a poprzednie wydanie zastępuje nowe.',
@@ -413,6 +416,6 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
 const SPRAWDZENIA = {
   testy: 'Komplet testów przechodzi: 94 testy reguł planu, 320 sprawdzeń kolorów i 60 scenariuszy w przeglądarce, w tym 19 nowych dla wyboru planu i planu 5–16.',
   kryteria: 'Cztery kryteria akceptacji z dokumentu planu 5–16 są testami: zmiana trybu nie zmienia tygodnia ani sesji rdzenia, sesja w domu ma te same serie i RIR, tygodnie 8, 12 i 16 to deload, objętość tygodniowa zgadza się z tabelami.',
-  przeglad: 'Kod przeszedł niezależny przegląd przed wydaniem. Recenzent nie znalazł błędów krytycznych, potwierdził zgodność danych z dokumentem i brak danych osobowych w repozytorium. Cztery ważne i dziesięć mniejszych ustaleń poprawiłem, każde z testem, który je wykrywa; sześć drobnych jest na liście wyżej.',
+  przeglad: 'Kod przeszedł niezależny przegląd przed wydaniem. Recenzent nie znalazł błędów krytycznych, potwierdził zgodność danych z dokumentem i brak danych osobowych w repozytorium. Cztery ważne i dziesięć mniejszych ustaleń poprawiłem, każde z testem, który je wykrywa; odłożone drobiazgi są na liście wyżej.',
   strona: 'Strona projektu podaje wersję 2B.1: wszystkie 67 plików aplikacji zgadza się z wykazem, a przebieg pod prawdziwym adresem (pierwsze uruchomienie, praca bez sieci, sprawdzenie wersji, instrukcja instalacji) przeszedł 20 z 20 sprawdzeń.',
 };
