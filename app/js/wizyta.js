@@ -23,7 +23,7 @@ import { dane, zapisz, zmien, usun, usunWizyte, noweId, ustawienie, zapiszUstawi
 import { stan, teraz, zmiana, toast, idz, ustaw } from './stan.js';
 import { dzienPlanu } from './logika/czas.js';
 import { opcjeDnia } from './logika/wybor.js';
-import { superseriaPoSerii } from './logika/plan516.js';
+import { superseriaPoSerii, pozycjaWariantu } from './logika/plan516.js';
 import { punktOdniesienia, wartosciStartowe } from './logika/progresja.js';
 import { pozycjaZamiennika, planowa } from './logika/zamienniki.js';
 import { nazwa } from './logika/nazwy.js';
@@ -298,6 +298,34 @@ export function zamien(arg) {
   popraw(w, { pozycje, kolej, ws: kolej.reduce((a, i) => a + pozycje[i].serie, 0), roboczy: { ...w.roboczy, i: kolej.indexOf(idx), edycja: {} } });
   stan.arkusz = null;
   toast(komunikat);
+}
+
+/** Klucz ustawienia z zapamiętanym wariantem slotu: osobno dla sesji i miejsca (siłownia, dom). */
+export function kluczWariantu(w, c) { return 'w516:' + w.sesja516 + ':' + c.slot + ':' + w.miejsce; }
+/** Plan 5–16: zamiana bieżącego ćwiczenia na inny wariant tego samego slotu („T29:lawka-skos”). Działa na tę wizytę;
+ *  zapisane serie zostają, a liczba serii i RIR się nie zmieniają. */
+export function zamienWariant(kluczNowego) {
+  const w = aktywna(); if (!w || !stan.plan516 || !w.sesja516) return;
+  const idx = biezacyIdx(w), n = pozycjaWariantu(stan.plan516, stan.plan, w.sesja516, { blok: w.blok, tb: w.tydzienBloku }, w.miejsce, biezaca(w), kluczNowego);
+  if (!n) return;
+  const pozycje = w.pozycje.slice(); pozycje[idx] = n;
+  popraw(w, { pozycje, roboczy: { ...w.roboczy, edycja: {} } });
+  stan.arkusz = null;
+  toast('Wariant: ' + nazwa(n));
+}
+/** Zapamiętuje bieżący wariant jako stały dla tej sesji w tym miejscu (plan każe trzymać wariant w obrębie bloku) albo
+ *  cofa zapamiętanie: wtedy następnym razem wraca wariant z planu. */
+export function zapamietajWariant(wlacz) {
+  const w = aktywna(); if (!w || !w.sesja516) return;
+  const c = biezaca(w); if (!c.slot) return;
+  if (wlacz) { zapiszUstawienie(kluczWariantu(w, c), c.id + ':' + c.wariant); toast('Zapamiętane dla tej sesji: ' + mala(nazwa(c))); }
+  else { usunUstawienie(kluczWariantu(w, c)); toast('Następnym razem wraca wariant z planu'); }
+  zmiana();
+}
+/** Ile sekund potrwa przerwa po zapisaniu bieżącej serii. W superserii zależy od tego, które ćwiczenie pary jest następne. */
+export function przerwaPoSerii(w) {
+  const idx = biezacyIdx(w), para = superseriaPoSerii(w.pozycje, idx, (i) => seriePozycji(w, i).length, !!w.roboczy.bezSuperserii);
+  return para ? para.przerwa : biezaca(w).przerwa;
 }
 
 // ---------- koniec ----------

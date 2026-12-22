@@ -1,5 +1,6 @@
 // Ekran „Dziś” (decyzje 4A, 15B, 16C): jedna karta wizyty z jednym przyciskiem, odliczanie do wyjścia z listą rzeczy,
 // ocena poranna jako jedenaście przycisków, a pod spodem plan wizyty z filmem przy każdym ćwiczeniu.
+// Plan z harmonogramu zaczyna się jednym dotknięciem; odnośnik „Inny plan na dziś” otwiera wybór miejsca i wersji.
 import { html, nothing } from '../../vendor/lit-html/lit-html.js';
 import { stan, teraz, idz, ustawUi, otworzArkusz } from '../stan.js';
 import { wlaczNowaWersje } from '../platforma/aktualizacja.js';
@@ -9,11 +10,13 @@ import { DNI_KLUCZ, czesci, dzienTygodnia, minutyDnia, minutyDniaPlanu } from '.
 import { DNI_PELNE, MIESIACE_D, ile, SERIA, CWICZENIE, MINUTA, mala, godzina, minutyZ, zakres, liczba } from '../logika/tekst.js';
 import { nazwa } from '../logika/nazwy.js';
 import { sumaSerii } from '../logika/sesja.js';
+import { RDZEN } from '../logika/plan516.js';
 import { ikona } from '../komponenty/ikony.js';
 import { opisPozycji, przyciskFilmu } from '../komponenty/wspolne.js';
 
 export function dataSlownie(dzien) { const c = czesci(dzien); return DNI_PELNE[dzienTygodnia(dzien)] + ', ' + c.dzien + ' ' + MIESIACE_D[c.miesiac - 1]; }
 export function etykietaTygodnia(p) {
+  if (p.generacja === '5-16') return p.poPlanie ? 'Plan 5–16 ukończony, tydzień ' + p.tydzien : 'Tydzień ' + p.tydzien + ' planu, blok ' + p.blok + (p.deload ? ', deload' : '');
   if (p.tydzien === 0) return 'Rozruch przed tygodniem 1';
   return 'Tydzień ' + p.tydzien + ' planu' + (p.poziom !== Math.min(p.tydzien, 4) ? ', poziom ' + p.poziom : '');
 }
@@ -100,7 +103,7 @@ function listaCwiczen(p) {
     <div class="listhead"><h2 class="t-h3">Plan wizyty</h2><span class="t-cap">film jednym dotknięciem</span></div>
     ${r ? html`<p class="t-sub">Najpierw ${r.co === 'Walking pad' ? 'walking pad' : 'bieżnia'} ${zakres(r.minuty)} min${r.predkosc ? ', ' + liczba(r.predkosc[0]) + '–' + liczba(r.predkosc[1]) + ' km/h' : ''}, tempo rozmowy.</p>` : nothing}
     <ol class="exlist">${p.pozycje.map((c, i) => html`<li class="exrow">
-      <button class="exrow-main" @click=${() => otworzArkusz({ typ: 'karta', id: c.id, wariant: c.wariant })}><span class="exrow-n num">${i + 1}</span><span class="exrow-t"><b>${nazwa(c)}</b><small>${opisPozycji(c)}${c.opcja ? ', opcjonalnie' : ''}</small></span></button>
+      <button class="exrow-main" @click=${() => otworzArkusz({ typ: 'karta', id: c.id, wariant: c.wariant })}><span class="exrow-n num">${i + 1}</span><span class="exrow-t"><b>${nazwa(c)}</b><small>${opisPozycji(c)}${c.opcja ? ', opcjonalnie' : ''}${c.superseria ? ', superseria' : ''}</small></span></button>
       ${przyciskFilmu(c.id, c.wariant)}</li>`)}</ol>
   </section>`;
 }
@@ -113,14 +116,53 @@ function tytulSkonczonej(w) {
 }
 export { tytulSkonczonej };
 
-/** Dni tygodnia z ciężką sesją w harmonogramie wariantu, np. „pon., śr. i pt.”. */
 const SKROTY_DNI = { pon: 'pon.', wt: 'wt.', sr: 'śr.', czw: 'czw.', pt: 'pt.', sob: 'sob.', nd: 'niedz.' };
-export function dniCiezkie(wariant) {
-  const dni = stan.plan.harmonogramy[wariant].dni, lista = DNI_KLUCZ.filter((k) => dni[k] === 'ciezka').map((k) => SKROTY_DNI[k]);
+function wyliczDni(klucze) {
+  const lista = klucze.map((k) => SKROTY_DNI[k]);
   return lista.length > 1 ? lista.slice(0, -1).join(', ') + ' i ' + lista[lista.length - 1] : lista.join('');
 }
+/** Dni tygodnia z ciężką sesją w harmonogramie wariantu planu 1–4, np. „pon., śr. i pt.”. */
+export function dniCiezkie(wariant) { const dni = stan.plan.harmonogramy[wariant].dni; return wyliczDni(DNI_KLUCZ.filter((k) => dni[k] === 'ciezka')); }
+/** Dni tygodnia z sesją rdzenia w trybie planu 5–16, np. „pon., czw. i sob.”. */
+export function dniRdzenia(tryb) { const dni = stan.plan516.modes[tryb].dni; return wyliczDni(DNI_KLUCZ.filter((k) => RDZEN.includes(dni[k]))); }
+export const NAZWA_TRYBU = { '3x': '3×', '4x': '4×', codzienny: 'codzienny' };
 
-function kartaWizyty(u, p) {
+/** Tytuł planu na dziś: nazwa sesji albo to, w co zamieniła ją korekta lub wybór. */
+export function tytulPlanu(p) {
+  if (p.tryb === 'wolne') return 'Dziś wolne';
+  if (p.tryb === 'skrot') return 'Wersja skrócona';
+  if (p.tryb === 'bieznia') return p.rozgrzewka.co === 'Walking pad' ? 'Walking pad' : 'Sama bieżnia';
+  return p.nazwa;
+}
+/** Jedno, dwa zdania o planie na dziś: co w nim jest, ile trwa i dlaczego wygląda tak, a nie inaczej.
+ *  Ten sam tekst stoi w karcie na ekranie Dziś i w arkuszu „Plan na dziś”. */
+export function opisPlanu(p, u) {
+  const zamiast = wDopelniaczu(p.zamiast || p.nazwa), pad = !!p.rozgrzewka && p.rozgrzewka.co === 'Walking pad';
+  if (p.tryb === 'wolne') return 'Dzień wolny jest częścią planu. Nic nie nadrabiasz.';
+  if (p.tryb === 'skrot') return 'Zamiast ' + zamiast + ': ' + (pad ? 'walking pad' : 'bieżnia') + ' 15–20 min i 1 seria, ' + mala(nazwa(p.pozycje[0])) + '. Ok. ' + p.czasMin + ' min.';
+  if (p.tryb === 'bieznia') return 'Zamiast ' + zamiast + ': 15–20 min w spokojnym tempie. Możesz też odpocząć, dzień będzie zaliczony.';
+  if (p.tryb === 'chod') {
+    return zakres(p.rozgrzewka.minuty) + ' min, tempo swobodnej rozmowy.' + (p.opcjonalna ? ' Dziś możesz też mieć wolne.' : '')
+      + (p.zamiastRdzenia ? ' Wczoraj była sesja rdzenia, więc dziś jest od niej dzień przerwy.' : '');
+  }
+  const ileCzego = ile(p.pozycje.length, CWICZENIE) + ', ' + ile(sumaSerii(p.pozycje), SERIA) + (p.tryb === 'mniej' ? ' (o 1 mniej w każdym)' : '');
+  const liczby = ileCzego + ', ok. ' + p.czasMin + ' min', nowy = p.generacja === '5-16', zdania = [];
+  if (p.miejsce === 'dom' && p.zamiast) {
+    // Zamiennik domowy z planu 1–4. Gdy główną częścią jest walking pad (zamiennik wizyty lekkiej), stoi on na początku zdania.
+    zdania.push('W domu zamiast ' + zamiast + ': ' + (pad && p.rozgrzewka.minuty[1] >= 20 ? 'walking pad ' + zakres(p.rozgrzewka.minuty) + ' min, potem ' + ileCzego + '. Ok. ' + p.czasMin + ' min' : liczby));
+  } else if (nowy && p.przesuniety) zdania.push('Sesja rdzenia przesunięta na dziś' + (p.miejsce === 'dom' ? ', w domu' : '') + ': ' + liczby);
+  else if (nowy && p.miejsce === 'dom') zdania.push('W domu: ' + liczby);
+  // Wizyta lekka jest krótka celowo: plan przedziela nią ciężkie sesje. Napis ma to powiedzieć, żeby krótki plan nie wyglądał na błąd.
+  else if (p.typ === 'lekka' && p.tryb === 'pelna') zdania.push('Dzień lekki z planu: ' + liczby + '. ' + (nowy ? 'Sesje rdzenia są w ' + dniRdzenia(p.trybTygodnia) : 'Ciężkie sesje są w ' + dniCiezkie(u.wariant)));
+  else zdania.push(liczby);
+  if (nowy && p.zamiastRdzenia) zdania.push('Wczoraj była sesja rdzenia, więc dziś wypada wczorajsza wizyta zamiast niej');
+  if (nowy && p.deload) zdania.push('Deload: mniej serii i RIR 4, ciężary bez zmian');
+  if (nowy && p.poPlanie) zdania.push('Plan 5–16 jest ukończony: aplikacja prowadzi według jego ostatniego tygodnia, a następny plan jest do ustalenia');
+  // Jedno zdanie zostaje bez kropki (jak dotąd w karcie); kilka zdań łączy kropka i kropka kończy całość.
+  return zdania.length > 1 ? zdania.map((z) => z.replace(/\.$/, '')).join('. ') + '.' : zdania[0];
+}
+
+function kartaWizyty(u, p, o) {
   // Wizyta w toku ma pierwszeństwo, także gdy zaczęła się przed 4:00 i należy do poprzedniego dnia planu.
   const w = W.aktywna() || W.wizytaDnia(), skonczona = w && w.stan !== 'w-toku', wToku = w && w.stan === 'w-toku';
   if (p.tryb === 'wolne' && !w) {
@@ -139,20 +181,18 @@ function kartaWizyty(u, p) {
     przyciski = w.stan === 'odpoczynek' ? html`<button class="btn-quiet" @click=${() => W.cofnijOdpoczynek()}>${ikona('undo', 18)}<u>Cofnij odpoczynek</u></button>`
       : html`<button class="btn btn-primary" @click=${() => idz('po')}>Podsumowanie wizyty</button>`;
   } else {
-    const domowa = p.typ === 'chod' || p.typ === 'chod-lub-wolne' || p.typ === 'dom' || (p.tryb === 'bieznia' && p.rozgrzewka.co === 'Walking pad');
+    const domowa = p.miejsce === 'dom', zCwiczeniami = p.tryb === 'pelna' || p.tryb === 'mniej';
     const przed = minutyDnia(teraz()) >= 12 * 60 || minutyDnia(teraz()) < 4 * 60;
-    tytul = p.tryb === 'skrot' ? 'Wersja skrócona' : p.tryb === 'bieznia' ? (p.rozgrzewka.co === 'Walking pad' ? 'Walking pad' : 'Sama bieżnia') : p.nazwa;
-    if (p.tryb === 'skrot') meta = 'Zamiast ' + wDopelniaczu(p.nazwa) + ': bieżnia 15–20 min i 1 seria, ' + mala(nazwa(p.pozycje[0])) + '. Ok. ' + p.czasMin + ' min.';
-    else if (p.tryb === 'bieznia') meta = 'Zamiast ' + wDopelniaczu(p.nazwa) + ': 15–20 min w spokojnym tempie. Możesz też odpocząć, dzień będzie zaliczony.';
-    else if (p.tryb === 'chod') meta = zakres(p.rozgrzewka.minuty) + ' min, tempo swobodnej rozmowy.' + (p.opcjonalna ? ' Dziś możesz też mieć wolne.' : '');
-    else {
-      meta = ile(p.pozycje.length, CWICZENIE) + ', ' + ile(sumaSerii(p.pozycje), SERIA) + (p.tryb === 'mniej' ? ' (o 1 mniej w każdym)' : '') + ', ok. ' + p.czasMin + ' min';
-      // Wizyta lekka jest krótka celowo: plan przedziela nią ciężkie sesje. Napis ma to powiedzieć, żeby krótki plan nie wyglądał na błąd.
-      if (p.typ === 'lekka' && p.tryb === 'pelna') meta = 'Dzień lekki z planu: ' + meta + '. Ciężkie sesje są w ' + dniCiezkie(u.wariant);
-    }
-    if (!dane.maszyny.length && (p.tryb === 'pelna' || p.tryb === 'mniej') && !domowa) dodatek = html`<p class="t-sub">oraz zadanie zero: zdjęcia i ustawienia maszyn</p>`;
+    tytul = tytulPlanu(p); meta = opisPlanu(p, u);
+    // Pierwszy tydzień bloku planu 5–16: karta mówi, co się w tym bloku zmienia (tekst z planu).
+    const blok = p.generacja === '5-16' && p.tb === 1 && !p.poPlanie && p.typ === 'ciezka' && zCwiczeniami ? stan.plan516.blocks.find((x) => x.nr === p.blok) : null;
+    dodatek = html`${!dane.maszyny.length && zCwiczeniami && !domowa ? html`<p class="t-sub">oraz zadanie zero: zdjęcia i ustawienia maszyn</p>` : nothing}
+      ${blok ? html`<p class="t-sub">Blok ${p.blok}: ${blok.zmiana}.</p>` : nothing}`;
     srodek = wToku || domowa ? nothing : przed ? wyjscieKarta(u, p) : trzyGodziny(u, p);
+    // Wybór innego planu działa do startu wizyty. Odnośnik jest wtedy, gdy plan daje dziś cokolwiek do wyboru.
+    const jestWybor = !wToku && (o.co.length > 1 || o.miejsca.length > 1);
     przyciski = html`<button class="btn btn-primary" @click=${() => W.zacznij()}>${wToku ? 'Wracam do wizyty' : (domowa ? 'Zaczynam' : 'Zaczynam wizytę')}</button>
+      ${jestWybor ? html`<button class="btn-quiet" @click=${() => otworzArkusz({ typ: 'plan' })}><u>Inny plan na dziś</u></button>` : nothing}
       ${!wToku && p.odpoczynekDozwolony ? html`<button class="btn-quiet" @click=${() => W.odpoczynekZReguly()}><u>Odpoczywam dziś</u></button>` : nothing}
       ${wToku ? html`<button class="btn-quiet" @click=${() => otworzArkusz({ typ: 'usun' })}><u>Usuń zapis tej wizyty</u></button>` : nothing}`;
   }
@@ -171,13 +211,13 @@ function banery() {
 }
 
 export function ekranDzis() {
-  const u = W.ustawieniaPlanu(), p = W.planNaDzis(), w = W.aktywna() || W.wizytaDnia();
+  const u = W.ustawieniaPlanu(), o = W.opcjeNaDzis(), p = o.plan(o.wybrane.co, o.wybrane.gdzie), w = W.aktywna() || W.wizytaDnia();
   return html`<section class="view view-dzis">
     <header class="pagehead"><div class="stack"><span class="t-sub">${dataSlownie(p.dzien)}</span><span class="t-h3">${etykietaTygodnia(p)}</span></div>
       <button class="icon-btn" aria-label="Ustawienia" @click=${() => idz('ustawienia')}>${ikona('gear')}</button></header>
     ${banery()}
     ${ocena(p)}
-    ${kartaWizyty(u, p)}
+    ${kartaWizyty(u, p, o)}
     ${w && w.stan !== 'w-toku' ? nothing : listaCwiczen(p)}
   </section>`;
 }

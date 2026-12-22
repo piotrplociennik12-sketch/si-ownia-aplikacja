@@ -6,6 +6,7 @@ import { dane, ustawienie } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
 import { DNI_KROTKIE, DNI_PELNE, ile, SERIA, MINUTA } from '../logika/tekst.js';
 import { kodWizyty, tydzienSiatki, ZALICZONE } from '../logika/regularnosc.js';
+import { aktywny516 } from '../logika/plan516.js';
 import { dataSlownie, tytulSkonczonej } from './dzis.js';
 
 const LEGENDA = [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'dom, walking pad'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona'], ['R', 'wolne z planu']];
@@ -18,10 +19,12 @@ export function komorka(kod, dzis, opis) {
 }
 
 export function ekranRegularnosc() {
-  const u = W.ustawieniaPlanu(), d = W.dzis(), tydz = tydzienSiatki(stan.plan, u, dane, d, ustawienie('pierwszyDzien', null));
+  const u = W.ustawieniaPlanu(), d = W.dzis(), tydz = tydzienSiatki(stan.plan, u, dane, d, ustawienie('pierwszyDzien', null), { p516: stan.plan516 });
   const zal = tydz.filter((x) => ZALICZONE.has(x.kod)).length, planowych = tydz.filter((x) => x.kod !== 'R').length;
   const wizyty = dane.wizyty.filter((w) => kodWizyty(w)).sort((a, b) => (a.dzien < b.dzien ? 1 : a.dzien > b.dzien ? -1 : (b.start || 0) - (a.start || 0)));
-  const prog = u.wariant === 'codzienny' ? 'Tydzień jest ukończony od 5 zaliczonych dni, w tym 2 ciężkich sesji.' : 'Tydzień jest ukończony od 2 ciężkich sesji.';
+  // Plan 5–16 podaje „tydzień minimalny”: 2 sesje rdzenia, w domu albo na siłowni.
+  const prog = stan.plan516 && aktywny516(u, d) ? 'Tydzień jest ukończony od 2 sesji rdzenia, w domu albo na siłowni.'
+    : u.wariant === 'codzienny' ? 'Tydzień jest ukończony od 5 zaliczonych dni, w tym 2 ciężkich sesji.' : 'Tydzień jest ukończony od 2 ciężkich sesji.';
   return html`<section class="view">
     <header class="pagehead"><h1 class="t-title">Regularność</h1></header>
     <div class="tiles">

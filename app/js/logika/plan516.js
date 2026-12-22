@@ -128,6 +128,8 @@ export function pozycje516(p516, plan, sesja, kiedy, miejsce, pamiec = {}) {
       rirTxt: rir == null ? null : String(rir) + (ostatnia ? ', w ostatniej serii ' + ostatnia : ''),
       przerwa: k.przerwaSek[1], naStrone, bezObc, opcja: false, rozgrzewkowa: !!pierwsza && !bezObc, plan: null,
       slot: p.slot, kategoria: p.kategoria, partia: slot.partia, miejsce, uwaga: [p.uwaga, w.uwaga].filter(Boolean).join('; '),
+      // Uwaga sesji dotyczy doboru wariantu („inny wariant niż w A”), uwaga wariantu samego ćwiczenia („łokieć do biodra”).
+      uwagaSesji: p.uwaga || null, uwagaWariantu: w.uwaga || null,
     };
   });
   // Superseria (sesja C): po serii pierwszego ćwiczenia pary idzie seria drugiego, z przerwami z planu.

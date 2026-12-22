@@ -30,6 +30,9 @@ const BEZ_MASZYNY = new Set(['mata', 'blat', 'krzeslo', 'podloga', 'hantel', 'ha
   // plan 5–16: wolne ciężary i podłoga; ławka skośna i ławka z oparciem mają ustawienie (kąt), więc ich tu nie ma
   'pauza-2s', 'oparcie-lawka', 'silownia', 'dom', 'wyciskanie', 'rozpietki']);
 export function maMaszyne(c) { return !BEZ_MASZYNY.has(c.wariant); }
+/** Ćwiczenia planu 5–16 robione w leżeniu albo w podporze: po nich też przypomnienie o powolnym wstawaniu.
+ *  Plan 5–16 pomija uwagi o bezpieczeństwie; zasada „z ławki, maszyny i podłogi wstawaj powoli” pochodzi z planów 1–4. */
+export const WOLNE_WSTAWANIE_516 = new Set(['T23', 'T24', 'T25', 'T26', 'T29', 'T31']);
 /** Partie, przed których pierwszym ćwiczeniem idzie seria rozgrzewkowa (założenie 8 z 15.12.2026): klatka, plecy, nogi. */
 export const MODULY_Z_ROZGRZEWKA = new Set(['M1', 'M2', 'M3', 'M7']);
 

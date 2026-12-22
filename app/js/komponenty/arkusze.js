@@ -1,19 +1,19 @@
 // Arkusze wysuwane od dołu: film i karta ćwiczenia (8B), „Zajęta?” (17B), lista ćwiczeń wizyty, wpisanie ciężaru,
-// ustawienie maszyny ze zdjęciem (zadanie zero) i potwierdzenie usunięcia wizyty.
+// ustawienie maszyny ze zdjęciem (zadanie zero), potwierdzenie usunięcia wizyty i plan na dziś (osobny plik).
 import { html, nothing } from '../../vendor/lit-html/lit-html.js';
 import { stan, zamknijArkusz, otworzArkusz, ustawUi, teraz } from '../stan.js';
 import * as W from '../wizyta.js';
 import * as M from '../maszyny.js';
-import { ile, odm, SERIA, liczba, wielka } from '../logika/tekst.js';
+import { ile, odm, SERIA, liczba, wielka, mala } from '../logika/tekst.js';
 import { nazwa, nazwaWariantu, NAZWY, maMaszyne, klucz } from '../logika/nazwy.js';
 import { zamienniki, pozycjaZamiennika, planowa } from '../logika/zamienniki.js';
 import { ikona } from './ikony.js';
-import { cel, opisPozycji, film, adresYouTube, przyciskFilmu, maszyna, zdjecieUrl } from './wspolne.js';
+import { cel, opisPozycji, film, adresYouTube, przyciskFilmu, maszyna, zdjecieUrl, glowaArkusza } from './wspolne.js';
+import { arkuszPlanu } from './arkusz-planu.js';
+import { wariantySlotu, pozycjaWariantu } from '../logika/plan516.js';
+import { ustawienie } from '../baza/magazyn.js';
 
-function glowa(tytul, pod) {
-  return html`<div class="sheet-head"><div class="stack" style="gap:2px"><h2 class="t-h2" id="sheet-t">${tytul}</h2>${pod ? html`<span class="t-sub">${pod}</span>` : nothing}</div>
-    <button class="icon-btn" aria-label="Zamknij" @click=${zamknijArkusz}>${ikona('x')}</button></div>`;
-}
+const glowa = glowaArkusza;
 
 // ---------- film i karta ćwiczenia ----------
 function ramka(f) {
@@ -62,9 +62,32 @@ function arkuszFilmu(a) {
 }
 
 // ---------- „Zajęta?” ----------
+/** Plan 5–16: zamiast zamienników z modułu są warianty tego samego slotu. Zamiana działa na dziś; przełącznik na dole
+ *  robi z bieżącego wariantu stały wybór dla tej sesji (plan każe trzymać wariant w obrębie bloku). */
+function arkuszWariantow(w, c) {
+  const p516 = stan.plan516, tu = klucz(c), wDomu = w.miejsce === 'dom';
+  const niezrobione = w.kolej.filter((i) => !W.zrobiona(w, i)).length, ostatnie = niezrobione < 2;
+  const zapamietany = ustawienie(W.kluczWariantu(w, c), null) === tu, slot = p516.slots[c.slot];
+  const opcja = (v) => {
+    const k = v.id + ':' + v.wariant, n = k === tu ? null : pozycjaWariantu(p516, stan.plan, w.sesja516, { blok: w.blok, tb: w.tydzienBloku }, w.miejsce, c, k);
+    if (!n) return nothing;
+    const opis = [nazwaWariantu(stan.plan, v.id, v.wariant), opisPozycji(n), v.miejsce === 'dom' && !wDomu ? 'wariant domowy' : ''].filter(Boolean).join(', ');
+    return html`<button class="opt" @click=${() => W.zamienWariant(k)}><span class="grow"><b>${nazwa(v)}</b><small>${opis}</small></span>${ikona('swap')}</button>`;
+  };
+  return html`${glowa(wDomu ? 'Inny wariant' : 'Maszyna zajęta', nazwa(c))}
+    <div class="opts">
+      <button class="opt first" ?disabled=${ostatnie} @click=${() => W.zrobPozniej()}><span class="grow"><b>Zrób później</b><small>${ostatnie ? 'To ostatnie ćwiczenie wizyty, więc nie ma czego przesuwać.' : 'Przesuwa to ćwiczenie na koniec wizyty. Nic nie przepada.'}</small></span>${ikona('right')}</button>
+      ${wariantySlotu(p516, c.slot, w.miejsce).map(opcja)}
+    </div>
+    <button class="toggle zwykly" aria-pressed=${zapamietany} @click=${() => W.zapamietajWariant(!zapamietany)}><span>Zapamiętaj ten wariant dla tej sesji${wDomu ? ' w domu' : ''}</span><i class="sw"></i></button>
+    <p class="t-cap">Warianty z tego samego slotu planu (${slot.nazwa.toLowerCase()}): ta sama liczba serii i RIR. Zamiana działa dziś; zapamiętany wariant wraca przy następnej takiej sesji, bo plan każe trzymać jeden wariant w obrębie bloku.</p>
+    ${c.uwagaSesji ? html`<p class="t-cap">Uwaga z planu: ${c.uwagaSesji.replace(/T\d\d/g, (id) => (NAZWY[id] ? mala(NAZWY[id]) : id))}.</p>` : nothing}
+    ${slot.doUstalenia ? html`<p class="t-cap">Do ustalenia w planie: ${slot.doUstalenia.join('; ')}.</p>` : nothing}`;
+}
 function arkuszZamiany(w) {
   const c = W.biezaca(w), wariantPlanu = W.ustawieniaPlanu().wariant;
-  const zam = zamienniki(stan.plan, c, { obecne: w.kolej.map((i) => klucz(w.pozycje[i])), wDomu: w.rodzaj === 'dom' });
+  if (c.slot && stan.plan516 && w.sesja516) return arkuszWariantow(w, c);
+  const zam = zamienniki(stan.plan, c, { obecne: w.kolej.map((i) => klucz(w.pozycje[i])), wDomu: w.rodzaj === 'dom' || w.miejsce === 'dom' });
   const niezrobione = w.kolej.filter((i) => !W.zrobiona(w, i)).length, ostatnie = niezrobione < 2;
   const opcja = (o) => {
     const poz = o.map((z) => pozycjaZamiennika(stan.plan, c, z, o.length > 1, w.poziom, wariantPlanu));
@@ -170,6 +193,7 @@ export function arkusz() {
   if (a.typ === 'film' || a.typ === 'karta') tresc = arkuszFilmu(a);
   else if (a.typ === 'ustaw') tresc = arkuszUstawienia(a);
   else if (a.typ === 'usun') tresc = arkuszUsuniecia(a);
+  else if (a.typ === 'plan') tresc = arkuszPlanu();
   else if (w && w.roboczy.faza === 'cw') tresc = a.typ === 'zamien' ? arkuszZamiany(w) : a.typ === 'lista' ? arkuszListy(w) : a.typ === 'korekta' ? arkuszCiezaru(w, a) : null;
   if (!tresc) { queueMicrotask(zamknijArkusz); return nothing; }
   return html`<div class="sheet-wrap wchodzi"><div class="scrim" @click=${zamknijArkusz}></div>

@@ -147,15 +147,18 @@ test('film jednym dotknięciem z listy; bez sieci zostają punkty kluczowe (cel 
   bezBledow(bledy); await kontekst.close();
 });
 
-test('22 karty ćwiczeń: każda ma film, punkty kluczowe i pełny opis; własny film da się wskazać i cofnąć (kryterium 7)', async () => {
+test('31 kart ćwiczeń: każda ma punkty kluczowe i pełny opis, film mają wszystkie poza pięcioma do ustalenia; własny film da się wskazać i cofnąć (kryterium 7)', async () => {
   const { strona, kontekst, bledy } = await otworz();
   await karta(strona, 'Ćwiczenia');
-  assert.equal(await strona.locator('.exlist .exrow').count(), 22);
-  for (let i = 1; i <= 22; i++) {
+  assert.equal(await strona.locator('.exlist .exrow').count(), 31);
+  // Plan 5–16 zostawia film do ustalenia przy pięciu nowych kartach; reszta ma film jednym dotknięciem.
+  const bezFilmu = new Set(['T23', 'T24', 'T25', 'T26', 'T31']);
+  for (let i = 1; i <= 31; i++) {
     const id = 'T' + String(i).padStart(2, '0');
     await strona.evaluate((x) => { location.hash = '#/cwiczenia/' + x; }, id);
     await strona.locator('.pagehead .t-sub', { hasText: id }).waitFor();
-    assert.equal(await strona.locator('.player .player-poster').count(), 1, id + ': film');
+    if (bezFilmu.has(id)) assert.match(await strona.locator('.photo-slot').first().innerText(), /nie ma jeszcze filmu/, id + ': brak filmu jest powiedziany wprost');
+    else assert.equal(await strona.locator('.player .player-poster').count(), 1, id + ': film');
     assert.ok(await strona.locator('.cues li').count() >= 1, id + ': punkty kluczowe');
     assert.ok(await strona.locator('.kv').count() >= 3, id + ': ustawienie, „dobrze, jeśli”, błędy');
   }
@@ -468,7 +471,7 @@ test('aplikacja działa bez sieci po pierwszym otwarciu (kryterium 1) i nie odwo
   await strona.getByRole('button', { name: 'Wróć do ekranu Dziś' }).click();
   await naEkran(strona, 'dzis');
   await karta(strona, 'Ćwiczenia');
-  assert.equal(await strona.locator('.exlist .exrow').count(), 22);
+  assert.equal(await strona.locator('.exlist .exrow').count(), 31);
   assert.deepEqual(obce, []);
   bezBledow(bledy); await kontekst.close();
 });

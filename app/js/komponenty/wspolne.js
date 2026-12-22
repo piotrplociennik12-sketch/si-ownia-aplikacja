@@ -1,6 +1,6 @@
 // Wspólne kawałki ekranów: opis pozycji planu, film do ćwiczenia, zdjęcie maszyny, przycisk filmu.
 import { html, nothing } from '../../vendor/lit-html/lit-html.js';
-import { stan, zmiana, otworzArkusz } from '../stan.js';
+import { stan, zmiana, otworzArkusz, zamknijArkusz } from '../stan.js';
 import { dane, ustawienie, wczytajZdjecie } from '../baza/magazyn.js';
 import { ile, SERIA, zakres } from '../logika/tekst.js';
 import { NAZWY } from '../logika/nazwy.js';
@@ -54,6 +54,12 @@ export function zdjecieUrl(klucz) {
 export function odswiezZdjecie(klucz, blob) {
   const stary = adresy.get(klucz); if (stary) URL.revokeObjectURL(stary);
   adresy.set(klucz, blob ? URL.createObjectURL(blob) : null);
+}
+
+/** Głowa arkusza: tytuł, podtytuł i przycisk zamknięcia. */
+export function glowaArkusza(tytul, pod) {
+  return html`<div class="sheet-head"><div class="stack" style="gap:2px"><h2 class="t-h2" id="sheet-t">${tytul}</h2>${pod ? html`<span class="t-sub">${pod}</span>` : nothing}</div>
+    <button class="icon-btn" aria-label="Zamknij" @click=${zamknijArkusz}>${ikona('x')}</button></div>`;
 }
 
 /** Nagłówek ekranu z tytułem i przyciskiem powrotu. */

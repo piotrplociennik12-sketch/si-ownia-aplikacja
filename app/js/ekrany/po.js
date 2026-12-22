@@ -7,13 +7,14 @@ import { ile, SERIA, MINUTA, CWICZENIE, liczba, DNI_NA } from '../logika/tekst.j
 import { nazwa } from '../logika/nazwy.js';
 import { dowodPostepu, maHistorie } from '../logika/progresja.js';
 import { kodWizyty, tydzienSiatki, ZALICZONE } from '../logika/regularnosc.js';
-import { nastepnyDzienCiezki, kolejka } from '../logika/harmonogram.js';
+import { nastepnyDzienCiezki, typDnia } from '../logika/harmonogram.js';
+import { RDZEN, nastepnyDzienRdzenia, aktywny516 } from '../logika/plan516.js';
 import { dzienTygodnia } from '../logika/czas.js';
 import { ikona } from '../komponenty/ikony.js';
 import { dataSlownie, tytulSkonczonej } from './dzis.js';
 
 function kratka(w, kod) {
-  const u = W.ustawieniaPlanu(), tydz = tydzienSiatki(stan.plan, u, dane, w.dzien, null), zal = tydz.filter((d) => ZALICZONE.has(d.kod)).length;
+  const u = W.ustawieniaPlanu(), tydz = tydzienSiatki(stan.plan, u, dane, w.dzien, null, { p516: stan.plan516 }), zal = tydz.filter((d) => ZALICZONE.has(d.kod)).length;
   const pierwsza = !dane.wizyty.some((x) => x.id !== w.id && kodWizyty(x));
   const gdzie = pierwsza ? 'To pierwsza kratka w siatce.' : 'To ' + zal + '. zaliczony dzień w tym tygodniu.';
   return html`<div class="lit"><i class="cell s-${kod} pop" aria-hidden="true"></i><div class="stack" style="gap:4px"><span class="t-h3">${kod === 'P' ? 'Kratka zapalona w połowie' : 'Kratka zapalona'}</span>
@@ -41,11 +42,13 @@ export function ekranPo() {
   const w = W.doPodsumowania(), kod = w ? kodWizyty(w) : null;
   if (!w || !kod) { queueMicrotask(() => idz(W.aktywna() ? 'sesja' : 'dzis', { zastap: true })); return nothing; }
   const min = Math.max(1, Math.round((w.koniec - w.start) / 60000)), cwiczen = w.kolej.filter((i) => W.seriePozycji(w, i).length).length;
-  const u = W.ustawieniaPlanu(), zamiastCiezkiej = kod === 'S' && kolejka(stan.plan, u.wariant).includes(w.zaplanowana);
-  const wraca = zamiastCiezkiej ? nastepnyDzienCiezki(stan.plan, u.wariant, w.dzien) : null;
+  // Wersja skrócona zamiast sesji z kolejki: sesja wraca na najbliższy dzień, na który plan ją przewiduje.
+  const u = W.ustawieniaPlanu(), nowy = w.plan === '5-16' && !!stan.plan516 && aktywny516(u, w.dzien);
+  const zamiastCiezkiej = kod === 'S' && (nowy ? RDZEN.includes(w.sesja516) : typDnia(stan.plan, u.wariant, w.dzien) === 'ciezka');
+  const wraca = zamiastCiezkiej ? (nowy ? nastepnyDzienRdzenia(stan.plan516, u, w.dzien) : nastepnyDzienCiezki(stan.plan, u.wariant, w.dzien)) : null;
   return html`<section class="view view-po">
     <div class="stack" style="gap:8px"><span class="t-label">${dataSlownie(w.dzien)}</span><h1 class="t-title">${tytulSkonczonej(w)}</h1>
-      <p class="t-sub">${w.ws ? w.zr + ' z ' + ile(w.ws, SERIA) + ', ' + ile(cwiczen, CWICZENIE) + ', ' : ''}${ile(min, MINUTA)}${wraca ? '. ' + w.nazwa + ' wraca do kolejki na ' + DNI_NA[dzienTygodnia(wraca)] + '.' : ''}</p></div>
+      <p class="t-sub">${w.ws ? w.zr + ' z ' + ile(w.ws, SERIA) + ', ' + ile(cwiczen, CWICZENIE) + ', ' : ''}${ile(min, MINUTA)}${wraca ? '. ' + (w.zamiast || w.nazwa) + ' wraca do kolejki na ' + DNI_NA[dzienTygodnia(wraca)] + '.' : ''}</p></div>
     ${kratka(w, kod)}
     ${dowod(w, kod)}
     <div class="hint">${ikona('warn')}<span>Wstań powoli i wypij wodę. Jutro rano wpisz ocenę poranną.</span></div>

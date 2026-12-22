@@ -1,4 +1,4 @@
-// Biblioteka ćwiczeń: 22 karty z planu. Lista z filmem przy każdym ćwiczeniu i ekran szczegółów,
+// Biblioteka ćwiczeń: karty z planów (T01–T22 z planów 1–4, T23–T31 z planu 5–16). Lista z filmem przy każdym ćwiczeniu i ekran szczegółów,
 // na którym da się też podmienić film na własny odnośnik (decyzja właściciela z 17.12.2026, pytanie 3).
 import { html, nothing } from '../../vendor/lit-html/lit-html.js';
 import { stan, idz, ustawUi, toast, zmiana } from '../stan.js';
@@ -9,7 +9,6 @@ import { ikona } from '../komponenty/ikony.js';
 import { film, zOdnosnika, przyciskFilmu } from '../komponenty/wspolne.js';
 import { odtwarzacz, linkYouTube, blokMaszyny, pelnaKarta } from '../komponenty/arkusze.js';
 
-const ID = Array.from({ length: 22 }, (_, i) => 'T' + String(i + 1).padStart(2, '0'));
 const warianty = (id) => stan.plan.warianty[id] || [];
 /** Wariant sprzętowy pokazywany w szczegółach: wybrany na tym ekranie albo pierwszy z planu. */
 function wybranyWariant(id) {
@@ -20,7 +19,7 @@ function wybranyWariant(id) {
 function lista() {
   return html`<section class="view">
     <header class="pagehead"><h1 class="t-title">Ćwiczenia</h1></header>
-    <ol class="exlist">${ID.filter((id) => stan.karty[id]).map((id) => { const k = stan.karty[id]; return html`<li class="exrow">
+    <ol class="exlist">${Object.keys(stan.karty).sort().map((id) => { const k = stan.karty[id]; return html`<li class="exrow">
       <button class="exrow-main lib" @click=${() => idz('cwiczenia/' + id)}><span class="exrow-n num">${id}</span><span class="exrow-t"><b>${NAZWY[id]}</b><small>${k.muscles.join(', ').toLowerCase()}</small></span></button>
       ${przyciskFilmu(id, wybranyWariant(id))}</li>`; })}</ol>
   </section>`;

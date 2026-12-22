@@ -5,9 +5,9 @@ import { stan, teraz, idz, otworzArkusz } from '../stan.js';
 import { dane } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
 import { liczba, mmss, przerwaTxt, zakres, wielka, mala } from '../logika/tekst.js';
-import { nazwa, nazwaWariantu, NAZWY, maMaszyne } from '../logika/nazwy.js';
+import { nazwa, nazwaWariantu, NAZWY, maMaszyne, WOLNE_WSTAWANIE_516 } from '../logika/nazwy.js';
 import { planowa } from '../logika/zamienniki.js';
-import { sesjaPoId } from '../logika/sesja.js';
+import { nazwaSesji } from '../logika/plan516.js';
 import { ikona } from '../komponenty/ikony.js';
 import { cel, maszyna } from '../komponenty/wspolne.js';
 
@@ -42,17 +42,17 @@ function bieznia(w) {
 /** Dopisek, gdy punkt odniesienia pochodzi z innej sesji niż dzisiejsza, np. „ (Sesja A)” w wizycie lekkiej. */
 function innaSesja(w, o) {
   if (o.taSamaSesja !== false || !o.sesja) return '';
-  const s = sesjaPoId(stan.plan, o.sesja);
-  return s ? ' (' + s.nazwa + ')' : '';
+  const n = nazwaSesji(stan.plan, stan.plan516, o.sesja);
+  return n ? ' (' + n + ')' : '';
 }
 function stepper(pole, wartosc, jednostka) {
   return html`<div class="stepper"><button aria-label="Mniej" @click=${() => W.krok(pole, -1)}>${ikona('minus')}</button><span class="val num" data-fit>${wartosc}${jednostka ? html`<small>${jednostka}</small>` : nothing}</span><button aria-label="Więcej" @click=${() => W.krok(pole, 1)}>${ikona('plus')}</button></div>`;
 }
 /** Główny przycisk serii. Jest etykietą ukrytego systemowego przełącznika, bo tylko tak iOS daje stuknięcie przy dotknięciu. */
-function przyciskSerii(c, ostatniaWizyty) {
+function przyciskSerii(w, ostatniaWizyty) {
   const zapisz = () => { if (W.zapiszSerie() === 'brak-ciezaru') otworzArkusz({ typ: 'korekta', zapis: true }); };
   return html`<label class="btn btn-primary setbtn hapl" role="button" tabindex="0" @keydown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zapisz(); } }}>
-    <input type="checkbox" switch class="hapi" tabindex="-1" aria-hidden="true" @change=${zapisz}>Zrobione<small>${ostatniaWizyty ? 'to ostatnia seria wizyty' : 'przerwa ' + przerwaTxt(c.przerwa) + ' ruszy sama'}</small></label>`;
+    <input type="checkbox" switch class="hapi" tabindex="-1" aria-hidden="true" @change=${zapisz}>Zrobione<small>${ostatniaWizyty ? 'to ostatnia seria wizyty' : 'przerwa ' + przerwaTxt(W.przerwaPoSerii(w)) + ' ruszy sama'}</small></label>`;
 }
 function seriaTxt(s) {
   const ileTxt = s.sekundy != null ? s.sekundy + ' s' : '× ' + s.powtorzenia;
@@ -91,7 +91,7 @@ function kontrolkaSerii(w, c, v) {
       <button class="numbox ${brak ? 'brak' : ''}" aria-label=${opis} @click=${() => otworzArkusz({ typ: 'korekta' })}><span class="lab">${otwor ? 'numer otworu' : 'ciężar'}</span><span class="val num" data-fit>${liczba(v.obciazenie)}${otwor ? nothing : html`<small>kg</small>`}</span></button>
       <div class="steprow"><span class="t-label">${ileEtykieta}</span>${stepper('ile', v.ile, c.czas ? 's' : '')}</div></div>`;
   }
-  return html`<div class="target"><div class="target-top"><span class="t-label">${etykieta}</span></div>${cialo}${przyciskSerii(c, zrobione + 1 >= c.serie && w.kolej.every((x, k) => k === w.roboczy.i || W.zrobiona(w, x)))}
+  return html`<div class="target"><div class="target-top"><span class="t-label">${etykieta}</span></div>${cialo}${przyciskSerii(w, zrobione + 1 >= c.serie && w.kolej.every((x, k) => k === w.roboczy.i || W.zrobiona(w, x)))}
     ${v.podnies ? html`<p class="t-sub"><b class="accent">Ostatnio górna granica we wszystkich seriach.</b> Dziś ciężar o jeden poziom wyżej, od ${c.czas ? c.czas[0] + ' s' : c.powt[0] + ' powtórzeń'}.</p>` : nothing}
     ${podpis ? html`<p class="t-cap">${podpis}</p>` : nothing}</div>`;
 }
@@ -124,19 +124,23 @@ function wskazowki(c, m, v, l, przerwa) {
   const pierwszyRaz = !m && maMaszyne(c) && !v.ostatnie, zdania = [];
   if (pierwszyRaz) zdania.push('Pierwszy raz na tej maszynie: dotknij „Ustawienie”, zrób zdjęcie z tabliczką i zapisz numer otworu.');
   if (c.rozgrzewkowa) zdania.push('Najpierw seria rozgrzewkowa z ok. połową ciężaru; jej nie zapisujesz.');
+  // Uwaga z planu 5–16 do tego wariantu ćwiczenia (np. „łokieć do biodra”).
+  if (c.uwagaWariantu) zdania.push('Z planu: ' + c.uwagaWariantu + '.');
   return zdania.length ? html`<div class="hint first">${ikona(pierwszyRaz ? 'cam' : 'info')}<span>${zdania.join(' ')}</span></div>` : nothing;
 }
-function wolneWstawanie(c) { const po = stan.plan.bezpieczenstwo.wolneWstawanie.po; return po.includes(c.id) || po.includes(c.id + ':' + c.wariant); }
+function wolneWstawanie(c) { const po = stan.plan.bezpieczenstwo.wolneWstawanie.po; return po.includes(c.id) || po.includes(c.id + ':' + c.wariant) || WOLNE_WSTAWANIE_516.has(c.id); }
 function cwiczenie(w) {
   const idx = W.biezacyIdx(w), c = W.biezaca(w), v = W.wartosci(w), l = W.seriePozycji(w, idx), karta = stan.karty[c.id], wn = nazwaWariantu(stan.plan, c.id, c.wariant);
   const m = maszyna(c.id, c.wariant), ost = w.roboczy.ost, poprz = ost && ost.pozycja !== idx ? w.pozycje[ost.pozycja] : null, przerwa = w.roboczy.przerwa;
   const arg = { id: c.id, wariant: c.wariant };
+  // Superseria (plan 5–16, sesja C): serie dwóch ćwiczeń idą na zmianę, dopóki drugie ma serie do zrobienia.
+  const para = c.superseria && !w.roboczy.bezSuperserii ? w.pozycje[c.superseria.z] : null;
   return html`<section class="view view-sesja">${naglowekSesji(w, true)}
-    <div class="ex-title"><h1 class="t-h2">${nazwa(c)}</h1><p class="t-sub">${wn ? wn + ', ' : ''}${karta ? karta.muscles.join(', ').toLowerCase() : ''}${planowa(c) ? '' : '. Zamiast: ' + mala(NAZWY[c.plan.id])}</p></div>
+    <div class="ex-title"><h1 class="t-h2">${nazwa(c)}</h1><p class="t-sub">${wn ? wn + ', ' : ''}${karta ? karta.muscles.join(', ').toLowerCase() : ''}${planowa(c) ? '' : '. Zamiast: ' + mala(NAZWY[c.plan.id])}${para ? '. Superseria: serie na zmianę z: ' + mala(nazwa(para)) : ''}</p></div>
     <div class="chips">
       <button class="chip chip-film" @click=${() => otworzArkusz({ typ: 'film', ...arg, auto: true })}>${ikona('play', 18)}Film</button>
       ${!maMaszyne(c) ? nothing : html`<button class="chip chip-setting ${m && m.ustawienie ? '' : 'todo'}" @click=${() => otworzArkusz({ typ: 'ustaw', ...arg })}><i class="badge">${ikona('seat', 16)}</i>${m && m.ustawienie ? 'Ustawienie ' + m.ustawienie : 'Ustawienie'}</button>`}
-      <button class="chip" @click=${() => otworzArkusz({ typ: 'zamien' })}>${ikona('swap', 18)}Zajęta?</button>
+      <button class="chip" @click=${() => otworzArkusz({ typ: 'zamien' })}>${ikona('swap', 18)}${c.slot && w.miejsce === 'dom' ? 'Inny wariant' : 'Zajęta?'}</button>
     </div>
     ${wskazowki(c, m, v, l, przerwa)}
     <div class="sets">${Array.from({ length: c.serie }, (_, i) => { const s = l[i]; return html`<span class="setpill ${s ? 'done' : i === l.length ? 'cur' : ''}">${s ? html`${ikona('check', 14)}${seriaTxt(s)}` : 'seria ' + (i + 1)}</span>`; })}</div>

@@ -2,10 +2,12 @@
 // Pola planu są wspólne z ekranem pierwszego uruchomienia.
 import { html, nothing } from '../../vendor/lit-html/lit-html.js';
 import { stan, idz, ustawUi, toast, zmiana } from '../stan.js';
-import { dane, stanBazy, ustawienie, zapiszUstawienie } from '../baza/magazyn.js';
+import { dane, stanBazy, ustawienie, zapiszUstawienie, usunUstawienie } from '../baza/magazyn.js';
 import { oddajKopie } from '../baza/kopia.js';
 import * as W from '../wizyta.js';
-import { czyDzien, poniedzialek, czesci, dzienTygodnia } from '../logika/czas.js';
+import { czyDzien, poniedzialek, czesci, dzienTygodnia, dodajDni } from '../logika/czas.js';
+import { aktywny516, tydzien516, TRYBY } from '../logika/plan516.js';
+import { dniRdzenia, NAZWA_TRYBU } from './dzis.js';
 import { kolejkaRuszyla } from '../logika/harmonogram.js';
 import { MIESIACE_D, minutyZ, godzina, ile, WIZYTA, SERIA } from '../logika/tekst.js';
 import { ikona } from '../komponenty/ikony.js';
@@ -52,6 +54,46 @@ export function polaPlanu() {
     </div>
     <label class="pole"><span>Zdanie celu</span><textarea maxlength="160" .value=${u.cel} @change=${cel}></textarea>
       <small>Zobaczysz je na ekranie powrotu, gdy opuścisz dwie wizyty z rzędu.</small></label>`;
+}
+
+/** Plan na tygodnie 5–16: działa od poniedziałku, który właściciel tu ustawi, w wybranym trybie tygodnia. Do tego dnia
+ *  (i bez tych dwóch ustawień) aplikacja prowadzi planem 1–4. Daty startu ani trybu plan nie podaje, więc nie ma domyślnych. */
+function sekcjaPlanu516() {
+  const u = W.ustawieniaPlanu(), p516 = stan.plan516, d = W.dzis();
+  if (!p516) return nothing;
+  const start = (e) => {
+    const v = e.target.value;
+    if (!v) { usunUstawienie('plan516Start'); zmiana(); return; }
+    if (!czyDzien(v)) { e.target.value = u.plan516Start || ''; return; }
+    const pon = poniedzialek(v);
+    zapiszUstawienie('plan516Start', pon);
+    if (pon !== v) toast('Tydzień planu zaczyna się w poniedziałek: ' + dzienSlownie(pon), 3600);
+    zmiana();
+  };
+  const tryb = (t) => { zapiszUstawienie('plan516Tryb', t); zmiana(); };
+  const wylacz = () => { usunUstawienie('plan516Start'); usunUstawienie('plan516Tryb'); toast('Plan 5–16 wyłączony. Wraca plan 1–4.', 3200); zmiana(); };
+  const maTryb = TRYBY.includes(u.plan516Tryb);
+  let stanPlanu;
+  if (!u.plan516Start) stanPlanu = 'Wyłączony. Ustaw poniedziałek tygodnia 5 i tryb tygodnia.';
+  else if (!maTryb) stanPlanu = 'Wybierz tryb tygodnia, żeby plan zaczął działać.';
+  else if (!aktywny516(u, d)) stanPlanu = 'Zacznie działać ' + dzienSlownie(u.plan516Start) + '. Do tego dnia obowiązuje plan 1–4.';
+  else {
+    const k = tydzien516(d, u.plan516Start);
+    stanPlanu = k.poPlanie ? 'Plan ukończony (tydzień ' + k.tydzien + '). Aplikacja prowadzi według jego ostatniego tygodnia; następny plan jest do ustalenia.'
+      : 'Działa: tydzień ' + k.tydzien + ', blok ' + k.blok + (k.deload ? ' (deload)' : '') + ', tryb ' + NAZWA_TRYBU[u.plan516Tryb] + '.';
+  }
+  const OPIS_TRYBU = { '3x': 'rdzeń: ' + dniRdzenia('3x'), '4x': 'rdzeń i dodatek we wt.', codzienny: 'rdzeń i 4 wizyty lekkie' };
+  const ETYKIETA = { '3x': '3×', '4x': '4×', codzienny: 'Codzienny' };
+  return html`<section class="stack" style="gap:14px" data-dzial="plan516"><h2 class="t-h3">Plan 5–16</h2>
+    <p class="t-sub">Plan na tygodnie 5–16: trzy bloki po 4 tygodnie, sesje rdzenia A, B i C, co czwarty tydzień deload. W planie: ${p516.meta.status}, stan na ${p516.meta.stanNa}.</p>
+    <div class="baner info">${ikona('info')}<span><b>${stanPlanu}</b></span></div>
+    <label class="pole"><span>Poniedziałek tygodnia 5</span><input type="date" .value=${u.plan516Start || ''} @change=${start}>
+      <small>Według kalendarza planu 1–4 tydzień 5 zaczyna się ${dzienSlownie(dodajDni(u.dataStartu, 28))}. Dni sprzed tej daty idą planem 1–4.</small></label>
+    <div class="stack" style="gap:8px"><span class="t-label">Tryb tygodnia</span>
+      <div class="seg" role="group" aria-label="Tryb tygodnia">${TRYBY.map((t) => html`<button aria-pressed=${u.plan516Tryb === t} @click=${() => tryb(t)}>${ETYKIETA[t]}<small>${OPIS_TRYBU[t]}</small></button>`)}</div>
+      <span class="t-cap">Tryb można zmieniać w trakcie planu: numer tygodnia i kolejka sesji A, B, C zostają.</span></div>
+    ${u.plan516Start || maTryb ? html`<button class="btn-quiet" @click=${wylacz}>${ikona('undo', 18)}<u>Wyłącz plan 5–16</u></button>` : nothing}
+  </section>`;
 }
 
 const WYNIK_KOPII = { udostepniono: 'Kopia przekazana', pobrano: 'Kopia pobrana jako plik', anulowano: 'Kopia nie została zapisana', blad: 'Nie udało się przekazać pliku kopii. Spróbuj jeszcze raz.' };
@@ -126,6 +168,7 @@ export function ekranUstawienia() {
     <header class="pagehead"><div class="stack" style="gap:2px"><h1 class="t-title">Ustawienia</h1><span class="t-sub">Dziś ${tydzienDnia}, ${dzienSlownie(W.dzis())}</span></div>
       <button class="icon-btn" aria-label="Wróć do ekranu Dziś" @click=${() => idz('dzis')}>${ikona('x')}</button></header>
     <section class="stack" style="gap:14px"><h2 class="t-h3">Plan</h2>${polaPlanu()}</section>
+    ${sekcjaPlanu516()}
     ${sekcjaKopii()}
     ${sekcjaBezpieczenstwa()}
     ${sekcjaAplikacji()}

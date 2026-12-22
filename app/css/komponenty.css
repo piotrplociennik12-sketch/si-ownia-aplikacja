@@ -85,6 +85,8 @@
 .toggle .sw::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--text2); transition: transform var(--dur) var(--ease); }
 .toggle[aria-pressed="true"] .sw { background: var(--warn); box-shadow: none; }
 .toggle[aria-pressed="true"] .sw::after { transform: translateX(20px); background: var(--bg); }
+/* przełącznik bez ostrzegawczego koloru (zwykłe ustawienie, nie objawy) */
+.toggle.zwykly[aria-pressed="true"] .sw { background: var(--text); }
 
 .hero { display: flex; flex-direction: column; gap: 16px; }
 .hero-name { display: flex; flex-direction: column; gap: 6px; }
@@ -170,6 +172,13 @@
 .opt.first { box-shadow: inset 0 0 0 2.5px var(--accent-text); }
 .opt[disabled] { opacity: .55; }
 .opts { display: flex; flex-direction: column; gap: 8px; }
+/* wybór jednej pozycji z listy (arkusz „Plan na dziś”): obrys i znak w kółku, nie sam kolor */
+.opt.wybor[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--accent-text); }
+.opt .radio { flex: none; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--edge); display: grid; place-items: center; }
+.opt.wybor[aria-pressed="true"] .radio { background: var(--accent); color: var(--on-accent); box-shadow: inset 0 0 0 1px var(--cta-edge, transparent); }
+/* niedostępna pozycja zostaje czytelna, bo jej podpis mówi, dlaczego jest niedostępna */
+.opt.wybor[disabled] { opacity: 1; }
+.opt.wybor[disabled] b, .opt.wybor[disabled] .radio { opacity: .5; }
 
 /* ---------- sesja ---------- */
 .view-sesja { gap: 16px; }
