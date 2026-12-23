@@ -89,6 +89,16 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     ['Z40', 'Zmiana wariantu planu albo planu 5–16 w Ustawieniach działa od dnia zmiany. Wcześniejsze dni zostają w siatce takie, jakie były. Wyjątek: przesunięcie poniedziałku tygodnia 1 przenumerowuje tygodnie, więc tydzień, który stał się rozruchem, przestaje liczyć się do tygodni ukończonych.', 'ustalenie z przeglądu kodu: jedno dotknięcie w Ustawieniach nie może przepisać historii'],
     ['Z41', 'Ekran powrotu mówi „nie odbyła się” o każdym dniu z planu, którego aplikacja nie ma zapisanego. Jeśli trenowałeś bez telefonu, uzupełnij ten dzień, a zniknie z przerwy. Podczas dłuższej nieobecności ekran wraca codziennie, raz dziennie.', 'aplikacja wie tylko o tym, co zapisała albo co uzupełniłeś'],
     ['Z42', 'Dzień, w którym odpoczywasz zgodnie z regułą oceny porannej, może dostać znacznik powrotu, jeśli dzień wcześniej wizyta wypadła. „Ostatnia wizyta” na ekranie powrotu to zawsze dzień z wizytą, nie dzień odpoczynku.', 'odpoczynek potwierdzony w aplikacji jest powrotem do planu, ale nie jest wizytą'],
+    ['Z43', 'Przycisk „Zaplanuj dzień wolny” jest w karcie Regularność, nie na ekranie Dziś. Arkusz pokazuje dziś i 13 kolejnych dni.', 'Twoje „jako formę przycisku”; odpuszczenie treningu nie powinno być o jedno dotknięcie od startu wizyty'],
+    ['Z44', 'Limit 3 dni wolnych w tygodniu liczonym od poniedziałku. Zaznaczyć można tylko dziś i dni przyszłe, tylko dzień, na który plan przewiduje wizytę, i tylko dzień bez zapisu. Dzisiejszy dzień da się zaznaczyć o każdej porze, dopóki nie ma w nim wizyty.', 'propozycja, którą zaakceptowałeś; pora zaznaczania dzisiejszego dnia to mój wybór'],
+    ['Z45', 'Dzień wolny ma w siatce własną kratkę ze znakiem pauzy, inną niż „wolne z planu”. Widać dzięki temu, ile dni wolnych sam wziąłeś.', 'zasada projektu: stan nie samym kolorem'],
+    ['Z46', 'Wizyta zrobiona w dniu wolnym liczy się normalnie, a taki dzień nie zużywa limitu. Wizyta dopiero zaczęta miejsca nie zwalnia.', 'wizyta jest faktem, zaznaczenie zamiarem'],
+    ['Z47', 'Dni wolne nie obniżają progu tygodnia ukończonego ani nie dają awansu poziomu planu. Arkusz mówi wprost, kiedy zaznaczone dni sprawiają, że tydzień nie będzie ukończony.', 'próg to Twoja decyzja z 15 grudnia; pytam o to w pierwszym pytaniu'],
+    ['Z48', 'W dniu wolnym ekran powrotu się nie pojawia, a ekran Dziś pokazuje plan jak zwykle, z jednym zdaniem o dniu wolnym. To zdanie nie jest przyciskiem.', 'w dniu, który sam wyłączyłeś, aplikacja nie powinna namawiać do powrotu'],
+    ['Z49', 'Kolejka sesji stoi w miejscu: ciężka sesja z dnia wolnego jest następna w kolejności, tak jak po dniu opuszczonym.', 'reguła planu o kolejności ciężkich sesji'],
+    ['Z50', 'Dzień wolny, który minął, da się uzupełnić wizytą, ale nie pozycją „Nie było”: dzień wolny mówi to samo, a taki wpis robiłby z niego dzień opuszczony.', 'zaznaczenie nie może blokować prawdziwego zapisu; ustalenie z przeglądu kodu'],
+    ['Z51', 'Limit liczy się osobno w każdym tygodniu, więc na przełomie dwóch tygodni da się zaznaczyć do sześciu dni z rzędu (3 + 3).', 'wynika z zasady „najwyżej 3 w tygodniu”'],
+    ['Z52', 'Ramka z nowościami stoi w karcie Regularność, a nie na ekranie Dziś, żeby nie spychać głównego przycisku ani filmu pierwszego ćwiczenia.', 'film jednym dotknięciem to jedno z głównych założeń aplikacji'],
   ];
 
   return {
@@ -96,28 +106,28 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     opisDoWyszukiwania: 'Plik zbiorczy właściciela aplikacji treningowej Siłownia. W jednym miejscu są: stan projektu, decyzje do podjęcia z odpowiedzią do skopiowania, kroki do wykonania, adresy i dostępy. Jedna kolumna tekstu z kartami decyzji, zrzutami ekranu i przyciskami wyboru, w kolorach aplikacji.',
     nadtytul: 'Siłownia',
     tytul: 'Pod ręką',
-    wydanie: '23.12.2026 (3)',
-    stanNa: 'Piąte wydanie, z 23 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
+    wydanie: '23.12.2026 (4)',
+    stanNa: 'Szóste wydanie, z 23 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
     skrot: [
-      '<b>Karta Regularność jest gotowa.</b> Pokazuje 12 tygodni planu dzień po dniu, passę i liczbę tygodni ukończonych (cel: 10 z 12). Passa znosi jedno potknięcie: przerywają ją dopiero dwa opuszczone dni z rzędu, a po przerwie aplikacja nie pokazuje zera, tylko liczbę zaliczonych dni od początku.',
-      '<b>Po dwóch opuszczonych dniach z rzędu aplikacja zaczyna od ekranu powrotu.</b> Przypomina Twój cel, mówi rzeczowo, co wypadło, i ma jeden przycisk. Pokazuje się raz dziennie.',
-      '<b>Dni sprzed aplikacji możesz uzupełnić.</b> W karcie Regularność jest przycisk „Uzupełnij wcześniejsze dni”: przy każdym dniu wybierasz, czy wizyta była pełna, skrócona, w domu, czy jej nie było.',
-      '<b>Ważne przed świętami:</b> aplikacja nie zna planowanych dni wolnych. Dzień bez treningu 24, 25 albo 26 grudnia będzie w siatce opuszczony. Pierwsze pytanie w dziale „Odpowiedz” jest o tym; do czasu Twojej decyzji dzień zalicza walking pad w domu albo wersja skrócona.',
-      '<b>Na telefonie zrób dwie rzeczy:</b> dotknij paska „Jest nowa wersja aplikacji”, a potem uzupełnij dni, w których trenowałeś, zanim aplikacja zaczęła je zapisywać. Kroki są niżej.',
+      '<b>Planowany dzień wolny jest dodany.</b> W karcie Regularność jest przycisk „Zaplanuj dzień wolny”. Zaznaczony dzień ma w siatce własną kratkę, nie przerywa passy i nie wywołuje ekranu powrotu. Najwyżej 3 w tygodniu, tylko dziś i dni przyszłe.',
+      '<b>Dzień wolny chroni passę, ale nie jest dniem zaliczonym.</b> Z trzema dniami wolnymi tydzień świąteczny nie będzie „ukończony”; arkusz mówi to od razu przy zaznaczaniu. Czy tak ma zostać, pytam w pierwszym pytaniu niżej.',
+      '<b>Na telefonie masz trzy krótkie kroki</b>, opisane niżej: włączyć nową wersję, uzupełnić dni sprzed aplikacji i zaznaczyć dni wolne na święta. Nie mogę zrobić ich za Ciebie, bo dane aplikacji są tylko na Twoim iPhonie.',
+      '<b>Aplikacja sama Cię przez nie poprowadzi.</b> Po aktualizacji przy karcie Regularność w dolnym pasku pojawi się kropka, a na górze tej karty ramka z dwoma przyciskami: „Uzupełnij dni” i „Zaplanuj dni wolne”.',
+      '<b>Czekają cztery pytania i dwie informacje z telefonu.</b> Żadne nie blokuje treningu.',
     ],
 
     odpowiedz: {
       wstep: 'Zaznacz odpowiedzi i dotknij „Kopiuj odpowiedź” (jest też w pasku na dole ekranu), a potem wklej tekst w rozmowie. Przycisk „Zaznacz rekomendacje” zaznacza to, co sam bym wybrał. Możesz też odpowiedzieć własnymi słowami.',
       grupy: [
-        { tytul: 'Cztery pytania', wstep: 'Dwa pierwsze są nowe; pierwsze dotyczy świąt, więc warto odpowiedzieć na nie najpierw. Dwa pozostałe czekają od wcześniejszych wydań.', pozycje: [
-          { id: 'planowane-dni-wolne', rodzaj: 'decyzja', tytul: 'Święta i inne dni, w które z góry nie trenujesz', skrot: 'planowane dni wolne',
-            opis: '<p>Aplikacja nie zna dni, w które z góry wiesz, że nie pójdziesz na siłownię: święta, wyjazd, choroba. W planie codziennym każdy dzień ma wizytę, więc dzień bez niczego jest w siatce opuszczony. Po dwóch takich dniach z rzędu passa zaczyna się od nowa, a aplikacja wita Cię ekranem powrotu. Najbliższy przykład to 24–26 grudnia.</p><p>Już teraz możesz zaliczyć taki dzień bez wychodzenia z domu. Na ekranie Dziś dotknij „Inny plan na dziś” i wybierz „Dom”: w dniu lekkim to walking pad i jedno ćwiczenie, w dniu ciężkim sesja domowa. Najkrótsza jest „Wersja skrócona” w domu, czyli walking pad 15–20 minut i jedna seria; masz na nią rezerwę 2 dni w tygodniu.</p>',
+        { tytul: 'Cztery pytania', wstep: 'Pytanie o planowane dni wolne jest zamknięte: funkcja jest dodana. Pierwsze pytanie niżej jest nowe i z niej wynika. Trzy pozostałe czekają od wcześniejszych wydań.', pozycje: [
+          { id: 'dni-wolne-a-cel-tygodni', rodzaj: 'decyzja', tytul: 'Tydzień z dniami wolnymi a cel „10 z 12 tygodni”', skrot: 'tydzień z dniami wolnymi',
+            opis: '<p>Karta Regularność liczy tygodnie ukończone. W planie codziennym to tydzień z co najmniej 5 zaliczonymi dniami, w tym 2 ciężkimi sesjami. Twój cel to 10 takich tygodni z 12.</p><p>Dzień wolny chroni passę, ale poza tym działa jak dzień bez treningu: nie jest zaliczony. Jeśli zaznaczysz 24, 25 i 26 grudnia, w tygodniu świątecznym zostaną najwyżej 4 dni do zaliczenia, więc ten tydzień nie będzie ukończony. Arkusz dni wolnych mówi to od razu przy zaznaczaniu.</p><p>Z tego samego powodu w tygodniu świątecznym nie będzie awansu na wyższy poziom planu: plan wymaga do niego wszystkich ciężkich sesji tygodnia, a piątkowa wypada w dzień wolny i czeka w kolejce.</p>',
             opcje: [
-              { k: 'A', rekomendacja: true, nazwa: 'Dodaj planowany dzień wolny', opis: 'Zaznaczasz z góry dzień, w który nie trenujesz. W siatce jest wtedy wolny: nie przerywa passy i nie wywołuje ekranu powrotu. Proponuję dwa ograniczenia: tylko dzień dzisiejszy i przyszłe (żeby nie dało się nim zakryć dni już opuszczonych) oraz najwyżej 3 takie dni w tygodniu.' },
-              { k: 'B', nazwa: 'Zostaw jak jest', opis: 'W święta robisz walking pad w domu albo wersję skróconą i dzień jest zaliczony. Dzień bez niczego jest opuszczony.' },
+              { k: 'A', rekomendacja: true, nazwa: 'Zostaw jak jest', opis: 'Tydzień z trzema dniami wolnymi nie liczy się do celu. Cel ma na to zapas: dwa tygodnie z dwunastu mogą być nieukończone.' },
+              { k: 'B', nazwa: 'Dzień wolny obniża próg tygodnia', opis: 'Każdy zaplanowany dzień wolny zmniejsza wymaganą liczbę zaliczonych dni o jeden. Z trzema dniami wolnymi wystarczą wtedy 2 zaliczone dni, nadal z 2 ciężkimi sesjami, i tydzień świąteczny może wejść do celu.' },
             ],
-            dlaczego: 'W badaniach cele z jawnie nazwaną rezerwą były chętniej wybierane i dawały większą wytrwałość (<a href="https://doi.org/10.1509/jmr.15.0231">Sharif i Shu 2017</a>; dowody umiarkowane, z badań konsumenckich, nie treningowych). Kilka opuszczonych dni z rzędu to według Twojego opisu chwila, w której najłatwiej Ci zrezygnować („opuściłem już dwa dni, to i tak bez sensu”), a święta robią taką serię z samego kalendarza. Nie zbudowałem tego sam, bo to nowa funkcja spoza uzgodnionego planu.',
-            bezOdpowiedzi: 'Zostaje jak jest. Dzień świąteczny bez treningu będzie w siatce opuszczony, a po dwóch z rzędu zobaczysz ekran powrotu.' },
+            dlaczego: 'Próg tygodnia to Twoja decyzja z 15 grudnia, a cel „10 z 12” ma już zapas na takie tygodnie jak świąteczny. Gdyby dni wolne obniżały próg, cel dałoby się spełnić, trenując dwa razy w tygodniu przez cały plan. Awansu poziomu nie proponuję zmieniać w żadnej opcji: to reguła planu treningowego, nie aplikacji.',
+            bezOdpowiedzi: 'Zostaje jak jest: tydzień z trzema dniami wolnymi nie wejdzie do celu „10 z 12”.' },
           { id: 'powrot-start-bez-oceny', rodzaj: 'decyzja', tytul: 'Wieczorny przycisk na ekranie powrotu a ocena poranna', skrot: 'wieczorny przycisk powrotu',
             opis: '<p>Ustaliliśmy, że wieczorem przycisk na ekranie powrotu od razu zaczyna wizytę. Tak działa: od godziny, o której zwykle jesteś na siłowni (wyjście plus dojście), jedno dotknięcie uruchamia wizytę. Skutek uboczny: przycisk nie pyta o ocenę poranną. Jeśli jej tego dnia nie wpisałeś, trening nie zostanie zmniejszony, nawet gdyby ocena tego wymagała. Ocenę wpisuje się na ekranie Dziś, a wieczorem go omijasz.</p>',
             opcje: [
@@ -157,12 +167,13 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           { id: 'uwagi', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Poprawki własnymi słowami', skrot: 'poprawki', podpowiedz: 'Co zmienić w aplikacji albo w liście moich wyborów',
             opis: '<p>Pole nieobowiązkowe. Wszystko, czego nie ma w pytaniach wyżej: inna kolejność, inne nazwy, błąd w liczbach, numer z działu „Moje wybory”.</p>' },
         ] },
-        { tytul: 'Raport z telefonu, opcjonalny', zwinieta: true, licznik: '<span data-ile-spr>0 z 24</span>',
-          wstep: 'Raport nie blokuje dalszej pracy. Najbardziej przydadzą mi się trzy pierwsze punkty, bo są nowe. Zaznacz tylko to, co sprawdziłeś.',
+        { tytul: 'Raport z telefonu, opcjonalny', zwinieta: true, licznik: '<span data-ile-spr>0 z 25</span>',
+          wstep: 'Raport nie blokuje dalszej pracy. Najbardziej przydadzą mi się cztery pierwsze punkty, bo są nowe. Zaznacz tylko to, co sprawdziłeś.',
           przyciski: '<div class="rzad"><button class="btn maly" type="button" data-wszystko-dziala>Zaznacz „działa” w pozostałych</button></div>',
           pozycje: [
             ['odbior-regularnosc-siatka', 'Karta Regularność', 'Widać dwa kafle (tydzień i passa), pasek bieżącego tygodnia i siatkę z 13 wierszami. Bieżący tydzień ma znacznik z prawej strony.'],
             ['odbior-uzupelnianie-dni', 'Uzupełnianie wcześniejszych dni', 'Przycisk „Uzupełnij wcześniejsze dni” otwiera arkusz. Cztery przyciski mieszczą się w jednym wierszu, a kratka w siatce zmienia się zaraz po wyborze.'],
+            ['odbior-dni-wolne', 'Planowanie dni wolnych', 'Przycisk „Zaplanuj dzień wolny” otwiera arkusz z przełącznikami. Zaznaczony dzień dostaje w siatce kratkę ze znakiem pauzy, a licznik przy tygodniu rośnie.'],
             ['odbior-ekran-powrotu', 'Ekran powrotu, jeśli go zobaczysz', 'Pojawia się po dwóch opuszczonych dniach z rzędu. Tekst mieści się na ekranie bez przewijania, a przycisk prowadzi dalej.'],
             ['odbior-inny-plan', '„Inny plan na dziś”', 'Odnośnik pod „Zaczynam wizytę” otwiera arkusz. Po wyborze „Dom” karta zmienia tytuł, a „Jak w planie” wraca do planu.'],
             ['odbior-arkusz-planu', 'Arkusz mieści się na ekranie', 'Przycisk „Gotowe” jest widoczny bez przewijania, a napisy nie wychodzą poza ekran.'],
@@ -190,14 +201,17 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     },
 
     kroki: {
-      wstep: 'Dwa pierwsze kroki są nowe. Pozostałe czekają od poprzednich wydań. Żaden nie blokuje dzisiejszego treningu.',
+      wstep: 'Trzy pierwsze kroki to całe „po aktualizacji”: razem kilka minut. Pozostałe czekają od poprzednich wydań. Żaden nie blokuje dzisiejszego treningu.',
       pozycje: [
         { tytul: 'Włącz nową wersję aplikacji', kiedy: 'Przy najbliższym otwarciu aplikacji z włączoną siecią.',
           kroki: ['Otwórz aplikację z ikony.', 'Gdy na ekranie Dziś pojawi się pasek „Jest nowa wersja aplikacji”, dotknij go. Aplikacja uruchomi się ponownie, a dane zostają.', 'Jeśli paska nie ma: ikona ustawień w prawym górnym rogu, dział „Aplikacja”, przycisk „Sprawdź”.', 'W wierszu „Wersja” ma być ' + wersja.wersja + '.'],
-          poCo: 'Ta wersja ma nową kartę Regularność, passę, ekran powrotu i uzupełnianie dni. Zapisane wizyty i ustawienia zostają bez zmian. Jeśli w ostatnich dniach aplikacja nie zapisała dwóch wizyt z rzędu, po aktualizacji zobaczysz najpierw ekran powrotu: dotknij przycisku i przejdź do następnego kroku.' },
+          poCo: 'Ta wersja ma kartę Regularność, passę, ekran powrotu, uzupełnianie dni i planowane dni wolne. Zapisane wizyty i ustawienia zostają bez zmian. Jeśli w ostatnich dniach aplikacja nie zapisała dwóch wizyt z rzędu, po aktualizacji zobaczysz najpierw ekran powrotu: dotknij przycisku i przejdź do następnego kroku.' },
         { tytul: 'Uzupełnij dni sprzed aplikacji', kiedy: 'Raz, po włączeniu nowej wersji. Potem tylko wtedy, gdy trenowałeś bez telefonu.',
-          kroki: ['W aplikacji dotknij karty „Regularność” w dolnym pasku.', 'Pod siatką dotknij „Uzupełnij wcześniejsze dni”. Lista zaczyna się od najnowszego dnia.', 'Przy każdym dniu, w którym trenowałeś, dotknij: „Pełna”, „Skrócona” albo „W domu”. Dzień, w którym wizyty nie było, możesz oznaczyć „Nie było” albo zostawić bez wpisu.', 'Pomyłkę poprawisz drugim dotknięciem tej samej pozycji: wpis znika.', '„Gotowe” zamyka arkusz. Siatka, passa i tygodnie ukończone zmieniają się od razu.'],
+          kroki: ['W dolnym pasku przy karcie „Regularność” jest kropka. Dotknij tej karty.', 'Na górze jest ramka „Nowe w tej karcie”. Dotknij „Uzupełnij dni”. Ten sam arkusz otwiera przycisk „Uzupełnij wcześniejsze dni” pod siatką.', 'Lista zaczyna się od najnowszego dnia. Przy każdym dniu, w którym trenowałeś, dotknij: „Pełna”, „Skrócona” albo „W domu”. Dzień, w którym wizyty nie było, możesz oznaczyć „Nie było” albo zostawić bez wpisu.', 'Pomyłkę poprawisz drugim dotknięciem tej samej pozycji: wpis znika.', '„Gotowe” zamyka arkusz. Siatka, passa i tygodnie ukończone zmieniają się od razu.'],
           poCo: 'Aplikacja zna tylko dni, które sama zapisała. Po uzupełnieniu passa i tygodnie ukończone liczą się od początku planu, a nie od dnia instalacji. Kolejka sesji i podpowiedzi ciężaru się nie zmieniają.' },
+        { tytul: 'Zaznacz dni wolne na święta', kiedy: 'Przed pierwszym dniem, w który nie trenujesz. Dzisiejszy dzień też da się zaznaczyć, dopóki nie ma w nim wizyty.',
+          kroki: ['W karcie „Regularność” dotknij „Zaplanuj dni wolne” w ramce na górze albo „Zaplanuj dzień wolny” pod siatką.', 'Przy każdym dniu, w który nie trenujesz, przesuń przełącznik. Licznik przy tygodniu pokazuje, ile dni wolnych już zaznaczyłeś (najwyżej 3 w tygodniu).', 'Pomyłkę cofniesz tym samym przełącznikiem. Dnia, który już minął, zmienić się nie da.', '„Gotowe” zamyka arkusz. Zaznaczone dni mają w siatce kratkę ze znakiem pauzy.'],
+          poCo: 'Dzień zaznaczony z góry nie przerywa passy i nie wywołuje ekranu powrotu. Jeśli jednak pójdziesz na trening, wizyta liczy się normalnie. Na ten tydzień: 24, 25 i 26 grudnia to trzy dni, czyli cały limit, więc niedziela 27 grudnia zostaje zwykłym dniem planu. Z trzema dniami wolnymi tydzień nie będzie „ukończony”; arkusz powie to od razu, a pierwsze pytanie w dziale „Odpowiedz” dotyczy właśnie tego.' },
         { tytul: 'Wypróbuj „Inny plan na dziś”', kiedy: 'Przed wizytą, na ekranie Dziś.',
           kroki: ['Pod przyciskiem „Zaczynam wizytę” dotknij „Inny plan na dziś”.', 'W części „Co robisz” wybierz plan albo wersję skróconą, w części „Gdzie” siłownię albo dom. Pod spodem widać, co wybrałeś i ile to potrwa.', '„Gotowe” zamyka arkusz. „Jak w planie” cofa wybór.', 'Wybór dotyczy tylko dziś i działa do startu wizyty.'],
           poCo: 'Gdy siłownia odpada albo nie masz siły, dzień nadal da się zaliczyć: w domu albo wersją skróconą.' },
@@ -218,15 +232,32 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
 
     sekcje: [
       { id: 'co-nowego', tytul: 'Co nowego', html: `
-        <p>Najpierw to, co doszło teraz. Niżej, po rozwinięciu, to, co weszło 22 i 23 grudnia. Zrzuty pochodzą z aplikacji uruchomionej na komputerze, w szerokości Twojego telefonu, z danymi przykładowymi.</p>
-        <h3>Teraz: regularność, passa i powrót po przerwie</h3>
+        <p>Najpierw to, co doszło teraz. Potem karta Regularność z poprzedniego wydania, a po rozwinięciu to, co weszło wcześniej. Zrzuty pochodzą z aplikacji uruchomionej na komputerze, w szerokości Twojego telefonu, z danymi przykładowymi.</p>
+        <h3>Teraz: planowany dzień wolny</h3>
+        <div class="zrzuty">
+          ${obraz('regularnosc-nowosci.jpg', 'Karta Regularność po aktualizacji: na górze ramka Nowe w tej karcie z przyciskami Uzupełnij dni, Zaplanuj dni wolne i Ukryj, w dolnym pasku kropka przy karcie Regularność', 'Po aktualizacji: ramka na górze karty i kropka w dolnym pasku.')}
+          ${obraz('arkusz-dni-wolne.jpg', 'Arkusz Zaplanuj dzień wolny: tydzień z licznikiem dni wolne 3 z 3, zaznaczone przełączniki przy 24, 25 i 26 grudnia, dzień dzisiejszy i niedziela niedostępne z powodu limitu', 'Arkusz „Zaplanuj dzień wolny” z zaznaczonymi świętami.')}
+        </div>
+        <ul>
+          <li><b>Przycisk „Zaplanuj dzień wolny”</b> jest w karcie Regularność, pod siatką. Arkusz pokazuje dziś i 13 kolejnych dni, każdy z przełącznikiem.</li>
+          <li><b>Limit:</b> najwyżej 3 dni wolne w tygodniu liczonym od poniedziałku. Licznik stoi przy każdym tygodniu. Na przełomie dwóch tygodni da się więc zaznaczyć do sześciu dni z rzędu.</li>
+          <li><b>Tylko dziś i dni przyszłe.</b> Dnia, który już minął, nie da się ani zaznaczyć, ani zdjąć, więc dzień wolny nie zakryje dnia opuszczonego.</li>
+          <li><b>W siatce</b> dzień wolny ma kratkę ze znakiem pauzy, widoczną z wyprzedzeniem. Nie liczy się do passy, do przerwy ani do dni planowych tygodnia.</li>
+          <li><b>Nie jest dniem zaliczonym.</b> Nie liczy się do progu tygodnia, a ciężka sesja z takiego dnia czeka w kolejce. Gdy zaznaczone dni sprawiają, że tydzień nie będzie ukończony, arkusz mówi to od razu pod nazwą tygodnia.</li>
+          <li><b>Jeśli jednak pójdziesz na trening</b>, wizyta liczy się normalnie, a dzień nie zużywa limitu.</li>
+          <li><b>W dniu wolnym</b> ekran Dziś pokazuje plan jak zwykle i jedno zdanie o dniu wolnym. Ekran powrotu w taki dzień się nie pojawia. Jeśli przed dniami wolnymi wypadły dwa dni z rzędu, zobaczysz go w pierwszy zwykły dzień.</li>
+          <li><b>Uzupełnianie dni:</b> przy dniu, który był zaplanowany jako wolny, nie ma pozycji „Nie było”, bo dzień wolny mówi to samo. Jeśli jednak trenowałeś, wpisujesz wizytę jak w każdym innym dniu.</li>
+          <li><b>Przycisku nie ma na ekranie Dziś</b> celowo: odpuszczenie treningu nie powinno być o jedno dotknięcie od „Zaczynam wizytę”.</li>
+          <li><b>Ramka „Nowe w tej karcie”</b> i kropka przy karcie znikają, gdy otworzysz oba arkusze albo dotkniesz „Ukryj”.</li>
+        </ul>
+        <h3>Z poprzedniego wydania: regularność, passa i powrót po przerwie</h3>
         <div class="zrzuty">
           ${obraz('regularnosc-stos.jpg', 'Karta Regularność po siedmiu tygodniach: kafel tygodnia, kafel passy, pasek bieżącego tygodnia i siatka 12 tygodni z kratkami o różnych kształtach', 'Karta Regularność po siedmiu tygodniach (dane przykładowe).')}
           ${obraz('ekran-powrotu.jpg', 'Ekran powrotu: zdanie Cel się nie zmienił, informacja, że ostatnia wizyta była 3 dni temu, dwa opuszczone dni i przycisk Wracam do najbliższej wizyty', 'Ekran powrotu po dwóch opuszczonych dniach.')}
         </div>
         <ul>
           <li><b>Siatka 12 tygodni.</b> Każdy wiersz to tydzień planu, każda kratka to dzień. Wiersz „0” to rozruch przed tygodniem 1. Bieżący tydzień ma znacznik z prawej strony. Po tygodniu 12 zaczyna się następna siatka.</li>
-          <li><b>Siedem stanów dnia.</b> Każdy ma inny kształt, nie tylko kolor: pełna wizyta, niepełna, wersja skrócona, dom albo walking pad, odpoczynek z reguły oceny porannej, dzień opuszczony, wolne z planu.</li>
+          <li><b>Osiem stanów dnia.</b> Każdy ma inny kształt, nie tylko kolor: pełna wizyta, niepełna, wersja skrócona, dom albo walking pad, odpoczynek z reguły oceny porannej, dzień opuszczony, wolne z planu i dzień wolny zaplanowany przez Ciebie.</li>
           <li><b>Passa</b> liczy zaliczone dni. Jeden opuszczony dzień jej nie przerywa; przerywają dopiero dwa z rzędu. Dzień wolny z planu nie jest przerwą. Po przerwie kafel nie pokazuje zera: stoi w nim liczba zaliczonych dni od początku, która nie maleje, i zdanie, że nowa passa zaczyna się od najbliższej wizyty.</li>
           <li><b>Tygodnie ukończone</b> (cel: 10 z 12). W planie codziennym tydzień jest ukończony od 5 zaliczonych dni, w tym 2 ciężkich sesji, i liczy się od chwili spełnienia progu.</li>
           <li><b>Dowody postępu</b> pod siatką: o ile wzrósł ciężar od pierwszej wizyty w czterech ćwiczeniach (${['T01', 'T03', 'T04', 'T09'].map((id) => e(nazwa({ id }).toLowerCase())).join(', ')}), tygodnie ukończone i zaliczone dni od początku.</li>
@@ -306,7 +337,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
         <details class="zwin"><summary>Biblioteka ćwiczeń T01–T31</summary><div class="srodek">${biblioteka}</div></details>` },
 
       { id: 'zalozenia', tytul: 'Moje wybory', html: `
-        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Pozycje Z31–Z42 są nowe i dotyczą regularności. Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
+        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Pozycje Z31–Z42 dotyczą regularności, a Z43–Z52 planowanych dni wolnych. Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
         ${tab(['Nr', 'Co wybrałem', 'Skąd'], ZALOZENIA.map((z) => [z[0], e(z[1]), e(z[2])]))}` },
 
       { id: 'stan', tytul: 'Stan projektu', html: `
@@ -316,11 +347,11 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li><b>Punkt 2A, wersja na siłownię</b>: ekran Dziś, prowadzenie przez wizytę, zapis serii, przerwy, film i karta do każdego ćwiczenia, ustawienie i zdjęcie maszyny, kopia danych. Działa bez sieci.</li>
           <li><b>Wersja 2B.1 z 22.12</b>: wybór planu na dziś (siłownia albo dom, wersja skrócona z rezerwą), plan 5–16 z trybami, blokami i wariantami, 9 nowych kart ćwiczeń.</li>
           <li><b>Poprawki z 23.12</b>: dzień bez sesji na życzenie, bez dipów z asystą, hantel jako zamiennik przy zajętym wyciągu do tricepsa.</li>
-          <li><b>Wersja ${e(wersja.wersja)} z 23.12</b>: karta Regularność z siatką 12 tygodni, passa, tygodnie ukończone, ekran powrotu po przerwie, uzupełnianie dni sprzed aplikacji.</li>
+          <li><b>Regularność z 23.12</b>: karta z siatką 12 tygodni, passa, tygodnie ukończone, ekran powrotu po przerwie, uzupełnianie dni sprzed aplikacji.</li>
+          <li><b>Wersja ${e(wersja.wersja)} z 23.12</b>: planowany dzień wolny i ramka z nowościami w karcie Regularność.</li>
         </ul>
         <h3>Następne</h3>
         <ul>
-          <li><b>Planowane dni wolne</b>, jeśli wybierzesz je w pierwszym pytaniu.</li>
           <li><b>Reszta punktu 2B</b>: oznaczenie pogorszenia po wysiłku i powtórka tygodnia na ekranach. Potem Twoje sprawdzenie na telefonie.</li>
           <li><b>Punkt 2C</b>: niedzielny check-in, wykresy postępu, przywracanie danych z kopii, instrukcja.</li>
           <li><b>Etap 3</b>: powiadomienia.</li>
@@ -330,14 +361,14 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>Pusty pas pod dolnym paskiem na Twoim iPhonie. Przyczyna do potwierdzenia (I1, I2).</li>
           <li>Jedna wizyta dziennie (Twoja decyzja B5). Dlatego wybór planu działa do startu wizyty.</li>
           <li>Kopia danych to na razie tylko eksport; przywracanie dojdzie w 2C.</li>
-          <li>Aplikacja nie zna planowanych dni wolnych (święta, wyjazd, choroba): dzień bez treningu jest opuszczony. To pierwsze pytanie w dziale „Odpowiedz”.</li>
+          <li>Dni wolnych jest najwyżej 3 w tygodniu. Tygodniowy wyjazd bez treningu zapisze się więc częściowo jako dni opuszczone, a po dwóch z rzędu zobaczysz ekran powrotu.</li>
           <li>Dzień, w którym ocena poranna pozwala odpocząć, jest zaliczony dopiero po dotknięciu „Odpoczywam dziś”. Bez tego jest opuszczony i nie da się go potem uzupełnić jako odpoczynku.</li>
           <li>Uzupełnić można najwyżej 28 ostatnich dni i tylko te, których aplikacja sama nie zapisała.</li>
           <li>Po 12. tygodniu siatka zaczyna się od nowa i ukończonych 12 tygodni nie da się już obejrzeć. Do tego czasu zaproponuję, gdzie je pokazać.</li>
           <li>Karta Regularność liczy tygodnie od startu planu 1–4, a ekran Dziś w planie 5–16 od startu planu 5–16. Jeśli plan 5–16 zaczniesz później niż po czterech tygodniach, numery tygodni na tych dwóch ekranach się rozjadą.</li>
         </ul>
         <h3>Odłożone drobiazgi z przeglądu kodu</h3>
-        <p class="maly">Drobne rzeczy, które zauważył niezależny sprawdzający: sześć pierwszych przy poprzedniej wersji, pozostałe teraz. Żadna nie zmienia treningu. Napisz numer, jeśli któraś ma wejść wcześniej.</p>
+        <p class="maly">Drobne rzeczy, które zauważył niezależny sprawdzający przy kolejnych wersjach. Żadna nie zmienia treningu. Napisz numer, jeśli któraś ma wejść wcześniej.</p>
         <ol>
           <li>„Wyłącz plan 5–16” działa od razu, bez pytania o potwierdzenie. Datę i tryb da się wpisać ponownie, a wcześniejsze dni w siatce zostają bez zmian.</li>
           <li>Nie da się zapisać RIR 0: przyciski mają 1–5+. Przyda się dopiero w tygodniu 15, przy ostatniej serii 0–1.</li>
@@ -352,6 +383,9 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>Liczba wizyt w Ustawieniach („Na tym telefonie”) liczy także dni uzupełnione ręcznie.</li>
           <li>Ekran powrotu nie ma nagłówka dla czytnika ekranu.</li>
           <li>W bazie bez zapisanego pierwszego dnia aplikacji wpis „nie było” mógłby stać się pierwszym dniem liczenia. Twoja baza ma ten zapis od pierwszej wersji, więc Ciebie to nie dotyczy.</li>
+          <li>Ekran powrotu podaje sam dzień tygodnia także wtedy, gdy opuszczone dni były ponad tydzień temu (możliwe, gdy po nich były dni wolne). Czytelniejsza byłaby data.</li>
+          <li>Arkusz dni wolnych nie ma testu w przeglądarce dla planu na tygodnie 5–16; jego reguły dla tego planu są sprawdzone testami reguł.</li>
+          <li>Odmowa zapisu „Nie było” w dniu wolnym nie ma własnego testu po stronie zapisu. Tej pozycji nie ma w arkuszu, a siatka i tak zostawia taki dzień wolnym.</li>
         </ol>
         <h3>Jak to sprawdziłem</h3>
         <ul>
@@ -359,12 +393,12 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>${e(SPRAWDZENIA.kryteria)}</li>
           <li>${e(SPRAWDZENIA.przeglad)}</li>
           ${SPRAWDZENIA.strona ? '<li>' + e(SPRAWDZENIA.strona) + '</li>' : ''}
-          <li>Nowe ekrany obejrzałem na zrzutach w trybie ciemnym i jasnym, w szerokości 440 i 375 punktów: kartę Regularność w dniu pierwszym, po trzech i po siedmiu tygodniach, ekran powrotu po dwóch i po dwunastu dniach przerwy, arkusz uzupełniania dni i podsumowanie wizyty po przerwie.</li>
+          <li>Nowe ekrany obejrzałem na zrzutach w trybie ciemnym i jasnym, w szerokości 440 i 375 punktów: arkusz dni wolnych pusty i z limitem, siatkę z dniami wolnymi, ramkę z nowościami i ekran Dziś w dniu wolnym, a wcześniej kartę Regularność, ekran powrotu, arkusz uzupełniania dni i podsumowanie wizyty po przerwie.</li>
           <li>Kontrast napisów na nowych ekranach zmierzyłem w obu trybach: 426 napisów, żaden poniżej progu czytelności.</li>
         </ul>
         <h3>Czego nie zweryfikowałem</h3>
         <ul>
-          <li>Niczego na iPhonie: nowej karty Regularność, ekranu powrotu i arkusza uzupełniania dni w Safari, systemowego wyboru daty w Ustawieniach, stuknięcia, dźwięku, niegasnącego ekranu, filmu. Testy przechodzą w przeglądarce Chromium na komputerze.</li>
+          <li>Niczego na iPhonie: nowej karty Regularność, ekranu powrotu, arkusza uzupełniania dni i arkusza dni wolnych w Safari, systemowego wyboru daty w Ustawieniach, stuknięcia, dźwięku, niegasnącego ekranu, filmu. Testy przechodzą w przeglądarce Chromium na komputerze.</li>
           <li>Tego, jak ekran powrotu działa na Ciebie. To, że rzeczowy ton i jeden przycisk pomagają wrócić, jest wnioskiem z badań z etapu 1, a nie pomiarem. Rozstrzygnie pierwsza prawdziwa przerwa.</li>
           <li>Treści czterech nowych filmów. Sprawdziłem, że istnieją i jak się nazywają; nie oglądałem ich.</li>
           <li>Samego planu 5–16 jako planu treningowego. Aplikacja wykonuje to, co jest w dokumencie, i nie ocenia doboru ćwiczeń ani objętości.</li>
@@ -376,6 +410,8 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li><b>Ostrzeżenie „Zapis na telefonie się nie udaje”.</b> Dotknij „Ponów teraz”. Jeśli nie znika, dotknij „Zrób kopię danych” i napisz mi o tym.</li>
           <li><b>Ramka „Aplikacja zapisała błąd” w Ustawieniach.</b> Dotknij „Kopiuj opis” i wklej go w rozmowie. Opis zawiera tylko tekst błędu.</li>
           <li><b>Siatka pokazuje dzień jako opuszczony, a trenowałeś.</b> Karta Regularność, „Uzupełnij wcześniejsze dni”, przy tym dniu dotknij właściwego stanu. Dotyczy dni, których aplikacja sama nie zapisała.</li>
+          <li><b>Dnia nie da się zaznaczyć jako wolnego.</b> Pod datą stoi powód: limit 3 dni w tym tygodniu, dzień wolny z planu albo dzień, który ma już zapis. Dnia, który minął, nie ma na liście.</li>
+          <li><b>Zaznaczyłeś dzień wolny przez pomyłkę.</b> Ten sam przełącznik go zdejmuje, dopóki dzień nie minął.</li>
           <li><b>Ekran powrotu pojawił się, choć nie było przerwy.</b> Dotknij przycisku: ekran zniknie do następnego dnia. Potem uzupełnij dni, w których trenowałeś bez telefonu, a przerwa zniknie z siatki.</li>
           <li><b>Plan na dziś wygląda inaczej, niż chcesz.</b> „Inny plan na dziś”, potem „Jak w planie”. Jeśli po włączeniu planu 5–16 coś się nie zgadza, „Wyłącz plan 5–16” w Ustawieniach wraca do planu 1–4; zapisane wizyty zostają.</li>
           <li><b>Zniknęła ikona albo zmieniasz telefon.</b> Otwórz adres aplikacji w Safari, dotknij „Udostępnij”, potem „Do ekranu początkowego”. Uwaga: nowa ikona zaczyna od pustych danych.</li>
@@ -419,6 +455,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
       <p>Gdy pojawi się coś do logowania albo token (możliwe przy powiadomieniach w etapie 3), trafi do tego działu z opisem: do czego służy, gdzie go wkleić i jak go wymienić. Tokenów nie zapisuję w repozytorium, bo jest publiczne; ten plik jest prywatny.</p>`,
 
     wydania: [
+      { kiedy: '23.12.2026, wydanie 6', co: 'Twoje „możesz dodać planowany dzień wolny”: przycisk i arkusz w karcie Regularność, własna kratka w siatce, limit 3 dni w tygodniu. Ramka z nowościami prowadzi przez uzupełnienie dni i zaznaczenie świąt. Pytanie o dni wolne zamknięte; zostały trzy.' },
       { kiedy: '23.12.2026, wydanie 5', co: 'Karta Regularność z siatką 12 tygodni, passa odporna na jedno potknięcie, tygodnie ukończone, ekran powrotu po dwóch opuszczonych dniach, uzupełnianie dni sprzed aplikacji. Dwa nowe pytania (święta i planowane dni wolne, wieczorny przycisk powrotu) i lista moich wyborów Z31–Z42.' },
       { kiedy: '23.12.2026, wydanie 4', co: 'Twoje „Dodaj hantel”: przy zajętym wyciągu do tricepsa „Zajęta?” proponuje prostowanie ramienia nad głową z hantlem. Zostały dwa pytania.' },
       { kiedy: '23.12.2026, wydanie 3', co: 'Twoje odpowiedzi na osiem pytań: sześć spraw bez zmian, do tego dzień bez sesji na życzenie po przesuniętym treningu i wyłączenie dipów z asystą. Nowe pytanie o zamiennik tricepsa w obecnym planie. Plik napisany prostszym językiem.' },
@@ -431,9 +468,9 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
 
 /** Zdania o tym, jak wersja została sprawdzona. Liczby uzupełnia się przy wydaniu, po ostatnim przebiegu `npm run sprawdz`. */
 const SPRAWDZENIA = {
-  testy: 'Komplet testów przechodzi: 119 testów reguł planu, 320 sprawdzeń kolorów i 86 scenariuszy w przeglądarce. Samej regularności pilnuje 18 testów reguł i 24 scenariusze.',
+  testy: "Komplet testów przechodzi: 132 testy reguł planu, 320 sprawdzeń kolorów i 93 scenariusze w przeglądarce. Samych dni wolnych pilnuje 13 testów reguł i 7 scenariuszy.",
   kryteria: 'Cztery kryteria akceptacji z dokumentu planu 5–16 są testami: zmiana trybu nie zmienia tygodnia ani sesji rdzenia, sesja w domu ma te same serie i RIR, tygodnie 8, 12 i 16 to deload, objętość tygodniowa zgadza się z tabelami.',
-  przeglad: 'Tę część przejrzał przed wydaniem niezależny sprawdzający. Błędów krytycznych nie znalazł. Trzy ważne ustalenia i siedem mniejszych poprawiłem przed wydaniem, każde z testem, który najpierw nie przechodził; reszta jest na liście odłożonych drobiazgów. Sprawdzający puścił też losową symulację (ponad 31 tysięcy dni w obu planach) bez ani jednego naruszenia reguł. Osobno celowo psułem kod, żeby sprawdzić same testy: 47 z 48 takich zmian testy wyłapały, a ostatnia niczego nie zmienia w działaniu.',
+  przeglad: "Tę część przejrzał przed wydaniem niezależny sprawdzający. Błędów krytycznych nie znalazł. Znalazł trzy ważne rzeczy i wszystkie poprawiłem przed wydaniem: wpis „Nie było” w dniu wolnym robił z niego dzień opuszczony, zdanie „nic nie przepada” nie było prawdą, a błąd w liczeniu kratek mógł zablokować ekran Dziś. Poprawiłem też cztery mniejsze, między innymi sposób na czwarty dzień wolny w tygodniu. Każda poprawka ma test, który najpierw nie przechodził. Osobno cofałem poprawki jedna po drugiej, żeby sprawdzić same testy: wyłapały 25 z 25 takich cofnięć. Sprawdzający puścił też losową symulację (96 tysięcy kroków w obu planach) bez ani jednego naruszenia reguł.",
   // Uzupełnia się po publikacji, wynikiem `tools/sprawdz-publikacje.mjs` i `tools/przejdz-strone.mjs`; puste zdanie nie trafia do pliku.
-  strona: 'Strona projektu podaje wersję 2B.4: wszystkie 70 plików aplikacji zgadza się z wykazem, a przebieg pod prawdziwym adresem (pierwsze uruchomienie, praca bez sieci, sprawdzenie wersji, instrukcja instalacji) przeszedł 20 z 20 sprawdzeń.',
+  strona: '',
 };

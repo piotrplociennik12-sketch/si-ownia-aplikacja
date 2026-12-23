@@ -23,7 +23,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   // Strona jest samowystarczalna: żadnych plików z zewnątrz (odnośniki do kliknięcia są dozwolone, a zrzuty ekranu
   // są wpisane w stronę w całości).
   assert.doesNotMatch(html, /<link\b|<script[^>]+src=|url\(\s*["']?https?:|<img\b(?![^>]*\bsrc="data:image\/jpeg;base64,)|<iframe\b/);
-  assert.equal((html.match(/<img\b/g) || []).length, 9, 'dziewięć zrzutów ekranu');
+  assert.equal((html.match(/<img\b/g) || []).length, 11, 'jedenaście zrzutów ekranu');
   assert.match(html, /<meta name="claude:search" content="[^"]{40,600}">/);
 
   serwer = await uruchomSerwer({ katalog: kat });
@@ -47,7 +47,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   assert.match(await odpowiedz(), /D3 \(godzina końca przy późniejszym wyjściu\): B/);
   await strona.getByRole('button', { name: 'Zaznacz rekomendacje' }).click();
   const poRek = await odpowiedz();
-  assert.match(poRek, /D1 \(planowane dni wolne\): A\nD2 \(wieczorny przycisk powrotu\): A\nD3 \(godzina końca przy późniejszym wyjściu\): B\nD4 \(porządek na GitHubie\): A/);
+  assert.match(poRek, /D1 \(tydzień z dniami wolnymi\): A\nD2 \(wieczorny przycisk powrotu\): A\nD3 \(godzina końca przy późniejszym wyjściu\): B\nD4 \(porządek na GitHubie\): A/);
   assert.equal(await ile(), '4 z 6');
 
   await strona.locator('#wersja-ios-pole').fill('26.2');
@@ -61,10 +61,10 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   await strona.locator('details.zwin:has([data-poz]) > summary').click();
   await strona.locator('label', { has: strona.locator('#odbior-inny-plan-ok') }).click();
   await strona.locator('label', { has: strona.locator('#odbior-ustawienia-516-zle') }).click();
-  assert.match(await odpowiedz(), /Raport z telefonu: działa 4; nie działa 6; bez odpowiedzi 1–3, 5, 7–24/);
+  assert.match(await odpowiedz(), /Raport z telefonu: działa 5; nie działa 7; bez odpowiedzi 1–4, 6, 8–25/);
   await strona.getByRole('button', { name: 'Zaznacz „działa” w pozostałych' }).click();
-  assert.match(await odpowiedz(), /Raport z telefonu: działa 1–5, 7–24; nie działa 6\n/);
-  assert.equal(await strona.locator('summary [data-ile-spr]').innerText(), '24 z 24');
+  assert.match(await odpowiedz(), /Raport z telefonu: działa 1–6, 8–25; nie działa 7\n/);
+  assert.equal(await strona.locator('summary [data-ile-spr]').innerText(), '25 z 25');
 
   // Kopiowanie z paska na dole.
   await strona.locator('.pasek').getByRole('button', { name: 'Kopiuj odpowiedź' }).click();

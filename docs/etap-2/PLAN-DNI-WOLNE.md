@@ -10,6 +10,21 @@
 
 **Spec:** decyzja właściciela z 23.12.2026 w odpowiedzi na pytanie z pliku „Pod ręką”: „Możesz dodać planowany dzień wolny, jak będzie, jako formę przycisku czy coś” oraz „Przejmijmy się obiema rzeczami, czyli aktualizacją na telefonie i uzupełnieniem dni. Cały ten następny krok zróbmy.” Treść zaakceptowanej propozycji: dzień zaznaczany z góry, w siatce wolny, nie przerywa passy i nie wywołuje ekranu powrotu; tylko dzień dzisiejszy i przyszłe; najwyżej 3 takie dni w tygodniu. Podstawa: `docs/etap-1/zrodla-badania.md`, pozycja F2 (rezerwa awaryjna) i wniosek 5.
 
+## Stan: wykonany 23.12.2026, wydany jako wersja 2B.5
+
+Wykonanie w jednej sesji, z testami pisanymi przed kodem, z jednym niezależnym przeglądem całości i jedną rundą poprawek. Wynik przeglądu i lista odłożonych drobiazgów są w `../DECYZJE.md` (dział „Planowany dzień wolny”), założenia w ostatecznym brzmieniu tamże jako Z43–Z52.
+
+Odstępstwa od tego planu i rozstrzygnięcia podjęte w trakcie:
+
+- **W9:** informacja o nowościach stoi na górze karty Regularność (z kropką przy karcie w dolnym pasku), nie na ekranie Dziś. Powód: test kryterium „film jednym dotknięciem” pokazał, że na Dziś spychała przycisk filmu pierwszego ćwiczenia pod pasek kart. Koszt: właściciel widzi ją dopiero po wejściu w kartę.
+- **W6:** zdanie o dniu wolnym na ekranie Dziś jest zwykłym tekstem w dwóch liniach, nie przyciskiem do arkusza. Powód: W1 (planowanie nie stoi o jedno dotknięcie od startu wizyty) i miejsce na ekranie. Mówi „nie przerywa passy”, a nie „nic nie przepada”, bo dzień wolny nie jest dniem zaliczonym.
+- **W2 i W4:** miejsce w limicie zwalnia tylko zaliczona wizyta, a nowe zaznaczenie zabiera z listy zaznaczenia tygodnia, które je zwolniły. Lista nie ma więc nigdy więcej niż trzech dni w tygodniu, także po usunięciu zapisu wizyty. Zaznaczenie na dniu, który po zmianie planu przestał być dniem wizyty, zostaje widoczne, liczy się do limitu i da się je zdjąć.
+- **W5:** próg się nie zmienił, ale arkusz mówi o skutku: gdy to zaznaczone dni sprawiają, że tydzień nie będzie ukończony, pokazuje zdanie pod nazwą tygodnia (`tydzienOsiagalny`, `wolneZamykajaTydzien`). Zmiana progu jest pytaniem do właściciela.
+- **W8:** dzień wolny, który minął, da się uzupełnić wizytą, ale nie pozycją „Nie było”: taki wpis nie robi z dnia wolnego dnia opuszczonego.
+- `W.dzisWolny()` liczy z kratki dnia, nie z samej listy dni wolnych: dzień wolny z planu i dzień z wizytą nie dają zdania na ekranie Dziś. Ma zabezpieczenie takie jak `W.pokazPowrot()`.
+- W zaplanowany dzień wolny plan dnia i start wizyty działają jak zwykle (silnik planu bez zmian); ekran Dziś nadal pokazuje odliczanie do wyjścia.
+- Bez zmian zostają: sześć dni wolnych z rzędu na przełomie tygodni (limit liczy się w tygodniu), zaznaczanie dzisiejszego dnia o każdej porze, „N dni bez wizyty” liczone w dniach kalendarzowych razem z wolnymi.
+
 ## Global Constraints
 
 - Słownik z `docs/DECYZJE.md`; ton 10A: rzeczowy, bez oceniania.

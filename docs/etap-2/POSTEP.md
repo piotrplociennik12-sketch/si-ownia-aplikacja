@@ -20,12 +20,25 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | Niezależny przegląd kodu 2B.1 | zrobione 22.12.2026 | Bez błędów krytycznych; 4 ustalenia ważne i 10 mniejszych poprawionych przed wydaniem, 7 drobnych odłożonych. Opis w `../DECYZJE.md`. |
 | B1. Regularność | zrobione 23.12.2026, wersja 2B.4 | Stos 12 tygodni, passa, tygodnie ukończone, ekran powrotu, podsumowanie po przerwie, wpis wsteczny, historia ustawień planu. Plan `PLAN-B1.md`, opis niżej, założenia Z31–Z42 w `../DECYZJE.md`. |
 | Niezależny przegląd kodu B1 | zrobione 23.12.2026 | Bez ustaleń krytycznych; 3 ważne i 7 mniejszych poprawionych przed wydaniem, 7 drobnych odłożonych. Opis w `../DECYZJE.md`. |
-| B2. Reguły | częściowo | Zrobione: wersja skrócona na żądanie z rezerwą 2 dni, dom do wyboru (2B.1), wpis wsteczny (2B.4). Zostało: flaga i powtórka tygodnia na ekranach. Planowane dni wolne czekają na decyzję właściciela. |
+| Planowany dzień wolny | zrobione 23.12.2026, wersja 2B.5 | Decyzja właściciela z 23.12. Plan `PLAN-DNI-WOLNE.md`, opis niżej, założenia Z43–Z52 i wynik przeglądu w `../DECYZJE.md`. |
+| B2. Reguły | częściowo | Zrobione: wersja skrócona na żądanie z rezerwą 2 dni, dom do wyboru (2B.1), wpis wsteczny (2B.4). Zostało: flaga i powtórka tygodnia na ekranach. |
 | C1. Check-in i postęp | nie zaczęty | |
 | C2. Kopia w obie strony | nie zaczęty | Eksport działa; `zastapWszystko` w magazynie czeka na import. |
 | C3. Recenzja i odbiór | nie zaczęty | |
 
-Krok B1 jest wydany (2B.4, 23.12.2026). Następne: odpowiedź właściciela na pytanie o planowane dni wolne, reszta kroku B2 (flaga i powtórka tygodnia na ekranach), potem odbiór punktu 2B na telefonie.
+Krok B1 (2B.4) i planowany dzień wolny (2B.5) są wydane 23.12.2026. Następne: reszta kroku B2 (flaga i powtórka tygodnia na ekranach), potem odbiór punktu 2B na telefonie.
+
+## Wersja 2B.5 (23.12.2026): planowany dzień wolny
+
+| Co | Gdzie | Uwagi |
+|---|---|---|
+| Reguły zaznaczania | `app/js/logika/wolne.js` | `LIMIT_WOLNYCH`, `DNI_NAPRZOD`, `dniWolneTygodnia`, `dniDoZaplanowania`, `poPrzelaczeniu`, `wolneZamykajaTydzien`. Ustawienie `dniWolne` to lista dat; w żadnym tygodniu nie ma na niej więcej niż trzech dni (pilnuje tego `poPrzelaczeniu`). |
+| Próg tygodnia a dni wolne | `tydzienOsiagalny` w `app/js/logika/regularnosc.js` | Czy tydzień może jeszcze zostać ukończony; z `gdybyBezWolnych` liczy dni wolne jak dni z treningiem. Arkusz pokazuje zdanie tylko wtedy, gdy to dni wolne robią różnicę. |
+| Kratka dnia | `kodDnia` i `kodBezZapisu` w `app/js/logika/regularnosc.js` | Kod `'U'`, także dziś i w przyszłości; tylko dla dnia z wizytą w planie i bez zapisu (wpis wsteczny „nie było” go nie zmienia). Neutralność bierze się ze zbioru `NEUTRALNE` (`'R'` i `'U'`), nie z porównania z `'R'`. |
+| Sterowanie | `app/js/wizyta.js` | `dzisWolny()` (z zabezpieczeniem jak `pokazPowrot`), `przelaczDzienWolny(dzien)`; `pokazPowrot()` zwraca `false` w dniu wolnym. Silnik planu dnia się nie zmienił. |
+| Ekrany | `app/js/komponenty/arkusz-wolne.js`, `app/js/ekrany/regularnosc.js`, `app/js/ekrany/dzis.js` | Arkusz `typ: 'wolne'`, przycisk pod siatką, kratka `.cell.s-U`, zdanie na ekranie Dziś w dniu wolnym. |
+| Informacja o nowościach | `nowosci()` w `app/js/ekrany/regularnosc.js`, pasek kart w `main.js` | Ustawienie `nowosci:regularnosc` (`{ wsteczny, wolne, ukryte }`). Ramka na górze karty Regularność i kropka przy karcie; nie na ekranie Dziś. |
+| Testy | `test/logika/wolne.test.mjs`, `test/e2e/wolne.test.mjs` | Test, który otwiera kartę Regularność w świeżej instalacji, widzi ramkę z nowościami; schowasz ją ustawieniem `'nowosci:regularnosc': { ukryte: true }`. |
 
 ## Wersja 2B.4 (23.12.2026): regularność
 
@@ -146,7 +159,7 @@ npm run sprawdz
 
 Architektura:
 
-- Kod aplikacji jest w `app/js` jako moduły ES i nie wymaga kompilacji. `tools/build-app.mjs` kopiuje dane planu do `app/dane/`, liczy skrót plików (`app/wersja.json`) i generuje `app/sw.js`. Tych trzech miejsc nie edytuje się ręcznie. Etykietę wersji (`WERSJA` w skrypcie, teraz `2B.4`) podbija się przy każdej publikacji dla właściciela.
+- Kod aplikacji jest w `app/js` jako moduły ES i nie wymaga kompilacji. `tools/build-app.mjs` kopiuje dane planu do `app/dane/`, liczy skrót plików (`app/wersja.json`) i generuje `app/sw.js`. Tych trzech miejsc nie edytuje się ręcznie. Etykietę wersji (`WERSJA` w skrypcie, teraz `2B.5`) podbija się przy każdej publikacji dla właściciela.
 - `app/js/logika/` to czyste funkcje planu bez ekranu i bez bazy; testy w `test/logika/`. `app/js/wizyta.js` steruje wizytą i jest jedynym miejscem, które zmienia rekord wizyty. `app/js/baza/magazyn.js` trzyma migawkę danych w pamięci (`dane`) i zapisuje każdą zmianę do IndexedDB.
 - Ekran rysuje `main.js` przez lit-html po każdym `zmiana()`. Stan interfejsu jest w `stan.js`, adres ekranu w części po `#`. `straznik()` w `main.js` pilnuje pierwszego uruchomienia i ekranów, których nie ma do czego pokazać.
 - Typy sprawdza TypeScript na plikach JS (`npm run typy`); opisy typów lit-html leżą obok plików w `app/vendor/lit-html/` i nie trafiają do telefonu.
@@ -195,7 +208,7 @@ Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osad
 Wszystko, na co czekamy, jest w pliku „Pod ręką” (treść w `pod-reka/tresc.mjs`); tu tylko skrót dla kolejnej sesji.
 
 1. Rzeczy otwarte w samym planie 5–16: data startu tygodnia 5 i tryb (ustawia w aplikacji), filmy do pięciu nowych kart.
-2. Decyzje: planowane dni wolne (pilne przed świętami), start wizyty z ekranu powrotu bez oceny porannej, godzina końca przy późniejszym wyjściu, gałąź główna.
+2. Decyzje: próg tygodnia przy dniach wolnych, start wizyty z ekranu powrotu bez oceny porannej, godzina końca przy późniejszym wyjściu, gałąź główna.
 3. Informacje z telefonu: wersja iOS i linia „Ekran” z Ustawień aplikacji.
 4. Raport z telefonu, opcjonalny.
 
@@ -204,7 +217,7 @@ Adres e-mail w polu autora pierwszego commitu zostaje (decyzja właściciela z 1
 ## Znane ograniczenia
 
 - Jedna wizyta dziennie (decyzja B5 w `../DECYZJE.md`). Dlatego wybór planu działa do startu wizyty, a po niej odnośnik znika.
-- Aplikacja nie zna planowanych dni wolnych: dzień bez treningu jest opuszczony (pytanie do właściciela).
+- Planowanych dni wolnych jest najwyżej 3 w tygodniu; dłuższa nieobecność zapisuje się częściowo jako dni opuszczone.
 - Dzień, w którym reguła oceny porannej pozwala odpocząć, jest zaliczony dopiero po „Odpoczywam dziś”; wpis wsteczny nie ma stanu „odpoczynek”.
 - Po tygodniu 12 stos zaczyna się od nowa i ukończonego nie da się obejrzeć; karta Regularność liczy tygodnie od startu planu 1–4, a ekran Dziś w planie 5–16 od startu planu 5–16.
 - Odłożone po przeglądzie B1 (lista w `../DECYZJE.md`): wizyta w toku po 4:00, start planu dwa tygodnie naprzód, wiersz dowodu T09, interpunkcja zdania celu, licznik wizyt w Ustawieniach, nagłówek ekranu powrotu.

@@ -97,7 +97,7 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   // 4a. Stos po siedmiu tygodniach: wtorek tygodnia 7, od kafli do końca legendy.
   {
     const { strona, kontekst } = await otworzCiemny('2027-02-02T18:00:00+01:00');
-    await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-16', 'powrot:2027-02-02': true }, wizyty: zTygodni(SIEDEM) });
+    await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-16', 'powrot:2027-02-02': true, 'nowosci:regularnosc': { ukryte: true } }, wizyty: zTygodni(SIEDEM) });
     await naEkran(strona, 'dzis'); await doKarty(strona);
     const legenda = await strona.locator('.gridwrap .legend').boundingBox();
     await zrzut(strona, 'regularnosc-stos', Math.min(956, Math.ceil(legenda.y + legenda.height) + 14));
@@ -131,7 +131,7 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   // 4d. Arkusz „Uzupełnij wcześniejsze dni”: środa tygodnia 1, aplikacja od soboty, trzy dni już wpisane.
   {
     const { strona, kontekst } = await otworzCiemny('2026-12-23T18:00:00+01:00');
-    await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-19', 'powrot:2026-12-23': true }, wizyty: [gotowaWizyta('2026-12-21', { sesja: 'CODZ_A', kolejka: 0 })] });
+    await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-19', 'powrot:2026-12-23': true, 'nowosci:regularnosc': { ukryte: true } }, wizyty: [gotowaWizyta('2026-12-21', { sesja: 'CODZ_A', kolejka: 0 })] });
     await naEkran(strona, 'dzis'); await doKarty(strona);
     await strona.getByRole('button', { name: 'Uzupełnij wcześniejsze dni' }).click();
     const arkusz = strona.locator('.sheet[data-typ="wsteczny"]'); await arkusz.waitFor();
@@ -143,5 +143,23 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
     await zrzut(strona, 'arkusz-wsteczny', 956 - gora, gora);
     await kontekst.close();
   }
+}
+// 5. Planowany dzień wolny: karta Regularność zaraz po aktualizacji (ramka z nowościami i kropka) oraz arkusz ze świętami.
+{
+  const { strona, kontekst } = await otworzCiemny('2026-12-23T18:00:00+01:00');
+  const lekka = { sesja: 'CODZ_L1', nazwa: 'Wizyta L1', rodzaj: 'lekka', kolejka: null, zr: 4, ws: 4 };
+  await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-19', 'powrot:2026-12-23': true }, wizyty: [gotowaWizyta('2026-12-21', { sesja: 'CODZ_A', kolejka: 0 }), gotowaWizyta('2026-12-22', lekka)] });
+  await naEkran(strona, 'dzis');
+  await strona.getByRole('link', { name: 'Regularność', exact: true }).click(); await naEkran(strona, 'regularnosc');
+  await zrzut(strona, 'regularnosc-nowosci', 956);
+  await strona.locator('[data-nowosci]').getByRole('button', { name: 'Zaplanuj dni wolne' }).click();
+  const arkusz = strona.locator('.sheet[data-typ="wolne"]'); await arkusz.waitFor();
+  for (const d of ['Czwartek, 24 grudnia', 'Piątek, 25 grudnia', 'Sobota, 26 grudnia']) await arkusz.locator('.toggle', { hasText: d }).click();
+  // Dotknięcie przełącznika przewija arkusz; zrzut ma pokazać jego górę: opis, licznik limitu i zdanie o tygodniu.
+  await strona.evaluate(() => document.querySelectorAll('.sheet, .sheet *').forEach((el) => { if (el.scrollTop) el.scrollTop = 0; }));
+  await strona.waitForTimeout(200);
+  const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
+  await zrzut(strona, 'arkusz-dni-wolne', 956 - gora, gora);
+  await kontekst.close();
 }
 await zamknijSrodowisko();
