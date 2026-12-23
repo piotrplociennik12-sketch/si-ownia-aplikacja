@@ -472,5 +472,5 @@ const SPRAWDZENIA = {
   kryteria: 'Cztery kryteria akceptacji z dokumentu planu 5–16 są testami: zmiana trybu nie zmienia tygodnia ani sesji rdzenia, sesja w domu ma te same serie i RIR, tygodnie 8, 12 i 16 to deload, objętość tygodniowa zgadza się z tabelami.',
   przeglad: "Tę część przejrzał przed wydaniem niezależny sprawdzający. Błędów krytycznych nie znalazł. Znalazł trzy ważne rzeczy i wszystkie poprawiłem przed wydaniem: wpis „Nie było” w dniu wolnym robił z niego dzień opuszczony, zdanie „nic nie przepada” nie było prawdą, a błąd w liczeniu kratek mógł zablokować ekran Dziś. Poprawiłem też cztery mniejsze, między innymi sposób na czwarty dzień wolny w tygodniu. Każda poprawka ma test, który najpierw nie przechodził. Osobno cofałem poprawki jedna po drugiej, żeby sprawdzić same testy: wyłapały 25 z 25 takich cofnięć. Sprawdzający puścił też losową symulację (96 tysięcy kroków w obu planach) bez ani jednego naruszenia reguł.",
   // Uzupełnia się po publikacji, wynikiem `tools/sprawdz-publikacje.mjs` i `tools/przejdz-strone.mjs`; puste zdanie nie trafia do pliku.
-  strona: '',
+  strona: 'Strona projektu podaje wersję 2B.5: wszystkie 72 pliki aplikacji zgadzają się z wykazem, a przebieg pod prawdziwym adresem (pierwsze uruchomienie, praca bez sieci, sprawdzenie wersji, instrukcja instalacji) przeszedł 20 z 20 sprawdzeń.',
 };
