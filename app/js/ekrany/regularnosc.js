@@ -2,8 +2,8 @@
 // dowody postępu i lista zapisanych wizyt. Wszystkie liczby pochodzą z logika/regularnosc.js, czyli z tych samych
 // kodów dni co ekran powrotu i podsumowanie wizyty.
 import { html, nothing } from '../../vendor/lit-html/lit-html.js';
-import { stan, otworzArkusz } from '../stan.js';
-import { dane } from '../baza/magazyn.js';
+import { stan, otworzArkusz, zmiana } from '../stan.js';
+import { dane, ustawienie, zapiszUstawienie } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
 import { DNI_KROTKIE, DNI_PELNE, ile, odm, liczba, SERIA, MINUTA, DZIEN } from '../logika/tekst.js';
 import { tydzienPlanu } from '../logika/czas.js';
@@ -12,8 +12,9 @@ import { kodWizyty, tydzienSiatki, licznikTygodnia, siatka, ciagDni, passa, ukon
 import { przyrostOdStartu } from '../logika/progresja.js';
 import { aktywny516 } from '../logika/plan516.js';
 import { dataSlownie, tytulSkonczonej } from './dzis.js';
+import { ikona } from '../komponenty/ikony.js';
 
-const LEGENDA = [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'dom, walking pad'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona'], ['R', 'wolne z planu']];
+const LEGENDA = [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'dom, walking pad'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona'], ['R', 'wolne z planu'], ['U', 'wolne zaplanowane']];
 const OPIS = Object.fromEntries(LEGENDA);
 /** Ćwiczenia, których trend właściciel chce widzieć (decyzja 8 z 15.12.2026). */
 const KLUCZOWE = ['T01', 'T03', 'T04', 'T09'];
@@ -26,6 +27,30 @@ function kafelPassy(p, zaliczone) {
 }
 /** Nazwy stanów wpisu wstecznego na liście wizyt. */
 const WSTECZNY = { pelna: 'Pełna wizyta', skrocona: 'Wersja skrócona', dom: 'Dom albo walking pad' };
+
+/** Jednorazowa informacja o nowościach po aktualizacji: dwie rzeczy, które właściciel robi sam (uzupełnienie dni sprzed
+ *  aplikacji i zaplanowanie dni wolnych). Stoi na górze karty Regularność, a w dolnym pasku zapowiada ją kropka przy tej
+ *  karcie; ekranu Dziś nie zajmuje, żeby nie spychać głównego przycisku ani filmu pierwszego ćwiczenia. Znika po „Ukryj”
+ *  albo gdy oba arkusze były otwarte, i nie pokazuje się w trakcie wizyty.
+ *  Wynik: { wsteczny, wolne, zapis } (które przyciski pokazać) albo null. */
+const NOWOSCI = 'nowosci:regularnosc';
+export function nowosci() {
+  const zapis = ustawienie(NOWOSCI, null) || {};
+  if (zapis.ukryte || W.aktywna()) return null;
+  const wolne = !zapis.wolne;
+  const wsteczny = !zapis.wsteczny && dniDoUzupelnienia(stan.plan, W.ustawieniaPlanu(), dane, W.dzis(), W.pierwszyDzien(), { p516: stan.plan516 }).length > 0;
+  return wsteczny || wolne ? { wsteczny, wolne, zapis } : null;
+}
+function kartaNowosci() {
+  const n = nowosci();
+  if (!n) return nothing;
+  const otworz = (typ) => { zapiszUstawienie(NOWOSCI, { ...n.zapis, [typ]: true }); otworzArkusz({ typ }); };
+  return html`<div class="baner info" data-nowosci>${ikona('info')}<span class="grow stack" style="gap:8px">
+    <span><b>Nowe w tej karcie.</b> ${n.wsteczny ? 'Uzupełnij dni, w których trenowałeś, zanim aplikacja zaczęła je zapisywać. ' : ''}${n.wolne ? 'Możesz z góry zaplanować dni wolne, na przykład święta.' : ''}</span>
+    <span class="chips">${n.wsteczny ? html`<button class="chip" @click=${() => otworz('wsteczny')}>Uzupełnij dni</button>` : nothing}
+      ${n.wolne ? html`<button class="chip" @click=${() => otworz('wolne')}>Zaplanuj dni wolne</button>` : nothing}
+      <button class="chip" @click=${() => { zapiszUstawienie(NOWOSCI, { ...n.zapis, ukryte: true }); zmiana(); }}>Ukryj</button></span></span></div>`;
+}
 
 /** Kratka dnia. Z opisem (np. „Poniedziałek”) jest obrazkiem z nazwą dla czytnika ekranu; bez opisu jest ozdobą obok napisu.
  *  `powrot` dokłada znacznik pierwszej wizyty po opuszczonym dniu. */
@@ -80,6 +105,7 @@ export function ekranRegularnosc() {
   const od = s.stos * TYGODNI_W_STOSIE + 1;
   return html`<section class="view">
     <header class="pagehead"><h1 class="t-title">Regularność</h1></header>
+    ${kartaNowosci()}
     <div class="tiles">
       <div class="tile"><span class="t-label">${tydzien < 1 ? 'Rozruch' : 'Tydzień ' + tydzien}</span><span class="big num">${licz.zaliczone}<small> z ${licz.planowe}</small></span><span class="t-cap">${progKrotko}</span></div>
       ${kafelPassy(p, zaliczone)}
@@ -89,8 +115,11 @@ export function ekranRegularnosc() {
       <div class="listhead"><h2 class="t-h3">${s.stos === 0 ? '12 tygodni planu' : 'Tygodnie ' + od + '–' + (od + TYGODNI_W_STOSIE - 1)}</h2><span class="t-cap">ukończone: ${uk.ukonczone}, cel: ${uk.cel} z ${uk.z}</span></div>
       ${stos(s)}
       <div class="legend">${LEGENDA.map(([k, t]) => html`<span>${komorka(k)}${t}</span>`)}<span>${komorka('F', false, null, true)}powrót po przerwie</span></div>
-      <p class="t-cap">Passa liczy zaliczone dni. Jedno potknięcie jej nie przerywa; przerywają dopiero dwa opuszczone dni z rzędu. Dzień wolny z planu nie jest przerwą. ${s.stos === 0 ? 'Wiersz 0 to rozruch przed tygodniem 1. ' : ''}${prog}</p>
-      ${doUzupelnienia ? html`<button class="btn btn-second" @click=${() => otworzArkusz({ typ: 'wsteczny' })}>Uzupełnij wcześniejsze dni</button>` : nothing}
+      <p class="t-cap">Passa liczy zaliczone dni. Jedno potknięcie jej nie przerywa; przerywają dopiero dwa opuszczone dni z rzędu. Dzień wolny, z planu albo zaplanowany przez Ciebie, nie jest przerwą. ${s.stos === 0 ? 'Wiersz 0 to rozruch przed tygodniem 1. ' : ''}${prog}</p>
+      <div class="stack" style="gap:10px">
+        <button class="btn btn-second" @click=${() => otworzArkusz({ typ: 'wolne' })}>Zaplanuj dzień wolny</button>
+        ${doUzupelnienia ? html`<button class="btn btn-second" @click=${() => otworzArkusz({ typ: 'wsteczny' })}>Uzupełnij wcześniejsze dni</button>` : nothing}
+      </div>
     </section>
     <section class="stack" style="gap:4px"><h2 class="t-h3">Dowody postępu</h2>${dowody(uk, tydzien, zaliczone)}</section>
     <section class="stack" style="gap:4px"><h2 class="t-h3">Zapisane wizyty</h2>

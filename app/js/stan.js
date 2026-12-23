@@ -60,3 +60,4 @@ export function zAdresu() {
   stan.ekran = cz[0] || 'dzis'; stan.parametr = cz[1] ? decodeURIComponent(cz[1]) : null; stan.arkusz = null;
   zmiana();
 }
+

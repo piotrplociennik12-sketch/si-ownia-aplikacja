@@ -215,6 +215,8 @@ function banery(p, u) {
   if (p.generacja === '1-4' && p.tydzien >= 5 && stan.plan516 && !(u.plan516Start && TRYBY.includes(u.plan516Tryb))) {
     b.push(html`<a class="baner info" href="#/ustawienia" style="text-decoration:none">${ikona('info')}<span>Plan 1–4 ma cztery tygodnie. Plan 5–16 włączysz w Ustawieniach, podając poniedziałek startu i tryb tygodnia. <u>Otwórz Ustawienia</u></span></a>`);
   }
+  // Planowany dzień wolny: plan dnia zostaje taki jak zwykle, a jedno zdanie mówi, że dziś nic nie przepada.
+  if (W.dzisWolny()) b.push(html`<button class="baner info" data-dzien-wolny @click=${() => otworzArkusz({ typ: 'wolne' })}>${ikona('info')}<span>Dziś masz zaplanowany dzień wolny: nic nie przepada. Jeśli jednak pójdziesz, wizyta liczy się normalnie. <u>Zmień</u></span></button>`);
   if (stan.nowaWersja) b.push(html`<button class="baner info" @click=${() => wlaczNowaWersje()}>${ikona('info')}<span>Jest nowa wersja aplikacji. <u>Włącz ją teraz</u> (dane zostają).</span></button>`);
   return b;
 }

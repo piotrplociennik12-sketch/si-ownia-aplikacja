@@ -22,7 +22,8 @@
 import { dane, zapisz, zmien, usun, usunWizyte, znajdz, noweId, ustawienie, zapiszUstawienie, usunUstawienie } from './baza/magazyn.js';
 import { stan, teraz, zmiana, toast, idz, ustaw } from './stan.js';
 import { dzienPlanu, minutyDnia, minutyDniaPlanu } from './logika/czas.js';
-import { pierwszyDzienZ, przerwaPrzed, wizytaDniaDoSiatki, STAN_WSTECZNY } from './logika/regularnosc.js';
+import { pierwszyDzienZ, przerwaPrzed, wizytaDniaDoSiatki, STAN_WSTECZNY, kodDnia } from './logika/regularnosc.js';
+import { poPrzelaczeniu } from './logika/wolne.js';
 import { historiaPoZmianie } from './logika/historia.js';
 import { zapiszBlad } from './platforma/bledy.js';
 import { opcjeDnia } from './logika/wybor.js';
@@ -47,6 +48,8 @@ export function ustawieniaPlanu() {
     dniBezSesji: ustawienie('dniBezSesji', null) || [],
     // Wcześniejsze ustawienia planu z dniem, od którego przestały obowiązywać (logika/historia.js).
     historiaPlanu: ustawienie('historiaPlanu', null) || [],
+    // Planowane dni wolne zaznaczone przez właściciela (logika/wolne.js).
+    dniWolne: ustawienie('dniWolne', null) || [],
   };
 }
 export function dzis() { return dzienPlanu(teraz()); }
@@ -134,6 +137,9 @@ export function pokazPowrot() {
   try {
     const d = dzis();
     if (aktywna() || wizytaDnia(d) || ustawienie('powrot:' + d, false) === true) return false;
+    // W dniu, który właściciel sam zaplanował jako wolny, aplikacja nie namawia do powrotu: ekran poczeka do pierwszego
+    // zwykłego dnia. Przerwa sprzed dni wolnych zostaje przerwą.
+    if (dzisWolny()) return false;
     return przerwaPrzedDniem(d).length >= 2;
   } catch (e) {
     if (!bladPowrotu) { bladPowrotu = true; zapiszBlad('ekran powrotu', e); }
@@ -159,6 +165,19 @@ export function wracam() {
   const odRazu = powrotOdRazu();
   oznaczPowrot();
   if (odRazu) zacznij(); else idz('dzis');
+}
+/** Czy dziś jest planowany dzień wolny: zaznaczony, z wizytą w planie i jeszcze bez wizyty. */
+export function dzisWolny() {
+  const d = dzis();
+  return !aktywna() && kodDnia(stan.plan, ustawieniaPlanu(), dane, d, d, pierwszyDzien(), { p516: stan.plan516 }) === 'U';
+}
+/** Zaznacza albo zdejmuje planowany dzień wolny. Reguły (tylko dziś i dni przyszłe, limit tygodnia, dzień bez zapisu)
+ *  są w logika/wolne.js; niedozwolona zmiana niczego nie zapisuje. */
+export function przelaczDzienWolny(dzien) {
+  const nowa = poPrzelaczeniu(stan.plan, ustawieniaPlanu(), dane, dzis(), dzien, { p516: stan.plan516 });
+  if (!nowa) return;
+  if (nowa.length) zapiszUstawienie('dniWolne', nowa); else usunUstawienie('dniWolne');
+  zmiana();
 }
 /** Wpis wsteczny: dzień przeszły bez zapisu z aplikacji dostaje stan (pelna, skrocona, dom, opuszczona), bez serii.
  *  Drugie wywołanie z tym samym stanem zdejmuje wpis. Wpis nie ma miejsca w kolejce, więc nie rusza kolejki ani awansu. */

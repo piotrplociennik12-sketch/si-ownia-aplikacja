@@ -31,7 +31,7 @@
 | W6 | W zaplanowany dzień wolny ekran powrotu się nie pojawia. Ekran Dziś pokazuje plan jak zwykle i jedno zdanie, że dziś jest dzień wolny. | W dniu, który właściciel sam wyłączył, aplikacja nie powinna namawiać do powrotu. |
 | W7 | Kolejka sesji stoi w miejscu: ciężka sesja z dnia wolnego jest następna w kolejności, tak jak po dniu opuszczonym. | Reguła planu: „następna ciężka sesja to kolejna w kolejności”. |
 | W8 | Dzień wolny, który minął, da się uzupełnić wpisem wstecznym, jeśli jednak była wizyta bez telefonu. | Żeby zaznaczenie nie blokowało prawdziwego zapisu. |
-| W9 | Po aktualizacji ekran Dziś pokazuje raz informację o nowościach z dwoma przyciskami („Uzupełnij dni”, „Zaplanuj dni wolne”) i „Ukryj”. Znika po „Ukryj” albo gdy oba arkusze były otwarte; nie pokazuje się w trakcie wizyty. | „Cały ten następny krok zróbmy”: aplikacja prowadzi przez kroki, których nie da się wykonać za właściciela. |
+| W9 | Po aktualizacji karta Regularność pokazuje raz, na górze, informację o nowościach z dwoma przyciskami („Uzupełnij dni”, „Zaplanuj dni wolne”) i „Ukryj”; w dolnym pasku zapowiada ją kropka przy tej karcie. Znika po „Ukryj” albo gdy oba arkusze były otwarte; nie pokazuje się w trakcie wizyty. Na ekranie Dziś jej nie ma (zmiana w budowie: test kryterium „film jednym dotknięciem” pokazał, że na Dziś spychała przycisk filmu pierwszego ćwiczenia pod pasek kart). | „Cały ten następny krok zróbmy”: aplikacja prowadzi przez kroki, których nie da się wykonać za właściciela. |
 
 ## Review Focus
 
@@ -69,7 +69,7 @@
 
 **Interfaces:**
 - Consumes: funkcje z Task 1.
-- Produces: `W.ustawieniaPlanu().dniWolne`, `W.dzisWolny()`, `W.przelaczDzienWolny(dzien)`, `W.pokazPowrot()` zwraca `false` w dniu wolnym; arkusz `typ: 'wolne'`; przycisk „Zaplanuj dzień wolny” w karcie Regularność; kratka `.cell.s-U` i pozycja w legendzie; informacja o nowościach na ekranie Dziś (ustawienie `nowosci:regularnosc`).
+- Produces: `W.ustawieniaPlanu().dniWolne`, `W.dzisWolny()`, `W.przelaczDzienWolny(dzien)`, `W.pokazPowrot()` zwraca `false` w dniu wolnym; arkusz `typ: 'wolne'`; przycisk „Zaplanuj dzień wolny” w karcie Regularność; kratka `.cell.s-U` i pozycja w legendzie; informacja o nowościach na górze karty Regularność i kropka w pasku kart (`nowosci()` w `ekrany/regularnosc.js`, ustawienie `nowosci:regularnosc`).
 
 Scenariusze w przeglądarce: zaznaczenie 24–26 grudnia z karty Regularność (kratki, licznik tygodnia, limit przy czwartym dniu, zdjęcie zaznaczenia); po świętach passa trwa i nie ma ekranu powrotu; dwa dni opuszczone przed dniem wolnym: ekran powrotu dopiero w pierwszy zwykły dzień; wizyta w dniu wolnym liczy się normalnie; zdanie na ekranie Dziś; informacja o nowościach (dwa przyciski, „Ukryj”, brak w trakcie wizyty); układ w 440 i 375 punktach, tryb jasny i ciemny.
 

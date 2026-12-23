@@ -11,6 +11,8 @@ import { dataSlownie } from '../ekrany/dzis.js';
 
 const STANY = [['pelna', 'Pełna'], ['skrocona', 'Skrócona'], ['dom', 'W domu'], ['opuszczona', 'Nie było']];
 const OPIS = { F: 'pełna wizyta', S: 'wersja skrócona', W: 'dom albo walking pad', M: 'wizyty nie było', pre: 'bez wpisu' };
+/** Podpis dnia bez wpisu: skąd się wziął na liście. */
+const BEZ_WPISU = { M: 'bez zapisu w aplikacji', U: 'zaplanowany dzień wolny', pre: 'sprzed aplikacji' };
 
 export function arkuszWsteczny() {
   const d = W.dzis(), dni = dniDoUzupelnienia(stan.plan, W.ustawieniaPlanu(), dane, d, W.pierwszyDzien(), { p516: stan.plan516 });
@@ -18,7 +20,7 @@ export function arkuszWsteczny() {
   return html`${glowaArkusza('Uzupełnij wcześniejsze dni', 'Dni sprzed aplikacji i dni bez zapisu, od najnowszego.')}
     <p class="t-sub">Wpis zmienia siatkę, passę i licznik tygodnia; nie zmienia kolejki sesji ani podpowiedzi ciężaru. Drugie dotknięcie zaznaczonej pozycji zdejmuje wpis.</p>
     <div class="wst-lista">${dni.map((x) => { const s = wybrany(x), kiedy = dataSlownie(x.dzien); return html`<div class="wst-dzien">
-      <div class="wst-glowa">${komorka(x.kod === 'pre' ? '' : x.kod)}<b>${kiedy}</b><small>${x.wsteczny ? OPIS[x.kod] : x.kod === 'M' ? 'bez zapisu w aplikacji' : 'sprzed aplikacji'}</small></div>
+      <div class="wst-glowa">${komorka(x.kod === 'pre' ? '' : x.kod)}<b>${kiedy}</b><small>${x.wsteczny ? OPIS[x.kod] : BEZ_WPISU[x.kod]}</small></div>
       <div class="seg" role="group" aria-label=${'Co było: ' + kiedy}>${STANY.map(([id, etykieta]) => html`<button aria-pressed=${s === id} @click=${() => W.wpiszWstecznie(x.dzien, id)}>${etykieta}</button>`)}</div>
     </div>`; })}</div>
     <button class="btn btn-primary" @click=${zamknijArkusz}>Gotowe</button>`;
