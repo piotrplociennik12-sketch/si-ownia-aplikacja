@@ -103,3 +103,17 @@ Scenariusze w przeglądarce: stos z danymi przykładowymi (kafle, zawleczka przy
 ### Task 4: Przegląd, dokumenty, plik „Pod ręką”, wydanie
 
 Niezależny przegląd całego zakresu, poprawki z testami, `docs/DECYZJE.md` (założenia R1–R9), `docs/etap-2/POSTEP.md`, `pod-reka/tresc.mjs` (nowe wydanie, zwykłym językiem), podbicie `WERSJA`, `npm run sprawdz`, publikacja i oba sprawdzenia strony, artefakty.
+
+---
+
+## Odstępstwa od tego planu przyjęte w budowie (23.12.2026)
+
+Zapis decyzji wykonawczych, żeby kolejna sesja nie szukała funkcji, których nie ma. Decyzje widoczne dla właściciela są w `docs/DECYZJE.md` (Z31–Z42).
+
+- Funkcja przerwy nazywa się `przerwaPrzed(plan, u, dane, dzien, dzis, pierwszyDzien, opcje)`: podsumowanie wizyty potrzebuje przerwy sprzed dnia wizyty, a nie sprzed dziś.
+- Doszła `pierwszyDzienZ(dane, ustawiony, dzis)` dla baz bez zapisanego pierwszego dnia.
+- Ciężka sesja do progu tygodnia liczy się niezależnie od generacji planu (`przesuwaKolejke`); pełna wizyta albo „dom” wpisane wstecznie w dniu ciężkiej sesji też się liczą.
+- Nie powstały `W.siatkaDzis`, `W.passaDzis`, `W.przerwaDzis`, `W.wieczor` ani `W.usunWsteczny`. Ekrany wołają czyste funkcje z `logika/regularnosc.js` z `W.pierwszyDzien()`; przerwę daje `W.przerwaPrzedDniem(dzien)`, godzinę startu `W.poGodzinieStartu()`, a wpis zdejmuje drugie wywołanie `W.wpiszWstecznie` z tym samym stanem.
+- Zadania 2 i 3 poszły jednym commitem (wspólny plik testów, `main.js` importuje nowy ekran).
+- Po przeglądzie: `logika/historia.js` i `W.zmienPlan` (ustawienia obowiązujące danego dnia), `W.oznaczPowrot`, `W.powrotOdRazu` bez warunku oceny porannej, `wizytaDnia` bez wpisów wstecznych, `pokazPowrot` z własną obsługą błędu.
+- Starsze testy w przeglądarce, które przestawiają zegar o kilka dni bez wizyt, przechodzą przez ekran powrotu pomocnikiem `przezPowrot`; to zamierzona zmiana zachowania aplikacji.
