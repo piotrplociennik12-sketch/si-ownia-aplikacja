@@ -364,5 +364,5 @@ const SPRAWDZENIA = {
   kryteria: 'Cztery kryteria akceptacji z dokumentu planu 5–16 są testami: zmiana trybu nie zmienia tygodnia ani sesji rdzenia, sesja w domu ma te same serie i RIR, tygodnie 8, 12 i 16 to deload, objętość tygodniowa zgadza się z tabelami.',
   przeglad: 'Wersję z 22 grudnia przejrzał przed wydaniem niezależny sprawdzający; jego uwagi są poprawione albo na liście wyżej. Poprawek z 23 grudnia drugi sprawdzający nie oglądał: sprawdziłem je testami i celowym psuciem każdej nowej reguły (12 z 12 takich zmian testy wyłapały).',
   // Uzupełnia się po publikacji, wynikiem `tools/sprawdz-publikacje.mjs` i `tools/przejdz-strone.mjs`; puste zdanie nie trafia do pliku.
-  strona: '',
+  strona: 'Strona projektu podaje wersję 2B.3: wszystkie 67 plików aplikacji zgadza się z wykazem, a przebieg pod prawdziwym adresem (pierwsze uruchomienie, praca bez sieci, sprawdzenie wersji, instrukcja instalacji) przeszedł 20 z 20 sprawdzeń.',
 };
