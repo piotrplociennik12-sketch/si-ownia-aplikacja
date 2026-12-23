@@ -19,15 +19,16 @@
 //   plan, miejsce, slot (plan 5–16; w planie 1–4 null), a w planie 5–16 także kategoria, blok, tydzienBloku, trybTygodnia.
 //   Seria ma wszystko, czego potrzebuje płaska tabela do eksportu, bez sięgania do rekordu wizyty.
 
-import { dane, zapisz, zmien, usun, usunWizyte, noweId, ustawienie, zapiszUstawienie, usunUstawienie } from './baza/magazyn.js';
+import { dane, zapisz, zmien, usun, usunWizyte, znajdz, noweId, ustawienie, zapiszUstawienie, usunUstawienie } from './baza/magazyn.js';
 import { stan, teraz, zmiana, toast, idz, ustaw } from './stan.js';
-import { dzienPlanu } from './logika/czas.js';
+import { dzienPlanu, minutyDnia, minutyDniaPlanu } from './logika/czas.js';
+import { pierwszyDzienZ, przerwaPrzed, wizytaDniaDoSiatki, STAN_WSTECZNY } from './logika/regularnosc.js';
 import { opcjeDnia } from './logika/wybor.js';
 import { superseriaPoSerii, pozycjaWariantu } from './logika/plan516.js';
 import { punktOdniesienia, wartosciStartowe } from './logika/progresja.js';
 import { pozycjaZamiennika, planowa } from './logika/zamienniki.js';
 import { nazwa } from './logika/nazwy.js';
-import { zakres, mala } from './logika/tekst.js';
+import { zakres, mala, minutyZ } from './logika/tekst.js';
 import { blokadaEkranu, zwolnijEkran, przygotujDzwiek, sygnal } from './platforma/urzadzenie.js';
 
 export const DOMYSLNE = { wariant: 'codzienny', dataStartu: '2026-12-21', godzinaWyjscia: '21:50', czasDojscia: 20, cel: 'Sylwetka do zdjęć i modelingu w ok. 6 miesięcy.', pierwszaCiezka: 0 };
@@ -94,6 +95,50 @@ export function wyczyscWybor() {
   const d = dzis();
   usunUstawienie('wybor:' + d); usunUstawienie('skrot:' + d);
   zapiszDzienBezSesji(d, false);
+  zmiana();
+}
+
+// ---------- regularność: pierwszy dzień, przerwa, powrót, wpis wsteczny ----------
+/** Dzień, od którego aplikacja ocenia dni. Starsze bazy nie mają go zapisanego: wtedy liczy się dzień pierwszej wizyty. */
+export function pierwszyDzien() { return pierwszyDzienZ(dane, ustawienie('pierwszyDzien', null), dzis()); }
+/** Opuszczone dni bezpośrednio przed podanym dniem (domyślnie przed dziś): [{ dzien, co }]. */
+export function przerwaPrzedDniem(dzien = dzis()) {
+  return przerwaPrzed(stan.plan, ustawieniaPlanu(), dane, dzien, dzis(), pierwszyDzien(), { p516: stan.plan516 });
+}
+/** Czy minęła planowa godzina startu wizyty (wyjście z domu plus dojście), liczona w dobie planu. */
+export function poGodzinieStartu() {
+  const u = ustawieniaPlanu(), wyjscie = minutyZ(u.godzinaWyjscia);
+  return minutyDniaPlanu(minutyDnia(teraz())) >= minutyDniaPlanu(wyjscie == null ? 21 * 60 + 50 : wyjscie) + (u.czasDojscia || 0);
+}
+/** Ekran powrotu: co najmniej dwa opuszczone dni z rzędu przed dziś, dziś jeszcze bez wizyty i bez dotkniętego „Wracam”. */
+export function pokazPowrot() {
+  const d = dzis();
+  if (aktywna() || wizytaDnia(d) || ustawienie('powrot:' + d, false) === true) return false;
+  return przerwaPrzedDniem(d).length >= 2;
+}
+/** Czy „Wracam” od razu zaczyna wizytę (decyzja 19A: „wieczorem ten przycisk od razu zaczyna wizytę”): od planowej
+ *  godziny startu, w dniu z wizytą i z wpisaną oceną poranną. Wcześniej prowadzi na ekran Dziś, bo start wizyty uruchamia
+ *  stoper bieżni. Bez oceny porannej i w dniu, w którym reguła pozwala odpocząć, też prowadzi na Dziś: reguła oceny
+ *  porannej ma pierwszeństwo, a ekran powrotu nie ma ani pola oceny, ani wyboru odpoczynku. */
+export function powrotOdRazu() {
+  const o = ocenaDnia(), p = planNaDzis();
+  return poGodzinieStartu() && p.tryb !== 'wolne' && !p.odpoczynekDozwolony && !!o && (o.ocena != null || o.flaga === true);
+}
+/** „Wracam”: ekran powrotu nie wraca już dziś. */
+export function wracam() {
+  const odRazu = powrotOdRazu();
+  zapiszUstawienie('powrot:' + dzis(), true);
+  if (odRazu) zacznij(); else idz('dzis');
+}
+/** Wpis wsteczny: dzień przeszły bez zapisu z aplikacji dostaje stan (pelna, skrocona, dom, opuszczona), bez serii.
+ *  Drugie wywołanie z tym samym stanem zdejmuje wpis. Wpis nie ma miejsca w kolejce, więc nie rusza kolejki ani awansu. */
+export function wpiszWstecznie(dzien, stanDnia) {
+  if (!(stanDnia in STAN_WSTECZNY) || !(dzien < dzis())) return;
+  const zapis = wizytaDniaDoSiatki(dane, dzien);
+  if (zapis && !zapis.wizyta.wsteczny) return;                       // dzień ma zapis z aplikacji
+  const id = 'wst-' + dzien, jest = znajdz('wizyty', id);
+  if (jest && jest.stan === stanDnia) usunWizyte(id);
+  else zapisz('wizyty', { id, dzien, wsteczny: true, stan: stanDnia, nazwa: 'Wpis wsteczny', rodzaj: 'wsteczny', kolejka: null, plan: null, zr: 0, ws: 0, start: null, koniec: null, pozycje: [], kolej: [] });
   zmiana();
 }
 

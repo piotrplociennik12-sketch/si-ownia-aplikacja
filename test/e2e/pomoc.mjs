@@ -57,6 +57,15 @@ export async function ustawCzas(strona, czas) {
   await strona.clock.runFor(1200);
   await strona.waitForTimeout(60);
 }
+/** Gdy po przestawieniu zegara o kilka dni aplikacja pokazuje ekran powrotu (co najmniej dwa opuszczone dni z rzędu),
+ *  test, który sprawdza coś innego, przechodzi przez niego tak jak właściciel: jednym przyciskiem. Przed planową godziną
+ *  startu przycisk prowadzi na ekran Dziś. Zwraca true, jeśli ekran powrotu był. */
+export async function przezPowrot(strona) {
+  if (!(await strona.locator('.scr[data-screen="powrot"]').count())) return false;
+  await strona.locator('.view-powrot .btn-primary').click();
+  await strona.locator('.scr[data-screen="dzis"]').waitFor();
+  return true;
+}
 /** Przesuwa zegar o podaną liczbę sekund (zegar przerwy liczy się z czasu, nie z tyknięć). */
 export async function minelo(strona, sekundy) {
   await strona.clock.fastForward(sekundy * 1000);

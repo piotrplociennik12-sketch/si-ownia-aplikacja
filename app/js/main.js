@@ -18,13 +18,14 @@ import { ekranCwiczenia } from './ekrany/cwiczenia.js';
 import { ekranUstawienia } from './ekrany/ustawienia.js';
 import { ekranStart } from './ekrany/start.js';
 import { ekranInstalacja } from './ekrany/instalacja.js';
+import { ekranPowrot } from './ekrany/powrot.js';
 import { blokadaEkranu, zEkranuGlownego, czyIOS } from './platforma/urzadzenie.js';
 import { rejestruj, sprawdzCoJakisCzas } from './platforma/aktualizacja.js';
 import { zapiszBlad } from './platforma/bledy.js';
 
 const korzen = document.getElementById('app'), okno = /** @type {any} */ (globalThis);
 const KARTY = [['dzis', 'today', 'Dziś'], ['regularnosc', 'grid', 'Regularność'], ['postep', 'chart', 'Postęp'], ['cwiczenia', 'book', 'Ćwiczenia']];
-const EKRANY = { dzis: ekranDzis, sesja: ekranSesja, po: ekranPo, regularnosc: ekranRegularnosc, postep: ekranPostep, cwiczenia: ekranCwiczenia, ustawienia: ekranUstawienia, start: ekranStart, instalacja: ekranInstalacja };
+const EKRANY = { dzis: ekranDzis, sesja: ekranSesja, po: ekranPo, regularnosc: ekranRegularnosc, postep: ekranPostep, cwiczenia: ekranCwiczenia, ustawienia: ekranUstawienia, start: ekranStart, instalacja: ekranInstalacja, powrot: ekranPowrot };
 const Z_PASKIEM = new Set(['dzis', 'regularnosc', 'postep', 'cwiczenia']);
 /** Znacznik w pamięci karty: właściciel po błędzie bazy wybrał „otwórz bez zapisu”. Znika po zamknięciu aplikacji. */
 const BEZ_ZAPISU = 'silownia-bez-zapisu';
@@ -40,6 +41,9 @@ function straznik() {
   if (stan.ekran === 'start') przekieruj('dzis');
   else if (stan.ekran === 'sesja' && !W.aktywna()) przekieruj(skonczona ? 'po' : 'dzis');
   else if (stan.ekran === 'po' && !skonczona) przekieruj(W.aktywna() ? 'sesja' : 'dzis');
+  // Po co najmniej dwóch opuszczonych dniach z rzędu zamiast ekranu Dziś pokazuje się ekran powrotu (raz dziennie).
+  if (stan.ekran === 'dzis' && W.pokazPowrot()) przekieruj('powrot');
+  else if (stan.ekran === 'powrot' && !W.pokazPowrot()) przekieruj(W.aktywna() ? 'sesja' : 'dzis');
 }
 /** Zmienia ekran razem z adresem, bez dokładania kroku do historii. */
 function przekieruj(ekran) {
@@ -190,7 +194,7 @@ function poPowrocie() {
 /** Listy rzeczy do torby i wybór planu na dzień są zapisywane na dany dzień; starsze niż dwa tygodnie nie są potrzebne. */
 function sprzatnij() {
   const granica = dodajDni(W.dzis(), -14);
-  for (const k of Object.keys(baza.dane.ustawienia)) { const m = /^(pre|skrot|wybor):(\d{4}-\d{2}-\d{2})$/.exec(k); if (m && m[2] < granica) baza.usunUstawienie(k); }
+  for (const k of Object.keys(baza.dane.ustawienia)) { const m = /^(pre|skrot|wybor|powrot):(\d{4}-\d{2}-\d{2})$/.exec(k); if (m && m[2] < granica) baza.usunUstawienie(k); }
 }
 
 async function wczytaj(adres) {

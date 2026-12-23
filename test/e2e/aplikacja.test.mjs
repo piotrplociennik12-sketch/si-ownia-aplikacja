@@ -321,7 +321,8 @@ test('pełna wizyta, a potem następne: zapis serii, przerwa z planu, zamiana, p
     await strona.getByRole('button', { name: 'Zobacz regularność' }).click();
     await naEkran(strona, 'regularnosc');
     assert.equal(await strona.locator('.weekstrip .cell.s-F').count(), 1);
-    assert.match(await tekst(strona), /Ten tydzień\s+1\s*z 7/);
+    assert.match(await tekst(strona), /Tydzień 1\s+1\s*z 7/);
+    assert.match(await tekst(strona), /Passa\s+1 dzień/);
     await dobryUklad(strona, 'regularność');
     await karta(strona, 'Dziś');
     assert.equal(await strona.locator('.hero h1').innerText(), 'Sesja A zrobiona');

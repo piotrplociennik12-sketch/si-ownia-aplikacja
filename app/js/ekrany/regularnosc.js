@@ -1,45 +1,93 @@
-// Regularność w punkcie kontrolnym 2A: bieżący tydzień i lista zapisanych wizyt.
-// Siatka 12 tygodni, passa i ekran powrotu (decyzje 5D, 14B, 19A) dochodzą w kroku B1.
-import { html } from '../../vendor/lit-html/lit-html.js';
-import { stan } from '../stan.js';
-import { dane, ustawienie } from '../baza/magazyn.js';
+// Karta Regularność (decyzje 5D i 14B): licznik tygodnia z progiem, passa „nigdy dwa razy z rzędu”, stos 12 tygodni,
+// dowody postępu i lista zapisanych wizyt. Wszystkie liczby pochodzą z logika/regularnosc.js, czyli z tych samych
+// kodów dni co ekran powrotu i podsumowanie wizyty.
+import { html, nothing } from '../../vendor/lit-html/lit-html.js';
+import { stan, otworzArkusz } from '../stan.js';
+import { dane } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
-import { DNI_KROTKIE, DNI_PELNE, ile, SERIA, MINUTA } from '../logika/tekst.js';
-import { kodWizyty, tydzienSiatki, licznikTygodnia } from '../logika/regularnosc.js';
+import { DNI_KROTKIE, DNI_PELNE, ile, odm, liczba, SERIA, MINUTA, DZIEN } from '../logika/tekst.js';
+import { tydzienPlanu } from '../logika/czas.js';
+import { nazwa } from '../logika/nazwy.js';
+import { kodWizyty, tydzienSiatki, licznikTygodnia, siatka, ciagDni, passa, ukonczoneTygodnie, tydzienUkonczony, dniDoUzupelnienia, ZALICZONE, TYGODNI_W_STOSIE } from '../logika/regularnosc.js';
+import { przyrostOdStartu } from '../logika/progresja.js';
 import { aktywny516 } from '../logika/plan516.js';
 import { dataSlownie, tytulSkonczonej } from './dzis.js';
 
 const LEGENDA = [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'dom, walking pad'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona'], ['R', 'wolne z planu']];
 const OPIS = Object.fromEntries(LEGENDA);
-/** Kratka dnia. Z opisem (np. „Poniedziałek”) jest obrazkiem z nazwą dla czytnika ekranu; bez opisu jest ozdobą obok napisu. */
-export function komorka(kod, dzis, opis) {
+/** Ćwiczenia, których trend właściciel chce widzieć (decyzja 8 z 15.12.2026). */
+const KLUCZOWE = ['T01', 'T03', 'T04', 'T09'];
+/** Nazwy stanów wpisu wstecznego na liście wizyt. */
+const WSTECZNY = { pelna: 'Pełna wizyta', skrocona: 'Wersja skrócona', dom: 'Dom albo walking pad' };
+
+/** Kratka dnia. Z opisem (np. „Poniedziałek”) jest obrazkiem z nazwą dla czytnika ekranu; bez opisu jest ozdobą obok napisu.
+ *  `powrot` dokłada znacznik pierwszej wizyty po opuszczonym dniu. */
+export function komorka(kod, dzis, opis, powrot = false) {
   const stan_ = kod === 'pre' ? 'przed instalacją aplikacji' : OPIS[kod] || 'przed nami';
-  return opis ? html`<i class="cell ${kod ? 's-' + kod : ''} ${dzis ? 'is-today' : ''}" role="img" aria-label=${opis + ': ' + stan_ + (dzis ? ', dziś' : '')}></i>`
-    : html`<i class="cell ${kod ? 's-' + kod : ''} ${dzis ? 'is-today' : ''}" aria-hidden="true"></i>`;
+  const klasa = 'cell' + (kod ? ' s-' + kod : '') + (powrot ? ' ret' : '') + (dzis ? ' is-today' : '');
+  return opis ? html`<i class=${klasa} role="img" aria-label=${opis + ': ' + stan_ + (powrot ? ', powrót po przerwie' : '') + (dzis ? ', dziś' : '')}></i>`
+    : html`<i class=${klasa} aria-hidden="true"></i>`;
+}
+
+function stos(s) {
+  return html`<div class="g-stack"><span></span>${DNI_KROTKIE.map((x) => html`<span class="lab" aria-hidden="true">${x}</span>`)}<span></span>
+    ${s.wiersze.map((w) => html`<span class="wk ${w.biezacy ? 'cur' : ''}">${w.etykieta}</span>${w.dni.map((x, i) => komorka(x.kod, x.dzis,
+      (w.tydzien === 0 ? 'Rozruch' : 'Tydzień ' + w.tydzien) + ', ' + DNI_PELNE[i].toLowerCase(), x.powrot))}<i class="pin ${w.biezacy ? 'cur' : ''}"></i>`)}
+  </div>`;
+}
+
+function dowody(uk, tydzien, zaliczone) {
+  const wiersze = [];
+  for (const id of KLUCZOWE) {
+    const p = przyrostOdStartu(dane, id);
+    if (p) wiersze.push({ t: nazwa({ id, wariant: p.wariant }), v: liczba(p.od) + ' → ' + liczba(p.do) + ' kg', d: '+' + liczba(p.roznica) + ' kg od pierwszej wizyty' });
+  }
+  if (tydzien >= 1) wiersze.push({ t: 'Tygodnie ukończone', v: String(uk.ukonczone), d: 'cel: ' + uk.cel + ' z ' + uk.z + ' tygodni' });
+  if (zaliczone) wiersze.push({ t: 'Zaliczone dni od początku', v: String(zaliczone), d: 'ten licznik nie maleje' });
+  if (!zaliczone) return html`<p class="empty">Pierwsza kratka zapali się po dzisiejszej wizycie. Dowody postępu pojawią się, gdy to samo ćwiczenie zrobisz drugi raz.</p>`;
+  return html`<div class="proofs">${wiersze.map((d) => html`<div class="proof"><span>${d.t}</span><span class="v num">${d.v}</span><small>${d.d}</small></div>`)}</div>`;
+}
+
+function wierszWizyty(w) {
+  if (w.wsteczny) return html`<div class="proof"><span>${WSTECZNY[w.stan]}, wpis wsteczny</span><span class="v num"></span><small>${dataSlownie(w.dzien)}</small></div>`;
+  const min = Math.max(1, Math.round((w.koniec - w.start) / 60000));
+  return html`<div class="proof"><span>${tytulSkonczonej(w)}</span><span class="v num">${w.ws ? w.zr + '/' + w.ws : w.stan === 'odpoczynek' ? '' : ile(min, MINUTA)}</span><small>${dataSlownie(w.dzien)}${w.ws ? ', ' + ile(w.zr, SERIA) + ', ' + ile(min, MINUTA) : ''}</small></div>`;
 }
 
 export function ekranRegularnosc() {
-  const u = W.ustawieniaPlanu(), d = W.dzis(), tydz = tydzienSiatki(stan.plan, u, dane, d, ustawienie('pierwszyDzien', null), { p516: stan.plan516 });
-  const { zaliczone: zal, planowe: planowych } = licznikTygodnia(tydz);
-  const wizyty = dane.wizyty.filter((w) => kodWizyty(w)).sort((a, b) => (a.dzien < b.dzien ? 1 : a.dzien > b.dzien ? -1 : (b.start || 0) - (a.start || 0)));
-  // Plan 5–16 podaje „tydzień minimalny”: 2 sesje rdzenia, w domu albo na siłowni.
-  const prog = stan.plan516 && aktywny516(u, d) ? 'Tydzień jest ukończony od 2 sesji rdzenia, w domu albo na siłowni.'
+  const u = W.ustawieniaPlanu(), d = W.dzis(), pierwszy = W.pierwszyDzien(), o = { p516: stan.plan516 };
+  const tydz = tydzienSiatki(stan.plan, u, dane, d, pierwszy, o), licz = licznikTygodnia(tydz);
+  const s = siatka(stan.plan, u, dane, d, pierwszy, o), p = passa(ciagDni(stan.plan, u, dane, d, pierwszy, o));
+  const uk = ukonczoneTygodnie(stan.plan, u, dane, d, pierwszy, o), tydzien = tydzienPlanu(d, u.dataStartu);
+  const nowy = !!stan.plan516 && aktywny516(u, d), powroty = new Map(s.wiersze.flatMap((w) => w.dni.map((x) => [x.dzien, x.powrot])));
+  // Wizyty z kratką zaliczoną, od najnowszej; wpis „opuszczona” nie jest wizytą.
+  const wizyty = dane.wizyty.filter((w) => ZALICZONE.has(kodWizyty(w))).sort((a, b) => (a.dzien < b.dzien ? 1 : a.dzien > b.dzien ? -1 : (b.start || 0) - (a.start || 0)));
+  const zaliczone = new Set(wizyty.map((w) => w.dzien)).size;
+  // Próg tygodnia jednym zdaniem pod stosem i w skrócie na kaflu.
+  const prog = nowy ? 'Tydzień jest ukończony od 2 sesji rdzenia, w domu albo na siłowni.'
     : u.wariant === 'codzienny' ? 'Tydzień jest ukończony od 5 zaliczonych dni, w tym 2 ciężkich sesji.' : 'Tydzień jest ukończony od 2 ciężkich sesji.';
+  const progKrotko = tydzien < 1 ? 'zaliczonych dni, rozruch przed tygodniem 1'
+    : tydzienUkonczony(stan.plan, u, dane, tydzien, d, pierwszy, o) ? 'zaliczonych dni, tydzień ukończony'
+      : nowy ? 'zaliczonych dni, próg: 2 sesje rdzenia' : u.wariant === 'codzienny' ? 'zaliczonych dni, próg tygodnia: 5' : 'zaliczonych dni, próg: 2 ciężkie sesje';
+  const doUzupelnienia = dniDoUzupelnienia(stan.plan, u, dane, d, pierwszy, o).length > 0;
+  const od = s.stos * TYGODNI_W_STOSIE + 1;
   return html`<section class="view">
     <header class="pagehead"><h1 class="t-title">Regularność</h1></header>
     <div class="tiles">
-      <div class="tile"><span class="t-label">Ten tydzień</span><span class="big num">${zal}<small> z ${planowych}</small></span><span class="t-cap">zaliczonych dni</span></div>
-      <div class="tile"><span class="t-label">Od początku</span><span class="big num">${new Set(wizyty.map((w) => w.dzien)).size}</span><span class="t-cap">zaliczonych dni</span></div>
+      <div class="tile"><span class="t-label">${tydzien < 1 ? 'Rozruch' : 'Tydzień ' + tydzien}</span><span class="big num">${licz.zaliczone}<small> z ${licz.planowe}</small></span><span class="t-cap">${progKrotko}</span></div>
+      <div class="tile"><span class="t-label">Passa</span><span class="big num">${p}<small> ${odm(p, DZIEN)}</small></span><span class="t-cap">${p ? 'znosi jedno potknięcie' : zaliczone ? 'nowa zaczyna się od najbliższej wizyty' : 'zaczyna się od pierwszej wizyty'}</span></div>
     </div>
-    <div class="weekstrip">${tydz.map((x, i) => html`<div class="wday ${x.dzien === d ? 'today' : ''}">${komorka(x.kod, x.dzien === d, DNI_PELNE[i])}<span aria-hidden="true">${DNI_KROTKIE[i]}</span></div>`)}</div>
-    <div class="legend">${LEGENDA.map(([k, t]) => html`<span>${komorka(k)}${t}</span>`)}</div>
-    <p class="t-cap">${prog} Dzień wolny z planu nie jest przerwą.</p>
-    <section class="stack" style="gap:4px"><h2 class="t-h3">Zapisane wizyty</h2>
-      ${wizyty.length ? html`<div class="proofs">${wizyty.slice(0, 30).map((w) => {
-        const min = Math.max(1, Math.round((w.koniec - w.start) / 60000));
-        return html`<div class="proof"><span>${tytulSkonczonej(w)}</span><span class="v num">${w.ws ? w.zr + '/' + w.ws : w.stan === 'odpoczynek' ? '' : ile(min, MINUTA)}</span><small>${dataSlownie(w.dzien)}${w.ws ? ', ' + ile(w.zr, SERIA) + ', ' + ile(min, MINUTA) : ''}</small></div>`;
-      })}</div>` : html`<p class="empty">Pierwsza kratka zapali się po dzisiejszej wizycie.</p>`}
+    <div class="weekstrip">${tydz.map((x, i) => html`<div class="wday ${x.dzien === d ? 'today' : ''}">${komorka(x.kod, x.dzien === d, DNI_PELNE[i], !!powroty.get(x.dzien))}<span aria-hidden="true">${DNI_KROTKIE[i]}</span></div>`)}</div>
+    <section class="gridwrap">
+      <div class="listhead"><h2 class="t-h3">${s.stos === 0 ? '12 tygodni planu' : 'Tygodnie ' + od + '–' + (od + TYGODNI_W_STOSIE - 1)}</h2><span class="t-cap">ukończone: ${uk.ukonczone}, cel: ${uk.cel} z ${uk.z}</span></div>
+      ${stos(s)}
+      <div class="legend">${LEGENDA.map(([k, t]) => html`<span>${komorka(k)}${t}</span>`)}<span>${komorka('F', false, null, true)}powrót po przerwie</span></div>
+      <p class="t-cap">Passa liczy zaliczone dni. Jedno potknięcie jej nie przerywa; przerywają dopiero dwa opuszczone dni z rzędu. Dzień wolny z planu nie jest przerwą. ${s.stos === 0 ? 'Wiersz 0 to rozruch przed tygodniem 1. ' : ''}${prog}</p>
+      ${doUzupelnienia ? html`<button class="btn btn-second" @click=${() => otworzArkusz({ typ: 'wsteczny' })}>Uzupełnij wcześniejsze dni</button>` : nothing}
     </section>
-    <p class="empty">Siatka 12 tygodni, passa i ekran powrotu po przerwie dojdą w następnej wersji aplikacji. Dane do nich zbierają się już teraz.</p>
+    <section class="stack" style="gap:4px"><h2 class="t-h3">Dowody postępu</h2>${dowody(uk, tydzien, zaliczone)}</section>
+    <section class="stack" style="gap:4px"><h2 class="t-h3">Zapisane wizyty</h2>
+      ${wizyty.length ? html`<div class="proofs">${wizyty.slice(0, 30).map(wierszWizyty)}</div>` : html`<p class="empty">Tu pojawi się lista wizyt z liczbą serii i czasem.</p>`}
+    </section>
   </section>`;
 }

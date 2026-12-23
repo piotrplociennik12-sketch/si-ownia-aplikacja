@@ -307,6 +307,15 @@
 
 /* ---------- powrót ---------- */
 .view-powrot { justify-content: center; gap: 24px; }
+/* Arkusz wpisu wstecznego: dzień z kratką i cztery stany do wyboru. */
+.wst-lista { display: flex; flex-direction: column; gap: 14px; }
+.wst-dzien { display: flex; flex-direction: column; gap: 8px; }
+.wst-glowa { display: grid; grid-template-columns: 22px 1fr; gap: 2px 10px; align-items: center; }
+.wst-glowa .cell { width: 22px; height: 16px; grid-row: 1 / span 2; }
+.wst-glowa b { font-size: 16px; }
+.wst-glowa small { font-size: 13px; color: var(--text2); }
+.wst-dzien .seg { gap: 6px; }
+.wst-dzien .seg button { padding: 6px 4px; font-size: 15px; }
 .back-goal { font-family: var(--f-head); font-weight: var(--head-weight); font-size: calc(38px * var(--head-k, 1)); line-height: 1.04; letter-spacing: var(--head-track); }
 .back-facts { display: flex; flex-direction: column; gap: 0; }
 .back-facts li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1.5px solid var(--line); font-size: 16px; }

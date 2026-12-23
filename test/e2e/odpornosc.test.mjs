@@ -2,7 +2,7 @@
 // Awaria zapisu, błąd otwarcia bazy, podwójne dotknięcie przy usuwaniu, błąd przy rysowaniu ekranu, wizyta przez 4:00.
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { otworz, zamknijSrodowisko, ustawCzas, minelo, zrobione, pomin, dokonczSerie, zBazy, naEkran, karta } from './pomoc.mjs';
+import { otworz, zamknijSrodowisko, ustawCzas, minelo, zrobione, pomin, dokonczSerie, zBazy, naEkran, karta, przezPowrot } from './pomoc.mjs';
 
 after(zamknijSrodowisko);
 const tekst = (strona, sel = '.scr') => strona.locator(sel).innerText();
@@ -178,6 +178,7 @@ test('ocena o 3 powyżej bazy w dzień lekki: sama bieżnia albo odpoczynek, a o
   const { strona, kontekst } = await otworz({ czas: '2026-12-14T08:00:00+01:00' });
   for (const [dzien, wartosc] of [['14', 2], ['15', 2], ['16', 2], ['17', 2], ['22', 5]]) {
     await ustawCzas(strona, '2026-12-' + dzien + 'T08:00:00+01:00');
+    await przezPowrot(strona);        // od trzeciego poranka bez wizyty aplikacja zaczyna od ekranu powrotu
     await strona.getByRole('button', { name: 'Ocena ' + wartosc, exact: true }).click();
     await strona.getByRole('button', { name: 'Gotowe' }).click();
   }

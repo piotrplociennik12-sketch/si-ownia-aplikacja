@@ -2,7 +2,7 @@
 // Uruchomienie: node tools/build-app.mjs && node --test "test/e2e/*.test.mjs"
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { otworz, zamknijSrodowisko, ustawCzas, minelo, zrobione, dokonczSerie, calaWizyta, zBazy, uklad, naEkran, karta, pomin, wpiszDoBazy, gotowaWizyta } from './pomoc.mjs';
+import { otworz, zamknijSrodowisko, ustawCzas, minelo, zrobione, dokonczSerie, calaWizyta, zBazy, uklad, naEkran, karta, pomin, wpiszDoBazy, gotowaWizyta, przezPowrot } from './pomoc.mjs';
 
 after(zamknijSrodowisko);
 
@@ -214,6 +214,7 @@ test('wersja skrócona na żądanie: zapis, powrót sesji do kolejki i rezerwa 2
   // Następny poniedziałek: rezerwa jest nowa.
   await gotowe(strona, sr);
   await ustawCzas(strona, '2026-12-28T18:00:00+01:00');
+  assert.equal(await przezPowrot(strona), true, 'po czterech dniach bez wizyty aplikacja zaczyna od ekranu powrotu');
   const pon = await otworzWybor(strona);
   assert.equal(await pon.locator('.opt[data-co="skrot"]').isDisabled(), false);
   bezBledow(bledy); await kontekst.close();
@@ -283,6 +284,7 @@ test('Ustawienia: plan 5–16 włącza się datą poniedziałku i trybem, a wył
   assert.doesNotMatch(await tekst(strona), /Plan 5–16 włączysz/, 'w tygodniach 1–4 nie ma przypomnienia');
   // W dniu startu: tydzień 5, blok 1.
   await ustawCzas(strona, '2027-01-18T18:00:00+01:00');
+  await przezPowrot(strona);
   assert.match(await tekst(strona), /Tydzień 5 planu, blok 1/);
   assert.match(await tekst(strona), /6 ćwiczeń, 17 serii/);
   await strona.getByRole('button', { name: 'Ustawienia' }).click(); await naEkran(strona, 'ustawienia');
@@ -379,16 +381,16 @@ test('plan 5–16: sesja rdzenia przesunięta na dzień bez sesji, deload i koni
   assert.equal(await h1(strona), 'Sesja A');
   assert.match(await tekst(strona, '.hero'), /wyjście z domu|do wyjścia|Wyjście/, 'sesja na siłowni ma godziny wyjścia');
   // Deload: tydzień 8, sesja A ma 12 serii zamiast 17.
-  await ustawCzas(strona, '2027-02-08T18:00:00+01:00');
+  await ustawCzas(strona, '2027-02-08T18:00:00+01:00'); await przezPowrot(strona);
   assert.match(await tekst(strona), /Tydzień 8 planu, blok 1, deload/);
   assert.match(await tekst(strona), /6 ćwiczeń, 12 serii/);
   assert.match(await tekst(strona), /Deload: mniej serii i RIR 4, ciężary bez zmian/);
   // Pierwszy tydzień bloku 2: karta mówi, co się zmienia.
-  await ustawCzas(strona, '2027-02-15T18:00:00+01:00');
+  await ustawCzas(strona, '2027-02-15T18:00:00+01:00'); await przezPowrot(strona);
   assert.match(await tekst(strona), /Tydzień 9 planu, blok 2/);
   assert.match(await tekst(strona), /Blok 2: więcej serii/);
   // Po tygodniu 16 aplikacja prowadzi dalej i mówi, że plan się skończył.
-  await ustawCzas(strona, '2027-04-12T18:00:00+01:00');
+  await ustawCzas(strona, '2027-04-12T18:00:00+01:00'); await przezPowrot(strona);
   assert.match(await tekst(strona), /Plan 5–16 ukończony/);
   assert.equal(await h1(strona), 'Sesja A');
   assert.match(await tekst(strona), /aplikacja powtarza jego blok 3, a następny plan jest do ustalenia/);

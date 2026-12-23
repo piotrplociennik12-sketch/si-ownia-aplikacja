@@ -3,24 +3,44 @@ import { html, nothing } from '../../vendor/lit-html/lit-html.js';
 import { stan, idz } from '../stan.js';
 import { dane } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
-import { ile, SERIA, MINUTA, CWICZENIE, liczba, DNI_NA } from '../logika/tekst.js';
+import { ile, odm, SERIA, MINUTA, CWICZENIE, DZIEN, liczba, DNI_NA } from '../logika/tekst.js';
 import { nazwa } from '../logika/nazwy.js';
 import { dowodPostepu, maHistorie } from '../logika/progresja.js';
-import { kodWizyty, tydzienSiatki, ZALICZONE } from '../logika/regularnosc.js';
+import { kodWizyty, tydzienSiatki, ZALICZONE, cosZrobiono } from '../logika/regularnosc.js';
+import { LIMIT_SKROTU } from '../logika/wybor.js';
 import { nastepnyDzienCiezki } from '../logika/harmonogram.js';
 import { RDZEN, nastepnyDzienRdzenia, aktywny516, sesja516ZId, nazwaSesji } from '../logika/plan516.js';
-import { dzienTygodnia } from '../logika/czas.js';
+import { dzienTygodnia, poniedzialek, dodajDni } from '../logika/czas.js';
 import { ikona } from '../komponenty/ikony.js';
 import { dataSlownie, tytulSkonczonej } from './dzis.js';
 
-function kratka(w, kod) {
-  const u = W.ustawieniaPlanu(), tydz = tydzienSiatki(stan.plan, u, dane, w.dzien, null, { p516: stan.plan516 }), zal = tydz.filter((d) => ZALICZONE.has(d.kod)).length;
-  const pierwsza = !dane.wizyty.some((x) => x.id !== w.id && kodWizyty(x));
+function kratka(w, kod, przerwa) {
+  const powrot = przerwa.length > 0;
+  const u = W.ustawieniaPlanu(), tydz = tydzienSiatki(stan.plan, u, dane, w.dzien, W.pierwszyDzien(), { p516: stan.plan516 }), zal = tydz.filter((d) => ZALICZONE.has(d.kod)).length;
+  // Pierwsza kratka: przed tą wizytą nie ma żadnego zaliczonego dnia (dzień wpisany wstecznie jako opuszczony nim nie jest).
+  const pierwsza = !dane.wizyty.some((x) => x.id !== w.id && ZALICZONE.has(kodWizyty(x)));
   const gdzie = pierwsza ? 'To pierwsza kratka w siatce.' : 'To ' + zal + '. zaliczony dzień w tym tygodniu.';
-  return html`<div class="lit"><i class="cell s-${kod} pop" aria-hidden="true"></i><div class="stack" style="gap:4px"><span class="t-h3">${kod === 'P' ? 'Kratka zapalona w połowie' : 'Kratka zapalona'}</span>
-    <span class="t-sub">${gdzie}${kod === 'P' ? ' Niepełna wizyta też się liczy.' : ''}</span></div></div>`;
+  return html`<div class="lit"><i class="cell s-${kod} ${powrot ? 'ret' : ''} pop" aria-hidden="true"></i><div class="stack" style="gap:4px"><span class="t-h3">${kod === 'P' ? 'Kratka zapalona w połowie' : 'Kratka zapalona'}</span>
+    <span class="t-sub">${gdzie}${kod === 'P' ? ' Niepełna wizyta też się liczy.' : ''}${przerwa.length === 1 ? ' Kratka ma znacznik powrotu po jednym opuszczonym dniu.' : ''}</span></div></div>`;
 }
-function dowod(w, kod) {
+/** Rezerwa wersji skróconej na żądanie po tej wizycie: ile dni zostało w tygodniu wizyty. */
+function rezerwaPo(w) {
+  const od = poniedzialek(w.dzien), do_ = dodajDni(od, 6);
+  const uzyte = new Set(dane.wizyty.filter((x) => x.naZadanie === true && x.dzien >= od && x.dzien <= do_ && cosZrobiono(x)).map((x) => x.dzien)).size;
+  return Math.max(0, LIMIT_SKROTU - uzyte);
+}
+/** Jedna linia pod kratką. Kolejność: powrót po przerwie, po której był ekran powrotu (co najmniej dwa opuszczone dni),
+ *  jest ważniejszy niż wszystko inne; po wersji skróconej na żądanie stoi stan rezerwy; w pozostałych przypadkach dowód
+ *  postępu albo zapisany punkt odniesienia. Po jednym opuszczonym dniu wystarcza znacznik na kratce: w planie codziennym
+ *  pojedynczy dzień wypada często i nie może za każdym razem zasłaniać dowodu postępu. */
+function dowod(w, kod, przerwa) {
+  if (przerwa.length >= 2) {
+    const n = przerwa.length;
+    return html`<div class="proofline"><span class="t-label">Powrót po przerwie</span><span class="v num">${ile(n, DZIEN)}</span><span class="t-sub">przerwy ${odm(n, ['zakończony', 'zakończone', 'zakończonych'])} tą wizytą. Ta kratka dostaje znacznik powrotu.</span></div>`;
+  }
+  if (kod === 'S' && w.naZadanie) {
+    return html`<div class="proofline"><span class="t-label">Rezerwa na ten tydzień</span><span class="v num">${rezerwaPo(w)} z ${LIMIT_SKROTU} dni</span><span class="t-sub">Wersja skrócona na żądanie jest na dni, w których inaczej nie byłoby wizyty.</span></div>`;
+  }
   const l = { zr: w.zr, ws: w.ws };
   if (!l.ws) {
     const r = w.rozgrzewka;
@@ -42,6 +62,8 @@ export function ekranPo() {
   const w = W.doPodsumowania(), kod = w ? kodWizyty(w) : null;
   if (!w || !kod) { queueMicrotask(() => idz(W.aktywna() ? 'sesja' : 'dzis', { zastap: true })); return nothing; }
   const min = Math.max(1, Math.round((w.koniec - w.start) / 60000)), cwiczen = w.kolej.filter((i) => W.seriePozycji(w, i).length).length;
+  // Opuszczone dni bezpośrednio przed tą wizytą: wizyta po przerwie dostaje znacznik i własną linię.
+  const przerwa = W.przerwaPrzedDniem(w.dzien);
   // Wersja skrócona zamiast sesji z kolejki: sesja wraca na najbliższy dzień, na który plan ją przewiduje.
   // O tym, czy dzień miał sesję z kolejki, mówi zapis wizyty (pole `zaplanowana`), a nie dzisiejsze ustawienia.
   const u = W.ustawieniaPlanu(), nowy = w.plan === '5-16', zKolejki14 = Object.values(stan.plan.harmonogramy).flatMap((h) => h.kolejkaStart);
@@ -52,8 +74,8 @@ export function ekranPo() {
   return html`<section class="view view-po">
     <div class="stack" style="gap:8px"><span class="t-label">${dataSlownie(w.dzien)}</span><h1 class="t-title">${tytulSkonczonej(w)}</h1>
       <p class="t-sub">${w.ws ? w.zr + ' z ' + ile(w.ws, SERIA) + ', ' + ile(cwiczen, CWICZENIE) + ', ' : ''}${ile(min, MINUTA)}${wraca ? '. ' + wracajaca + ' wraca do kolejki na ' + DNI_NA[dzienTygodnia(wraca)] + '.' : ''}</p></div>
-    ${kratka(w, kod)}
-    ${dowod(w, kod)}
+    ${kratka(w, kod, przerwa)}
+    ${dowod(w, kod, przerwa)}
     <div class="hint">${ikona('warn')}<span>Wstań powoli i wypij wodę. Jutro rano wpisz ocenę poranną.</span></div>
     <div class="stack" style="gap:6px"><button class="btn btn-primary" @click=${() => idz('regularnosc')}>Zobacz regularność</button>
       ${kod === 'P' ? html`<button class="btn btn-second" @click=${() => W.wznow()}>Wróć do wizyty</button>` : nothing}
