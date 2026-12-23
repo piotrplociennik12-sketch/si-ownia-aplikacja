@@ -279,13 +279,15 @@ Decyzja właściciela w odpowiedzi na pytanie z pliku „Pod ręką” (wydanie 
 
 W tej samej wiadomości: „Przejmijmy się obiema rzeczami, czyli aktualizacją na telefonie i uzupełnieniem dni. Cały ten następny krok zróbmy.” Tych kroków nie da się wykonać za właściciela (dane są tylko na jego telefonie), więc aplikacja prowadzi przez nie sama: kropka przy karcie Regularność i ramka „Nowe w tej karcie” z dwoma przyciskami.
 
+Decyzja właściciela z 23.12.2026 („Zostaw próg tygodnia”, odpowiedź na pytanie z szóstego wydania pliku „Pod ręką”): dzień wolny nie obniża progu tygodnia ukończonego. Tydzień z trzema dniami wolnymi nie wchodzi do celu „10 z 12”; cel ma na to zapas dwóch tygodni. Odrzucona opcja: każdy dzień wolny zmniejsza wymaganą liczbę zaliczonych dni o jeden. Awans poziomu planu zostaje regułą planu (wszystkie ciężkie sesje tygodnia), bez zmian.
+
 | Nr | Założenie przyjęte przy budowie | Skąd |
 |---|---|---|
 | Z43 | Przycisk „Zaplanuj dzień wolny” jest w karcie Regularność, nie na ekranie Dziś. Arkusz pokazuje dziś i 13 kolejnych dni. | „Jako formę przycisku”; odpuszczenie nie powinno być o jedno dotknięcie od „Zaczynam wizytę”. |
 | Z44 | Limit 3 dni w tygodniu od poniedziałku. Tylko dziś i dni przyszłe, tylko dzień z wizytą w planie i bez zapisu. Dzisiejszy dzień da się zaznaczyć o każdej porze, dopóki nie ma wizyty. | Zaakceptowana propozycja; pora zaznaczania dzisiejszego dnia to wybór wykonawczy. |
 | Z45 | Własna kratka `'U'` ze znakiem pauzy, widoczna z wyprzedzeniem; neutralna jak `'R'` (zbiór `NEUTRALNE`). | Zasada „stan nie samym kolorem”. |
 | Z46 | Wizyta w dniu wolnym liczy się normalnie, a dzień nie zużywa limitu. Miejsce zwalnia tylko zaliczona wizyta (nie wizyta w toku ani wpis „nie było”); nowe zaznaczenie zabiera wtedy z listy zaznaczenie, które je zwolniło, więc lista nie ma nigdy więcej niż trzech dni w tygodniu. | Wizyta jest faktem, zaznaczenie zamiarem; domknięcie limitu po przeglądzie kodu. |
-| Z47 | Próg tygodnia ukończonego i awans poziomu się nie zmieniają: dzień wolny nie jest dniem zaliczonym. Arkusz mówi to wprost i pokazuje zdanie, gdy to zaznaczone dni sprawiają, że tydzień nie będzie ukończony (`tydzienOsiagalny`, `wolneZamykajaTydzien`). | Próg to decyzja właściciela z 15.12; pytanie o zmianę jest w pliku „Pod ręką”. |
+| Z47 | Próg tygodnia ukończonego i awans poziomu się nie zmieniają: dzień wolny nie jest dniem zaliczonym. Arkusz mówi to wprost i pokazuje zdanie, gdy to zaznaczone dni sprawiają, że tydzień nie będzie ukończony (`tydzienOsiagalny`, `wolneZamykajaTydzien`). | Próg to decyzja właściciela z 15.12; potwierdzone decyzją właściciela z 23.12.2026. |
 | Z48 | W dniu wolnym ekran powrotu się nie pojawia; ekran Dziś pokazuje plan jak zwykle i jedno zdanie o dniu wolnym (zwykły tekst, nie przycisk, dwie linie). | W dniu, który właściciel sam wyłączył, aplikacja nie namawia do powrotu; planowanie dni wolnych nie stoi o jedno dotknięcie od startu wizyty. |
 | Z49 | Kolejka sesji stoi w miejscu: ciężka sesja z dnia wolnego jest następna w kolejności. | Reguła planu o kolejności ciężkich sesji. |
 | Z50 | Dzień wolny, który minął, da się uzupełnić wizytą, ale nie pozycją „Nie było”: taki wpis nie robi z dnia wolnego dnia opuszczonego (`kodDnia` zostawia `'U'`), arkusz go tam nie pokazuje, a `W.wpiszWstecznie` nie zapisuje. | Zaznaczenie nie może blokować prawdziwego zapisu; ustalenie z przeglądu kodu. |
@@ -294,17 +296,16 @@ W tej samej wiadomości: „Przejmijmy się obiema rzeczami, czyli aktualizacją
 
 Przegląd kodu (23.12.2026, niezależny sprawdzający, zakres od wydania 2B.4): bez ustaleń krytycznych. Trzy ważne, poprawione przed wydaniem, każde z testem, który najpierw nie przechodził: (I1) wpis wsteczny „Nie było” w zaplanowanym dniu wolnym robił z niego dzień opuszczony; (I2) zdanie „nic nie przepada” było nieprawdziwe, a skutek dla progu tygodnia niewidoczny; (I3) reguły regularności liczone na ekranie Dziś i w pasku kart bez zabezpieczenia. Z mniejszych poprawione: zaznaczenie na dniu, który przestał być dniem planu (M1), limit przekraczalny po zniknięciu zapisu wizyty (M2), zamykanie informacji o nowościach (M3), zdanie na ekranie Dziś jako przycisk (M5), teksty i pozostałości (M6, M7). Sprawdzenie testów: 25 z 25 cofniętych poprawek wyłapanych. Odłożone: ekran powrotu podaje sam dzień tygodnia dla dni opuszczonych starszych niż tydzień; brak testu arkusza dni wolnych w przeglądarce dla planu 5–16; odmowa „Nie było” w `W.wpiszWstecznie` bez własnego testu.
 
-Rozstrzygnięcia wykonawcze, których sprawdzający nie oceniał: sześć dni wolnych z rzędu na przełomie tygodni jest możliwe (limit liczy się w tygodniu); dzisiejszy dzień da się zaznaczyć o każdej porze; w dniu wolnym zostaje odliczanie do wyjścia; „N dni bez wizyty” liczy dni kalendarzowe razem z wolnymi. Próg tygodnia przy dniach wolnych jest pytaniem do właściciela (plik „Pod ręką”).
+Rozstrzygnięcia wykonawcze, których sprawdzający nie oceniał: sześć dni wolnych z rzędu na przełomie tygodni jest możliwe (limit liczy się w tygodniu); dzisiejszy dzień da się zaznaczyć o każdej porze; w dniu wolnym zostaje odliczanie do wyjścia; „N dni bez wizyty” liczy dni kalendarzowe razem z wolnymi. Próg tygodnia przy dniach wolnych rozstrzygnął właściciel 23.12.2026: zostaje bez zmian.
 
 ## Pytania, które wyszły w budowie
 
 Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
 
-Stan na 23.12.2026 po wydaniu 2B.5: osiem założeń z opcjami i pytanie o zamiennik tricepsa są rozstrzygnięte (dział „Odpowiedzi właściciela na osiem pytań”). W pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają cztery decyzje; pozostałe założenia z listy Z1–Z28 są tam do wglądu.
+Stan na 23.12.2026 po wydaniu 2B.5: osiem założeń z opcjami i pytanie o zamiennik tricepsa są rozstrzygnięte (dział „Odpowiedzi właściciela na osiem pytań”). W pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają trzy decyzje; pozostałe założenia z listy Z1–Z28 są tam do wglądu.
 
 | Pytanie | Rekomendacja | Bez odpowiedzi |
 |---|---|---|
-| Tydzień z dniami wolnymi a cel „10 z 12” | Zostawić: dzień wolny nie obniża progu tygodnia | Zostaje jak jest; arkusz mówi o skutku przy zaznaczaniu |
 | Start wizyty z ekranu powrotu wieczorem bez oceny porannej | Zostaje jedno dotknięcie (19A) | Zostaje jedno dotknięcie |
 | Godzina końca wizyty po planowej godzinie wyjścia | Liczyć od bieżącej chwili | Zostają planowe godziny |
 | Przesunięcie gałęzi głównej na aktualny stan | Zgoda | Gałąź główna bez zmian |

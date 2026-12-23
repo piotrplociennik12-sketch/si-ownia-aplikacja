@@ -93,7 +93,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     ['Z44', 'Limit 3 dni wolnych w tygodniu liczonym od poniedziałku. Zaznaczyć można tylko dziś i dni przyszłe, tylko dzień, na który plan przewiduje wizytę, i tylko dzień bez zapisu. Dzisiejszy dzień da się zaznaczyć o każdej porze, dopóki nie ma w nim wizyty.', 'propozycja, którą zaakceptowałeś; pora zaznaczania dzisiejszego dnia to mój wybór'],
     ['Z45', 'Dzień wolny ma w siatce własną kratkę ze znakiem pauzy, inną niż „wolne z planu”. Widać dzięki temu, ile dni wolnych sam wziąłeś.', 'zasada projektu: stan nie samym kolorem'],
     ['Z46', 'Wizyta zrobiona w dniu wolnym liczy się normalnie, a taki dzień nie zużywa limitu. Wizyta dopiero zaczęta miejsca nie zwalnia.', 'wizyta jest faktem, zaznaczenie zamiarem'],
-    ['Z47', 'Dni wolne nie obniżają progu tygodnia ukończonego ani nie dają awansu poziomu planu. Arkusz mówi wprost, kiedy zaznaczone dni sprawiają, że tydzień nie będzie ukończony.', 'próg to Twoja decyzja z 15 grudnia; pytam o to w pierwszym pytaniu'],
+    ['Z47', 'Dni wolne nie obniżają progu tygodnia ukończonego ani nie dają awansu poziomu planu. Arkusz mówi wprost, kiedy zaznaczone dni sprawiają, że tydzień nie będzie ukończony.', 'Twoja decyzja z 23 grudnia: próg tygodnia zostaje'],
     ['Z48', 'W dniu wolnym ekran powrotu się nie pojawia, a ekran Dziś pokazuje plan jak zwykle, z jednym zdaniem o dniu wolnym. To zdanie nie jest przyciskiem.', 'w dniu, który sam wyłączyłeś, aplikacja nie powinna namawiać do powrotu'],
     ['Z49', 'Kolejka sesji stoi w miejscu: ciężka sesja z dnia wolnego jest następna w kolejności, tak jak po dniu opuszczonym.', 'reguła planu o kolejności ciężkich sesji'],
     ['Z50', 'Dzień wolny, który minął, da się uzupełnić wizytą, ale nie pozycją „Nie było”: dzień wolny mówi to samo, a taki wpis robiłby z niego dzień opuszczony.', 'zaznaczenie nie może blokować prawdziwego zapisu; ustalenie z przeglądu kodu'],
@@ -106,28 +106,20 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     opisDoWyszukiwania: 'Plik zbiorczy właściciela aplikacji treningowej Siłownia. W jednym miejscu są: stan projektu, decyzje do podjęcia z odpowiedzią do skopiowania, kroki do wykonania, adresy i dostępy. Jedna kolumna tekstu z kartami decyzji, zrzutami ekranu i przyciskami wyboru, w kolorach aplikacji.',
     nadtytul: 'Siłownia',
     tytul: 'Pod ręką',
-    wydanie: '23.12.2026 (4)',
-    stanNa: 'Szóste wydanie, z 23 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
+    wydanie: '23.12.2026 (5)',
+    stanNa: 'Siódme wydanie, z 23 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
     skrot: [
       '<b>Planowany dzień wolny jest dodany.</b> W karcie Regularność jest przycisk „Zaplanuj dzień wolny”. Zaznaczony dzień ma w siatce własną kratkę, nie przerywa passy i nie wywołuje ekranu powrotu. Najwyżej 3 w tygodniu, tylko dziś i dni przyszłe.',
-      '<b>Dzień wolny chroni passę, ale nie jest dniem zaliczonym.</b> Z trzema dniami wolnymi tydzień świąteczny nie będzie „ukończony”; arkusz mówi to od razu przy zaznaczaniu. Czy tak ma zostać, pytam w pierwszym pytaniu niżej.',
+      '<b>Dzień wolny chroni passę, ale nie jest dniem zaliczonym.</b> Z trzema dniami wolnymi tydzień świąteczny nie będzie „ukończony”; arkusz mówi to od razu przy zaznaczaniu. Tak zostaje: 23 grudnia zdecydowałeś, że dzień wolny nie obniża progu tygodnia.',
       '<b>Na telefonie masz trzy krótkie kroki</b>, opisane niżej: włączyć nową wersję, uzupełnić dni sprzed aplikacji i zaznaczyć dni wolne na święta. Nie mogę zrobić ich za Ciebie, bo dane aplikacji są tylko na Twoim iPhonie.',
       '<b>Aplikacja sama Cię przez nie poprowadzi.</b> Po aktualizacji przy karcie Regularność w dolnym pasku pojawi się kropka, a na górze tej karty ramka z dwoma przyciskami: „Uzupełnij dni” i „Zaplanuj dni wolne”.',
-      '<b>Czekają cztery pytania i dwie informacje z telefonu.</b> Żadne nie blokuje treningu.',
+      '<b>Czekają trzy pytania i dwie informacje z telefonu.</b> Żadne nie blokuje treningu.',
     ],
 
     odpowiedz: {
       wstep: 'Zaznacz odpowiedzi i dotknij „Kopiuj odpowiedź” (jest też w pasku na dole ekranu), a potem wklej tekst w rozmowie. Przycisk „Zaznacz rekomendacje” zaznacza to, co sam bym wybrał. Możesz też odpowiedzieć własnymi słowami.',
       grupy: [
-        { tytul: 'Cztery pytania', wstep: 'Pytanie o planowane dni wolne jest zamknięte: funkcja jest dodana. Pierwsze pytanie niżej jest nowe i z niej wynika. Trzy pozostałe czekają od wcześniejszych wydań.', pozycje: [
-          { id: 'dni-wolne-a-cel-tygodni', rodzaj: 'decyzja', tytul: 'Tydzień z dniami wolnymi a cel „10 z 12 tygodni”', skrot: 'tydzień z dniami wolnymi',
-            opis: '<p>Karta Regularność liczy tygodnie ukończone. W planie codziennym to tydzień z co najmniej 5 zaliczonymi dniami, w tym 2 ciężkimi sesjami. Twój cel to 10 takich tygodni z 12.</p><p>Dzień wolny chroni passę, ale poza tym działa jak dzień bez treningu: nie jest zaliczony. Jeśli zaznaczysz 24, 25 i 26 grudnia, w tygodniu świątecznym zostaną najwyżej 4 dni do zaliczenia, więc ten tydzień nie będzie ukończony. Arkusz dni wolnych mówi to od razu przy zaznaczaniu.</p><p>Z tego samego powodu w tygodniu świątecznym nie będzie awansu na wyższy poziom planu: plan wymaga do niego wszystkich ciężkich sesji tygodnia, a piątkowa wypada w dzień wolny i czeka w kolejce.</p>',
-            opcje: [
-              { k: 'A', rekomendacja: true, nazwa: 'Zostaw jak jest', opis: 'Tydzień z trzema dniami wolnymi nie liczy się do celu. Cel ma na to zapas: dwa tygodnie z dwunastu mogą być nieukończone.' },
-              { k: 'B', nazwa: 'Dzień wolny obniża próg tygodnia', opis: 'Każdy zaplanowany dzień wolny zmniejsza wymaganą liczbę zaliczonych dni o jeden. Z trzema dniami wolnymi wystarczą wtedy 2 zaliczone dni, nadal z 2 ciężkimi sesjami, i tydzień świąteczny może wejść do celu.' },
-            ],
-            dlaczego: 'Próg tygodnia to Twoja decyzja z 15 grudnia, a cel „10 z 12” ma już zapas na takie tygodnie jak świąteczny. Gdyby dni wolne obniżały próg, cel dałoby się spełnić, trenując dwa razy w tygodniu przez cały plan. Awansu poziomu nie proponuję zmieniać w żadnej opcji: to reguła planu treningowego, nie aplikacji.',
-            bezOdpowiedzi: 'Zostaje jak jest: tydzień z trzema dniami wolnymi nie wejdzie do celu „10 z 12”.' },
+        { tytul: 'Trzy pytania', wstep: 'Oba pytania o dni wolne są zamknięte: funkcja jest dodana, a próg tygodnia zostaje bez zmian. Te trzy czekają od wcześniejszych wydań.', pozycje: [
           { id: 'powrot-start-bez-oceny', rodzaj: 'decyzja', tytul: 'Wieczorny przycisk na ekranie powrotu a ocena poranna', skrot: 'wieczorny przycisk powrotu',
             opis: '<p>Ustaliliśmy, że wieczorem przycisk na ekranie powrotu od razu zaczyna wizytę. Tak działa: od godziny, o której zwykle jesteś na siłowni (wyjście plus dojście), jedno dotknięcie uruchamia wizytę. Skutek uboczny: przycisk nie pyta o ocenę poranną. Jeśli jej tego dnia nie wpisałeś, trening nie zostanie zmniejszony, nawet gdyby ocena tego wymagała. Ocenę wpisuje się na ekranie Dziś, a wieczorem go omijasz.</p>',
             opcje: [
@@ -211,7 +203,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           poCo: 'Aplikacja zna tylko dni, które sama zapisała. Po uzupełnieniu passa i tygodnie ukończone liczą się od początku planu, a nie od dnia instalacji. Kolejka sesji i podpowiedzi ciężaru się nie zmieniają.' },
         { tytul: 'Zaznacz dni wolne na święta', kiedy: 'Przed pierwszym dniem, w który nie trenujesz. Dzisiejszy dzień też da się zaznaczyć, dopóki nie ma w nim wizyty.',
           kroki: ['W karcie „Regularność” dotknij „Zaplanuj dni wolne” w ramce na górze albo „Zaplanuj dzień wolny” pod siatką.', 'Przy każdym dniu, w który nie trenujesz, przesuń przełącznik. Licznik przy tygodniu pokazuje, ile dni wolnych już zaznaczyłeś (najwyżej 3 w tygodniu).', 'Pomyłkę cofniesz tym samym przełącznikiem. Dnia, który już minął, zmienić się nie da.', '„Gotowe” zamyka arkusz. Zaznaczone dni mają w siatce kratkę ze znakiem pauzy.'],
-          poCo: 'Dzień zaznaczony z góry nie przerywa passy i nie wywołuje ekranu powrotu. Jeśli jednak pójdziesz na trening, wizyta liczy się normalnie. Na ten tydzień: 24, 25 i 26 grudnia to trzy dni, czyli cały limit, więc niedziela 27 grudnia zostaje zwykłym dniem planu. Z trzema dniami wolnymi tydzień nie będzie „ukończony”; arkusz powie to od razu, a pierwsze pytanie w dziale „Odpowiedz” dotyczy właśnie tego.' },
+          poCo: 'Dzień zaznaczony z góry nie przerywa passy i nie wywołuje ekranu powrotu. Jeśli jednak pójdziesz na trening, wizyta liczy się normalnie. Na ten tydzień: 24, 25 i 26 grudnia to trzy dni, czyli cały limit, więc niedziela 27 grudnia zostaje zwykłym dniem planu. Z trzema dniami wolnymi tydzień nie będzie „ukończony”; arkusz powie to od razu. Cel „10 z 12 tygodni” ma na to zapas dwóch tygodni.' },
         { tytul: 'Wypróbuj „Inny plan na dziś”', kiedy: 'Przed wizytą, na ekranie Dziś.',
           kroki: ['Pod przyciskiem „Zaczynam wizytę” dotknij „Inny plan na dziś”.', 'W części „Co robisz” wybierz plan albo wersję skróconą, w części „Gdzie” siłownię albo dom. Pod spodem widać, co wybrałeś i ile to potrwa.', '„Gotowe” zamyka arkusz. „Jak w planie” cofa wybór.', 'Wybór dotyczy tylko dziś i działa do startu wizyty.'],
           poCo: 'Gdy siłownia odpada albo nie masz siły, dzień nadal da się zaliczyć: w domu albo wersją skróconą.' },
@@ -455,6 +447,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
       <p>Gdy pojawi się coś do logowania albo token (możliwe przy powiadomieniach w etapie 3), trafi do tego działu z opisem: do czego służy, gdzie go wkleić i jak go wymienić. Tokenów nie zapisuję w repozytorium, bo jest publiczne; ten plik jest prywatny.</p>`,
 
     wydania: [
+      { kiedy: '23.12.2026, wydanie 7', co: 'Twoje „Zostaw próg tygodnia”: dzień wolny nie obniża progu tygodnia ukończonego, więc tydzień z trzema dniami wolnymi nie wchodzi do celu „10 z 12”. Pytanie zamknięte; zostały trzy.' },
       { kiedy: '23.12.2026, wydanie 6', co: 'Twoje „możesz dodać planowany dzień wolny”: przycisk i arkusz w karcie Regularność, własna kratka w siatce, limit 3 dni w tygodniu. Ramka z nowościami prowadzi przez uzupełnienie dni i zaznaczenie świąt. Pytanie o dni wolne zamknięte; zostały trzy.' },
       { kiedy: '23.12.2026, wydanie 5', co: 'Karta Regularność z siatką 12 tygodni, passa odporna na jedno potknięcie, tygodnie ukończone, ekran powrotu po dwóch opuszczonych dniach, uzupełnianie dni sprzed aplikacji. Dwa nowe pytania (święta i planowane dni wolne, wieczorny przycisk powrotu) i lista moich wyborów Z31–Z42.' },
       { kiedy: '23.12.2026, wydanie 4', co: 'Twoje „Dodaj hantel”: przy zajętym wyciągu do tricepsa „Zajęta?” proponuje prostowanie ramienia nad głową z hantlem. Zostały dwa pytania.' },

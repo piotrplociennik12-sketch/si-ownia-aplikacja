@@ -208,7 +208,7 @@ Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osad
 Wszystko, na co czekamy, jest w pliku „Pod ręką” (treść w `pod-reka/tresc.mjs`); tu tylko skrót dla kolejnej sesji.
 
 1. Rzeczy otwarte w samym planie 5–16: data startu tygodnia 5 i tryb (ustawia w aplikacji), filmy do pięciu nowych kart.
-2. Decyzje: próg tygodnia przy dniach wolnych, start wizyty z ekranu powrotu bez oceny porannej, godzina końca przy późniejszym wyjściu, gałąź główna.
+2. Decyzje: start wizyty z ekranu powrotu bez oceny porannej, godzina końca przy późniejszym wyjściu, gałąź główna. (Próg tygodnia przy dniach wolnych: rozstrzygnięty 23.12.2026, zostaje bez zmian.)
 3. Informacje z telefonu: wersja iOS i linia „Ekran” z Ustawień aplikacji.
 4. Raport z telefonu, opcjonalny.
 
