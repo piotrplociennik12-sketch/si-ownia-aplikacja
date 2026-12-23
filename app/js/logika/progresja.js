@@ -88,3 +88,17 @@ export function dowodPostepu(dane, wizyta) {
 export function maHistorie(dane, wizyta) {
   return wizyta.kolej.some((idx) => { const c = wizyta.pozycje[idx], o = punktOdniesienia(dane, c.id, c.wariant, wizyta); return !!o && o.taSamaSesja && o.dzien <= wizyta.dzien; });
 }
+
+/** Przyrost ciężaru od pierwszej wizyty z ćwiczeniem (karta Regularność, „dowody postępu”): najwyższy ciężar w kg
+ *  z pierwszego i z ostatniego dnia, w wariancie sprzętowym z ostatniej wizyty (warianty mają osobną historię).
+ *  Zwraca { wariant, od, do, roznica, wizyt } albo null, gdy nie ma dwóch dni do porównania albo nic nie urosło. */
+export function przyrostOdStartu(dane, id) {
+  const kg = dane.serie.filter((s) => s.cwiczenie === id && s.jednostka === 'kg' && s.obciazenie != null);
+  if (!kg.length) return null;
+  const wariant = kg.reduce((a, s) => (s.dzien > a.dzien ? s : a)).wariant, dni = new Map();
+  for (const s of kg) if (s.wariant === wariant) dni.set(s.dzien, Math.max(dni.has(s.dzien) ? dni.get(s.dzien) : -Infinity, s.obciazenie));
+  const klucze = [...dni.keys()].sort();
+  if (klucze.length < 2) return null;
+  const od = dni.get(klucze[0]), do_ = dni.get(klucze[klucze.length - 1]);
+  return do_ > od ? { wariant, od, do: do_, roznica: do_ - od, wizyt: klucze.length } : null;
+}
