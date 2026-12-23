@@ -219,14 +219,70 @@ Doszły też dwie rzeczy, których plan wdrożenia nie miał: przypomnienie o pl
 
 Odłożone drobiazgi (do decyzji właściciela albo na kolejny krok): wyłączenie planu 5–16 jednym dotknięciem bez potwierdzenia; brak przycisku RIR 0; wskazówka o „tabliczce i numerze otworu” przy ławce; funkcje tekstu planu dnia w `ekrany/dzis.js` zamiast we wspólnym module; brak testów w przeglądarce dla superserii z cofnięciem serii, „Zrób później” i wznowieniem (ścieżki prześledzone ręcznie); szacunek czasu wizyty w planie 5–16 niezależny od liczby serii; awans poziomu planu 1–4 może policzyć wizyty planu 5–16, jeśli właściciel po próbie przesunie start planu 5–16 na późniejszą datę.
 
+## Regularność: siatka 12 tygodni, passa, ekran powrotu, wpis wsteczny (23.12.2026)
+
+Krok B1 planu etapu 2. Sygnał właściciela: „Zacznij kolejną część” (23.12.2026); poprawki zgłasza po zbudowaniu. Plan wdrożenia: `etap-2/PLAN-B1.md`. Wydane jako wersja 2B.4.
+
+### Co zostało zbudowane
+
+| Co | Jak działa |
+|---|---|
+| Karta Regularność (decyzja 5D) | Dwa kafle (tydzień z progiem, passa), pasek bieżącego tygodnia, stos 12 tygodni z wierszem rozruchu „0” i zawleczką przy bieżącym tygodniu, legenda siedmiu stanów i znacznika powrotu, dowody postępu, lista zapisanych wizyt. |
+| Passa (decyzja 14B) | Liczba zaliczonych dni liczona wstecz od dziś. Dzień wolny z planu jest pomijany, pojedynczy dzień opuszczony nie przerywa, dwa opuszczone z rzędu kończą liczenie. Dzisiejszy dzień przed wizytą nie jest opuszczony. |
+| Tygodnie ukończone (decyzja 5 z 15.12) | Cel „10 z 12” dla bieżącego stosu. Progi w Z36. |
+| Ekran powrotu (decyzja 19A) | Osobny ekran bez paska kart zamiast ekranu Dziś: zdanie celu z Ustawień, fakt, najwyżej trzy ostatnie opuszczone dni, co jest dziś, jeden przycisk. Raz dziennie. |
+| Po wizycie (decyzja 11D) | Kratka ze znacznikiem powrotu; linia pod kratką według pierwszeństwa: powrót po przerwie od dwóch dni, stan rezerwy po wersji skróconej na żądanie, dowód postępu, punkt odniesienia. |
+| Wpis wsteczny (decyzja 6 z 17.12) | Arkusz „Uzupełnij wcześniejsze dni” pod stosem. Rekord w magazynie `wizyty` z polem `wsteczny: true` i stanem `pelna`, `skrocona`, `dom` albo `opuszczona`, bez serii i bez miejsca w kolejce. |
+| Historia ustawień planu | Zmiana wariantu albo planu 5–16 działa od dnia zmiany; wcześniejsze dni czyta się ustawieniami, które wtedy obowiązywały (`logika/historia.js`, ustawienie `historiaPlanu`). |
+
+### Założenia przyjęte przy budowie, do poprawek właściciela
+
+Numery Z31–Z42 są dalszym ciągiem listy Z1–Z30. W planie kroku te same założenia mają numery R1–R9; tu jest ich stan po przeglądzie kodu.
+
+| Nr | Założenie | Skąd |
+|---|---|---|
+| Z31 | Ekran powrotu pojawia się, gdy bezpośrednio przed dzisiejszym dniem wypadły co najmniej dwie wizyty z rzędu. Dni wolne z planu się nie liczą. Po jednym opuszczonym dniu ekranu nie ma. W trybach 3× i 4× planu 5–16 to dwie opuszczone sesje rdzenia, czyli nawet około sześciu dni. | Zarys właściciela: „Opuściłem już dwa dni”; ta sama granica co w passie 14B. |
+| Z32 | Ekran powrotu pokazuje się raz dziennie (znacznik `powrot:<dzień planu>`). Podczas dłuższej nieobecności wraca codziennie. | Jeden wyraźny gest (19A), bez bramki przy każdym otwarciu. |
+| Z33 | Przycisk od razu zaczyna wizytę od planowej godziny startu (wyjście plus dojście, w dobie planu). Wcześniej prowadzi na ekran Dziś; tak samo w dniu wolnym, w dniu z samym opcjonalnym walking padem i gdy reguła oceny porannej daje wybór odpoczynku. Oceny porannej start nie wymaga. | 19A: „wieczorem ten przycisk od razu zaczyna wizytę”. Pierwsza wersja wymagała oceny porannej; przegląd pokazał, że ocenę wpisuje się na ekranie Dziś, który jest za ekranem powrotu, więc warunek odcinał tę drogę całkowicie. Pytanie do właściciela w pliku „Pod ręką”. |
+| Z34 | Wizyta po jednym opuszczonym dniu dostaje znacznik powrotu. Linia „Powrót po przerwie” pojawia się od dwóch opuszczonych dni i podaje dni kalendarzowe bez wizyty. Pierwsza kratka w siatce nie jest powrotem. | W planie codziennym pojedynczy dzień wypada często i zasłaniałby dowód postępu. |
+| Z35 | Po przerwie kafel passy nie pokazuje zera: stoi w nim liczba zaliczonych dni od początku i zdanie, że nowa passa zaczyna się od najbliższej wizyty. Nigdzie nie ma komunikatu o stracie. | Wniosek 5 z badań (`etap-1/zrodla-badania.md`): nie eksponować zerwania ani zera. |
+| Z36 | Tydzień ukończony: plan codzienny co najmniej 5 zaliczonych dni i 2 ciężkie sesje, podstawowy 2 ciężkie, plan 5–16 dwie sesje rdzenia. Ciężka sesja liczy się, gdy przesunęła kolejkę. Tydzień liczy się od chwili spełnienia progu, także bieżący. Rozruch się nie liczy. Próg bierze się z planu obowiązującego na koniec danego tygodnia. | Decyzja 5 z 15.12 i B1 z 18.12; „tydzień minimalny” planu 5–16. |
+| Z37 | Stos ma wiersz rozruchu („0”) i tygodnie 1–12 liczone kalendarzowo od daty startu planu 1–4. Po tygodniu 12 zaczyna się następny stos (13–24). Dni rozruchu liczą się do passy i przerwy. | 5D: „cel 12 tygodni to pełny stos”; plan sięga tygodnia 16. |
+| Z38 | Wpis wsteczny: cztery stany (pełna, skrócona, dom albo walking pad, opuszczona), dni sprzed aplikacji i dni bez zapisu, do 28 dni wstecz i nie dalej niż do tygodnia rozruchu. Wpływa na siatkę, passę, licznik tygodnia i tydzień ukończony; nie wpływa na kolejkę sesji, poziom planu, rezerwę ani podpowiedzi ciężaru. | Decyzja 6 z 17.12 podaje trzy stany; „dom” dochodzi, bo siatka go rozróżnia. |
+| Z39 | Dowody postępu na karcie Regularność: przyrost ciężaru od pierwszej wizyty w T01, T03, T04, T09 (co najmniej dwie wizyty z ciężarem w kg i wzrost), tygodnie ukończone, zaliczone dni od początku. „Serie na partię względem planu” zostają na krok C1. | Decyzja 8 z 15.12. |
+| Z40 | Zmiana wariantu planu albo planu 5–16 działa od dnia zmiany; wybór przy pierwszym uruchomieniu zmianą nie jest. Data startu planu 1–4 do historii nie należy: jej przesunięcie przenumerowuje tygodnie. | Ustalenie I1 z przeglądu kodu. |
+| Z41 | Ekran powrotu mówi „nie odbyła się” o każdym dniu z planu bez zapisu w aplikacji; dzień uzupełniony wstecznie znika z przerwy. Gdy nie ma żadnej wizyty, ekran mówi o zapisie: „Aplikacja nie ma jeszcze zapisanej żadnej wizyty.” | Tekst z decyzji 19A; aplikacja wie tylko o tym, co zapisała albo co właściciel uzupełnił. |
+| Z42 | Dzień odpoczynku z reguły po dniu opuszczonym dostaje znacznik powrotu. „Ostatnia wizyta” to dzień z wizytą (kody F, P, S, W), nie dzień odpoczynku. | Odpoczynek potwierdzony w aplikacji jest powrotem do planu, ale nie jest wizytą. |
+
+### Odstępstwa od planu etapu 2
+
+- Tabela magazynów w `etap-2/PLAN.md` wymieniała wpis wsteczny i zmianę wariantu jako zdarzenia w `dziennik`. Wpis wsteczny jest rekordem w `wizyty` (siatka, passa i licznik tygodnia mają jedno źródło), a zmiana planu wpisem w ustawieniu `historiaPlanu` (tak jak wcześniej historia trybów `plan516Tryby`). Koszt: każdy kod, który chodzi po `dane.wizyty`, musi znosić rekord bez serii i godzin; pilnuje tego test różnicowy w `test/logika/regularnosc.test.mjs`.
+
+### Niezależny przegląd kodu (23.12.2026)
+
+Świeży sprawdzający, zakres `bc8e99d..e5d2cc7`. Bez ustaleń krytycznych; potwierdził sześć punktów z listy „Review Focus” planu (symulacja 31 304 dni w obu planach bez naruszenia reguł).
+
+| Ustalenie | Co zrobiono |
+|---|---|
+| I1. Zmiana ustawień planu przepisywała wcześniejsze dni (stos, passa, ekran powrotu z wierszami spoza planu). | Historia ustawień planu (Z40). |
+| I2. Start wizyty z ekranu powrotu wymagał oceny porannej, której przed tym ekranem nie da się wpisać. | Warunek usunięty (Z33). |
+| I3. Reguła „wpis wsteczny nie rusza kolejki ani awansu” i kilka warunków ekranu powrotu nie miały testu, który mógłby nie przejść. | Test różnicowy i testy warunków; celowe psucie kodu: 47 z 48 zmian wyłapanych, ostatnia równoważna. |
+| „wraca z środy”; opcjonalny walking pad nazwany najbliższą wizytą; błąd w liczeniu przerwy mógł odciąć ekran Dziś; wpis wsteczny czytany jako dzisiejsza wizyta po cofnięciu zegara; „2 dni przerwy” po tygodniu nieobecności; odpoczynek liczony jako „ostatnia wizyta”; zero na kaflu passy. | Poprawione, każde z testem, który najpierw nie przechodził. |
+
+Odłożone (drobne, na liście w pliku „Pod ręką”): wizyta w toku po 4:00 pokazuje swój dzień jako opuszczony; start planu ustawiony dwa tygodnie naprzód opróżnia passę i stos; wiersz dowodu T09 idzie za wariantem z ostatniej wizyty; interpunkcja zdania celu; licznik wizyt w Ustawieniach liczy wpisy wsteczne; brak nagłówka na ekranie powrotu; pierwszy dzień liczenia w bazie bez `pierwszyDzien`. Do rozstrzygnięcia przed tygodniem 13: gdzie pokazać ukończony stos; numeracja tygodni na karcie Regularność i na ekranie Dziś w planie 5–16.
+
+Poza zakresem, do decyzji właściciela: planowane dni wolne (święta, wyjazd, choroba). Aplikacja ich nie zna, więc dzień bez treningu jest opuszczony. Pytanie z rekomendacją jest w pliku „Pod ręką”.
+
 ## Pytania, które wyszły w budowie
 
 Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
 
-Stan na 23.12.2026 po wydaniu 2B.3: osiem założeń z opcjami i pytanie o zamiennik tricepsa są rozstrzygnięte (dział „Odpowiedzi właściciela na osiem pytań”). W pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają dwie decyzje; pozostałe założenia z listy Z1–Z28 są tam do wglądu.
+Stan na 23.12.2026 po wydaniu 2B.4: osiem założeń z opcjami i pytanie o zamiennik tricepsa są rozstrzygnięte (dział „Odpowiedzi właściciela na osiem pytań”). W pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają cztery decyzje; pozostałe założenia z listy Z1–Z28 są tam do wglądu.
 
 | Pytanie | Rekomendacja | Bez odpowiedzi |
 |---|---|---|
+| Planowane dni wolne (święta, wyjazd, choroba) | Dodać: tylko dziś i dni przyszłe, najwyżej 3 w tygodniu | Dzień bez treningu jest opuszczony |
+| Start wizyty z ekranu powrotu wieczorem bez oceny porannej | Zostaje jedno dotknięcie (19A) | Zostaje jedno dotknięcie |
 | Godzina końca wizyty po planowej godzinie wyjścia | Liczyć od bieżącej chwili | Zostają planowe godziny |
 | Przesunięcie gałęzi głównej na aktualny stan | Zgoda | Gałąź główna bez zmian |
 

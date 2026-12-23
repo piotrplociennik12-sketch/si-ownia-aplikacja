@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Stan:** wykonany 23.12.2026 i wydany jako wersja 2B.4. Założenia R3, R4 i R5 zmieniły się w budowie i po przeglądzie kodu, doszły też trzy nowe; obowiązującą listę (Z31–Z42) i wynik przeglądu ma `docs/DECYZJE.md`.
+
 **Goal:** Karta Regularność pokazuje stos 12 tygodni, passę odporną na jedno potknięcie i liczbę tygodni ukończonych; po dwóch opuszczonych dniach z rzędu aplikacja otwiera się ekranem powrotu; wizyta po przerwie jest wyróżniona; dni sprzed aplikacji da się uzupełnić.
 
 **Architecture:** Stan pochodny (kody dni, passa, tygodnie ukończone, przerwa) liczą czyste funkcje w `app/js/logika/regularnosc.js` z zapisanych wizyt; nic z tego nie jest zapisywane. Ekrany tylko je rysują. Wpis wsteczny to rekord w magazynie `wizyty` z polem `wsteczny`, bez serii. Ekran powrotu to osobny ekran bez paska kart, na który kieruje strażnik w `main.js`.

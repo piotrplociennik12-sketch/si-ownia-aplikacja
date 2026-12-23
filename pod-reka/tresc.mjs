@@ -54,7 +54,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     ['Z5', 'Zakres powtórzeń w domu: od dolnej granicy kategorii (nie mniej niż 8) do 30. Ten sam zakres ma wariant domowy bez ciężaru (pompki, odwrotne spięcia) wzięty na siłowni.', 'potwierdziłeś 23.12'],
     ['Z6', 'Sesja C w domu bierze inne warianty niż sesja A tam, gdzie slot ma dwa.', 'potwierdziłeś 23.12'],
     ['Z7', 'Po tygodniu 16 aplikacja mówi, że plan jest ukończony, i powtarza blok 3 w tym samym rytmie: trzy tygodnie robocze i deload.', 'plan po tygodniu 16 jest otwarty'],
-    ['Z8', 'Tydzień planu 5–16 jest ukończony od 2 sesji rdzenia (na razie zdanie na ekranie Regularność).', '„tydzień minimalny” z planu'],
+    ['Z8', 'Tydzień planu 5–16 jest ukończony od 2 sesji rdzenia, zrobionych w domu albo na siłowni.', '„tydzień minimalny” z planu'],
     ['Z9', 'Przypomnienie o powolnym wstawaniu także po nowych ćwiczeniach w leżeniu i w podporze; marsz na koniec bieżni w wizytach L.', 'zasady bezpieczeństwa z planów 1–4'],
     ['Z10', 'Superseria: 60 s przerwy po serii bicepsa, 90 s po serii tricepsa.', 'potwierdziłeś 23.12'],
     ['Z11', 'Dane planu 5–16 powstały z dokumentu, bo pliku JSON wspomnianego w dokumencie nie było wśród przysłanych. Zgodność sprawdzają tabele objętości z dokumentu: 3 tryby, 12 tygodni, 11 partii.', 'brak pliku'],
@@ -77,6 +77,18 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     ['Z28', 'Plan 5–16 jest w aplikacji, choć jego dokument ma status „propozycja do akceptacji”. Nie działa, dopóki nie ustawisz daty i trybu; status widać w Ustawieniach.', 'Twoje polecenie: najpierw przetrawić, potem budować'],
     ['Z29', 'Dipy z asystą są wyłączone w całej aplikacji, nie tylko w sesji C: nie ma ich wśród zamienników, wśród ćwiczeń na triceps w planie 5–16 ani na liście ćwiczeń. Zamiennikiem prostowania ramion na wyciągu jest prostowanie ramienia nad głową z hantlem.', 'Twoje „żadnych asyst” i „Dodaj hantel”; to, że wyłączenie dotyczy obu planów i listy ćwiczeń, jest moim wyborem'],
     ['Z30', 'Dzień bez sesji wybrany ręcznie jest w karcie Regularność dniem wolnym, a nie opuszczonym, i nie wchodzi do licznika tygodnia. Lekka wizyta z poprzedniego dnia wtedy przepada.', 'plan nie każe nadrabiać opuszczonej lekkiej wizyty'],
+    ['Z31', 'Ekran powrotu pojawia się, gdy bezpośrednio przed dzisiejszym dniem wypadły co najmniej dwie wizyty z rzędu. Dni wolne z planu się nie liczą. Po jednym opuszczonym dniu ekranu nie ma. W trybach 3× i 4× planu 5–16 oznacza to dwie opuszczone sesje, czyli nawet około sześciu dni.', 'Twój zarys: „opuściłem już dwa dni”; ta sama granica co w passie'],
+    ['Z32', 'Ekran powrotu pokazuje się raz dziennie. Po dotknięciu przycisku wraca dopiero następnego dnia, jeśli wizyty nadal nie było.', 'jeden wyraźny gest zamiast bramki przy każdym otwarciu'],
+    ['Z33', 'Przycisk na ekranie powrotu od razu zaczyna wizytę, gdy minęła godzina, o której zwykle jesteś na siłowni (wyjście plus dojście). Wcześniej prowadzi na ekran Dziś. Na Dziś prowadzi też w dniu wolnym, w dniu z samym opcjonalnym walking padem i wtedy, gdy ocena poranna pozwala odpocząć. Napis na przycisku mówi, co się stanie. O ocenę poranną przycisk nie pyta.', 'Twoja decyzja o ekranie powrotu; start wizyty uruchamia stoper bieżni, więc nie może ruszyć w domu (drugie pytanie w dziale „Odpowiedz”)'],
+    ['Z34', 'Wizyta po jednym opuszczonym dniu dostaje znacznik powrotu na kratce. Osobna linia „Powrót po przerwie” w podsumowaniu pojawia się od dwóch opuszczonych dni i podaje, ile dni kalendarzowych byłeś bez wizyty. Pierwsza kratka w siatce nie jest powrotem.', 'w planie codziennym pojedynczy dzień wypada często i zasłaniałby dowód postępu'],
+    ['Z35', 'Po przerwie kafel passy nie pokazuje zera. Stoi w nim liczba zaliczonych dni od początku, która nie maleje, i zdanie, że nowa passa zaczyna się od najbliższej wizyty. Nigdzie nie ma komunikatu o stracie.', 'wniosek z badań etapu 1: nie eksponować zerwania ani zera'],
+    ['Z36', 'Tydzień jest ukończony: w planie codziennym od 5 zaliczonych dni, w tym 2 ciężkich sesji; w podstawowym od 2 ciężkich sesji. Ciężka sesja liczy się, gdy zrobiłeś ją w całości albo co najmniej w połowie. Tydzień liczy się od chwili spełnienia progu, także bieżący. Wiersz rozruchu się nie liczy.', 'progi to Twoje decyzje z 15 i 18 grudnia; moment zaliczenia i rozruch to mój wybór'],
+    ['Z37', 'Siatka ma wiersz rozruchu („0”) i tygodnie 1–12 liczone kalendarzowo od startu planu. Po tygodniu 12 zaczyna się następna siatka, z tygodniami 13–24. Dni rozruchu liczą się do passy tak samo jak pozostałe.', 'cel 12 tygodni to pełna siatka, a plan sięga tygodnia 16'],
+    ['Z38', 'Uzupełniany dzień może dostać jeden z czterech stanów: pełna wizyta, wersja skrócona, dom albo walking pad, wizyty nie było. Uzupełnić można dni sprzed aplikacji i dni bez zapisu, do 28 dni wstecz i nie dalej niż do tygodnia rozruchu. Wpis liczy się do siatki, passy, licznika tygodnia i tygodni ukończonych. Nie zmienia kolejki sesji, poziomu planu ani podpowiedzi ciężaru.', 'Twoja decyzja z 17 grudnia podaje trzy stany; „dom” dochodzi, bo siatka go rozróżnia'],
+    ['Z39', 'Dowody postępu w karcie Regularność: przyrost ciężaru od pierwszej wizyty w czterech ćwiczeniach z Twojej decyzji (pokazany, gdy są co najmniej dwie wizyty z ciężarem w kilogramach i ciężar wzrósł), tygodnie ukończone i zaliczone dni od początku.', 'Twoja decyzja z 15 grudnia o celach w aplikacji'],
+    ['Z40', 'Zmiana wariantu planu albo planu 5–16 w Ustawieniach działa od dnia zmiany. Wcześniejsze dni zostają w siatce takie, jakie były. Wyjątek: przesunięcie poniedziałku tygodnia 1 przenumerowuje tygodnie, więc tydzień, który stał się rozruchem, przestaje liczyć się do tygodni ukończonych.', 'ustalenie z przeglądu kodu: jedno dotknięcie w Ustawieniach nie może przepisać historii'],
+    ['Z41', 'Ekran powrotu mówi „nie odbyła się” o każdym dniu z planu, którego aplikacja nie ma zapisanego. Jeśli trenowałeś bez telefonu, uzupełnij ten dzień, a zniknie z przerwy. Podczas dłuższej nieobecności ekran wraca codziennie, raz dziennie.', 'aplikacja wie tylko o tym, co zapisała albo co uzupełniłeś'],
+    ['Z42', 'Dzień, w którym odpoczywasz zgodnie z regułą oceny porannej, może dostać znacznik powrotu, jeśli dzień wcześniej wizyta wypadła. „Ostatnia wizyta” na ekranie powrotu to zawsze dzień z wizytą, nie dzień odpoczynku.', 'odpoczynek potwierdzony w aplikacji jest powrotem do planu, ale nie jest wizytą'],
   ];
 
   return {
@@ -84,20 +96,36 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     opisDoWyszukiwania: 'Plik zbiorczy właściciela aplikacji treningowej Siłownia. W jednym miejscu są: stan projektu, decyzje do podjęcia z odpowiedzią do skopiowania, kroki do wykonania, adresy i dostępy. Jedna kolumna tekstu z kartami decyzji, zrzutami ekranu i przyciskami wyboru, w kolorach aplikacji.',
     nadtytul: 'Siłownia',
     tytul: 'Pod ręką',
-    wydanie: '23.12.2026 (2)',
-    stanNa: 'Czwarte wydanie, z 23 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
+    wydanie: '23.12.2026 (3)',
+    stanNa: 'Piąte wydanie, z 23 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
     skrot: [
-      '<b>Twoje odpowiedzi są wprowadzone.</b> Sześć spraw zostało tak, jak było. Dwie zmieniły aplikację i czekają na telefonie jako nowa wersja.',
-      '<b>Możesz sam zrobić dzień wolny po przesuniętym treningu.</b> Gdy ciężki trening zrobisz dzień wcześniej, następnego dnia aplikacja pokaże lekki trening z poprzedniego dnia. Pod „Inny plan na dziś” jest teraz także „Dzień bez sesji”. Dotyczy planu na tygodnie 5–16.',
-      '<b>Dipy z asystą zniknęły z aplikacji.</b> Nie ma ich wśród zamienników ani na liście ćwiczeń. Gdy wyciąg do tricepsa jest zajęty, „Zajęta?” proponuje teraz prostowanie ramienia nad głową z hantlem. Wznosy na wyciągu zostały jako alternatywa dla barków.',
-      '<b>Na telefonie zrób jedno:</b> otwórz aplikację i dotknij paska „Jest nowa wersja aplikacji”.',
-      '<b>Zostały dwa pytania i dwie informacje z telefonu.</b> Są niżej, w dziale „Odpowiedz”. Żadne nie blokuje treningu.',
+      '<b>Karta Regularność jest gotowa.</b> Pokazuje 12 tygodni planu dzień po dniu, passę i liczbę tygodni ukończonych (cel: 10 z 12). Passa znosi jedno potknięcie: przerywają ją dopiero dwa opuszczone dni z rzędu, a po przerwie aplikacja nie pokazuje zera, tylko liczbę zaliczonych dni od początku.',
+      '<b>Po dwóch opuszczonych dniach z rzędu aplikacja zaczyna od ekranu powrotu.</b> Przypomina Twój cel, mówi rzeczowo, co wypadło, i ma jeden przycisk. Pokazuje się raz dziennie.',
+      '<b>Dni sprzed aplikacji możesz uzupełnić.</b> W karcie Regularność jest przycisk „Uzupełnij wcześniejsze dni”: przy każdym dniu wybierasz, czy wizyta była pełna, skrócona, w domu, czy jej nie było.',
+      '<b>Ważne przed świętami:</b> aplikacja nie zna planowanych dni wolnych. Dzień bez treningu 24, 25 albo 26 grudnia będzie w siatce opuszczony. Pierwsze pytanie w dziale „Odpowiedz” jest o tym; do czasu Twojej decyzji dzień zalicza walking pad w domu albo wersja skrócona.',
+      '<b>Na telefonie zrób dwie rzeczy:</b> dotknij paska „Jest nowa wersja aplikacji”, a potem uzupełnij dni, w których trenowałeś, zanim aplikacja zaczęła je zapisywać. Kroki są niżej.',
     ],
 
     odpowiedz: {
       wstep: 'Zaznacz odpowiedzi i dotknij „Kopiuj odpowiedź” (jest też w pasku na dole ekranu), a potem wklej tekst w rozmowie. Przycisk „Zaznacz rekomendacje” zaznacza to, co sam bym wybrał. Możesz też odpowiedzieć własnymi słowami.',
       grupy: [
-        { tytul: 'Dwa pytania', wstep: 'Oba czekają od wcześniejszych wydań. Odpowiedź na pytanie o zamiennik tricepsa („Dodaj hantel”) jest już wprowadzona.', pozycje: [
+        { tytul: 'Cztery pytania', wstep: 'Dwa pierwsze są nowe; pierwsze dotyczy świąt, więc warto odpowiedzieć na nie najpierw. Dwa pozostałe czekają od wcześniejszych wydań.', pozycje: [
+          { id: 'planowane-dni-wolne', rodzaj: 'decyzja', tytul: 'Święta i inne dni, w które z góry nie trenujesz', skrot: 'planowane dni wolne',
+            opis: '<p>Aplikacja nie zna dni, w które z góry wiesz, że nie pójdziesz na siłownię: święta, wyjazd, choroba. W planie codziennym każdy dzień ma wizytę, więc dzień bez niczego jest w siatce opuszczony. Po dwóch takich dniach z rzędu passa zaczyna się od nowa, a aplikacja wita Cię ekranem powrotu. Najbliższy przykład to 24–26 grudnia.</p><p>Już teraz możesz zaliczyć taki dzień bez wychodzenia z domu. Na ekranie Dziś dotknij „Inny plan na dziś” i wybierz „Dom”: w dniu lekkim to walking pad i jedno ćwiczenie, w dniu ciężkim sesja domowa. Najkrótsza jest „Wersja skrócona” w domu, czyli walking pad 15–20 minut i jedna seria; masz na nią rezerwę 2 dni w tygodniu.</p>',
+            opcje: [
+              { k: 'A', rekomendacja: true, nazwa: 'Dodaj planowany dzień wolny', opis: 'Zaznaczasz z góry dzień, w który nie trenujesz. W siatce jest wtedy wolny: nie przerywa passy i nie wywołuje ekranu powrotu. Proponuję dwa ograniczenia: tylko dzień dzisiejszy i przyszłe (żeby nie dało się nim zakryć dni już opuszczonych) oraz najwyżej 3 takie dni w tygodniu.' },
+              { k: 'B', nazwa: 'Zostaw jak jest', opis: 'W święta robisz walking pad w domu albo wersję skróconą i dzień jest zaliczony. Dzień bez niczego jest opuszczony.' },
+            ],
+            dlaczego: 'W badaniach cele z jawnie nazwaną rezerwą były chętniej wybierane i dawały większą wytrwałość (<a href="https://doi.org/10.1509/jmr.15.0231">Sharif i Shu 2017</a>; dowody umiarkowane, z badań konsumenckich, nie treningowych). Święta zapisane jako seria opuszczonych dni to sytuacja, w której poprzednio przerwałeś plan. Nie zbudowałem tego sam, bo to nowa funkcja spoza uzgodnionego planu.',
+            bezOdpowiedzi: 'Zostaje jak jest. Dzień świąteczny bez treningu będzie w siatce opuszczony, a po dwóch z rzędu zobaczysz ekran powrotu.' },
+          { id: 'powrot-start-bez-oceny', rodzaj: 'decyzja', tytul: 'Wieczorny przycisk na ekranie powrotu a ocena poranna', skrot: 'wieczorny przycisk powrotu',
+            opis: '<p>Ustaliliśmy, że wieczorem przycisk na ekranie powrotu od razu zaczyna wizytę. Tak działa: od godziny, o której zwykle jesteś na siłowni (wyjście plus dojście), jedno dotknięcie uruchamia wizytę. Skutek uboczny: przycisk nie pyta o ocenę poranną. Jeśli jej tego dnia nie wpisałeś, trening nie zostanie zmniejszony, nawet gdyby ocena tego wymagała. Ocenę wpisuje się na ekranie Dziś, a wieczorem go omijasz.</p>',
+            opcje: [
+              { k: 'A', rekomendacja: true, nazwa: 'Zostaw: jedno dotknięcie do wizyty', opis: 'Tak jak ustaliliśmy. Wizytę bez oceny porannej da się zacząć także z ekranu Dziś, więc to niczego nie osłabia.' },
+              { k: 'B', nazwa: 'Najpierw ekran Dziś', opis: 'Przycisk zawsze prowadzi na ekran Dziś. Widzisz tam przypomnienie o ocenie porannej i dopiero stamtąd zaczynasz wizytę. Jedno dotknięcie więcej.' },
+            ],
+            dlaczego: 'Po przerwie liczy się to, żeby wizyta w ogóle się zaczęła, a każdy dodatkowy krok to okazja do rezygnacji. Jeśli wolisz, żeby ocena poranna zawsze miała szansę zadziałać, wybierz B.',
+            bezOdpowiedzi: 'Zostaje jedno dotknięcie do wizyty.' },
           { id: 'koniec-od-biezacej-chwili', rodzaj: 'decyzja', tytul: 'Godzina końca treningu, gdy wychodzisz później', skrot: 'godzina końca przy późniejszym wyjściu',
             opis: '<p>Karta na ekranie Dziś pokazuje, o której zaczniesz i o której skończysz, licząc od zaplanowanej godziny wyjścia. Gdy wyjdziesz później, pokazana godzina końca jest za wczesna.</p>',
             opcje: [
@@ -129,10 +157,13 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           { id: 'uwagi', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Poprawki własnymi słowami', skrot: 'poprawki', podpowiedz: 'Co zmienić w aplikacji albo w liście moich wyborów',
             opis: '<p>Pole nieobowiązkowe. Wszystko, czego nie ma w pytaniach wyżej: inna kolejność, inne nazwy, błąd w liczbach, numer z działu „Moje wybory”.</p>' },
         ] },
-        { tytul: 'Raport z telefonu, opcjonalny', zwinieta: true, licznik: '<span data-ile-spr>0 z 21</span>',
-          wstep: 'Raport nie blokuje dalszej pracy. Najbardziej przydadzą mi się punkty 1–4 i 21. Zaznacz tylko to, co sprawdziłeś.',
+        { tytul: 'Raport z telefonu, opcjonalny', zwinieta: true, licznik: '<span data-ile-spr>0 z 24</span>',
+          wstep: 'Raport nie blokuje dalszej pracy. Najbardziej przydadzą mi się trzy pierwsze punkty, bo są nowe. Zaznacz tylko to, co sprawdziłeś.',
           przyciski: '<div class="rzad"><button class="btn maly" type="button" data-wszystko-dziala>Zaznacz „działa” w pozostałych</button></div>',
           pozycje: [
+            ['odbior-regularnosc-siatka', 'Karta Regularność', 'Widać dwa kafle (tydzień i passa), pasek bieżącego tygodnia i siatkę z 13 wierszami. Bieżący tydzień ma znacznik z prawej strony.'],
+            ['odbior-uzupelnianie-dni', 'Uzupełnianie wcześniejszych dni', 'Przycisk „Uzupełnij wcześniejsze dni” otwiera arkusz. Cztery przyciski mieszczą się w jednym wierszu, a kratka w siatce zmienia się zaraz po wyborze.'],
+            ['odbior-ekran-powrotu', 'Ekran powrotu, jeśli go zobaczysz', 'Pojawia się po dwóch opuszczonych dniach z rzędu. Tekst mieści się na ekranie bez przewijania, a przycisk prowadzi dalej.'],
             ['odbior-inny-plan', '„Inny plan na dziś”', 'Odnośnik pod „Zaczynam wizytę” otwiera arkusz. Po wyborze „Dom” karta zmienia tytuł, a „Jak w planie” wraca do planu.'],
             ['odbior-arkusz-planu', 'Arkusz mieści się na ekranie', 'Przycisk „Gotowe” jest widoczny bez przewijania, a napisy nie wychodzą poza ekran.'],
             ['odbior-ustawienia-516', 'Ustawienia planu 5–16', 'Pole daty otwiera systemowy wybór daty, a po wyborze trybu ramka mówi, kiedy plan zacznie działać.'],
@@ -159,11 +190,14 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     },
 
     kroki: {
-      wstep: 'Pierwszy krok jest nowy. Pozostałe czekają od poprzedniego wydania. Żaden nie blokuje dzisiejszego treningu.',
+      wstep: 'Dwa pierwsze kroki są nowe. Pozostałe czekają od poprzednich wydań. Żaden nie blokuje dzisiejszego treningu.',
       pozycje: [
         { tytul: 'Włącz nową wersję aplikacji', kiedy: 'Przy najbliższym otwarciu aplikacji z włączoną siecią.',
           kroki: ['Otwórz aplikację z ikony.', 'Gdy na ekranie Dziś pojawi się pasek „Jest nowa wersja aplikacji”, dotknij go. Aplikacja uruchomi się ponownie, a dane zostają.', 'Jeśli paska nie ma: ikona ustawień w prawym górnym rogu, dział „Aplikacja”, przycisk „Sprawdź”.', 'W wierszu „Wersja” ma być ' + wersja.wersja + '.'],
-          poCo: 'Ta wersja ma poprawki z Twoich odpowiedzi. Zapisane wizyty i ustawienia zostają bez zmian.' },
+          poCo: 'Ta wersja ma nową kartę Regularność, passę, ekran powrotu i uzupełnianie dni. Zapisane wizyty i ustawienia zostają bez zmian. Jeśli w ostatnich dniach aplikacja nie zapisała dwóch wizyt z rzędu, po aktualizacji zobaczysz najpierw ekran powrotu: dotknij przycisku i przejdź do następnego kroku.' },
+        { tytul: 'Uzupełnij dni sprzed aplikacji', kiedy: 'Raz, po włączeniu nowej wersji. Potem tylko wtedy, gdy trenowałeś bez telefonu.',
+          kroki: ['W aplikacji dotknij karty „Regularność” w dolnym pasku.', 'Pod siatką dotknij „Uzupełnij wcześniejsze dni”. Lista zaczyna się od najnowszego dnia.', 'Przy każdym dniu, w którym trenowałeś, dotknij: „Pełna”, „Skrócona” albo „W domu”. Dzień, w którym wizyty nie było, możesz oznaczyć „Nie było” albo zostawić bez wpisu.', 'Pomyłkę poprawisz drugim dotknięciem tej samej pozycji: wpis znika.', '„Gotowe” zamyka arkusz. Siatka, passa i tygodnie ukończone zmieniają się od razu.'],
+          poCo: 'Aplikacja zna tylko dni, które sama zapisała. Po uzupełnieniu passa i tygodnie ukończone liczą się od początku planu, a nie od dnia instalacji. Kolejka sesji i podpowiedzi ciężaru się nie zmieniają.' },
         { tytul: 'Wypróbuj „Inny plan na dziś”', kiedy: 'Przed wizytą, na ekranie Dziś.',
           kroki: ['Pod przyciskiem „Zaczynam wizytę” dotknij „Inny plan na dziś”.', 'W części „Co robisz” wybierz plan albo wersję skróconą, w części „Gdzie” siłownię albo dom. Pod spodem widać, co wybrałeś i ile to potrwa.', '„Gotowe” zamyka arkusz. „Jak w planie” cofa wybór.', 'Wybór dotyczy tylko dziś i działa do startu wizyty.'],
           poCo: 'Gdy siłownia odpada albo nie masz siły, dzień nadal da się zaliczyć: w domu albo wersją skróconą.' },
@@ -184,20 +218,42 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
 
     sekcje: [
       { id: 'co-nowego', tytul: 'Co nowego', html: `
-        <p>Najpierw to, co doszło teraz, po Twoich odpowiedziach. Niżej to, co weszło dzień wcześniej. Zrzuty pochodzą z aplikacji uruchomionej na komputerze, w szerokości Twojego telefonu.</p>
-        <h3>Teraz: poprawki z Twoich odpowiedzi</h3>
+        <p>Najpierw to, co doszło teraz. Niżej, po rozwinięciu, to, co weszło 22 i 23 grudnia. Zrzuty pochodzą z aplikacji uruchomionej na komputerze, w szerokości Twojego telefonu, z danymi przykładowymi.</p>
+        <h3>Teraz: regularność, passa i powrót po przerwie</h3>
         <div class="zrzuty">
-          ${obraz('arkusz-dzien-bez-sesji.jpg', 'Arkusz Plan na dziś w dniu po przesuniętym treningu: Wizyta L1, Wersja skrócona i zaznaczona nowa pozycja Dzień bez sesji', 'Nowa pozycja „Dzień bez sesji” w arkuszu „Plan na dziś”.')}
+          ${obraz('regularnosc-stos.jpg', 'Karta Regularność po siedmiu tygodniach: kafel tygodnia, kafel passy, pasek bieżącego tygodnia i siatka 12 tygodni z kratkami o różnych kształtach', 'Karta Regularność po siedmiu tygodniach (dane przykładowe).')}
+          ${obraz('ekran-powrotu.jpg', 'Ekran powrotu: zdanie Cel się nie zmienił, informacja, że ostatnia wizyta była 3 dni temu, dwa opuszczone dni i przycisk Wracam do najbliższej wizyty', 'Ekran powrotu po dwóch opuszczonych dniach.')}
         </div>
         <ul>
-          <li><b>Dzień wolny po przesuniętym treningu.</b> Dotyczy planu na tygodnie 5–16. Gdy ciężki trening zrobisz dzień wcześniej, niż wypadał, następnego dnia aplikacja pokaże lekki trening z poprzedniego dnia. Jeśli wolisz mieć wolne, dotknij „Inny plan na dziś” i wybierz „Dzień bez sesji”.</li>
-          <li>Taki dzień ma w karcie Regularność kratkę „wolne z planu”, a nie „opuszczona”, i nie wchodzi do licznika tygodnia. Lekki trening z poprzedniego dnia wtedy przepada; plan nie każe go nadrabiać.</li>
-          <li>Ta pozycja jest tylko w takim dniu. W zwykły dzień lekki nadal masz do wyboru plan, wersję skróconą i dom.</li>
-          <li><b>Bez asyst.</b> Dipy z asystą zniknęły z zamienników, z ćwiczeń na triceps w planie 5–16 i z listy ćwiczeń. Serie zapisane wcześniej, jeśli jakieś były, zostają w historii.</li>
-          <li>W sesji C bok barków i triceps zostały takie jak w sesji A. Wznosy na wyciągu jedną ręką są pod przyciskiem „Zajęta?” jako alternatywa.</li>
-          <li>Gdy wyciąg do tricepsa jest zajęty, „Zajęta?” proponuje prostowanie ramienia nad głową z hantlem (Twoje „Dodaj hantel”). Liczbę serii i zapas bierze z prostowania ramion, a zakres 10–15 powtórzeń i przerwę 60 s ma własne.</li>
+          <li><b>Siatka 12 tygodni.</b> Każdy wiersz to tydzień planu, każda kratka to dzień. Wiersz „0” to rozruch przed tygodniem 1. Bieżący tydzień ma znacznik z prawej strony. Po tygodniu 12 zaczyna się następna siatka.</li>
+          <li><b>Siedem stanów dnia.</b> Każdy ma inny kształt, nie tylko kolor: pełna wizyta, niepełna, wersja skrócona, dom albo walking pad, odpoczynek z reguły oceny porannej, dzień opuszczony, wolne z planu.</li>
+          <li><b>Passa</b> liczy zaliczone dni. Jeden opuszczony dzień jej nie przerywa; przerywają dopiero dwa z rzędu. Dzień wolny z planu nie jest przerwą. Po przerwie kafel nie pokazuje zera: stoi w nim liczba zaliczonych dni od początku, która nie maleje, i zdanie, że nowa passa zaczyna się od najbliższej wizyty.</li>
+          <li><b>Tygodnie ukończone</b> (cel: 10 z 12). W planie codziennym tydzień jest ukończony od 5 zaliczonych dni, w tym 2 ciężkich sesji, i liczy się od chwili spełnienia progu.</li>
+          <li><b>Dowody postępu</b> pod siatką: o ile wzrósł ciężar od pierwszej wizyty w czterech ćwiczeniach (${['T01', 'T03', 'T04', 'T09'].map((id) => e(nazwa({ id }).toLowerCase())).join(', ')}), tygodnie ukończone i zaliczone dni od początku.</li>
+          <li><b>Ekran powrotu.</b> Gdy bezpośrednio przed dzisiejszym dniem wypadły co najmniej dwie wizyty z rzędu, aplikacja zaczyna od ekranu z Twoim zdaniem celu, listą tego, co wypadło (najwyżej trzy ostatnie dni), i jednym przyciskiem. Pokazuje się raz dziennie. Zdanie celu zmienisz w Ustawieniach aplikacji.</li>
+          <li>Przed godziną, o której zwykle jesteś na siłowni, przycisk prowadzi na ekran Dziś. Później od razu zaczyna wizytę. W dniu wolnym i w dniu z samym opcjonalnym walking padem ekran mówi to wprost i niczego nie zaczyna.</li>
         </ul>
-        <h3>Dzień wcześniej: wybór planu na dziś</h3>
+        <div class="zrzuty">
+          ${obraz('po-wizycie-powrot.jpg', 'Podsumowanie wizyty po przerwie: Sesja A zrobiona, kratka zapalona ze znacznikiem powrotu i linia Powrót po przerwie: 2 dni bez wizyty', 'Podsumowanie wizyty, która zakończyła przerwę.')}
+          ${obraz('arkusz-wsteczny.jpg', 'Arkusz Uzupełnij wcześniejsze dni: lista dni, przy każdym cztery przyciski: Pełna, Skrócona, W domu, Nie było; trzy dni mają już zaznaczony stan', 'Arkusz „Uzupełnij wcześniejsze dni”.')}
+        </div>
+        <ul>
+          <li><b>Wizyta po przerwie</b> dostaje znacznik na kratce, a podsumowanie mówi, ile dni byłeś bez wizyty. Po jednym opuszczonym dniu jest sam znacznik, bez osobnej linii.</li>
+          <li><b>Uzupełnianie dni.</b> Dni sprzed aplikacji i dni bez zapisu dostają jeden z czterech stanów. Uzupełnione dni liczą się do siatki, passy i tygodni ukończonych. Nie zmieniają kolejki sesji ani podpowiedzi ciężaru, bo nie mają serii.</li>
+          <li><b>Zmiana planu działa od dziś.</b> Gdy w Ustawieniach zmienisz wariant planu albo włączysz czy wyłączysz plan 5–16, wcześniejsze dni zostają w siatce takie, jakie były. Wolna środa planu podstawowego nie stanie się po zmianie dniem opuszczonym.</li>
+          <li>Po wersji skróconej na żądanie podsumowanie pokazuje, ile dni rezerwy zostało w tym tygodniu.</li>
+        </ul>
+        <details class="zwin"><summary>Wcześniej: 22 i 23 grudnia</summary><div class="srodek">
+        <h3>Poprawki z Twoich odpowiedzi (23 grudnia)</h3>
+        <div class="zrzuty">
+          ${obraz('arkusz-dzien-bez-sesji.jpg', 'Arkusz Plan na dziś w dniu po przesuniętym treningu: Wizyta L1, Wersja skrócona i zaznaczona nowa pozycja Dzień bez sesji', 'Pozycja „Dzień bez sesji” w arkuszu „Plan na dziś”.')}
+        </div>
+        <ul>
+          <li><b>Dzień wolny po przesuniętym treningu.</b> Dotyczy planu na tygodnie 5–16. Gdy ciężki trening zrobisz dzień wcześniej, niż wypadał, następnego dnia aplikacja pokaże lekki trening z poprzedniego dnia. Jeśli wolisz mieć wolne, dotknij „Inny plan na dziś” i wybierz „Dzień bez sesji”. Taki dzień ma w siatce kratkę „wolne z planu”.</li>
+          <li><b>Bez asyst.</b> Dipy z asystą zniknęły z zamienników, z ćwiczeń na triceps w planie 5–16 i z listy ćwiczeń.</li>
+          <li>Gdy wyciąg do tricepsa jest zajęty, „Zajęta?” proponuje prostowanie ramienia nad głową z hantlem. Wznosy na wyciągu jedną ręką są alternatywą dla barków w sesji C.</li>
+        </ul>
+        <h3>Wybór planu na dziś (22 grudnia)</h3>
         <div class="zrzuty">
           ${obraz('dzis-inny-plan.jpg', 'Ekran Dziś w dniu lekkim: karta Wizyta L1, przycisk Zaczynam wizytę, a pod nim odnośnik Inny plan na dziś', 'Odnośnik jest pod głównym przyciskiem. Kto go nie dotknie, zaczyna wizytę jak dotąd.')}
           ${obraz('arkusz-plan-dom.jpg', 'Arkusz Plan na dziś: wybrana Wizyta L1, miejsce Dom, pod spodem opis: walking pad 20–40 minut i dead bug', 'Arkusz „Plan na dziś” po wyborze domu w dniu lekkim.')}
@@ -208,10 +264,8 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>Wybór dotyczy tylko dzisiejszego dnia i działa do startu wizyty. „Jak w planie” cofa go jednym dotknięciem.</li>
           <li>Wersja skrócona na żądanie ma rezerwę 2 dni w tygodniu. Dzień jest zaliczony, a sesja A, B albo C wraca do kolejki.</li>
           <li>Reguła oceny porannej ma pierwszeństwo. Gdy skraca dzień, lista pokazuje tylko to, co z niej wynika.</li>
-          <li>Wizyta w domu zapala kratkę „dom, walking pad”. Dom D i sesja rdzenia zrobiona w domu przesuwają kolejkę tak jak na siłowni.</li>
-          <li>Gdy plan na dziś jest Twoim wyborem, karta mówi to wprost: „Twój wybór na dziś (plan z harmonogramu: Sesja A)”.</li>
         </ul>
-        <h3>Dzień wcześniej: plan na tygodnie 5–16</h3>
+        <h3>Plan na tygodnie 5–16 (22 grudnia)</h3>
         <div class="zrzuty">
           ${obraz('ustawienia-plan-516.jpg', 'Ustawienia, dział Plan 5–16: ramka ze stanem planu, pole Poniedziałek tygodnia 5 i trzy tryby tygodnia: 3 razy, 4 razy, Codzienny', 'Ustawienia: data startu tygodnia 5 i tryb tygodnia.')}
           ${obraz('arkusz-warianty.jpg', 'Arkusz Maszyna zajęta w planie 5–16: Zrób później, cztery warianty tego samego slotu i przełącznik Zapamiętaj ten wariant dla tej sesji', '„Zajęta?” w planie 5–16: warianty tego samego slotu.')}
@@ -219,13 +273,12 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
         <ul>
           <li>Sesje rdzenia A, B, C idą kolejką. Opuszczona wraca jako następna i nigdy nie wypadają dwie dzień po dniu.</li>
           <li>Czwarty tydzień każdego bloku to deload: aplikacja sama zmniejsza liczbę serii i podaje RIR 4.</li>
-          <li>„Zajęta?” pokazuje warianty tego samego slotu, na przykład hantle na skosie zamiast maszyny. Zamiana działa dziś; przełącznik „Zapamiętaj ten wariant” robi z niej stały wybór dla tej sesji.</li>
+          <li>„Zajęta?” pokazuje warianty tego samego slotu, na przykład hantle na skosie zamiast maszyny. Przełącznik „Zapamiętaj ten wariant” robi z zamiany stały wybór dla tej sesji.</li>
           <li>W sesji C biceps i triceps idą superserią: po serii jednego aplikacja sama przechodzi do drugiego.</li>
           <li>Lista ćwiczeń ma 30 kart. Cztery nowe mają film z Twojego dokumentu, pięć czeka na film (pozycja I3 w dziale „Odpowiedz”).</li>
-          <li>Tryb tygodnia możesz zmieniać w trakcie planu. Zmiana działa od dnia zmiany, więc wcześniejsze dni w siatce zostają takie, jakie były.</li>
-          <li>Od piątego tygodnia planu 1–4 ekran Dziś przypomina o planie 5–16, dopóki go nie włączysz.</li>
-          <li>Każda zapisana seria pamięta plan, miejsce, slot, blok i tryb. To przygotowanie pod eksport do arkusza.</li>
-        </ul>` },
+          <li>Tryb tygodnia możesz zmieniać w trakcie planu. Od piątego tygodnia planu 1–4 ekran Dziś przypomina o planie 5–16, dopóki go nie włączysz.</li>
+        </ul>
+        </div></details>` },
 
       { id: 'plan', tytul: 'Plan 5–16', html: `
         <p>Tak aplikacja czyta Twój dokument „Plan treningowy — tygodnie 5–16”. Liczby pochodzą z jego tabel; generator danych sam porównuje sumy serii na partię z tabelami objętości z dokumentu i zatrzymuje się przy pierwszej różnicy.</p>
@@ -253,7 +306,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
         <details class="zwin"><summary>Biblioteka ćwiczeń T01–T31</summary><div class="srodek">${biblioteka}</div></details>` },
 
       { id: 'zalozenia', tytul: 'Moje wybory', html: `
-        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Reszta jest do wglądu: jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
+        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Pozycje Z31–Z42 są nowe i dotyczą regularności. Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
         ${tab(['Nr', 'Co wybrałem', 'Skąd'], ZALOZENIA.map((z) => [z[0], e(z[1]), e(z[2])]))}` },
 
       { id: 'stan', tytul: 'Stan projektu', html: `
@@ -262,11 +315,13 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li><b>Etap 1</b>: badanie, design mapa, komplet 20 decyzji projektowych (kierunek „Nocna siłownia”, akcent bordo, tryb kolorów jak w telefonie).</li>
           <li><b>Punkt 2A, wersja na siłownię</b>: ekran Dziś, prowadzenie przez wizytę, zapis serii, przerwy, film i karta do każdego ćwiczenia, ustawienie i zdjęcie maszyny, kopia danych. Działa bez sieci.</li>
           <li><b>Wersja 2B.1 z 22.12</b>: wybór planu na dziś (siłownia albo dom, wersja skrócona z rezerwą), plan 5–16 z trybami, blokami i wariantami, 9 nowych kart ćwiczeń.</li>
-          <li><b>Wersja ${e(wersja.wersja)} z 23.12</b>: poprawki z Twoich odpowiedzi (dzień bez sesji na życzenie, bez dipów z asystą, hantel jako zamiennik przy zajętym wyciągu do tricepsa).</li>
+          <li><b>Poprawki z 23.12</b>: dzień bez sesji na życzenie, bez dipów z asystą, hantel jako zamiennik przy zajętym wyciągu do tricepsa.</li>
+          <li><b>Wersja ${e(wersja.wersja)} z 23.12</b>: karta Regularność z siatką 12 tygodni, passa, tygodnie ukończone, ekran powrotu po przerwie, uzupełnianie dni sprzed aplikacji.</li>
         </ul>
         <h3>Następne</h3>
         <ul>
-          <li><b>Reszta punktu 2B</b>: siatka 12 tygodni, passa „nigdy dwa razy z rzędu”, ekran powrotu po przerwie, wpis wsteczny wizyt sprzed aplikacji.</li>
+          <li><b>Planowane dni wolne</b>, jeśli wybierzesz je w pierwszym pytaniu.</li>
+          <li><b>Reszta punktu 2B</b>: oznaczenie pogorszenia po wysiłku i powtórka tygodnia na ekranach. Potem Twoje sprawdzenie na telefonie.</li>
           <li><b>Punkt 2C</b>: niedzielny check-in, wykresy postępu, przywracanie danych z kopii, instrukcja.</li>
           <li><b>Etap 3</b>: powiadomienia.</li>
         </ul>
@@ -275,17 +330,28 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>Pusty pas pod dolnym paskiem na Twoim iPhonie. Przyczyna do potwierdzenia (I1, I2).</li>
           <li>Jedna wizyta dziennie (Twoja decyzja B5). Dlatego wybór planu działa do startu wizyty.</li>
           <li>Kopia danych to na razie tylko eksport; przywracanie dojdzie w 2C.</li>
-          <li>Plan 5–16 nie ma jeszcze passy ani ukończenia tygodnia w siatce; licznik „ten tydzień” liczy dni, na które plan przewiduje trening.</li>
+          <li>Aplikacja nie zna planowanych dni wolnych (święta, wyjazd, choroba): dzień bez treningu jest opuszczony. To pierwsze pytanie w dziale „Odpowiedz”.</li>
+          <li>Dzień, w którym ocena poranna pozwala odpocząć, jest zaliczony dopiero po dotknięciu „Odpoczywam dziś”. Bez tego jest opuszczony i nie da się go potem uzupełnić jako odpoczynku.</li>
+          <li>Uzupełnić można najwyżej 28 ostatnich dni i tylko te, których aplikacja sama nie zapisała.</li>
+          <li>Po 12. tygodniu siatka zaczyna się od nowa i ukończonych 12 tygodni nie da się już obejrzeć. Do tego czasu zaproponuję, gdzie je pokazać.</li>
+          <li>Karta Regularność liczy tygodnie od startu planu 1–4, a ekran Dziś w planie 5–16 od startu planu 5–16. Jeśli plan 5–16 zaczniesz później niż po czterech tygodniach, numery tygodni na tych dwóch ekranach się rozjadą.</li>
         </ul>
         <h3>Odłożone drobiazgi z przeglądu kodu</h3>
-        <p class="maly">Drobne rzeczy, które zauważył niezależny sprawdzający przy poprzedniej wersji. Żadna nie zmienia treningu. Napisz numer, jeśli któraś ma wejść wcześniej.</p>
+        <p class="maly">Drobne rzeczy, które zauważył niezależny sprawdzający: sześć pierwszych przy poprzedniej wersji, pozostałe teraz. Żadna nie zmienia treningu. Napisz numer, jeśli któraś ma wejść wcześniej.</p>
         <ol>
-          <li>„Wyłącz plan 5–16” działa od razu, bez pytania o potwierdzenie. Datę i tryb da się wpisać ponownie.</li>
+          <li>„Wyłącz plan 5–16” działa od razu, bez pytania o potwierdzenie. Datę i tryb da się wpisać ponownie, a wcześniejsze dni w siatce zostają bez zmian.</li>
           <li>Nie da się zapisać RIR 0: przyciski mają 1–5+. Przyda się dopiero w tygodniu 15, przy ostatniej serii 0–1.</li>
           <li>Wskazówka o „tabliczce i numerze otworu” pojawia się także przy ławce.</li>
           <li>Szacunek czasu wizyty w planie 5–16 nie zależy od liczby serii, dopóki nie masz trzech własnych wizyt danej sesji.</li>
           <li>Jeśli po próbie planu 5–16 przesuniesz jego start na późniejszą datę, wizyty z tej próby mogą policzyć się do awansu poziomu w planie 1–4.</li>
           <li>Dwie sprawy czysto techniczne: porządek w plikach z tekstami planu dnia i dodatkowe testy superserii (cofnięcie serii, „Zrób później”, wznowienie wizyty).</li>
+          <li>Wizyta, która trwa jeszcze po 4:00 rano, pokazuje swój dzień jako opuszczony, dopóki jej nie zakończysz.</li>
+          <li>Jeśli ustawisz start planu na dzień odległy o dwa tygodnie albo więcej, passa i siatka są puste aż do tej daty.</li>
+          <li>Dowód postępu dla spięć brzucha bierze sprzęt z ostatniej wizyty (maszyna w sesji A, wyciąg w wizycie lekkiej), więc ten wiersz może się zmieniać z dnia na dzień.</li>
+          <li>Zdanie celu zakończone znakiem zapytania albo napisane wielkimi literami wygląda na ekranie powrotu nieładnie.</li>
+          <li>Liczba wizyt w Ustawieniach („Na tym telefonie”) liczy także dni uzupełnione ręcznie.</li>
+          <li>Ekran powrotu nie ma nagłówka dla czytnika ekranu.</li>
+          <li>W bazie bez zapisanego pierwszego dnia aplikacji wpis „nie było” mógłby stać się pierwszym dniem liczenia. Twoja baza ma ten zapis od pierwszej wersji, więc Ciebie to nie dotyczy.</li>
         </ol>
         <h3>Jak to sprawdziłem</h3>
         <ul>
@@ -293,11 +359,13 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>${e(SPRAWDZENIA.kryteria)}</li>
           <li>${e(SPRAWDZENIA.przeglad)}</li>
           ${SPRAWDZENIA.strona ? '<li>' + e(SPRAWDZENIA.strona) + '</li>' : ''}
-          <li>Zmienione ekrany obejrzałem na zrzutach w trybie ciemnym i jasnym, w szerokości 440 i 375 punktów.</li>
+          <li>Nowe ekrany obejrzałem na zrzutach w trybie ciemnym i jasnym, w szerokości 440 i 375 punktów: kartę Regularność w dniu pierwszym, po trzech i po siedmiu tygodniach, ekran powrotu po dwóch i po dwunastu dniach przerwy, arkusz uzupełniania dni i podsumowanie wizyty po przerwie.</li>
+          <li>Kontrast napisów na nowych ekranach zmierzyłem w obu trybach: 426 napisów, żaden poniżej progu czytelności.</li>
         </ul>
         <h3>Czego nie zweryfikowałem</h3>
         <ul>
-          <li>Niczego na iPhonie: nowego arkusza w Safari, systemowego wyboru daty w Ustawieniach, stuknięcia, dźwięku, niegasnącego ekranu, filmu. Testy przechodzą w przeglądarce Chromium na komputerze.</li>
+          <li>Niczego na iPhonie: nowej karty Regularność, ekranu powrotu i arkusza uzupełniania dni w Safari, systemowego wyboru daty w Ustawieniach, stuknięcia, dźwięku, niegasnącego ekranu, filmu. Testy przechodzą w przeglądarce Chromium na komputerze.</li>
+          <li>Tego, jak ekran powrotu działa na Ciebie. To, że rzeczowy ton i jeden przycisk pomagają wrócić, jest wnioskiem z badań z etapu 1, a nie pomiarem. Rozstrzygnie pierwsza prawdziwa przerwa.</li>
           <li>Treści czterech nowych filmów. Sprawdziłem, że istnieją i jak się nazywają; nie oglądałem ich.</li>
           <li>Samego planu 5–16 jako planu treningowego. Aplikacja wykonuje to, co jest w dokumencie, i nie ocenia doboru ćwiczeń ani objętości.</li>
         </ul>` },
@@ -307,6 +375,8 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li><b>Aplikacja nie rusza.</b> Po 15 sekundach pokaże przycisk „Napraw aplikację”. Naprawa pobiera pliki od nowa, a dane zostają.</li>
           <li><b>Ostrzeżenie „Zapis na telefonie się nie udaje”.</b> Dotknij „Ponów teraz”. Jeśli nie znika, dotknij „Zrób kopię danych” i napisz mi o tym.</li>
           <li><b>Ramka „Aplikacja zapisała błąd” w Ustawieniach.</b> Dotknij „Kopiuj opis” i wklej go w rozmowie. Opis zawiera tylko tekst błędu.</li>
+          <li><b>Siatka pokazuje dzień jako opuszczony, a trenowałeś.</b> Karta Regularność, „Uzupełnij wcześniejsze dni”, przy tym dniu dotknij właściwego stanu. Dotyczy dni, których aplikacja sama nie zapisała.</li>
+          <li><b>Ekran powrotu pojawił się, choć nie było przerwy.</b> Dotknij przycisku: ekran zniknie do następnego dnia. Potem uzupełnij dni, w których trenowałeś bez telefonu, a przerwa zniknie z siatki.</li>
           <li><b>Plan na dziś wygląda inaczej, niż chcesz.</b> „Inny plan na dziś”, potem „Jak w planie”. Jeśli po włączeniu planu 5–16 coś się nie zgadza, „Wyłącz plan 5–16” w Ustawieniach wraca do planu 1–4; zapisane wizyty zostają.</li>
           <li><b>Zniknęła ikona albo zmieniasz telefon.</b> Otwórz adres aplikacji w Safari, dotknij „Udostępnij”, potem „Do ekranu początkowego”. Uwaga: nowa ikona zaczyna od pustych danych.</li>
           <li><b>Chcesz zobaczyć aplikację bez telefonu.</b> Otwórz „Podgląd aplikacji” z działu „Adresy”. Podgląd ma własne, osobne dane, więc możesz w nim bez ryzyka włączyć plan 5–16 i przejść wizytę.</li>
@@ -349,6 +419,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
       <p>Gdy pojawi się coś do logowania albo token (możliwe przy powiadomieniach w etapie 3), trafi do tego działu z opisem: do czego służy, gdzie go wkleić i jak go wymienić. Tokenów nie zapisuję w repozytorium, bo jest publiczne; ten plik jest prywatny.</p>`,
 
     wydania: [
+      { kiedy: '23.12.2026, wydanie 5', co: 'Karta Regularność z siatką 12 tygodni, passa odporna na jedno potknięcie, tygodnie ukończone, ekran powrotu po dwóch opuszczonych dniach, uzupełnianie dni sprzed aplikacji. Dwa nowe pytania (święta i planowane dni wolne, wieczorny przycisk powrotu) i lista moich wyborów Z31–Z42.' },
       { kiedy: '23.12.2026, wydanie 4', co: 'Twoje „Dodaj hantel”: przy zajętym wyciągu do tricepsa „Zajęta?” proponuje prostowanie ramienia nad głową z hantlem. Zostały dwa pytania.' },
       { kiedy: '23.12.2026, wydanie 3', co: 'Twoje odpowiedzi na osiem pytań: sześć spraw bez zmian, do tego dzień bez sesji na życzenie po przesuniętym treningu i wyłączenie dipów z asystą. Nowe pytanie o zamiennik tricepsa w obecnym planie. Plik napisany prostszym językiem.' },
       { kiedy: '22.12.2026, wydanie 2', co: 'Wersja 2B.1: wybór planu na dziś i plan 5–16. Założenia Z1–Z28 do Twoich poprawek. Zamknięte dwie decyzje z pierwszego wydania: wybór planu jest zbudowany, a odpowiedzią na pytanie o nowe plany wizyt jest plan 5–16.' },
@@ -360,9 +431,9 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
 
 /** Zdania o tym, jak wersja została sprawdzona. Liczby uzupełnia się przy wydaniu, po ostatnim przebiegu `npm run sprawdz`. */
 const SPRAWDZENIA = {
-  testy: 'Komplet testów przechodzi: 101 testów reguł planu, 320 sprawdzeń kolorów i 62 scenariusze w przeglądarce. Dla poprawek z 23 grudnia doszło 9 testów, a dwa istniejące sprawdzają zamiennik z hantlem.',
+  testy: 'Komplet testów przechodzi: 119 testów reguł planu, 320 sprawdzeń kolorów i 86 scenariuszy w przeglądarce. Samej regularności pilnuje 18 testów reguł i 24 scenariusze.',
   kryteria: 'Cztery kryteria akceptacji z dokumentu planu 5–16 są testami: zmiana trybu nie zmienia tygodnia ani sesji rdzenia, sesja w domu ma te same serie i RIR, tygodnie 8, 12 i 16 to deload, objętość tygodniowa zgadza się z tabelami.',
-  przeglad: 'Wersję z 22 grudnia przejrzał przed wydaniem niezależny sprawdzający; jego uwagi są poprawione albo na liście wyżej. Poprawek z 23 grudnia drugi sprawdzający nie oglądał: sprawdziłem je testami i celowym psuciem każdej nowej reguły (12 z 12 takich zmian testy wyłapały).',
+  przeglad: 'Tę część przejrzał przed wydaniem niezależny sprawdzający. Błędów krytycznych nie znalazł. Trzy ważne ustalenia i siedem mniejszych poprawiłem przed wydaniem, każde z testem, który najpierw nie przechodził; reszta jest na liście odłożonych drobiazgów. Sprawdzający puścił też losową symulację (ponad 31 tysięcy dni w obu planach) bez ani jednego naruszenia reguł. Osobno celowo psułem kod, żeby sprawdzić same testy: 47 z 48 takich zmian testy wyłapały, a ostatnia niczego nie zmienia w działaniu.',
   // Uzupełnia się po publikacji, wynikiem `tools/sprawdz-publikacje.mjs` i `tools/przejdz-strone.mjs`; puste zdanie nie trafia do pliku.
-  strona: 'Strona projektu podaje wersję 2B.3: wszystkie 67 plików aplikacji zgadza się z wykazem, a przebieg pod prawdziwym adresem (pierwsze uruchomienie, praca bez sieci, sprawdzenie wersji, instrukcja instalacji) przeszedł 20 z 20 sprawdzeń.',
+  strona: '',
 };

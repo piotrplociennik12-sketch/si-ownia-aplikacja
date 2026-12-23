@@ -23,7 +23,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   // Strona jest samowystarczalna: żadnych plików z zewnątrz (odnośniki do kliknięcia są dozwolone, a zrzuty ekranu
   // są wpisane w stronę w całości).
   assert.doesNotMatch(html, /<link\b|<script[^>]+src=|url\(\s*["']?https?:|<img\b(?![^>]*\bsrc="data:image\/jpeg;base64,)|<iframe\b/);
-  assert.equal((html.match(/<img\b/g) || []).length, 5, 'pięć zrzutów ekranu');
+  assert.equal((html.match(/<img\b/g) || []).length, 9, 'dziewięć zrzutów ekranu');
   assert.match(html, /<meta name="claude:search" content="[^"]{40,600}">/);
 
   serwer = await uruchomSerwer({ katalog: kat });
@@ -38,17 +38,17 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   const odpowiedz = () => strona.locator('#gotowa-odpowiedz').inputValue();
   const ile = () => strona.locator('.pasek [data-ile]').innerText();
   assert.equal(await strona.locator('h1').innerText(), 'Pod ręką');
-  // Wydanie 4 z 23.12.2026: 2 decyzje i 2 wymagane informacje z telefonu.
-  assert.equal(await ile(), '0 z 4');
-  assert.match(await odpowiedz(), /^Odpowiedź do pliku „Pod ręką”, wydanie \d\d\.\d\d\.\d{4}( \(\d\))?\nBez odpowiedzi: D1, D2, I1, I2$/);
+  // Wydanie 5 z 23.12.2026: 4 decyzje i 2 wymagane informacje z telefonu.
+  assert.equal(await ile(), '0 z 6');
+  assert.match(await odpowiedz(), /^Odpowiedź do pliku „Pod ręką”, wydanie \d\d\.\d\d\.\d{4}( \(\d\))?\nBez odpowiedzi: D1, D2, D3, D4, I1, I2$/);
 
   // Jedna odpowiedź ręcznie, reszta decyzji przyciskiem rekomendacji; ręczny wybór zostaje.
   await strona.locator('label.opcja', { has: strona.locator('#koniec-od-biezacej-chwili-B') }).click();
-  assert.match(await odpowiedz(), /D1 \(godzina końca przy późniejszym wyjściu\): B/);
+  assert.match(await odpowiedz(), /D3 \(godzina końca przy późniejszym wyjściu\): B/);
   await strona.getByRole('button', { name: 'Zaznacz rekomendacje' }).click();
   const poRek = await odpowiedz();
-  assert.match(poRek, /D1 \(godzina końca przy późniejszym wyjściu\): B\nD2 \(porządek na GitHubie\): A/);
-  assert.equal(await ile(), '2 z 4');
+  assert.match(poRek, /D1 \(planowane dni wolne\): A\nD2 \(wieczorny przycisk powrotu\): A\nD3 \(godzina końca przy późniejszym wyjściu\): B\nD4 \(porządek na GitHubie\): A/);
+  assert.equal(await ile(), '4 z 6');
 
   await strona.locator('#wersja-ios-pole').fill('26.2');
   assert.match(await odpowiedz(), /I1 \(wersja iOS\): 26\.2/);
@@ -61,10 +61,10 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   await strona.locator('details.zwin:has([data-poz]) > summary').click();
   await strona.locator('label', { has: strona.locator('#odbior-inny-plan-ok') }).click();
   await strona.locator('label', { has: strona.locator('#odbior-ustawienia-516-zle') }).click();
-  assert.match(await odpowiedz(), /Raport z telefonu: działa 1; nie działa 3; bez odpowiedzi 2, 4–21/);
+  assert.match(await odpowiedz(), /Raport z telefonu: działa 4; nie działa 6; bez odpowiedzi 1–3, 5, 7–24/);
   await strona.getByRole('button', { name: 'Zaznacz „działa” w pozostałych' }).click();
-  assert.match(await odpowiedz(), /Raport z telefonu: działa 1–2, 4–21; nie działa 3\n/);
-  assert.equal(await strona.locator('summary [data-ile-spr]').innerText(), '21 z 21');
+  assert.match(await odpowiedz(), /Raport z telefonu: działa 1–5, 7–24; nie działa 6\n/);
+  assert.equal(await strona.locator('summary [data-ile-spr]').innerText(), '24 z 24');
 
   // Kopiowanie z paska na dole.
   await strona.locator('.pasek').getByRole('button', { name: 'Kopiuj odpowiedź' }).click();
@@ -89,7 +89,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   assert.equal(uklad.poziom, false, 'strona nie przewija się w poziomie');
 
   await strona.getByRole('button', { name: 'Wyczyść odpowiedzi' }).click();
-  assert.equal(await ile(), '0 z 4');
+  assert.equal(await ile(), '0 z 6');
   assert.deepEqual(bledy, [], 'konsola bez błędów');
   await kontekst.close();
 });

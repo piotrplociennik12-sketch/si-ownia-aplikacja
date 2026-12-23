@@ -100,7 +100,9 @@ test('ekran powrotu po dwóch opuszczonych dniach: cel, fakty, jeden przycisk; t
   await naEkran(strona, 'dzis');
   // Passa po dwóch opuszczonych dniach: liczba bez komunikatu o stracie.
   await karta(strona, 'Regularność');
-  assert.equal((await kafle(strona))[1], 'Passa 0 dni nowa zaczyna się od najbliższej wizyty; od początku masz 18 zaliczonych dni');
+  // Po przerwie kafel nie pokazuje zera (wniosek 5 z badań etapu 1): stoi w nim licznik, który nie maleje.
+  assert.equal((await kafle(strona))[1], 'Zaliczone dni 18 dni nowa passa zaczyna się od najbliższej wizyty');
+  assert.doesNotMatch((await kafle(strona)).join(' '), /Passa 0|\b0 dni/);
   // Następnego dnia, nadal bez wizyty, ekran wraca przy wejściu na Dziś i liczy dalej.
   await ustawCzas(strona, '2027-01-07T18:00:00+01:00');
   await strona.getByRole('link', { name: 'Dziś', exact: true }).click();

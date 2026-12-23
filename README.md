@@ -4,7 +4,7 @@ Prywatna aplikacja na iPhone'a (PWA) dla jednej osoby: pokazuje, co jest dziś d
 
 ## Stan prac
 
-**Etap 2, wersja 2B.1 (22.12.2026): aplikacja jest w użyciu na telefonie właściciela.** Prowadzi przez wizytę: ekran Dziś, zapis serii z timerem przerwy, 31 kart ćwiczeń, ustawienie i zdjęcie maszyny, kopia danych. Od 2B.1 ma wybór planu na dziś (siłownia albo dom, wersja skrócona) i plan na tygodnie 5–16. Kolejne punkty (regularność, check-in, import kopii) opisuje `docs/etap-2/PLAN.md`, a stan prac `docs/etap-2/POSTEP.md`.
+**Etap 2, wersja 2B.4 (23.12.2026): aplikacja jest w użyciu na telefonie właściciela.** Prowadzi przez wizytę: ekran Dziś, zapis serii z timerem przerwy, 31 kart ćwiczeń, ustawienie i zdjęcie maszyny, kopia danych. Ma wybór planu na dziś (siłownia albo dom, wersja skrócona), plan na tygodnie 5–16, a od 2B.4 kartę Regularność z siatką 12 tygodni, passą odporną na jedno potknięcie, ekranem powrotu po przerwie i uzupełnianiem dni sprzed aplikacji. Kolejne punkty (check-in, wykresy, import kopii) opisuje `docs/etap-2/PLAN.md`, a stan prac `docs/etap-2/POSTEP.md`.
 
 | Co | Plik |
 |---|---|

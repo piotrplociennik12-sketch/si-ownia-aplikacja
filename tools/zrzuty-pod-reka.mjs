@@ -9,7 +9,7 @@
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { otworz, zamknijSrodowisko, wpiszDoBazy, minelo, zrobione, pomin, naEkran, gotowaWizyta } from '../test/e2e/pomoc.mjs';
+import { otworz, zamknijSrodowisko, wpiszDoBazy, minelo, zrobione, pomin, naEkran, gotowaWizyta, dokonczSerie } from '../test/e2e/pomoc.mjs';
 
 const KAT = join(dirname(fileURLToPath(import.meta.url)), '..', 'pod-reka', 'obrazy');
 mkdirSync(KAT, { recursive: true });
@@ -72,5 +72,76 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
   await zrzut(strona, 'arkusz-warianty', 956 - gora, gora);
   await kontekst.close();
+}
+// 4. Regularność (krok B1): stos 12 tygodni, ekran powrotu, wizyta po przerwie i arkusz uzupełniania dni.
+{
+  const dzien = (pon, n) => new Date(Date.parse(pon + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  /** Wizyty z zapisu tygodni (plan codzienny): F pełna, P niepełna, S skrócona, W walking pad, Z odpoczynek z reguły, M i kreska: nic. */
+  const zTygodni = (tygodnie, pon0 = '2026-12-14') => {
+    const wizyty = [];
+    let k = 0;
+    const lekka = { sesja: 'CODZ_L1', nazwa: 'Wizyta L1', rodzaj: 'lekka', kolejka: null, zr: 4, ws: 4 };
+    tygodnie.forEach((t, ti) => t.split('').forEach((s, di) => {
+      const d = dzien(pon0, ti * 7 + di), ciezki = di === 0 || di === 2 || di === 4;
+      const ciezka = (pola = {}) => { const w = gotowaWizyta(d, { sesja: k ? 'CODZ_B' : 'CODZ_A', nazwa: k ? 'Sesja B' : 'Sesja A', kolejka: k, ...pola }); k = (k + 1) % 2; return w; };
+      if (s === 'F') wizyty.push(ciezki ? ciezka() : gotowaWizyta(d, lekka));
+      else if (s === 'P') wizyty.push(ciezki ? ciezka({ stan: 'niepelna', zr: 6, ws: 12 }) : gotowaWizyta(d, { ...lekka, stan: 'niepelna', zr: 2 }));
+      else if (s === 'S') wizyty.push(gotowaWizyta(d, { ...lekka, stan: 'skrocona', tryb: 'skrot', zr: 1, ws: 1 }));
+      else if (s === 'W') wizyty.push(gotowaWizyta(d, { sesja: 'WALKING_PAD', nazwa: 'Walking pad', rodzaj: 'chod', kolejka: null, zr: 0, ws: 0, rozgrzewka: { co: 'Walking pad', minuty: [20, 40], zrobioneMin: 30 } }));
+      else if (s === 'Z') wizyty.push(gotowaWizyta(d, { sesja: 'CODZ_L2', nazwa: 'Wizyta L2', rodzaj: 'odpoczynek', stan: 'odpoczynek', kolejka: null, zr: 0, ws: 0 }));
+    }));
+    return wizyty;
+  };
+  const TRZY = ['--FSFWF', 'FFPMWFZ', 'FWFFWFS'], SIEDEM = [...TRZY, 'FFFWFMM', 'FWFSFFW', 'MFFWFFF', 'FWPFWFS'];
+  const doKarty = async (strona) => { await strona.getByRole('link', { name: 'Regularność', exact: true }).click(); await naEkran(strona, 'regularnosc'); };
+  // 4a. Stos po siedmiu tygodniach: wtorek tygodnia 7, od kafli do końca legendy.
+  {
+    const { strona, kontekst } = await otworzCiemny('2027-02-02T18:00:00+01:00');
+    await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-16', 'powrot:2027-02-02': true }, wizyty: zTygodni(SIEDEM) });
+    await naEkran(strona, 'dzis'); await doKarty(strona);
+    const legenda = await strona.locator('.gridwrap .legend').boundingBox();
+    await zrzut(strona, 'regularnosc-stos', Math.min(956, Math.ceil(legenda.y + legenda.height) + 14));
+    await kontekst.close();
+  }
+  // 4b. Ekran powrotu: środa tygodnia 3 po dwóch opuszczonych dniach, przed godziną startu.
+  {
+    const { strona, kontekst } = await otworzCiemny('2027-01-06T18:00:00+01:00');
+    await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-16' }, wizyty: zTygodni(TRZY) });
+    await naEkran(strona, 'powrot');
+    const cel = await strona.locator('.back-goal').boundingBox(), przycisk = await strona.locator('.view-powrot .btn-primary').boundingBox();
+    const gora = Math.max(0, Math.floor(cel.y) - 28);
+    await zrzut(strona, 'ekran-powrotu', Math.ceil(przycisk.y + przycisk.height) + 28 - gora, gora);
+    await kontekst.close();
+  }
+  // 4c. Podsumowanie wizyty po przerwie: ten sam dzień po godzinie startu.
+  {
+    const { strona, kontekst } = await otworzCiemny('2027-01-06T22:30:00+01:00');
+    await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-16' }, wizyty: zTygodni(TRZY) });
+    await naEkran(strona, 'powrot');
+    await strona.getByRole('button', { name: 'Wracam: zaczynam wizytę' }).click(); await naEkran(strona, 'sesja');
+    await minelo(strona, 11 * 60); await strona.getByRole('button', { name: 'Bieżnia zrobiona' }).click();
+    await dokonczSerie(strona);
+    await strona.getByRole('button', { name: 'Zakończ wizytę', exact: true }).click(); await naEkran(strona, 'po');
+    await strona.waitForTimeout(900);
+    const glowa = await strona.locator('.view h1').first().boundingBox(), linia = await strona.locator('.proofline').boundingBox();
+    const gora = Math.max(0, Math.floor(glowa.y) - 48);
+    await zrzut(strona, 'po-wizycie-powrot', Math.ceil(linia.y + linia.height) + 24 - gora, gora);
+    await kontekst.close();
+  }
+  // 4d. Arkusz „Uzupełnij wcześniejsze dni”: środa tygodnia 1, aplikacja od soboty, trzy dni już wpisane.
+  {
+    const { strona, kontekst } = await otworzCiemny('2026-12-23T18:00:00+01:00');
+    await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-19', 'powrot:2026-12-23': true }, wizyty: [gotowaWizyta('2026-12-21', { sesja: 'CODZ_A', kolejka: 0 })] });
+    await naEkran(strona, 'dzis'); await doKarty(strona);
+    await strona.getByRole('button', { name: 'Uzupełnij wcześniejsze dni' }).click();
+    const arkusz = strona.locator('.sheet[data-typ="wsteczny"]'); await arkusz.waitFor();
+    const wiersz = (nazwa) => arkusz.locator('.wst-dzien', { hasText: nazwa });
+    await wiersz('Niedziela, 20 grudnia').getByRole('button', { name: 'W domu' }).click();
+    await wiersz('Sobota, 19 grudnia').getByRole('button', { name: 'Nie było' }).click();
+    await wiersz('Piątek, 18 grudnia').getByRole('button', { name: 'Pełna' }).click();
+    const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
+    await zrzut(strona, 'arkusz-wsteczny', 956 - gora, gora);
+    await kontekst.close();
+  }
 }
 await zamknijSrodowisko();

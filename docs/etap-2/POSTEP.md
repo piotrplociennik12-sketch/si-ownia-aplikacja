@@ -18,15 +18,26 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | Wersja 2B.2 (23.12.2026): poprawki z odpowiedzi właściciela | wydana | Dzień bez sesji na życzenie po przesuniętej sesji rdzenia i wyłączenie dipów z asystą. Opis niżej i w `../DECYZJE.md`. |
 | Wersja 2B.3 (23.12.2026): zamiennik tricepsa z hantlem | wydana | Decyzja właściciela „Dodaj hantel”: `ZAMIENNIKI_WLASCICIELA` w `logika/zamienniki.js`. |
 | Niezależny przegląd kodu 2B.1 | zrobione 22.12.2026 | Bez błędów krytycznych; 4 ustalenia ważne i 10 mniejszych poprawionych przed wydaniem, 7 drobnych odłożonych. Opis w `../DECYZJE.md`. |
-| B1. Regularność | nie zaczęty | Kody stanów dnia są już w `app/js/logika/regularnosc.js`; siatka zna plan 5–16 (dni bez sesji, przesunięta sesja rdzenia). |
-| B2. Reguły | częściowo | Zrobione w 2B.1: wersja skrócona na żądanie z rezerwą 2 dni i dom do wyboru (arkusz „Plan na dziś”). Zostało: wpis wsteczny, flaga i powtórka tygodnia na ekranach. |
+| B1. Regularność | zrobione 23.12.2026, wersja 2B.4 | Stos 12 tygodni, passa, tygodnie ukończone, ekran powrotu, podsumowanie po przerwie, wpis wsteczny, historia ustawień planu. Plan `PLAN-B1.md`, opis niżej, założenia Z31–Z42 w `../DECYZJE.md`. |
+| Niezależny przegląd kodu B1 | zrobione 23.12.2026 | Bez ustaleń krytycznych; 3 ważne i 7 mniejszych poprawionych przed wydaniem, 7 drobnych odłożonych. Opis w `../DECYZJE.md`. |
+| B2. Reguły | częściowo | Zrobione: wersja skrócona na żądanie z rezerwą 2 dni, dom do wyboru (2B.1), wpis wsteczny (2B.4). Zostało: flaga i powtórka tygodnia na ekranach. Planowane dni wolne czekają na decyzję właściciela. |
 | C1. Check-in i postęp | nie zaczęty | |
 | C2. Kopia w obie strony | nie zaczęty | Eksport działa; `zastapWszystko` w magazynie czeka na import. |
 | C3. Recenzja i odbiór | nie zaczęty | |
 
-Właściciel odpowiedział 23.12.2026 na osiem pytań o założenia (wersja 2B.2). Kolejny jest krok B1: siatka 12 tygodni, passa i ekran powrotu; zaczyna się po jego sygnale.
+Krok B1 jest wydany (2B.4, 23.12.2026). Następne: odpowiedź właściciela na pytanie o planowane dni wolne, reszta kroku B2 (flaga i powtórka tygodnia na ekranach), potem odbiór punktu 2B na telefonie.
 
-Uwaga do kroku B1: passa i ukończenie tygodnia mają się liczyć z rekordów wizyt (pola `kolejka`, `plan`, `stan`), a nie z kodów kratek. Sesja rdzenia zrobiona w domu ma w siatce ten sam stan co walking pad („dom”), więc z samej kratki nie widać, że liczy się jak sesja ciężka.
+## Wersja 2B.4 (23.12.2026): regularność
+
+| Co | Gdzie | Uwagi |
+|---|---|---|
+| Reguły regularności | `app/js/logika/regularnosc.js` | Kody dni, `ciagDni`, `passa`, `przerwaPrzed`, `dniPowrotu`, `siatka`, `tydzienUkonczony`, `ukonczoneTygodnie`, `dniDoUzupelnienia`, `dniOdOstatniejWizyty`. Nic nie jest zapisywane: wszystko liczy się z wizyt. Tydzień ukończony liczy ciężkie sesje z rekordów wizyt (`przesuwaKolejke`), nie z kratek, bo sesja zrobiona w domu ma kratkę „dom”. |
+| Ustawienia obowiązujące danego dnia | `app/js/logika/historia.js`, `W.zmienPlan` | Ustawienie `historiaPlanu`: migawki wariantu i planu 5–16 z dniem, od którego obowiązują. Wariant i plan 5–16 zmienia się tylko przez `W.zmienPlan`; wybór przy pierwszym uruchomieniu do historii nie trafia. |
+| Sterowanie | `app/js/wizyta.js` | `pierwszyDzien`, `przerwaPrzedDniem`, `poGodzinieStartu`, `pokazPowrot` (łapie własne błędy), `oznaczPowrot`, `powrotOdRazu`, `wracam`, `wpiszWstecznie`. `wizytaDnia` pomija wpisy wsteczne. |
+| Ekran powrotu | `app/js/ekrany/powrot.js`, `straznik()` w `main.js` | Ekran `powrot` bez paska kart; strażnik kieruje na niego z ekranu Dziś i wypuszcza, gdy nie ma już powodu. Znacznik `powrot:<dzień planu>` sprząta się po 14 dniach. Ekran, który się nie narysuje, oznacza dzień i ustępuje ekranowi Dziś. |
+| Karta Regularność i podsumowanie | `app/js/ekrany/regularnosc.js`, `app/js/ekrany/po.js` | Kafel passy po przerwie pokazuje zaliczone dni od początku zamiast zera. |
+| Wpis wsteczny | `app/js/komponenty/arkusz-wsteczny.js` | Rekord wizyty `wst-<dzień>` z `wsteczny: true`; drugie dotknięcie tego samego stanu zdejmuje wpis. |
+| Testy | `test/logika/regularnosc.test.mjs` (18), `test/e2e/regularnosc.test.mjs` (24) | W testach przeglądarkowych: `przezPowrot(strona)` przechodzi przez ekran powrotu po przestawieniu zegara o kilka dni; `otworz({ podmien })` podmienia plik aplikacji, żeby wstrzyknąć awarię jednego modułu. |
 
 ## Wersja 2B.1 (22.12.2026)
 
@@ -134,7 +145,7 @@ npm run sprawdz
 
 Architektura:
 
-- Kod aplikacji jest w `app/js` jako moduły ES i nie wymaga kompilacji. `tools/build-app.mjs` kopiuje dane planu do `app/dane/`, liczy skrót plików (`app/wersja.json`) i generuje `app/sw.js`. Tych trzech miejsc nie edytuje się ręcznie. Etykietę wersji (`WERSJA` w skrypcie, teraz `2A.3`) podbija się przy każdej publikacji dla właściciela.
+- Kod aplikacji jest w `app/js` jako moduły ES i nie wymaga kompilacji. `tools/build-app.mjs` kopiuje dane planu do `app/dane/`, liczy skrót plików (`app/wersja.json`) i generuje `app/sw.js`. Tych trzech miejsc nie edytuje się ręcznie. Etykietę wersji (`WERSJA` w skrypcie, teraz `2B.4`) podbija się przy każdej publikacji dla właściciela.
 - `app/js/logika/` to czyste funkcje planu bez ekranu i bez bazy; testy w `test/logika/`. `app/js/wizyta.js` steruje wizytą i jest jedynym miejscem, które zmienia rekord wizyty. `app/js/baza/magazyn.js` trzyma migawkę danych w pamięci (`dane`) i zapisuje każdą zmianę do IndexedDB.
 - Ekran rysuje `main.js` przez lit-html po każdym `zmiana()`. Stan interfejsu jest w `stan.js`, adres ekranu w części po `#`. `straznik()` w `main.js` pilnuje pierwszego uruchomienia i ekranów, których nie ma do czego pokazać.
 - Typy sprawdza TypeScript na plikach JS (`npm run typy`); opisy typów lit-html leżą obok plików w `app/vendor/lit-html/` i nie trafiają do telefonu.
@@ -148,6 +159,8 @@ Dane:
 - Punkt odniesienia dla progresji to ostatnia wizyta tej samej sesji (`punktOdniesienia`); seria ma pole `rirWpisany`.
 - Wizyta zostawiona „w toku” z poprzedniego dnia domyka się sama (jako niepełna), gdy od ostatniej serii minęły 3 godziny. Wizyta, w której nic nie zrobiono, nie daje kratki.
 - Błędy złapane w aplikacji trafiają do magazynu `dziennik` (typ `blad`) i są widoczne w Ustawieniach.
+- Wpis wsteczny jest rekordem wizyty bez serii, godzin i miejsca w kolejce (`wsteczny: true`, `stan` z listy `STAN_WSTECZNY`). Każdy nowy kod, który chodzi po `dane.wizyty`, musi go znosić; `wizytaDnia` go pomija.
+- Dni przeszłe czyta się ustawieniami planu, które wtedy obowiązywały (`ustawieniaDnia` w `logika/historia.js`). Nowe ustawienie, od którego zależy, czy dzień był planowy, musi trafić do migawki w tym pliku.
 
 Zachowanie:
 
@@ -181,7 +194,7 @@ Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osad
 Wszystko, na co czekamy, jest w pliku „Pod ręką” (treść w `pod-reka/tresc.mjs`); tu tylko skrót dla kolejnej sesji.
 
 1. Rzeczy otwarte w samym planie 5–16: data startu tygodnia 5 i tryb (ustawia w aplikacji), filmy do pięciu nowych kart.
-2. Starsze decyzje: godzina końca przy późniejszym wyjściu, gałąź główna.
+2. Decyzje: planowane dni wolne (pilne przed świętami), start wizyty z ekranu powrotu bez oceny porannej, godzina końca przy późniejszym wyjściu, gałąź główna.
 3. Informacje z telefonu: wersja iOS i linia „Ekran” z Ustawień aplikacji.
 4. Raport z telefonu, opcjonalny.
 
@@ -190,9 +203,12 @@ Adres e-mail w polu autora pierwszego commitu zostaje (decyzja właściciela z 1
 ## Znane ograniczenia
 
 - Jedna wizyta dziennie (decyzja B5 w `../DECYZJE.md`). Dlatego wybór planu działa do startu wizyty, a po niej odnośnik znika.
-- Plan 5–16 nie ma jeszcze passy ani ukończenia tygodnia w siatce (krok B1); „tydzień minimalny” jest na razie zdaniem na ekranie Regularność.
+- Aplikacja nie zna planowanych dni wolnych: dzień bez treningu jest opuszczony (pytanie do właściciela).
+- Dzień, w którym reguła oceny porannej pozwala odpocząć, jest zaliczony dopiero po „Odpoczywam dziś”; wpis wsteczny nie ma stanu „odpoczynek”.
+- Po tygodniu 12 stos zaczyna się od nowa i ukończonego nie da się obejrzeć; karta Regularność liczy tygodnie od startu planu 1–4, a ekran Dziś w planie 5–16 od startu planu 5–16.
+- Odłożone po przeglądzie B1 (lista w `../DECYZJE.md`): wizyta w toku po 4:00, start planu dwa tygodnie naprzód, wiersz dowodu T09, interpunkcja zdania celu, licznik wizyt w Ustawieniach, nagłówek ekranu powrotu.
 - Odłożone po przeglądzie 2B.1 (lista w `../DECYZJE.md`): potwierdzenie przy wyłączaniu planu 5–16, przycisk RIR 0, wskazówka o tabliczce przy ławce, wspólny moduł tekstów planu dnia, testy superserii z cofnięciem i wznowieniem, szacunek czasu zależny od liczby serii, awans poziomu planu 1–4 po przesunięciu startu planu 5–16.
-- Import kopii, siatka 12 tygodni, passa, ekran powrotu, wpis wsteczny, check-in i wykresy są w dalszych krokach.
+- Import kopii, check-in i wykresy są w dalszych krokach.
 - Galeria systemu projektowego wymaga sieci (nie jest w pamięci aplikacji).
 - Na iPhonie właściciela pod dolnym paskiem kart jest pusty pas (opis w dziale „Po zrzucie z telefonu”).
 
