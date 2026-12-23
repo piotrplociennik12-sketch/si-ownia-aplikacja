@@ -158,20 +158,49 @@ Rzeczy, których dokumenty nie rozstrzygają, a aplikacja musi coś zrobić. Ka�
 | Z12 | Blok 3, tydzień 3, kategorie ISO i ABS: serie przed ostatnią mają RIR 1, ostatnia 0–1. Przy ćwiczeniu stoi dosłownie warunek z planu („tylko na maszynie lub z bezpiecznym odłożeniem ciężaru”); w wersji skróconej i po korekcie „o serię mniej” dopisku nie ma. | Tabela podaje tylko „0–1 w ostatniej serii”; warunek jest w regułach planu. |
 | Z13 | Zamiennik wizyty L w domu (plany 1–4): walking pad 20–40 min i dead bug, 1 seria na poziomach 1–2, 2 serie na poziomach 3–4. | Plan: „walking pad 20–40 min i T18 dead bug, 1–2 serie”. |
 | Z14 | Siatka: sesja rdzenia zrobiona dzień później, w dniu bez sesji, nie zostawia dnia opuszczonego. | Plan pozwala przesuwać dni sesji. |
-| Z15 | Po sesji rdzenia zrobionej dzień wcześniej dzień rdzenia przejmuje wczorajszą, niezrobioną wizytę lekką albo dodatek, a gdy takiej nie było, jest dniem bez sesji. | „Między sesjami rdzenia co najmniej 1 dzień przerwy albo lekka wizyta L”. |
+| Z15 | Po sesji rdzenia zrobionej dzień wcześniej dzień rdzenia przejmuje wczorajszą, niezrobioną wizytę lekką albo dodatek, a gdy takiej nie było, jest dniem bez sesji. Od 23.12.2026 właściciel może przejętą wizytę zamienić ręcznie na dzień bez sesji. | „Między sesjami rdzenia co najmniej 1 dzień przerwy albo lekka wizyta L”. |
 | Z16 | Sesja zrobiona w domu ma w siatce stan „dom, walking pad”; do kolejki liczy się jak sesja ciężka. | Tak dotąd działał Dom D. |
 | Z17 | Zamiana wariantu w slocie działa na bieżącą wizytę; stałym wariantem sesji robi go przełącznik „Zapamiętaj ten wariant”. | Jednorazowa zamiana (zajęta maszyna) nie powinna przestawiać planu na kolejne tygodnie, a plan każe trzymać wariant w obrębie bloku. |
 | Z18 | Rezerwa wersji skróconej na żądanie: 2 dni w tygodniu liczonym od poniedziałku. Wersja skrócona z reguły oceny porannej rezerwy nie zużywa. | Plan etapu 2 (17.12.2026) podaje samą liczbę. |
 | Z19 | Sesję rdzenia można przesunąć na dzień, na który nie wypada, tylko gdy ani wczoraj, ani dziś jej nie było. | Reguła przełączania z planu. |
 | Z20 | Seria rozgrzewkowa w planie 5–16: przed pierwszym ćwiczeniem sesji oraz pierwszym ćwiczeniem klatki, pleców i nóg. | Jak założenie 8 z 15.12.2026. |
 | Z21 | Czas wizyty to środek przedziału z planu (osobno siłownia i dom), potem średnia z własnych wizyt. Tydzień deload nie skraca tego szacunku. | Jak w planach 1–4. |
-| Z22 | W sesji C bok barków i triceps mają ten sam wariant domyślny co w sesji A. | Tabela sesji C zaznacza „inny wariant niż w A” tylko przy brzuchu, klatce i plecach; reguła ogólna planu mówi o różnych wariantach A i C. Do decyzji właściciela. |
+| Z22 | W sesji C bok barków i triceps mają ten sam wariant domyślny co w sesji A (potwierdzone 23.12.2026; wznosy na wyciągu zostają jako alternatywa, dipy z asystą są wyłączone). | Tabela sesji C zaznacza „inny wariant niż w A” tylko przy brzuchu, klatce i plecach; reguła ogólna planu mówi o różnych wariantach A i C. Do decyzji właściciela. |
 | Z23 | Slot „plecy – wiosłowanie” ma na siłowni oba ustawienia karty T04: maszynę i wyciąg dolny. | Dokument wymienia „T04”, a karta T04 opisuje oba ustawienia. |
 | Z24 | Zmiana trybu tygodnia działa od dnia zmiany. Wcześniejsze dni zostają przy trybie, który wtedy obowiązywał (historia trybów w ustawieniu `plan516Tryby`). | Plan: „zmiana trybu od dowolnego tygodnia; numer tygodnia, blok i parametry zostają”. |
 | Z25 | Plan 5–16 włączony ponownie z nową datą zaczyna kolejkę od sesji A: liczą się wizyty od daty startu. | Wcześniejsza próba planu nie powinna przestawiać jego pierwszego tygodnia. |
 | Z26 | Kolejka A, B, C jest ciągła między tygodniami; „tydzień minimalny” (dwie sesje rdzenia) jest progiem ukończenia tygodnia, nie zerowaniem kolejki. | Dokument zawiera obie reguły: kolejkę i tydzień minimalny. |
 | Z27 | „Zrób później” na ćwiczeniu z superserii wyłącza naprzemienność do końca wizyty: para idzie zwykłymi seriami z przerwą 90 s. | Inaczej aplikacja po każdej serii odsyłałaby do zajętego sprzętu. |
 | Z28 | Plan 5–16 jest w aplikacji mimo statusu „propozycja do akceptacji” w dokumencie. Nie działa, dopóki właściciel nie ustawi daty i trybu; status jest pokazany w Ustawieniach. | Polecenie właściciela: „przetraw, następnie buduj”. |
+
+### Odpowiedzi właściciela na osiem pytań (23.12.2026)
+
+Osiem założeń, które miały opcje do wyboru, właściciel rozstrzygnął w rozmowie. Pytanie w pierwszej wersji było napisane skrótami projektu i właściciel go nie zrozumiał („nie po polsku; nic nie rozumiem”); odpowiedział po zadaniu go od nowa zwykłym językiem. Stąd zasada w `CLAUDE.md` o pytaniach bez skrótów.
+
+| Założenie | Odpowiedź właściciela | Co to znaczy dla aplikacji |
+|---|---|---|
+| Z1. Ocena poranna w planie 5–16 jak w planach 1–4 | „okej” | Bez zmian. |
+| Z5. Zakres powtórzeń w domu do 30 | „oki” | Bez zmian. |
+| Z6. Sesja C w domu z innymi wariantami niż A | „oki” | Bez zmian. |
+| Z10. Przerwa 60 s po serii bicepsa w superserii | „okej” | Bez zmian. |
+| Z13. Wizyta L w domu: 1 seria dead buga, 2 od poziomu 3 | „okej” | Bez zmian. |
+| Z15. Dzień po sesji rdzenia zrobionej dzień wcześniej dostaje wczorajszą wizytę lekką | „dobrze, natomiast proszę o możliwość ręcznej zmiany (jeśli będę sam chciał, abym mógł zmienić)” | Domyślne zachowanie zostaje. W arkuszu „Plan na dziś” doszła pozycja „Dzień bez sesji” (opis niżej). |
+| Z17. Zamiana wariantu działa tylko tego dnia | „jasne” | Bez zmian. |
+| Z22. Bok barków i triceps w sesji C jak w sesji A | „tak, niech będą; te wznosy możesz dać jako ewentualną alternatywę, ale domyślnie zostaw to, co jest” oraz, o dipach z asystą, „żadnych asyst” | Domyślne warianty zostają. Wznosy na wyciągu jednorącz są na liście „Zajęta?”. Dipy z asystą są wyłączone (opis niżej). |
+
+**Dzień bez sesji na życzenie.** W dniu, na który po sesji rdzenia zrobionej dzień wcześniej przeszła wczorajsza wizyta lekka albo dodatek, lista „Plan na dziś” ma pozycję „Dzień bez sesji” (`co: 'wolne'` w `planWizyty` i `opcjeDnia`): walking pad 20–40 min albo wolne. Moje rozstrzygnięcia przy budowie:
+
+- Pozycja jest tylko w takim dniu. W zwykły dzień lekki jej nie ma: właściciel prosił o zmianę w tej jednej sytuacji, a cel numer jeden aplikacji to wizyta, która dochodzi do skutku.
+- Wybrany dzień bez sesji jest w siatce dniem wolnym („wolne z planu”), a nie opuszczonym, i nie wchodzi do licznika tygodnia. Podstawa: plan nie każe nadrabiać opuszczonego dodatku (D lub L), a brief wymaga, żeby dzień wolny zgodny z planem nie wyglądał jak porażka.
+- Żeby siatka wiedziała o tym po czasie, wybór zostaje w ustawieniu `dniBezSesji` (lista dni). Wpis działa tylko dla dnia, który rzeczywiście był dniem po przesuniętej sesji; „Jak w planie” albo inny wybór tego samego dnia go usuwa.
+- Reguła oceny porannej ma pierwszeństwo: gdy już skróciła dzień, pozycji nie ma.
+- Przy okazji licznik „ten tydzień” przestał liczyć dzień, który po przesunięciu sesji stał się wolny (wcześniej w trybie 3× tydzień z trzema zrobionymi sesjami pokazywał „3 z 4”). Liczy go `licznikTygodnia` w `logika/regularnosc.js`.
+
+**Żadnych asyst.** Dipy na maszynie z asystą (karta T22) to jedyne ćwiczenie z asystą w obu planach. Moje rozstrzygnięcia przy budowie:
+
+- Wyłączenie dotyczy całej aplikacji, nie tylko sesji C: w planie 1–4 dipy były zamiennikiem prostowania ramion, w planie 5–16 drugim wariantem tricepsa na siłowni. Znikają też z biblioteki ćwiczeń i z uwagi „Zamiennik” w karcie prostowania ramion.
+- Dane planów zostają takie jak w dokumentach. Wyłączone karty są na liście `WYKLUCZONE` w `app/js/logika/nazwy.js`; korzystają z niej zamienniki planu 1–4, warianty slotów planu 5–16, biblioteka i uwagi kart. Zapisane wcześniej serie zostają w historii.
+- Skutek w planie 1–4: prostowanie ramion na wyciągu nie ma innego zamiennika na siłowni, więc „Zajęta?” proponuje tylko „Zrób później”. Czy dodać prostowanie ramienia nad głową z hantlem (wersja domowa tricepsa z tego samego modułu), pytam właściciela w pliku „Pod ręką”; bez odpowiedzi zostaje samo „Zrób później”.
 
 ### Niezależny przegląd kodu 2B.1 (22.12.2026)
 
@@ -194,10 +223,11 @@ Odłożone drobiazgi (do decyzji właściciela albo na kolejny krok): wyłączen
 
 Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
 
-Stan na 22.12.2026 po wydaniu 2B.1: w pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają na właściciela dwie starsze decyzje i założenia Z1–Z28 z działu wyżej.
+Stan na 23.12.2026 po wydaniu 2B.2: osiem założeń z opcjami jest rozstrzygniętych (dział „Odpowiedzi właściciela na osiem pytań”). W pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają trzy decyzje; pozostałe założenia z listy Z1–Z28 są tam do wglądu.
 
 | Pytanie | Rekomendacja | Bez odpowiedzi |
 |---|---|---|
+| Zamiennik prostowania ramion na wyciągu w planie 1–4 po wyłączeniu dipów z asystą | Dodać prostowanie ramienia nad głową z hantlem | Zostaje samo „Zrób później” |
 | Godzina końca wizyty po planowej godzinie wyjścia | Liczyć od bieżącej chwili | Zostają planowe godziny |
 | Przesunięcie gałęzi głównej na aktualny stan | Zgoda | Gałąź główna bez zmian |
 

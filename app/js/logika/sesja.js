@@ -114,11 +114,14 @@ function dzien14(plan, u, dane, dzien, co, wDomu, kor) {
  *  `pamiec` to zapamiętane warianty: { 'sesja:slot:miejsce': 'Txx:wariant' }. */
 function dzien516(plan, p516, u, dane, dzien, co, wDomu, pamiec) {
   const kiedy = tydzien516(dzien, u.plan516Start), s = sesjaDnia516(p516, u, dane, dzien), tryb = trybDnia(u, dzien);
-  let lit = s.sesjaId, kolejka = s.kolejka, przesuniety = false;
+  let lit = s.sesjaId, kolejka = s.kolejka, przesuniety = false, pominieta = null;
   if (co === 'rdzen' && rdzenMozliwy(p516, u, dane, dzien)) { kolejka = kolejkaRdzenia(dane, dzien, u.plan516Start); lit = RDZEN[kolejka]; przesuniety = true; }
+  // Sesję rdzenia zrobiono dzień wcześniej, więc dzisiaj wypada wczorajsza wizyta lekka albo dodatek. Właściciel może
+  // zamiast niej wybrać dzień bez sesji (decyzja z 23.12.2026); plan nie każe nadrabiać opuszczonego dodatku.
+  else if (co === 'wolne' && s.zamiastRdzenia && lit) { pominieta = p516.sessions[lit].nazwa; lit = null; }
   const wspolne = {
     dzien, tydzien: kiedy.tydzien, poziom: null, generacja: '5-16', blok: kiedy.blok, tb: kiedy.tb, deload: kiedy.deload, poPlanie: kiedy.poPlanie,
-    trybTygodnia: tryb, zamiast: null, zamiastRdzenia: s.zamiastRdzenia, przesuniety, planowany: s.planowany,
+    trybTygodnia: tryb, zamiast: null, zamiastRdzenia: s.zamiastRdzenia, przesuniety, planowany: s.planowany, pominieta,
     // Sesja, która wypadała dziś z trybu i kolejki, zanim właściciel cokolwiek wybrał.
     zaplanowana: s.sesjaId ? idSesji516(s.sesjaId) : 'WALKING_PAD',
   };
@@ -147,7 +150,9 @@ function dzien516(plan, p516, u, dane, dzien, co, wDomu, pamiec) {
  *        15–20 min, z możliwością odpoczynku), 'chod' (walking pad według planu), 'wolne'.
  *  opcje.wybor: { co, gdzie }. `gdzie`: 'silownia' (domyślnie) albo 'dom'. `co`: 'plan' (domyślnie), 'skrot' (wersja skrócona
  *        na żądanie), 'chod' (walking pad zamiast Dom D we wtorek planu podstawowego), 'rdzen' (plan 5–16: sesja rdzenia
- *        przesunięta na dziś). Wybór, który danego dnia nie ma zastosowania, jest pomijany.
+ *        przesunięta na dziś), 'wolne' (plan 5–16: dzień bez sesji zamiast wizyty lekkiej, która przeszła z wczoraj po
+ *        sesji rdzenia zrobionej dzień wcześniej; wynik ma wtedy pole `pominieta` z nazwą tej wizyty).
+ *        Wybór, który danego dnia nie ma zastosowania, jest pomijany.
  *  opcje.p516: dane planu 5–16; bez nich każdy dzień liczy się z planu 1–4.
  *  opcje.pamiec: zapamiętane warianty slotów planu 5–16.
  *  opcje.naZadanie: starszy zapis wyboru wersji skróconej (to samo co wybor.co = 'skrot').

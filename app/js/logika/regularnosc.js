@@ -7,7 +7,7 @@
 
 import { typDnia } from './harmonogram.js';
 import { poniedzialek, dodajDni } from './czas.js';
-import { aktywny516, sesjaDnia516, rdzenDzienPozniej, zTrybu } from './plan516.js';
+import { aktywny516, sesjaDnia516, rdzenDzienPozniej } from './plan516.js';
 
 export const ZALICZONE = new Set(['F', 'P', 'S', 'W', 'Z']);
 
@@ -46,19 +46,31 @@ export function kodDnia(plan, ustawienia, dane, dzien, dzis, pierwszyDzien, opcj
     // Plan 5–16: dzień bez sesji ma opcjonalny walking pad (jak niedziela planu podstawowego). Dzień sesji rdzenia jest
     // dniem przerwy, gdy rdzeń zrobiono dzień wcześniej, i nie jest opuszczony, gdy zrobiono go dzień później w dniu bez sesji.
     if (dzien >= dzis) return '';
-    return sesjaDnia516(opcje.p516, ustawienia, dane, dzien).typ === 'brak' || rdzenDzienPozniej(opcje.p516, ustawienia, dane, dzien) ? 'R' : 'M';
+    return bezSesji516(opcje.p516, ustawienia, dane, dzien) || rdzenDzienPozniej(opcje.p516, ustawienia, dane, dzien) ? 'R' : 'M';
   }
   const typ = typDnia(plan, ustawienia.wariant, dzien);
   if (typ === 'wolne') return 'R';
   if (dzien >= dzis) return '';
   return typ === 'chod-lub-wolne' ? 'R' : 'M';
 }
+/** Dzień planu 5–16 bez sesji: z trybu tygodnia, po sesji rdzenia zrobionej dzień wcześniej (gdy nie było czego przejąć
+ *  z poprzedniego dnia) albo z wyboru właściciela. Wybór (ustawienia.dniBezSesji) liczy się tylko w dniu, na który po
+ *  wcześniejszej sesji rdzenia przeszła wczorajsza wizyta lekka albo dodatek; inaczej wpis niczego nie zmienia. */
+function bezSesji516(p516, ustawienia, dane, dzien) {
+  const s = sesjaDnia516(p516, ustawienia, dane, dzien);
+  return s.typ === 'brak' || (s.zamiastRdzenia && (ustawienia.dniBezSesji || []).includes(dzien));
+}
 /** Czy plan przewiduje na ten dzień wizytę (sesję, wizytę lekką albo walking pad). Dzień wolny i dzień „do wyboru”
  *  (niedziela planu podstawowego, dzień bez sesji w planie 5–16) nie są planowe: liczą się dopiero, gdy coś w nich zrobiono. */
-export function dzienPlanowy(plan, ustawienia, dzien, opcje = {}) {
-  if (opcje.p516 && aktywny516(ustawienia, dzien)) return !!zTrybu(opcje.p516, ustawienia, dzien);
+export function dzienPlanowy(plan, ustawienia, dane, dzien, opcje = {}) {
+  if (opcje.p516 && aktywny516(ustawienia, dzien)) return !bezSesji516(opcje.p516, ustawienia, dane, dzien);
   const typ = typDnia(plan, ustawienia.wariant, dzien);
   return typ !== 'wolne' && typ !== 'chod-lub-wolne';
+}
+/** Licznik „ten tydzień”: ile dni zaliczono i na ile dni plan przewiduje wizytę. Do planowych dochodzi dzień „do wyboru”,
+ *  w którym coś zrobiono, a odpada dzień, który po przesunięciu sesji stał się wolny (kratka „wolne z planu”). */
+export function licznikTygodnia(tydz) {
+  return { zaliczone: tydz.filter((x) => ZALICZONE.has(x.kod)).length, planowe: tydz.filter((x) => ZALICZONE.has(x.kod) || (x.planowy && x.kod !== 'R')).length };
 }
 /** Siedem dni tygodnia (poniedziałek–niedziela), w którym leży `dzis`: [{ dzien, kod, planowy }].
  *  Tydzień planu zaczyna się w poniedziałek, więc tydzień kalendarzowy i tydzień planu to te same dni. */
@@ -66,6 +78,6 @@ export function tydzienSiatki(plan, ustawienia, dane, dzis, pierwszyDzien, opcje
   const pon = poniedzialek(dzis);
   return Array.from({ length: 7 }, (_, i) => {
     const d = dodajDni(pon, i);
-    return { dzien: d, kod: kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje), planowy: dzienPlanowy(plan, ustawienia, d, opcje) };
+    return { dzien: d, kod: kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje), planowy: dzienPlanowy(plan, ustawienia, dane, d, opcje) };
   });
 }

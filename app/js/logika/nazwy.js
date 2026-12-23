@@ -43,16 +43,24 @@ export function nazwaWariantu(plan, id, klucz) {
   const w = (plan.warianty[id] || []).find((x) => x.klucz === klucz);
   return w ? w.nazwa : '';
 }
+/** Ćwiczenia, których właściciel nie chce (decyzja z 23.12.2026: „żadnych asyst”). Dane planów zostają takie jak
+ *  w dokumentach; aplikacja nie podaje tych kart jako zamienników ani wariantów i nie wymienia ich w bibliotece.
+ *  Zapisane wcześniej serie takich ćwiczeń zostają w historii. */
+export const WYKLUCZONE = new Set(['T22']);
+export function wykluczone(id) { return WYKLUCZONE.has(id); }
+
 /** Punkty kluczowe ćwiczenia w wariancie. Karta może opisywać dwa ruchy (T31: wyciskanie i rozpiętki na podłodze);
  *  drugi ma wtedy własną notatkę „Wykonanie (nazwa wariantu)” i to ona jest jego opisem, a nie kroki pierwszego ruchu. */
 export function krokiWariantu(karta, wariant) {
   const wlasne = wykonanieWariantu(karta, wariant);
   return wlasne ? [wlasne.text] : karta.steps;
 }
-/** Uwagi karty do pokazania przy wariancie: bez tej, która stała się jego punktami kluczowymi (nie powtarza się niżej). */
+/** Uwagi karty do pokazania przy wariancie: bez tej, która stała się jego punktami kluczowymi (nie powtarza się niżej),
+ *  i bez uwagi „Zamiennik”, która wskazuje wyłącznie ćwiczenia wykluczone przez właściciela. */
 export function notatkiWariantu(karta, wariant) {
   const wlasne = wykonanieWariantu(karta, wariant);
-  return (karta.notes || []).filter((n) => n !== wlasne);
+  const doWykluczonych = (n) => { const karty = String(n.text || '').match(/T\d\d/g); return n.label === 'Zamiennik' && !!karty && karty.every(wykluczone); };
+  return (karta.notes || []).filter((n) => n !== wlasne && !doWykluczonych(n));
 }
 /** Notatka „Wykonanie (nazwa wariantu)” pasująca do klucza wariantu, albo null. */
 function wykonanieWariantu(karta, wariant) {

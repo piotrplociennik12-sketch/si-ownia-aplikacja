@@ -3,7 +3,7 @@
 // którą zastępuje, a zakres powtórzeń i przerwę z własnego wiersza w planie. Suwnicę zastępuje para prostowanie i uginanie
 // nóg po 1 serii, tak jak w Sesji B.
 
-import { FUNKCJA, BEZ_OBCIAZENIA } from './nazwy.js';
+import { FUNKCJA, BEZ_OBCIAZENIA, wykluczone } from './nazwy.js';
 
 /** Pierwszy wiersz ćwiczenia w planie: najpierw w sesjach bieżącego wariantu, potem w pozostałych. */
 export function wierszPlanu(plan, id, wariantPlanu) {
@@ -25,7 +25,8 @@ export function zamienniki(plan, c, kontekst = {}) {
   let opcje;
   if (m.zamiennikRazem) opcje = [m.zamiennikSilownia.slice()];
   else opcje = m.zamiennikSilownia.filter((z) => { const id = z.split(':')[0]; return !FUNKCJA[wzor.id] || FUNKCJA[id] === FUNKCJA[wzor.id]; }).map((z) => [z]);
-  return opcje.filter((o) => !o.includes(tu) && !o.some((z) => obecne.has(z)));
+  // Ćwiczeń wykluczonych przez właściciela (np. z asystą) aplikacja nie podaje, także w parze.
+  return opcje.filter((o) => !o.includes(tu) && !o.some((z) => obecne.has(z)) && !o.some((z) => wykluczone(z.split(':')[0])));
 }
 
 /** Pozycja po zamianie. `razem` oznacza ćwiczenie z pary: bierze wtedy własną liczbę serii i RIR z planu.

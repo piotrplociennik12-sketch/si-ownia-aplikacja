@@ -406,3 +406,86 @@ test('wersja skrócona nie przenosi dopisku o ostatniej serii bliżej upadku', (
   const l1 = planWizyty(plan, codzienny, puste(), '2026-12-22', {}), barki = l1.pozycje.find((c) => c.id === 'T06');
   assert.equal(wersjaSkrocona([barki])[0].rirTxt, '3–4');
 });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Poprawki właściciela z 23.12.2026: ręczna zmiana w dniu po sesji zrobionej dzień wcześniej
+// ---------------------------------------------------------------------------------------------------------------------
+import { licznikTygodnia } from '../../app/js/logika/regularnosc.js';
+
+/** Tryb codzienny, tydzień 5: sesja A w poniedziałek, sesja B zrobiona we wtorek (dzień wcześniej, niż wypada). */
+const poWczesniejszejSesji = () => ({ ...puste(), wizyty: [wizyta516(START, 'A', 0), wizyta516(dodajDni(START, 1), 'B', 1)] });
+
+test('dzień po ciężkiej sesji zrobionej dzień wcześniej: domyślnie lekka wizyta z wczoraj, a na życzenie dzień bez sesji', () => {
+  const sr = dodajDni(START, 2), u = u516('codzienny'), dane = poWczesniejszejSesji();
+  const o = opcjeDnia(plan, u, dane, sr, p5);
+  assert.deepEqual(idCo(o), ['plan', 'skrot', 'wolne']);
+  assert.deepEqual(o.wybrane, { co: 'plan', gdzie: 'silownia' });
+  const zPlanu = o.plan('plan', 'silownia');
+  assert.deepEqual([zPlanu.nazwa, zPlanu.zamiastRdzenia, zPlanu.sesja516, zPlanu.pominieta || null], ['Wizyta L1', true, 'L1', null]);
+  // Ręczna zmiana: dzień bez sesji, walking pad do wyboru.
+  assert.deepEqual(o.miejscaDla('wolne'), ['dom']);
+  const wolne = o.plan('wolne', 'dom');
+  assert.deepEqual([wolne.nazwa, wolne.tryb, wolne.typ, wolne.opcjonalna, wolne.miejsce, wolne.pozycje.length, wolne.sesja516, wolne.kolejka, wolne.pominieta, wolne.zaplanowana],
+    ['Walking pad', 'chod', 'chod-lub-wolne', true, 'dom', 0, null, null, 'Wizyta L1', '516_L1']);
+  assert.deepEqual(wolne.rozgrzewka.minuty, [20, 40]);
+  assert.equal(skutekPlanu(wolne, R0), 'Wizyta L1 przepada: plan nie każe jej nadrabiać. Dzień nie będzie oznaczony jako opuszczony.');
+  // Zapisany wybór działa tak samo przez listę opcji i przez plan dnia; miejsce sprowadza się do domu.
+  const zapis = opcjeDnia(plan, u, dane, sr, { ...p5, wybor: { co: 'wolne', gdzie: 'silownia' } });
+  assert.deepEqual([zapis.wybrane, zapis.zmieniony], [{ co: 'wolne', gdzie: 'dom' }, true]);
+  assert.equal(planWizyty(plan, u, dane, sr, { ...p5, wybor: { co: 'wolne', gdzie: 'dom' } }).nazwa, 'Walking pad');
+});
+
+test('dzień bez sesji na życzenie jest tylko tam, gdzie lekka wizyta przeszła z poprzedniego dnia', () => {
+  const u = u516('codzienny'), poA = { ...puste(), wizyty: [wizyta516(START, 'A', 0)] };
+  // Zwykły wtorek (wizyta L1), zwykła środa (sesja rdzenia) i plan 1–4: bez tej pozycji.
+  assert.equal(idCo(opcjeDnia(plan, u, poA, dodajDni(START, 1), p5)).includes('wolne'), false);
+  assert.equal(idCo(opcjeDnia(plan, u, poA, dodajDni(START, 2), p5)).includes('wolne'), false);
+  assert.equal(idCo(opcjeDnia(plan, codzienny, puste(), '2026-12-22')).includes('wolne'), false);
+  // Tryb 3×: środa nie ma własnej sesji, więc czwartek po sesji zrobionej w środę jest już dniem bez sesji.
+  const dane3 = { ...puste(), wizyty: [wizyta516(START, 'A', 0), wizyta516(dodajDni(START, 2), 'B', 1)] };
+  const czw = opcjeDnia(plan, u516('3x'), dane3, dodajDni(START, 3), p5);
+  assert.equal(czw.plan('plan', 'silownia').typ, 'chod-lub-wolne');
+  assert.equal(idCo(czw).includes('wolne'), false);
+  // Zapis „dzień bez sesji” w dniu, do którego nie pasuje, niczego nie zmienia: wtorek zostaje wizytą L1.
+  assert.equal(planWizyty(plan, u, poA, dodajDni(START, 1), { ...p5, wybor: { co: 'wolne', gdzie: 'dom' } }).nazwa, 'Wizyta L1');
+  assert.equal(planWizyty(plan, codzienny, puste(), '2026-12-22', { wybor: { co: 'wolne', gdzie: 'silownia' } }).nazwa, 'Wizyta L1');
+  // Ocena poranna ma pierwszeństwo: gdy już skróciła dzień, pozycji nie ma, a zapisany wybór nie daje więcej niż reguła.
+  const sr = dodajDni(START, 2), slabo = { ...poWczesniejszejSesji(), oceny: zBaza516(sr, 5).oceny };
+  assert.deepEqual(idCo(opcjeDnia(plan, u, slabo, sr, p5)), ['plan']);
+  const zReguly = planWizyty(plan, u, slabo, sr, { ...p5, wybor: { co: 'wolne', gdzie: 'dom' } });
+  assert.deepEqual([zReguly.tryb, zReguly.zReguly, zReguly.odpoczynekDozwolony, zReguly.rozgrzewka.minuty], ['bieznia', true, true, [15, 20]]);
+});
+
+test('siatka: dzień bez sesji wybrany po przesuniętej sesji jest wolny, a nie opuszczony', () => {
+  const sr = dodajDni(START, 2), czw = dodajDni(START, 3), dane = poWczesniejszejSesji();
+  const bez = u516('codzienny'), z = { ...u516('codzienny'), dniBezSesji: [sr] };
+  assert.equal(kodDnia(plan, bez, dane, sr, czw, null, p5), 'M', 'bez wyboru niezrobiona wizyta lekka jest opuszczona');
+  assert.equal(kodDnia(plan, z, dane, sr, czw, null, p5), 'R');
+  // Wpis dotyczący dnia, do którego lekka wizyta nie przeszła z poprzedniego dnia, niczego nie zmienia.
+  const wt = dodajDni(START, 1), zwykly = { ...u516('codzienny'), dniBezSesji: [wt] };
+  assert.equal(kodDnia(plan, zwykly, { ...puste(), wizyty: [wizyta516(START, 'A', 0)] }, wt, czw, null, p5), 'M');
+  // Zrobiony walking pad daje zwykłą kratkę „dom”.
+  const pad = { id: 'pad', dzien: sr, plan: '5-16', sesja: 'WALKING_PAD', rodzaj: 'chod', stan: 'pelna', zr: 0, ws: 0, rozgrzewka: { zrobioneMin: 25 } };
+  assert.equal(kodDnia(plan, z, { ...dane, wizyty: [...dane.wizyty, pad] }, sr, czw, null, p5), 'W');
+});
+
+test('licznik tygodnia nie liczy dnia, który po przesunięciu sesji stał się wolny', () => {
+  // Tryb 3×: A w poniedziałek, B w środę zamiast w czwartek. Czwartek jest wolny, sobota przed nami.
+  const u3 = u516('3x'), dane3 = { ...puste(), wizyty: [wizyta516(START, 'A', 0), wizyta516(dodajDni(START, 2), 'B', 1)] };
+  const licz = (dzis, u, dane) => licznikTygodnia(tydzienSiatki(plan, u, dane, dzis, null, p5));
+  assert.deepEqual(licz(dodajDni(START, 3), u3, dane3), { zaliczone: 2, planowe: 3 }, 'w czwartek: dwie zrobione, sobota przed nami');
+  assert.deepEqual(licz(dodajDni(START, 4), u3, dane3), { zaliczone: 2, planowe: 3 }, 'w piątek czwartek jest dniem wolnym');
+  // Tryb 3×, sesja zrobiona dzień później: B w piątek zamiast w czwartek. Czwartek jest potem dniem wolnym, a sobota
+  // dniem przerwy po piątkowej sesji, więc tydzień ma dwa dni planowe i oba zaliczone.
+  const pozniej = { ...puste(), wizyty: [wizyta516(START, 'A', 0), wizyta516(dodajDni(START, 4), 'B', 1)] };
+  assert.equal(kodDnia(plan, u3, pozniej, dodajDni(START, 3), dodajDni(START, 5), null, p5), 'R');
+  assert.deepEqual(licz(dodajDni(START, 5), u3, pozniej), { zaliczone: 2, planowe: 2 });
+  // Tryb codzienny: środa wybrana jako dzień bez sesji nie wchodzi do mianownika, bez wyboru wchodzi.
+  const dc = poWczesniejszejSesji(), sr = dodajDni(START, 2), czw = dodajDni(START, 3);
+  assert.deepEqual(licz(czw, u516('codzienny'), dc), { zaliczone: 2, planowe: 7 });
+  assert.deepEqual(licz(czw, { ...u516('codzienny'), dniBezSesji: [sr] }, dc), { zaliczone: 2, planowe: 6 });
+  assert.deepEqual(licz(sr, { ...u516('codzienny'), dniBezSesji: [sr] }, dc), { zaliczone: 2, planowe: 6 }, 'także w dniu wyboru');
+  // Plan 1–4 bez zmian: codzienny 7 dni, podstawowy 5.
+  assert.deepEqual(licznikTygodnia(tydzienSiatki(plan, codzienny, puste(), '2026-12-23', null, {})), { zaliczone: 0, planowe: 7 });
+  assert.deepEqual(licznikTygodnia(tydzienSiatki(plan, podstawowy, puste(), '2026-12-23', null, {})), { zaliczone: 0, planowe: 5 });
+});

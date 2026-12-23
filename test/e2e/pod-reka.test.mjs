@@ -23,7 +23,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   // Strona jest samowystarczalna: żadnych plików z zewnątrz (odnośniki do kliknięcia są dozwolone, a zrzuty ekranu
   // są wpisane w stronę w całości).
   assert.doesNotMatch(html, /<link\b|<script[^>]+src=|url\(\s*["']?https?:|<img\b(?![^>]*\bsrc="data:image\/jpeg;base64,)|<iframe\b/);
-  assert.equal((html.match(/<img\b/g) || []).length, 4, 'cztery zrzuty ekranu');
+  assert.equal((html.match(/<img\b/g) || []).length, 5, 'pięć zrzutów ekranu');
   assert.match(html, /<meta name="claude:search" content="[^"]{40,600}">/);
 
   serwer = await uruchomSerwer({ katalog: kat });
@@ -38,17 +38,17 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   const odpowiedz = () => strona.locator('#gotowa-odpowiedz').inputValue();
   const ile = () => strona.locator('.pasek [data-ile]').innerText();
   assert.equal(await strona.locator('h1').innerText(), 'Pod ręką');
-  // Wydanie 2 z 22.12.2026: 10 decyzji (8 poprawek po zbudowaniu i 2 starsze) oraz 2 wymagane informacje z telefonu.
-  assert.equal(await ile(), '0 z 12');
-  assert.match(await odpowiedz(), /^Odpowiedź do pliku „Pod ręką”, wydanie \d\d\.\d\d\.\d{4} \(\d\)\nBez odpowiedzi: D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, I1, I2$/);
+  // Wydanie 3 z 23.12.2026: 3 decyzje (zamiennik tricepsa i 2 starsze) oraz 2 wymagane informacje z telefonu.
+  assert.equal(await ile(), '0 z 5');
+  assert.match(await odpowiedz(), /^Odpowiedź do pliku „Pod ręką”, wydanie \d\d\.\d\d\.\d{4}( \(\d\))?\nBez odpowiedzi: D1, D2, D3, I1, I2$/);
 
   // Jedna odpowiedź ręcznie, reszta decyzji przyciskiem rekomendacji; ręczny wybór zostaje.
-  await strona.locator('label.opcja', { has: strona.locator('#z5-zakres-w-domu-B') }).click();
-  assert.match(await odpowiedz(), /D2 \(zakres powtórzeń w domu\): B/);
+  await strona.locator('label.opcja', { has: strona.locator('#koniec-od-biezacej-chwili-B') }).click();
+  assert.match(await odpowiedz(), /D2 \(godzina końca przy późniejszym wyjściu\): B/);
   await strona.getByRole('button', { name: 'Zaznacz rekomendacje' }).click();
   const poRek = await odpowiedz();
-  assert.match(poRek, /D1 \(ocena poranna w planie 5–16\): A\nD2 \(zakres powtórzeń w domu\): B\nD3 \(sesja C w domu\): A\nD4 \(przerwa w superserii\): A\nD5 \(dead bug w wizycie L w domu\): A\nD6 \(dzień po przesuniętej sesji rdzenia\): A\nD7 \(zamiana wariantu ćwiczenia\): A\nD8 \(warianty w sesji C\): A\nD9 \(koniec wizyty przy późniejszym wyjściu\): A\nD10 \(gałąź główna\): A/);
-  assert.equal(await ile(), '10 z 12');
+  assert.match(poRek, /D1 \(zamiennik tricepsa\): B\nD2 \(godzina końca przy późniejszym wyjściu\): B\nD3 \(porządek na GitHubie\): A/);
+  assert.equal(await ile(), '3 z 5');
 
   await strona.locator('#wersja-ios-pole').fill('26.2');
   assert.match(await odpowiedz(), /I1 \(wersja iOS\): 26\.2/);
@@ -61,10 +61,10 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   await strona.locator('details.zwin:has([data-poz]) > summary').click();
   await strona.locator('label', { has: strona.locator('#odbior-inny-plan-ok') }).click();
   await strona.locator('label', { has: strona.locator('#odbior-ustawienia-516-zle') }).click();
-  assert.match(await odpowiedz(), /Raport z telefonu: działa 1; nie działa 3; bez odpowiedzi 2, 4–20/);
+  assert.match(await odpowiedz(), /Raport z telefonu: działa 1; nie działa 3; bez odpowiedzi 2, 4–21/);
   await strona.getByRole('button', { name: 'Zaznacz „działa” w pozostałych' }).click();
-  assert.match(await odpowiedz(), /Raport z telefonu: działa 1–2, 4–20; nie działa 3\n/);
-  assert.equal(await strona.locator('summary [data-ile-spr]').innerText(), '20 z 20');
+  assert.match(await odpowiedz(), /Raport z telefonu: działa 1–2, 4–21; nie działa 3\n/);
+  assert.equal(await strona.locator('summary [data-ile-spr]').innerText(), '21 z 21');
 
   // Kopiowanie z paska na dole.
   await strona.locator('.pasek').getByRole('button', { name: 'Kopiuj odpowiedź' }).click();
@@ -75,7 +75,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   const przed = await odpowiedz();
   await strona.reload();
   assert.equal(await odpowiedz(), przed);
-  assert.equal(await strona.locator('#z5-zakres-w-domu-B').isChecked(), true);
+  assert.equal(await strona.locator('#koniec-od-biezacej-chwili-B').isChecked(), true);
 
   // Układ na telefonie: bez przewijania w poziomie, cele dotyku co najmniej 44 px.
   const uklad = await strona.evaluate(() => {
@@ -89,7 +89,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   assert.equal(uklad.poziom, false, 'strona nie przewija się w poziomie');
 
   await strona.getByRole('button', { name: 'Wyczyść odpowiedzi' }).click();
-  assert.equal(await ile(), '0 z 12');
+  assert.equal(await ile(), '0 z 5');
   assert.deepEqual(bledy, [], 'konsola bez błędów');
   await kontekst.close();
 });

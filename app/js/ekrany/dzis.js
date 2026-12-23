@@ -21,7 +21,7 @@ export function etykietaTygodnia(p) {
   return 'Tydzień ' + p.tydzien + ' planu' + (p.poziom !== Math.min(p.tydzien, 4) ? ', poziom ' + p.poziom : '');
 }
 /** „Zamiast Sesji A”, „zamiast wizyty L1”. */
-function wDopelniaczu(n) { return n.replace(/^Sesja /, 'Sesji ').replace(/^Wizyta /, 'wizyty '); }
+export function wDopelniaczu(n) { return n.replace(/^Sesja /, 'Sesji ').replace(/^Wizyta /, 'wizyty '); }
 /** Skutek oceny porannej jednym zdaniem. Wersja skrócona, którą właściciel wybrał sam, nie jest skutkiem oceny:
  *  pasek oceny mówi wtedy „plan bez zmian”, a o wyborze mówi karta wizyty. */
 function skutek(p) {

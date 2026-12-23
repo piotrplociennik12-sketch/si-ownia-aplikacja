@@ -6,7 +6,7 @@
 // powtórzenia, RIR i przerwę.
 
 import { DNI_KLUCZ, dzienTygodnia, dodajDni, roznicaDni } from './czas.js';
-import { BEZ_OBCIAZENIA } from './nazwy.js';
+import { BEZ_OBCIAZENIA, wykluczone } from './nazwy.js';
 import { przesuwaKolejke } from './harmonogram.js';
 import { wierszPlanu } from './zamienniki.js';
 
@@ -113,7 +113,8 @@ const NA_STRONE = new Set(['T06:wyciag', 'T06:hantel-jednoracz', 'T08:hantel-jed
 /** Warianty slotu do wyboru w danym miejscu, w kolejności preferencji. Na siłowni po wariantach siłownianych idą domowe
  *  (reguła równoważności: wolno wziąć wariant domowy pojedynczego slotu, gdy sprzęt jest zajęty); w domu tylko domowe. */
 export function wariantySlotu(p516, slot, miejsce) {
-  const s = p516.slots[slot], z = (lista, m) => lista.map((w) => ({ ...w, miejsce: m }));
+  // Ćwiczeń wykluczonych przez właściciela (np. z asystą) nie ma na liście, więc nie są też domyślne ani zapamiętane.
+  const s = p516.slots[slot], z = (lista, m) => lista.filter((w) => !wykluczone(w.id)).map((w) => ({ ...w, miejsce: m }));
   if (miejsce === 'dom') return z(s.dom, 'dom');
   // Wariant, który slot wymienia i na siłowni, i w domu (np. deska bokiem), pokazuje się raz, jako siłowniany.
   const silownia = z(s.silownia, 'silownia'), sa = new Set(silownia.map((w) => w.id + ':' + w.wariant));

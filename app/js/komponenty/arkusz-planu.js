@@ -10,7 +10,7 @@ import { skutekPlanu } from '../logika/wybor.js';
 import { dane } from '../baza/magazyn.js';
 import { ikona } from './ikony.js';
 import { glowaArkusza } from './wspolne.js';
-import { dataSlownie, tytulPlanu, opisPlanu, dniCiezkie, dniRdzenia, NAZWA_TRYBU } from '../ekrany/dzis.js';
+import { dataSlownie, tytulPlanu, opisPlanu, dniCiezkie, dniRdzenia, NAZWA_TRYBU, wDopelniaczu } from '../ekrany/dzis.js';
 
 const MIEJSCE = { silownia: 'Siłownia', dom: 'Dom' };
 
@@ -32,12 +32,14 @@ export function arkuszPlanu() {
   if (!o.co.length) return null;
   const p = o.plan(w.co, w.gdzie), miejsca = o.miejscaDla(w.co), zPlanu = o.plan('plan', o.miejscaDla('plan')[0]);
   const regulaSkraca = zPlanu.zReguly && (zPlanu.tryb === 'skrot' || zPlanu.tryb === 'bieznia');
-  const tytul = { plan: tytulPlanu(zPlanu), skrot: 'Wersja skrócona', chod: 'Walking pad', rdzen: o.co.some((x) => x.id === 'rdzen') ? o.plan('rdzen', 'silownia').nazwa + ' dziś' : '' };
+  const jest = (id) => o.co.some((x) => x.id === id), bezSesji = jest('wolne') ? o.plan('wolne', 'dom') : null;
+  const tytul = { plan: tytulPlanu(zPlanu), skrot: 'Wersja skrócona', chod: 'Walking pad', rdzen: jest('rdzen') ? o.plan('rdzen', 'silownia').nazwa + ' dziś' : '', wolne: 'Dzień bez sesji' };
   const pod = {
     plan: regulaSkraca ? 'Z harmonogramu, po korekcie z oceny porannej.' : 'Z harmonogramu.',
     skrot: 'Bieżnia albo walking pad 15–20 min i 1 seria. Dzień zaliczony.',
-    chod: o.co.some((x) => x.id === 'chod') ? zakres(o.plan('chod', 'dom').rozgrzewka.minuty) + ' min zamiast Dom D.' : '',
+    chod: jest('chod') ? zakres(o.plan('chod', 'dom').rozgrzewka.minuty) + ' min zamiast Dom D.' : '',
     rdzen: 'Sesja rdzenia z kolejki, przesunięta na dziś.',
+    wolne: bezSesji ? 'Walking pad ' + zakres(bezSesji.rozgrzewka.minuty) + ' min albo wolne, zamiast ' + wDopelniaczu(bezSesji.pominieta) + '.' : '',
   };
   // Miejsce przechodzi na nową pozycję tylko wtedy, gdy było wybrane: walking pad jest zawsze w domu, ale sesja wybrana
   // zamiast niego zaczyna od siłowni.

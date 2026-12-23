@@ -260,7 +260,9 @@ test('zamienniki: ta sama funkcja mięśnia, własny zakres i przerwa, serie i R
   const a3 = pozycjeSesji(plan, sesjaPoId(plan, 'CODZ_A'), 3, 'codzienny');
   const t01 = a3.find((c) => c.id === 'T01'), t07 = a3.find((c) => c.id === 'T07'), t12 = a3.find((c) => c.id === 'T12');
   assert.deepEqual(zamienniki(plan, t01), [['T02:maszyna'], ['T02:brama'], ['T01:talerze-skos']]);
-  assert.deepEqual(zamienniki(plan, t07), [['T22:asysta']], 'triceps nie zamienia się w biceps');
+  // Decyzja właściciela z 23.12.2026: żadnych ćwiczeń z asystą. Dipy z asystą były jedynym zamiennikiem tricepsa na siłowni.
+  assert.deepEqual(zamienniki(plan, t07), [], 'dipy z asystą są wykluczone, a triceps nie zamienia się w biceps');
+  assert.equal(plan.moduly.find((m) => m.id === 'M5').zamiennikSilownia.includes('T22:asysta'), true, 'dane planu zostają jak w dokumencie');
   const b1 = pozycjeSesji(plan, sesjaPoId(plan, 'CODZ_B'), 1, 'codzienny');
   assert.deepEqual(zamienniki(plan, b1.find((c) => c.id === 'T08')), [['T08:modlitewnik'], ['T08:hantle']]);
   const z = pozycjaZamiennika(plan, t01, 'T02:maszyna', false, 3, 'codzienny');

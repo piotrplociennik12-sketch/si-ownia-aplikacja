@@ -598,3 +598,82 @@ test('zapisy sprzed wersji 2B.1 (bez pól planu i miejsca) działają na wszystk
   assert.match(await strona.locator('section[data-dzial="plan516"]').innerText(), /Działa: tydzień 5, blok 1, tryb 3×/);
   bezBledow(bledy); await kontekst.close();
 });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Poprawki właściciela z 23.12.2026
+// ---------------------------------------------------------------------------------------------------------------------
+test('dzień po sesji zrobionej dzień wcześniej: w arkuszu jest „Dzień bez sesji”, a wybrany nie zostaje dniem opuszczonym', async () => {
+  // Środa tygodnia 5, tryb codzienny: sesja A w poniedziałek, sesja B zrobiona we wtorek zamiast w środę.
+  const { strona, kontekst, bledy } = await otworz({ czas: '2027-01-20T18:00:00+01:00' });
+  await wpiszDoBazy(strona, { ustawienia: { plan516Start: START516, plan516Tryb: 'codzienny', pierwszyDzien: '2026-12-18' }, wizyty: [
+    gotowaWizyta('2027-01-18', { plan: '5-16', sesja: '516_A', kolejka: 0 }),
+    gotowaWizyta('2027-01-19', { plan: '5-16', sesja: '516_B', nazwa: 'Sesja B', kolejka: 1 }),
+  ] });
+  await naDzis(strona);
+  assert.equal(await h1(strona), 'Wizyta L1');
+  let arkusz = await otworzWybor(strona);
+  assert.deepEqual(await opcje(arkusz), ['Wizyta L1', 'Wersja skrócona', 'Dzień bez sesji']);
+  assert.match(await arkusz.locator('.opt[data-co="wolne"]').innerText(), /Walking pad 20–40 min albo wolne, zamiast wizyty L1\./);
+  await arkusz.locator('.opt[data-co="wolne"]').click();
+  assert.equal(await wybrana(arkusz), 'Dzień bez sesji');
+  assert.match(await arkusz.innerText(), /Wizyta L1 przepada: plan nie każe jej nadrabiać\. Dzień nie będzie oznaczony jako opuszczony\./);
+  assert.equal(await arkusz.locator('.seg').count(), 0, 'dzień bez sesji nie ma wyboru miejsca');
+  await dobryUklad(strona, 'arkusz z dniem bez sesji');
+  await gotowe(strona, arkusz);
+  assert.equal(await h1(strona), 'Walking pad');
+  assert.match(await tekst(strona, '.hero'), /Twój wybór na dziś \(plan z harmonogramu: Wizyta L1\)/);
+  assert.match(await tekst(strona), /Dziś możesz też mieć wolne/);
+  let b = await zBazy(strona);
+  assert.deepEqual(b.ustawienia.find((x) => x.klucz === 'dniBezSesji').wartosc, ['2027-01-20']);
+  // „Jak w planie” cofa wybór razem z wpisem o dniu bez sesji.
+  arkusz = await otworzWybor(strona);
+  await arkusz.getByRole('button', { name: 'Jak w planie' }).click();
+  await gotowe(strona, arkusz);
+  assert.equal(await h1(strona), 'Wizyta L1');
+  b = await zBazy(strona);
+  assert.equal(b.ustawienia.some((x) => x.klucz === 'dniBezSesji'), false);
+  // Zmiana na inną pozycję listy też zdejmuje wpis.
+  arkusz = await otworzWybor(strona);
+  await arkusz.locator('.opt[data-co="wolne"]').click();
+  await arkusz.locator('.opt[data-co="skrot"]').click();
+  b = await zBazy(strona);
+  assert.equal(b.ustawienia.some((x) => x.klucz === 'dniBezSesji'), false);
+  await arkusz.locator('.opt[data-co="wolne"]').click();
+  await gotowe(strona, arkusz);
+  // Następnego dnia środa jest w siatce dniem wolnym, a licznik tygodnia jej nie liczy.
+  await ustawCzas(strona, '2027-01-21T18:00:00+01:00');
+  await karta(strona, 'Regularność');
+  assert.match(await kratkaDnia(strona, 2), /s-R/);
+  assert.match(await strona.locator('.tile').first().innerText(), /2\s*z 6/);
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('żadnych ćwiczeń z asystą: dipów z asystą nie ma w zamiennikach, w karcie prostowania ramion ani w bibliotece', async () => {
+  const { strona, kontekst, bledy } = await otworz();
+  // Biblioteka: 30 kart, bez dipów z asystą; karta prostowania ramion nie ma uwagi „Zamiennik”.
+  await karta(strona, 'Ćwiczenia');
+  assert.equal(await strona.locator('.exlist .exrow').count(), 30);
+  assert.doesNotMatch(await tekst(strona), /Dipy/);
+  await strona.evaluate(() => { location.hash = '#/cwiczenia/T07'; });
+  await strona.locator('.pagehead .t-sub', { hasText: 'T07' }).waitFor();
+  assert.equal(await strona.locator('.kv .t-label', { hasText: 'Zamiennik' }).count(), 0);
+  assert.doesNotMatch(await tekst(strona), /Dipy|T22/);
+  // Sesja A planu 1–4: przy prostowaniu ramion „Zajęta?” nie podaje innego ćwiczenia, zostaje „Zrób później”.
+  await karta(strona, 'Dziś');
+  await strona.getByRole('button', { name: 'Zaczynam wizytę' }).click(); await naEkran(strona, 'sesja');
+  await minelo(strona, 11 * 60); await strona.getByRole('button', { name: 'Bieżnia zrobiona' }).click();
+  for (let i = 0; i < 200 && !/^Prostowanie ramion/.test(await strona.locator('.ex-title h1').innerText()); i++) {
+    const dalej = strona.getByRole('button', { name: /^Dalej: / });
+    if (await dalej.count()) await dalej.click();
+    else if (await strona.getByRole('button', { name: 'Pomiń' }).count()) await pomin(strona);
+    else await zrobione(strona, '30');
+  }
+  assert.equal(await strona.locator('.ex-title h1').innerText(), 'Prostowanie ramion na wyciągu');
+  await strona.getByRole('button', { name: 'Zajęta?' }).click();
+  const zam = strona.locator('.sheet[data-typ="zamien"]'); await zam.waitFor();
+  const t = await zam.innerText();
+  assert.doesNotMatch(t, /Dipy/);
+  assert.match(t, /Zrób później/);
+  assert.match(t, /Plan nie podaje innego odpowiednika dla tego ćwiczenia\./);
+  bezBledow(bledy); await kontekst.close();
+});

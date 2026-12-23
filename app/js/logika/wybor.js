@@ -1,5 +1,5 @@
 // Wybór planu na dziś: gdzie (siłownia albo dom) i co (plan z harmonogramu, wersja skrócona, walking pad zamiast Dom D,
-// a w planie 5–16 sesja rdzenia przesunięta na dziś). Czyste funkcje.
+// a w planie 5–16 sesja rdzenia przesunięta na dziś albo dzień bez sesji po sesji zrobionej dzień wcześniej). Czyste funkcje.
 //
 // Lista powstaje wyłącznie z tego, co definiują plany: aplikacja nie układa własnych wizyt. Wybór dotyczy jednego dnia
 // i nie obchodzi reguły oceny porannej: gdy reguła skraca dzień, na liście zostaje to, co z niej wynika.
@@ -33,6 +33,9 @@ export function skutekPlanu(p, rezerwa) {
     if (p.naZadanie) zdania.push('Rezerwa: wykorzystane ' + rezerwa.uzyte + ' z ' + rezerwa.limit + ' w tym tygodniu, dzisiejszy dzień będzie kolejnym');
   } else if (p.tryb === 'bieznia') {
     if (zKolejki) zdania.push(zKolejki + ' wraca do kolejki');
+  } else if (p.pominieta) {
+    // Dzień bez sesji wybrany zamiast wizyty lekkiej, która przeszła z wczoraj: plan nie każe jej nadrabiać.
+    zdania.push(p.pominieta + ' przepada: plan nie każe jej nadrabiać', 'Dzień nie będzie oznaczony jako opuszczony');
   } else if (p.tryb === 'pelna' || p.tryb === 'mniej') {
     if (p.generacja === '1-4' && p.miejsce === 'dom' && p.zamiast) {
       zdania.push(p.kolejka != null ? p.nazwa + ' liczy się jak sesja z kolejki: następna ciężka sesja będzie kolejną w kolejności' : 'Dzień zaliczony jako wizyta w domu');
@@ -47,7 +50,7 @@ export function skutekPlanu(p, rezerwa) {
 /** Co można dziś wybrać.
  *  `opcje`: { p516, pamiec, wybor } jak w planWizyty; `wybor` to zapis właściciela na ten dzień (albo brak).
  *  Wynik:
- *    co        lista planów na dziś: [{ id: 'plan' | 'skrot' | 'chod' | 'rdzen', dostepna, powod }]; pozycja niedostępna ma powód;
+ *    co        lista planów na dziś: [{ id: 'plan' | 'skrot' | 'chod' | 'rdzen' | 'wolne', dostepna, powod }]; pozycja niedostępna ma powód;
  *    miejsca   miejsca, między którymi dziś jest jakikolwiek wybór (pusta lista w dniu wolnym);
  *    miejscaDla(co)  miejsca dla jednej pozycji listy (walking pad jest tylko w domu, sesję można zrobić tu i tu);
  *    wybrane   { co, gdzie }: zapis właściciela sprowadzony do tego, co dziś jest dostępne (domyślnie plan z harmonogramu);
@@ -76,6 +79,9 @@ export function opcjeDnia(plan, u, dane, dzien, opcje = {}) {
   if (zPlanu.generacja === '1-4' && zPlanu.typ === 'dom' && !regulaSkraca) co.push({ id: 'chod', dostepna: true, powod: null });
   // Plan 5–16: sesję rdzenia z kolejki można zrobić w dniu, na który nie wypada, jeśli wczoraj jej nie było.
   if (!regulaSkraca && opcje.p516 && aktywny516(u, dzien) && rdzenMozliwy(opcje.p516, u, dane, dzien)) co.push({ id: 'rdzen', dostepna: true, powod: null });
+  // Plan 5–16: po sesji rdzenia zrobionej dzień wcześniej dzisiaj wypada wczorajsza wizyta lekka albo dodatek.
+  // Właściciel może ją zamienić na dzień bez sesji (jego decyzja z 23.12.2026: domyślnie wizyta, ręcznie dzień wolny).
+  if (!regulaSkraca && zPlanu.generacja === '5-16' && zPlanu.zamiastRdzenia && zPlanu.sesja516) co.push({ id: 'wolne', dostepna: true, powod: null });
 
   const miejscaDla = (id) => MIEJSCA.filter((m) => MIEJSCA.some((gdzie) => zrob(id, gdzie).miejsce === m));
   const dostepne = co.filter((x) => x.dostepna).map((x) => x.id);

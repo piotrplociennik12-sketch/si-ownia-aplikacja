@@ -5,7 +5,7 @@ import { stan } from '../stan.js';
 import { dane, ustawienie } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
 import { DNI_KROTKIE, DNI_PELNE, ile, SERIA, MINUTA } from '../logika/tekst.js';
-import { kodWizyty, tydzienSiatki, ZALICZONE } from '../logika/regularnosc.js';
+import { kodWizyty, tydzienSiatki, licznikTygodnia } from '../logika/regularnosc.js';
 import { aktywny516 } from '../logika/plan516.js';
 import { dataSlownie, tytulSkonczonej } from './dzis.js';
 
@@ -20,8 +20,7 @@ export function komorka(kod, dzis, opis) {
 
 export function ekranRegularnosc() {
   const u = W.ustawieniaPlanu(), d = W.dzis(), tydz = tydzienSiatki(stan.plan, u, dane, d, ustawienie('pierwszyDzien', null), { p516: stan.plan516 });
-  // Planowe są dni, na które plan przewiduje wizytę; dzień „do wyboru” dochodzi do licznika dopiero, gdy coś w nim zrobiono.
-  const zal = tydz.filter((x) => ZALICZONE.has(x.kod)).length, planowych = tydz.filter((x) => x.planowy || ZALICZONE.has(x.kod)).length;
+  const { zaliczone: zal, planowe: planowych } = licznikTygodnia(tydz);
   const wizyty = dane.wizyty.filter((w) => kodWizyty(w)).sort((a, b) => (a.dzien < b.dzien ? 1 : a.dzien > b.dzien ? -1 : (b.start || 0) - (a.start || 0)));
   // Plan 5–16 podaje „tydzień minimalny”: 2 sesje rdzenia, w domu albo na siłowni.
   const prog = stan.plan516 && aktywny516(u, d) ? 'Tydzień jest ukończony od 2 sesji rdzenia, w domu albo na siłowni.'

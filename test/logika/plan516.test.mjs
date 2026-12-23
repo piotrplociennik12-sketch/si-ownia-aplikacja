@@ -430,3 +430,37 @@ test('opis wykonania, który stał się punktami kluczowymi wariantu, nie powtar
   const t01 = karty.find((k) => k.id === 'T01');
   assert.deepEqual(notatkiWariantu(t01, 'maszyna'), t01.notes);
 });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Poprawki właściciela z 23.12.2026: żadnych ćwiczeń z asystą
+// ---------------------------------------------------------------------------------------------------------------------
+import { WYKLUCZONE, wykluczone } from '../../app/js/logika/nazwy.js';
+
+test('ćwiczenia z asystą są wykluczone decyzją właściciela: nie ma ich wśród wariantów slotu', () => {
+  assert.deepEqual([...WYKLUCZONE], ['T22']);
+  assert.deepEqual([wykluczone('T22'), wykluczone('T07')], [true, false]);
+  assert.deepEqual(wariantySlotu(plan516, 'TRICEPS', 'silownia').map((w) => w.id + ':' + w.wariant), ['T07:wyciag', 'T17:hantel', 'T26:podloga']);
+  for (const slot of Object.keys(plan516.slots)) for (const miejsce of ['silownia', 'dom']) {
+    assert.equal(wariantySlotu(plan516, slot, miejsce).some((w) => wykluczone(w.id)), false, slot + ' ' + miejsce);
+  }
+  // Dane planu zostają takie jak w dokumencie: wykluczenie jest po stronie aplikacji.
+  assert.equal(plan516.slots.TRICEPS.silownia.some((w) => w.id === 'T22'), true);
+  // Zapamiętany wcześniej wariant z asystą jest pomijany: sesja wraca do wariantu domyślnego.
+  const zPamiecia = pozycje516(plan516, plan, 'A', kiedy(5), 'silownia', { TRICEPS: 'T22:asysta' });
+  assert.equal(zPamiecia.find((c) => c.slot === 'TRICEPS').id, 'T07');
+});
+
+test('sesja C na siłowni: bok barków i triceps jak w sesji A, wznosy na wyciągu zostają jako alternatywa (decyzja właściciela)', () => {
+  const c = pozycje516(plan516, plan, 'C', kiedy(5), 'silownia');
+  assert.deepEqual(['BARK_BOK', 'TRICEPS'].map((slot) => { const x = c.find((p) => p.slot === slot); return x.id + ':' + x.wariant; }), ['T06:maszyna', 'T07:wyciag']);
+  assert.equal(wariantySlotu(plan516, 'BARK_BOK', 'silownia').some((w) => w.id + ':' + w.wariant === 'T06:wyciag'), true);
+});
+
+test('karta prostowania ramion nie odsyła do dipów z asystą jako zamiennika', () => {
+  const t07 = karty.find((k) => k.id === 'T07');
+  assert.equal(t07.notes.some((n) => /T22/.test(n.text)), true, 'karta z dokumentu ma tę uwagę');
+  assert.equal(notatkiWariantu(t07, 'wyciag').some((n) => /T22|[Dd]ip/.test(n.text)), false);
+  // Uwaga „Zamiennik”, która wskazuje ćwiczenie niewykluczone, zostaje.
+  const probna = { steps: [], notes: [{ label: 'Zamiennik', text: 'T02 Rozpiętki.' }, { label: 'Zamiennik', text: 'T22 Dipy z asystą.' }, { label: 'Uwaga', text: 'T22 bywa zajęte.' }] };
+  assert.deepEqual(notatkiWariantu(probna, null).map((n) => n.text), ['T02 Rozpiętki.', 'T22 bywa zajęte.']);
+});

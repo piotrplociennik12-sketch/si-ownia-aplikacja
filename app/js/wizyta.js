@@ -40,6 +40,8 @@ export function ustawieniaPlanu() {
     cel: ustawienie('cel', DOMYSLNE.cel), pierwszaCiezka: ustawienie('pierwszaCiezka', DOMYSLNE.pierwszaCiezka),
     // Plan 5–16 działa od poniedziałku, który właściciel ustawi jako start tygodnia 5, w wybranym trybie (3x, 4x, codzienny).
     plan516Start: ustawienie('plan516Start', null), plan516Tryb: ustawienie('plan516Tryb', null), plan516Tryby: ustawienie('plan516Tryby', null),
+    // Dni, które właściciel zamienił na dzień bez sesji (plan 5–16, po sesji rdzenia zrobionej dzień wcześniej).
+    dniBezSesji: ustawienie('dniBezSesji', null) || [],
   };
 }
 export function dzis() { return dzienPlanu(teraz()); }
@@ -76,13 +78,22 @@ export function ustawWybor(co, gdzie) {
   const d = dzis();
   usunUstawienie('skrot:' + d);
   zapiszUstawienie('wybor:' + d, { co: co || 'plan', gdzie: gdzie || null });
+  zapiszDzienBezSesji(d, co === 'wolne');
   zmiana();
+}
+/** Wpis „dzień bez sesji z wyboru”. W odróżnieniu od wyboru na dziś zostaje na stałe: po nim siatka wie, że dzień był
+ *  wolny z decyzji właściciela, a nie opuszczony. O tym, czy wpis w ogóle ma zastosowanie, rozstrzyga logika planu. */
+function zapiszDzienBezSesji(dzien, jest) {
+  const lista = (ustawienie('dniBezSesji', null) || []).filter((x) => x !== dzien);
+  if (jest) lista.push(dzien);
+  if (lista.length) zapiszUstawienie('dniBezSesji', lista.sort()); else usunUstawienie('dniBezSesji');
 }
 /** „Jak w planie”: dzień wraca do tego, co wynika z harmonogramu. */
 export function wyczyscWybor() {
   if (aktywna() || wizytaDnia()) return;
   const d = dzis();
   usunUstawienie('wybor:' + d); usunUstawienie('skrot:' + d);
+  zapiszDzienBezSesji(d, false);
   zmiana();
 }
 

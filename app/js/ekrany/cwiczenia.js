@@ -3,7 +3,7 @@
 import { html, nothing } from '../../vendor/lit-html/lit-html.js';
 import { stan, idz, ustawUi, toast, zmiana } from '../stan.js';
 import { ustawienie, zapiszUstawienie, usunUstawienie } from '../baza/magazyn.js';
-import { NAZWY, nazwa, krokiWariantu } from '../logika/nazwy.js';
+import { NAZWY, nazwa, krokiWariantu, wykluczone } from '../logika/nazwy.js';
 import { wielka } from '../logika/tekst.js';
 import { ikona } from '../komponenty/ikony.js';
 import { film, zOdnosnika, przyciskFilmu } from '../komponenty/wspolne.js';
@@ -19,7 +19,7 @@ function wybranyWariant(id) {
 function lista() {
   return html`<section class="view">
     <header class="pagehead"><h1 class="t-title">Ćwiczenia</h1></header>
-    <ol class="exlist">${Object.keys(stan.karty).sort().map((id) => { const k = stan.karty[id]; return html`<li class="exrow">
+    <ol class="exlist">${Object.keys(stan.karty).filter((id) => !wykluczone(id)).sort().map((id) => { const k = stan.karty[id]; return html`<li class="exrow">
       <button class="exrow-main lib" @click=${() => idz('cwiczenia/' + id)}><span class="exrow-n num">${id}</span><span class="exrow-t"><b>${NAZWY[id]}</b><small>${k.muscles.join(', ').toLowerCase()}</small></span></button>
       ${przyciskFilmu(id, wybranyWariant(id))}</li>`; })}</ol>
   </section>`;

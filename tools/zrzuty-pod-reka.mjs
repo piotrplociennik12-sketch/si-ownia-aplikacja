@@ -9,7 +9,7 @@
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { otworz, zamknijSrodowisko, wpiszDoBazy, minelo, zrobione, pomin, naEkran } from '../test/e2e/pomoc.mjs';
+import { otworz, zamknijSrodowisko, wpiszDoBazy, minelo, zrobione, pomin, naEkran, gotowaWizyta } from '../test/e2e/pomoc.mjs';
 
 const KAT = join(dirname(fileURLToPath(import.meta.url)), '..', 'pod-reka', 'obrazy');
 mkdirSync(KAT, { recursive: true });
@@ -31,6 +31,21 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   await arkusz.locator('.seg button', { hasText: /^Dom/ }).click();
   const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
   await zrzut(strona, 'arkusz-plan-dom', 956 - gora, gora);
+  await kontekst.close();
+}
+// 1b. Plan 5–16, dzień po sesji rdzenia zrobionej dzień wcześniej: arkusz z pozycją „Dzień bez sesji”.
+{
+  const { strona, kontekst } = await otworzCiemny('2027-01-20T18:00:00+01:00');
+  await wpiszDoBazy(strona, { ustawienia: { plan516Start: START516, plan516Tryb: 'codzienny' }, wizyty: [
+    gotowaWizyta('2027-01-18', { plan: '5-16', sesja: '516_A', kolejka: 0 }),
+    gotowaWizyta('2027-01-19', { plan: '5-16', sesja: '516_B', nazwa: 'Sesja B', kolejka: 1 }),
+  ] });
+  await strona.evaluate(() => { location.hash = '#/dzis'; }); await naEkran(strona, 'dzis');
+  await strona.getByRole('button', { name: 'Inny plan na dziś' }).click();
+  const arkusz = strona.locator('.sheet[data-typ="plan"]'); await arkusz.waitFor();
+  await arkusz.locator('.opt[data-co="wolne"]').click();
+  const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
+  await zrzut(strona, 'arkusz-dzien-bez-sesji', 956 - gora, gora);
   await kontekst.close();
 }
 // 2. Ustawienia: plan 5–16 z datą i trybem, przed dniem startu.

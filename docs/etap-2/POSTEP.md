@@ -15,6 +15,7 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | Wersja 2A.3 (22.12.2026) | wydana | Po zrzucie właściciela: pas pod zegarem w kolorze tła, wiersz „Ekran” w Ustawieniach, dopisek o dniu lekkim. Opis niżej. |
 | Plik „Pod ręką” | pierwsze wydanie 22.12.2026 | Zasada właściciela: jeden plik ze wszystkim, do czego ma się odnieść. Źródło `pod-reka/tresc.mjs`, generator `tools/build-pod-reka.mjs`. |
 | Wersja 2B.1 (22.12.2026): wybór planu na dziś i plan 5–16 | wydana | Polecenie właściciela: „przetraw, buduj, poprawki po zbudowaniu”. Plan wdrożenia `PLAN-2B1.md`, opis niżej, założenia Z1–Z28 w `../DECYZJE.md`. |
+| Wersja 2B.2 (23.12.2026): poprawki z odpowiedzi właściciela | wydana | Dzień bez sesji na życzenie po przesuniętej sesji rdzenia i wyłączenie dipów z asystą. Opis niżej i w `../DECYZJE.md`. |
 | Niezależny przegląd kodu 2B.1 | zrobione 22.12.2026 | Bez błędów krytycznych; 4 ustalenia ważne i 10 mniejszych poprawionych przed wydaniem, 7 drobnych odłożonych. Opis w `../DECYZJE.md`. |
 | B1. Regularność | nie zaczęty | Kody stanów dnia są już w `app/js/logika/regularnosc.js`; siatka zna plan 5–16 (dni bez sesji, przesunięta sesja rdzenia). |
 | B2. Reguły | częściowo | Zrobione w 2B.1: wersja skrócona na żądanie z rezerwą 2 dni i dom do wyboru (arkusz „Plan na dziś”). Zostało: wpis wsteczny, flaga i powtórka tygodnia na ekranach. |
@@ -22,7 +23,7 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | C2. Kopia w obie strony | nie zaczęty | Eksport działa; `zastapWszystko` w magazynie czeka na import. |
 | C3. Recenzja i odbiór | nie zaczęty | |
 
-Następny krok wyznacza odpowiedź właściciela na plik „Pod ręką” (poprawki do założeń Z1–Z28). Bez odpowiedzi kolejny jest krok B1: siatka 12 tygodni, passa i ekran powrotu.
+Właściciel odpowiedział 23.12.2026 na osiem pytań o założenia (wersja 2B.2). Kolejny jest krok B1: siatka 12 tygodni, passa i ekran powrotu; zaczyna się po jego sygnale.
 
 Uwaga do kroku B1: passa i ukończenie tygodnia mają się liczyć z rekordów wizyt (pola `kolejka`, `plan`, `stan`), a nie z kodów kratek. Sesja rdzenia zrobiona w domu ma w siatce ten sam stan co walking pad („dom”), więc z samej kratki nie widać, że liczy się jak sesja ciężka.
 
@@ -45,6 +46,19 @@ Ustawienia nowe: `plan516Start` (poniedziałek tygodnia 5), `plan516Tryb` (`3x`,
 Po przeglądzie doszły: `skutekPlanu` w `logika/wybor.js` (zdanie o skutku wyboru, wspólne dla arkusza), `krokiWariantu` w `logika/nazwy.js` (punkty kluczowe dla wariantu, gdy karta opisuje dwa ruchy), reguły równoważności dom ↔ siłownia w danych (`equivalence`), pole `zaplanowana` w planie dnia i w zapisie wizyty (sesja z harmonogramu sprzed wyboru), `dzienPlanowy` w `logika/regularnosc.js` (licznik tygodnia) oraz przypomnienie o planie 5–16 na ekranie Dziś od piątego tygodnia planu 1–4.
 
 Testy: `test/logika/plan516.test.mjs`, `test/logika/wybor.test.mjs` (reguły, w tym cztery kryteria akceptacji z dokumentu planu i niezmiennik „bez wyboru plan dnia jest planem z harmonogramu”) i `test/e2e/wybor.test.mjs` (19 scenariuszy w przeglądarce). Pomocnik `wpiszDoBazy` w `test/e2e/pomoc.mjs` ustawia sytuację, do której na ekranie dochodzi się tygodniami.
+
+## Wersja 2B.2 (23.12.2026)
+
+Właściciel odpowiedział na osiem pytań o założenia planu 5–16: sześć zostaje bez zmian, dwie odpowiedzi zmieniły aplikację.
+
+| Co | Gdzie | Uwagi |
+|---|---|---|
+| Dzień bez sesji na życzenie | `dzien516` w `logika/sesja.js`, `opcjeDnia` i `skutekPlanu` w `logika/wybor.js`, `arkusz-planu.js` | Pozycja `wolne` na liście „Plan na dziś”, tylko w dniu, na który po sesji rdzenia zrobionej dzień wcześniej przeszła wczorajsza wizyta lekka albo dodatek. Plan dnia ma wtedy pole `pominieta` (nazwa tej wizyty). |
+| Pamięć wyboru | `wizyta.js` (`zapiszDzienBezSesji`), ustawienie `dniBezSesji` | Lista dni; zostaje na stałe, bo siatka ma po czasie wiedzieć, że dzień był wolny z wyboru. Wybór na dziś (`wybor:<dzień>`) znika po 14 dniach, dlatego nie wystarcza. |
+| Siatka i licznik | `logika/regularnosc.js`: `kodDnia`, `dzienPlanowy` (teraz z danymi wizyt), `licznikTygodnia` | Wybrany dzień bez sesji ma stan „wolne z planu”. Licznik nie liczy dnia, który po przesunięciu sesji stał się wolny. |
+| Ćwiczenia wyłączone przez właściciela | `WYKLUCZONE` i `wykluczone()` w `logika/nazwy.js` | Dipy z asystą (T22). Filtrują: `zamienniki` (plan 1–4), `wariantySlotu` (plan 5–16), lista biblioteki, `notatkiWariantu` (uwaga „Zamiennik”). Dane planów bez zmian. |
+
+Testy: `test/logika/wybor.test.mjs` (cztery nowe), `test/logika/plan516.test.mjs` (trzy nowe), `test/e2e/wybor.test.mjs` (dwa nowe scenariusze). Każdą nową regułę sprawdziłem też celowym zepsuciem: 12 z 12 zmian wyłapanych przez testy. Niezależnego przeglądu tych dwóch poprawek nie było.
 
 ## Recenzja 2A (18.12.2026)
 
@@ -161,7 +175,7 @@ Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osad
 
 Wszystko, na co czekamy, jest w pliku „Pod ręką” (treść w `pod-reka/tresc.mjs`); tu tylko skrót dla kolejnej sesji.
 
-1. Poprawki do założeń Z1–Z28 planu 5–16 i wyboru planu (osiem jako decyzje z opcjami, reszta do wglądu).
+1. Nowa decyzja po odpowiedzi z 23.12.2026: zamiennik prostowania ramion w planie 1–4 po wyłączeniu dipów z asystą.
 2. Rzeczy otwarte w samym planie 5–16: data startu tygodnia 5 i tryb (ustawia w aplikacji), filmy do pięciu nowych kart.
 3. Starsze decyzje: godzina końca przy późniejszym wyjściu, gałąź główna.
 4. Informacje z telefonu: wersja iOS i linia „Ekran” z Ustawień aplikacji.
