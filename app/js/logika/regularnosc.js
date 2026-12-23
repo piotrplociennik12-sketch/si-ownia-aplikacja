@@ -4,7 +4,8 @@
 //
 // Kody kratki (te same litery co klasy .cell.s-… w stylach):
 //   F wizyta pełna, P niepełna, S wersja skrócona, W dom albo walking pad, Z odpoczynek z reguły,
-//   M dzień opuszczony, R wolne z planu, 'pre' dzień sprzed pierwszego uruchomienia aplikacji, '' dzień przed nami.
+//   M dzień opuszczony, R wolne z planu, U wolne zaplanowane przez właściciela (logika/wolne.js),
+//   'pre' dzień sprzed pierwszego uruchomienia aplikacji, '' dzień przed nami.
 
 import { typDnia, dzienWPlanie, przesuwaKolejke } from './harmonogram.js';
 import { poniedzialek, dodajDni, roznicaDni, tydzienPlanu, poczatekTygodnia } from './czas.js';
@@ -12,6 +13,11 @@ import { aktywny516, sesjaDnia516, rdzenDzienPozniej, zTrybu, RDZEN } from './pl
 import { ustawieniaDnia } from './historia.js';
 
 export const ZALICZONE = new Set(['F', 'P', 'S', 'W', 'Z']);
+/** Kratki dni neutralnych: wolne z planu i wolne zaplanowane przez właściciela. Nie wchodzą do passy, przerwy, znacznika
+ *  powrotu ani do dni planowych tygodnia. */
+export const NEUTRALNE = new Set(['R', 'U']);
+/** Czy właściciel zaznaczył ten dzień jako planowany dzień wolny (ustawienie dniWolne). */
+export function dzienWolny(ustawienia, dzien) { return Array.isArray(ustawienia.dniWolne) && ustawienia.dniWolne.includes(dzien); }
 
 /** Czy w czasie wizyty cokolwiek zrobiono: choć jedna seria albo potwierdzona bieżnia czy walking pad. */
 export function cosZrobiono(w) { return w.zr > 0 || !!(w.rozgrzewka && w.rozgrzewka.zrobioneMin); }
@@ -50,16 +56,22 @@ export function kodDnia(plan, ustawieniaDzis, dane, dzien, dzis, pierwszyDzien, 
   if (pierwszyDzien && dzien < pierwszyDzien) return 'pre';
   // Dzień czyta się ustawieniami, które wtedy obowiązywały: zmiana wariantu albo planu 5–16 nie przepisuje siatki wstecz.
   const ustawienia = ustawieniaDnia(ustawieniaDzis, dzien);
+  // Planowany dzień wolny liczy się tylko tam, gdzie plan przewiduje wizytę, i jest widoczny także z wyprzedzeniem.
+  // Dnia już opuszczonego nie zakryje: zaznaczyć można tylko dziś i dni przyszłe (logika/wolne.js).
+  const wolny = dzienWolny(ustawieniaDzis, dzien);
   if (opcje.p516 && aktywny516(ustawienia, dzien)) {
     // Plan 5–16: dzień bez sesji ma opcjonalny walking pad (jak niedziela planu podstawowego). Dzień sesji rdzenia jest
     // dniem przerwy, gdy rdzeń zrobiono dzień wcześniej, i nie jest opuszczony, gdy zrobiono go dzień później w dniu bez sesji.
-    if (dzien >= dzis) return '';
-    return bezSesji516(opcje.p516, ustawienia, dane, dzien) || rdzenDzienPozniej(opcje.p516, ustawienia, dane, dzien) ? 'R' : 'M';
+    const bez = bezSesji516(opcje.p516, ustawienia, dane, dzien);
+    if (dzien >= dzis) return wolny && !bez ? 'U' : '';
+    if (bez || rdzenDzienPozniej(opcje.p516, ustawienia, dane, dzien)) return 'R';
+    return wolny ? 'U' : 'M';
   }
   const typ = typDnia(plan, ustawienia.wariant, dzien);
   if (typ === 'wolne') return 'R';
-  if (dzien >= dzis) return '';
-  return typ === 'chod-lub-wolne' ? 'R' : 'M';
+  if (dzien >= dzis) return wolny && typ !== 'chod-lub-wolne' ? 'U' : '';
+  if (typ === 'chod-lub-wolne') return 'R';
+  return wolny ? 'U' : 'M';
 }
 /** Dzień planu 5–16 bez sesji: z trybu tygodnia, po sesji rdzenia zrobionej dzień wcześniej (gdy nie było czego przejąć
  *  z poprzedniego dnia) albo z wyboru właściciela. Wybór (ustawienia.dniBezSesji) liczy się tylko w dniu, na który po
@@ -79,7 +91,7 @@ export function dzienPlanowy(plan, ustawieniaDzis, dane, dzien, opcje = {}) {
 /** Licznik „ten tydzień”: ile dni zaliczono i na ile dni plan przewiduje wizytę. Do planowych dochodzi dzień „do wyboru”,
  *  w którym coś zrobiono, a odpada dzień, który po przesunięciu sesji stał się wolny (kratka „wolne z planu”). */
 export function licznikTygodnia(tydz) {
-  return { zaliczone: tydz.filter((x) => ZALICZONE.has(x.kod)).length, planowe: tydz.filter((x) => ZALICZONE.has(x.kod) || (x.planowy && x.kod !== 'R')).length };
+  return { zaliczone: tydz.filter((x) => ZALICZONE.has(x.kod)).length, planowe: tydz.filter((x) => ZALICZONE.has(x.kod) || (x.planowy && !NEUTRALNE.has(x.kod))).length };
 }
 /** Siedem dni tygodnia (poniedziałek–niedziela), w którym leży `dzis`: [{ dzien, kod, planowy }].
  *  Tydzień planu zaczyna się w poniedziałek, więc tydzień kalendarzowy i tydzień planu to te same dni. */
@@ -119,7 +131,7 @@ export function ciagDni(plan, ustawienia, dane, dzis, pierwszyDzien, opcje = {})
 /** Passa „nigdy dwa razy z rzędu” (decyzja 14B): liczba zaliczonych dni liczona od końca. Dzień wolny z planu jest
  *  neutralny, pojedynczy dzień opuszczony nie przerywa, dwa opuszczone z rzędu kończą liczenie. */
 export function passa(ciag) {
-  const d = ciag.filter((x) => x.kod !== 'R');
+  const d = ciag.filter((x) => !NEUTRALNE.has(x.kod));
   let n = 0;
   for (let i = d.length - 1; i >= 0; i--) {
     if (d[i].kod !== 'M') n++;
@@ -135,7 +147,7 @@ export function dniPowrotu(ciag) {
   let poOpuszczonym = false, bylZaliczony = false;
   for (const x of ciag) {
     if (x.kod === 'M') poOpuszczonym = true;
-    else if (x.kod !== 'R') { if (poOpuszczonym && bylZaliczony) wynik.add(x.dzien); poOpuszczonym = false; bylZaliczony = true; }
+    else if (!NEUTRALNE.has(x.kod)) { if (poOpuszczonym && bylZaliczony) wynik.add(x.dzien); poOpuszczonym = false; bylZaliczony = true; }
   }
   return wynik;
 }
@@ -159,7 +171,7 @@ function coWypadlo(plan, ustawieniaDzis, dane, dzien, opcje) {
  *  Dla dzisiejszego dnia to przerwa, po której aplikacja pokazuje ekran powrotu (od dwóch dni); dla dnia z wizytą
  *  to przerwa, którą ta wizyta zakończyła. */
 export function przerwaPrzed(plan, ustawienia, dane, dzien, dzis, pierwszyDzien, opcje = {}) {
-  const c = ciagDni(plan, ustawienia, dane, dzis, pierwszyDzien, opcje).filter((x) => x.dzien < dzien && x.kod !== 'R'), wynik = [];
+  const c = ciagDni(plan, ustawienia, dane, dzis, pierwszyDzien, opcje).filter((x) => x.dzien < dzien && !NEUTRALNE.has(x.kod)), wynik = [];
   for (let i = c.length - 1; i >= 0 && c[i].kod === 'M'; i--) wynik.unshift({ dzien: c[i].dzien, co: coWypadlo(plan, ustawienia, dane, c[i].dzien, opcje) });
   return wynik;
 }
@@ -234,7 +246,8 @@ export function dniDoUzupelnienia(plan, ustawienia, dane, dzis, pierwszyDzien, o
     const z = wizytaDniaDoSiatki(dane, d), wsteczny = !!(z && z.wizyta.wsteczny);
     if (z && !wsteczny) continue;                        // dzień ma zapis z aplikacji
     const kod = wsteczny ? z.kod : kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje);
-    if (wsteczny || kod === 'pre' || kod === 'M') wynik.push({ dzien: d, kod, wsteczny });
+    // Dzień wolny, który minął, też da się uzupełnić: zaznaczenie nie może blokować prawdziwego zapisu.
+    if (wsteczny || kod === 'pre' || kod === 'M' || kod === 'U') wynik.push({ dzien: d, kod, wsteczny });
   }
   return wynik;
 }
