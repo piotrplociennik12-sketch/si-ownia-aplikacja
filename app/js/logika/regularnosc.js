@@ -9,6 +9,7 @@
 import { typDnia, dzienWPlanie, przesuwaKolejke } from './harmonogram.js';
 import { poniedzialek, dodajDni, roznicaDni, tydzienPlanu, poczatekTygodnia } from './czas.js';
 import { aktywny516, sesjaDnia516, rdzenDzienPozniej, zTrybu, RDZEN } from './plan516.js';
+import { ustawieniaDnia } from './historia.js';
 
 export const ZALICZONE = new Set(['F', 'P', 'S', 'W', 'Z']);
 
@@ -43,10 +44,12 @@ export function wizytaDniaDoSiatki(dane, dzien) {
 }
 /** Stan dnia w siatce. `dzis` to bieżący dzień planu, `pierwszyDzien` to dzień pierwszego uruchomienia aplikacji,
  *  `opcje.p516` to dane planu 5–16 (bez nich każdy dzień liczy się z planu 1–4). */
-export function kodDnia(plan, ustawienia, dane, dzien, dzis, pierwszyDzien, opcje = {}) {
+export function kodDnia(plan, ustawieniaDzis, dane, dzien, dzis, pierwszyDzien, opcje = {}) {
   const z = wizytaDniaDoSiatki(dane, dzien);
   if (z) return z.kod;
   if (pierwszyDzien && dzien < pierwszyDzien) return 'pre';
+  // Dzień czyta się ustawieniami, które wtedy obowiązywały: zmiana wariantu albo planu 5–16 nie przepisuje siatki wstecz.
+  const ustawienia = ustawieniaDnia(ustawieniaDzis, dzien);
   if (opcje.p516 && aktywny516(ustawienia, dzien)) {
     // Plan 5–16: dzień bez sesji ma opcjonalny walking pad (jak niedziela planu podstawowego). Dzień sesji rdzenia jest
     // dniem przerwy, gdy rdzeń zrobiono dzień wcześniej, i nie jest opuszczony, gdy zrobiono go dzień później w dniu bez sesji.
@@ -67,7 +70,8 @@ function bezSesji516(p516, ustawienia, dane, dzien) {
 }
 /** Czy plan przewiduje na ten dzień wizytę (sesję, wizytę lekką albo walking pad). Dzień wolny i dzień „do wyboru”
  *  (niedziela planu podstawowego, dzień bez sesji w planie 5–16) nie są planowe: liczą się dopiero, gdy coś w nich zrobiono. */
-export function dzienPlanowy(plan, ustawienia, dane, dzien, opcje = {}) {
+export function dzienPlanowy(plan, ustawieniaDzis, dane, dzien, opcje = {}) {
+  const ustawienia = ustawieniaDnia(ustawieniaDzis, dzien);
   if (opcje.p516 && aktywny516(ustawienia, dzien)) return !bezSesji516(opcje.p516, ustawienia, dane, dzien);
   const typ = typDnia(plan, ustawienia.wariant, dzien);
   return typ !== 'wolne' && typ !== 'chod-lub-wolne';
@@ -124,19 +128,21 @@ export function passa(ciag) {
   return n;
 }
 
-/** Dni zaliczone, które kończą przerwę: przed nimi (z pominięciem dni wolnych z planu) był dzień opuszczony. */
+/** Dni zaliczone, które kończą przerwę: przed nimi (z pominięciem dni wolnych z planu) był dzień opuszczony, a jeszcze
+ *  wcześniej jakiś dzień zaliczony. Pierwsza kratka w siatce nie jest powrotem, nawet po pustych dniach od instalacji. */
 export function dniPowrotu(ciag) {
   const wynik = new Set();
-  let poOpuszczonym = false;
+  let poOpuszczonym = false, bylZaliczony = false;
   for (const x of ciag) {
     if (x.kod === 'M') poOpuszczonym = true;
-    else if (x.kod !== 'R') { if (poOpuszczonym) wynik.add(x.dzien); poOpuszczonym = false; }
+    else if (x.kod !== 'R') { if (poOpuszczonym && bylZaliczony) wynik.add(x.dzien); poOpuszczonym = false; bylZaliczony = true; }
   }
   return wynik;
 }
 
 /** Co wypadło w opuszczonym dniu: „Sesja A”, „wizyta L1”, „walking pad”. Liczone z planu i kolejki z tamtego dnia. */
-function coWypadlo(plan, ustawienia, dane, dzien, opcje) {
+function coWypadlo(plan, ustawieniaDzis, dane, dzien, opcje) {
+  const ustawienia = ustawieniaDnia(ustawieniaDzis, dzien);
   let nazwa = null;
   if (opcje.p516 && aktywny516(ustawienia, dzien)) {
     const s = sesjaDnia516(opcje.p516, ustawienia, dane, dzien);
@@ -158,10 +164,13 @@ export function przerwaPrzed(plan, ustawienia, dane, dzien, dzis, pierwszyDzien,
   return wynik;
 }
 
-/** Ile dni minęło od ostatniego zaliczonego dnia sprzed dziś (do zdania „ostatnia wizyta była N dni temu”) albo null. */
+/** Kratki dni, w których była wizyta: na siłowni albo w domu, także skrócona i niepełna. Odpoczynek z reguły nią nie jest. */
+const WIZYTA = new Set(['F', 'P', 'S', 'W']);
+/** Ile dni minęło od ostatniej wizyty sprzed podanego dnia (do zdania „ostatnia wizyta była N dni temu”) albo null.
+ *  Liczy się dzień z wizytą, także uzupełniony wstecznie; odpoczynek z reguły i wpis „nie było” wizytą nie są. */
 export function dniOdOstatniejWizyty(dane, dzis) {
   let ost = null;
-  for (const w of dane.wizyty) if (w.dzien < dzis && ZALICZONE.has(kodWizyty(w)) && (!ost || w.dzien > ost)) ost = w.dzien;
+  for (const w of dane.wizyty) if (w.dzien < dzis && WIZYTA.has(kodWizyty(w)) && (!ost || w.dzien > ost)) ost = w.dzien;
   return ost ? roznicaDni(ost, dzis) : null;
 }
 
@@ -184,10 +193,11 @@ export function siatka(plan, ustawienia, dane, dzis, pierwszyDzien, opcje = {}) 
 
 /** Czy wizyta jest ciężką sesją do progu tygodnia: sesja z kolejki zrobiona w całości albo co najmniej w połowie,
  *  a z wpisów wstecznych pełna wizyta (także w domu) w dniu, na który plan przewiduje ciężką sesję. */
-function ciezkaDoProgu(plan, ustawienia, w, nowy, opcje) {
+function ciezkaDoProgu(plan, ustawieniaDzis, w, opcje) {
   if (w.wsteczny) {
     if (w.stan !== 'pelna' && w.stan !== 'dom') return false;
-    return nowy ? RDZEN.includes(zTrybu(opcje.p516, ustawienia, w.dzien)) : typDnia(plan, ustawienia.wariant, w.dzien) === 'ciezka';
+    const u = ustawieniaDnia(ustawieniaDzis, w.dzien);
+    return opcje.p516 && aktywny516(u, w.dzien) ? RDZEN.includes(zTrybu(opcje.p516, u, w.dzien)) : typDnia(plan, u.wariant, w.dzien) === 'ciezka';
   }
   // Sesja z kolejki liczy się niezależnie od tego, którego planu była: próg dotyczy obecności, nie progresji.
   return przesuwaKolejke(w);
@@ -198,10 +208,12 @@ function ciezkaDoProgu(plan, ustawienia, w, nowy, opcje) {
 export function tydzienUkonczony(plan, ustawienia, dane, tydzien, dzis, pierwszyDzien, opcje = {}) {
   if (tydzien < 1) return false;
   const od = poczatekTygodnia(tydzien, ustawienia.dataStartu), do_ = dodajDni(od, 6);
-  const nowy = !!opcje.p516 && aktywny516(ustawienia, od);
-  const ciezkie = new Set(dane.wizyty.filter((w) => w.dzien >= od && w.dzien <= do_ && ciezkaDoProgu(plan, ustawienia, w, nowy, opcje)).map((w) => w.dzien)).size;
+  // Próg bierze się z planu, który obowiązywał na koniec tego tygodnia (w bieżącym tygodniu: dziś).
+  const u = ustawieniaDnia(ustawienia, do_ < dzis ? do_ : dzis);
+  const nowy = !!opcje.p516 && aktywny516(u, od);
+  const ciezkie = new Set(dane.wizyty.filter((w) => w.dzien >= od && w.dzien <= do_ && ciezkaDoProgu(plan, ustawienia, w, opcje)).map((w) => w.dzien)).size;
   if (ciezkie < 2) return false;
-  if (nowy || ustawienia.wariant !== 'codzienny') return true;
+  if (nowy || u.wariant !== 'codzienny') return true;
   let zaliczone = 0;
   for (let i = 0; i < 7; i++) if (ZALICZONE.has(kodDnia(plan, ustawienia, dane, dodajDni(od, i), dzis, pierwszyDzien, opcje))) zaliczone++;
   return zaliczone >= 5;

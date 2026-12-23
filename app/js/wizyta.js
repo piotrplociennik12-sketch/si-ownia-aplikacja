@@ -23,6 +23,8 @@ import { dane, zapisz, zmien, usun, usunWizyte, znajdz, noweId, ustawienie, zapi
 import { stan, teraz, zmiana, toast, idz, ustaw } from './stan.js';
 import { dzienPlanu, minutyDnia, minutyDniaPlanu } from './logika/czas.js';
 import { pierwszyDzienZ, przerwaPrzed, wizytaDniaDoSiatki, STAN_WSTECZNY } from './logika/regularnosc.js';
+import { historiaPoZmianie } from './logika/historia.js';
+import { zapiszBlad } from './platforma/bledy.js';
 import { opcjeDnia } from './logika/wybor.js';
 import { superseriaPoSerii, pozycjaWariantu } from './logika/plan516.js';
 import { punktOdniesienia, wartosciStartowe } from './logika/progresja.js';
@@ -43,14 +45,29 @@ export function ustawieniaPlanu() {
     plan516Start: ustawienie('plan516Start', null), plan516Tryb: ustawienie('plan516Tryb', null), plan516Tryby: ustawienie('plan516Tryby', null),
     // Dni, które właściciel zamienił na dzień bez sesji (plan 5–16, po sesji rdzenia zrobionej dzień wcześniej).
     dniBezSesji: ustawienie('dniBezSesji', null) || [],
+    // Wcześniejsze ustawienia planu z dniem, od którego przestały obowiązywać (logika/historia.js).
+    historiaPlanu: ustawienie('historiaPlanu', null) || [],
   };
 }
 export function dzis() { return dzienPlanu(teraz()); }
 /** Wizyta w toku (jest najwyżej jedna). */
 export function aktywna() { return dane.wizyty.find((w) => w.stan === 'w-toku') || null; }
-/** Wizyta danego dnia: ta w toku, a gdy jej nie ma, ostatnio zaczęta. */
+/** Zmienia ustawienia planu (wariant, plan 5–16) tak, żeby zmiana działała od dziś: stan sprzed zmiany trafia do
+ *  historii, a wcześniejsze dni w siatce, passie i na ekranie powrotu zostają takie, jakie były. Wartość null usuwa
+ *  ustawienie. Tylko tędy wolno zmieniać pola, które pamięta historia (logika/historia.js). */
+export function zmienPlan(pola) {
+  const przed = ustawieniaPlanu();
+  for (const [klucz, wartosc] of Object.entries(pola)) { if (wartosc == null) usunUstawienie(klucz); else zapiszUstawienie(klucz, wartosc); }
+  // Wybór przy pierwszym uruchomieniu nie jest zmianą planu: przed nim żaden plan nie obowiązywał, więc dni sprzed
+  // aplikacji (uzupełniane wstecznie) czyta się wariantem, który właściciel wtedy wybrał.
+  if (ustawienie('skonfigurowano', false) === true) zapiszUstawienie('historiaPlanu', historiaPoZmianie(przed.historiaPlanu, przed, ustawieniaPlanu(), dzis()));
+  zmiana();
+}
+
+/** Wizyta danego dnia: ta w toku, a gdy jej nie ma, ostatnio zaczęta. Wpis wsteczny wizytą dnia nie jest, nawet gdyby
+ *  po cofnięciu zegara w telefonie jego data stała się dzisiejsza. */
 export function wizytaDnia(dzien = dzis()) {
-  const tego = dane.wizyty.filter((w) => w.dzien === dzien);
+  const tego = dane.wizyty.filter((w) => w.dzien === dzien && !w.wsteczny);
   return tego.find((w) => w.stan === 'w-toku') || tego.sort((a, b) => (b.start || 0) - (a.start || 0))[0] || null;
 }
 /** Wybór właściciela na dany dzień: { co, gdzie } albo null, gdy dzień idzie według planu.
@@ -110,24 +127,37 @@ export function poGodzinieStartu() {
   const u = ustawieniaPlanu(), wyjscie = minutyZ(u.godzinaWyjscia);
   return minutyDniaPlanu(minutyDnia(teraz())) >= minutyDniaPlanu(wyjscie == null ? 21 * 60 + 50 : wyjscie) + (u.czasDojscia || 0);
 }
-/** Ekran powrotu: co najmniej dwa opuszczone dni z rzędu przed dziś, dziś jeszcze bez wizyty i bez dotkniętego „Wracam”. */
+/** Ekran powrotu: co najmniej dwa opuszczone dni z rzędu przed dziś, dziś jeszcze bez wizyty i bez dotkniętego „Wracam”.
+ *  Pyta o to strażnik ekranu Dziś przy każdym rysowaniu, więc błąd w liczeniu przerwy nie może odciąć ekranu Dziś:
+ *  zostaje zapisany do wglądu w Ustawieniach, a ekran powrotu po prostu się nie pojawia. */
 export function pokazPowrot() {
-  const d = dzis();
-  if (aktywna() || wizytaDnia(d) || ustawienie('powrot:' + d, false) === true) return false;
-  return przerwaPrzedDniem(d).length >= 2;
+  try {
+    const d = dzis();
+    if (aktywna() || wizytaDnia(d) || ustawienie('powrot:' + d, false) === true) return false;
+    return przerwaPrzedDniem(d).length >= 2;
+  } catch (e) {
+    if (!bladPowrotu) { bladPowrotu = true; zapiszBlad('ekran powrotu', e); }
+    return false;
+  }
 }
+/** Błąd strażnika zapisuje się raz na uruchomienie aplikacji, a nie przy każdym rysowaniu. */
+let bladPowrotu = false;
+/** Ekran powrotu nie pojawi się już dziś. */
+export function oznaczPowrot() { zapiszUstawienie('powrot:' + dzis(), true); }
 /** Czy „Wracam” od razu zaczyna wizytę (decyzja 19A: „wieczorem ten przycisk od razu zaczyna wizytę”): od planowej
- *  godziny startu, w dniu z wizytą i z wpisaną oceną poranną. Wcześniej prowadzi na ekran Dziś, bo start wizyty uruchamia
- *  stoper bieżni. Bez oceny porannej i w dniu, w którym reguła pozwala odpocząć, też prowadzi na Dziś: reguła oceny
- *  porannej ma pierwszeństwo, a ekran powrotu nie ma ani pola oceny, ani wyboru odpoczynku. */
+ *  godziny startu, w dniu z wizytą. Wcześniej prowadzi na ekran Dziś, bo start wizyty uruchamia stoper bieżni. Na Dziś
+ *  prowadzi też w dniu wolnym, w dniu z samym opcjonalnym walking padem i wtedy, gdy reguła oceny porannej pozwala
+ *  odpocząć: tam jest wybór, którego ekran powrotu nie ma. Oceny porannej start nie wymaga: wpisuje się ją na ekranie
+ *  Dziś, a ten jest za ekranem powrotu, więc taki warunek odcinałby tę drogę całkowicie. Wizytę bez oceny da się zacząć
+ *  także z ekranu Dziś; korekty z poprzednich dni (flaga) działają w obu przypadkach. */
 export function powrotOdRazu() {
-  const o = ocenaDnia(), p = planNaDzis();
-  return poGodzinieStartu() && p.tryb !== 'wolne' && !p.odpoczynekDozwolony && !!o && (o.ocena != null || o.flaga === true);
+  const p = planNaDzis();
+  return poGodzinieStartu() && p.tryb !== 'wolne' && !p.opcjonalna && !p.odpoczynekDozwolony;
 }
 /** „Wracam”: ekran powrotu nie wraca już dziś. */
 export function wracam() {
   const odRazu = powrotOdRazu();
-  zapiszUstawienie('powrot:' + dzis(), true);
+  oznaczPowrot();
   if (odRazu) zacznij(); else idz('dzis');
 }
 /** Wpis wsteczny: dzień przeszły bez zapisu z aplikacji dostaje stan (pelna, skrocona, dom, opuszczona), bez serii.

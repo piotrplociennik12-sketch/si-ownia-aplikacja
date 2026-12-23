@@ -2,7 +2,7 @@
 // Pola planu są wspólne z ekranem pierwszego uruchomienia.
 import { html, nothing } from '../../vendor/lit-html/lit-html.js';
 import { stan, idz, ustawUi, toast, zmiana } from '../stan.js';
-import { dane, stanBazy, ustawienie, zapiszUstawienie, usunUstawienie } from '../baza/magazyn.js';
+import { dane, stanBazy, ustawienie, zapiszUstawienie } from '../baza/magazyn.js';
 import { oddajKopie } from '../baza/kopia.js';
 import * as W from '../wizyta.js';
 import { czyDzien, poniedzialek, czesci, dzienTygodnia, dodajDni } from '../logika/czas.js';
@@ -22,7 +22,8 @@ function chwilaSlownie(ms) { const d = new Date(ms); return d.getDate() + ' ' + 
 /** Pola planu. Każda zmiana zapisuje się od razu. */
 export function polaPlanu() {
   const u = W.ustawieniaPlanu();
-  const wariant = (w) => { zapiszUstawienie('wariant', w); zmiana(); };
+  // Wariant i plan 5–16 zmienia się przez W.zmienPlan: zmiana działa od dziś, a wcześniejsze dni zostają w siatce bez zmian.
+  const wariant = (w) => { if (w !== u.wariant) W.zmienPlan({ wariant: w }); };
   const start = (e) => {
     const v = e.target.value;
     if (!czyDzien(v)) { e.target.value = u.dataStartu; return; }
@@ -40,7 +41,7 @@ export function polaPlanu() {
       <div class="seg" role="group" aria-label="Wariant planu">
         <button aria-pressed=${u.wariant === 'codzienny'} @click=${() => wariant('codzienny')}>Codzienny<small>siłownia 7 dni, 3 ciężkie sesje</small></button>
         <button aria-pressed=${u.wariant === 'podstawowy'} @click=${() => wariant('podstawowy')}>Podstawowy<small>3 wizyty, w domu walking pad</small></button>
-      </div></div>
+      </div>${ustawienie('skonfigurowano', false) === true ? html`<span class="t-cap">Zmiana wariantu działa od dziś: wcześniejsze dni zostają w siatce bez zmian.</span>` : nothing}</div>
     ${kolejkaRuszyla(dane) ? nothing : html`<div class="stack" style="gap:8px"><span class="t-label">Najbliższa ciężka sesja</span>
       <div class="seg" role="group" aria-label="Najbliższa ciężka sesja">
         <button aria-pressed=${u.pierwszaCiezka !== 1} @click=${() => { zapiszUstawienie('pierwszaCiezka', 0); zmiana(); }}>Sesja A</button>
@@ -63,20 +64,19 @@ function sekcjaPlanu516() {
   if (!p516) return nothing;
   const start = (e) => {
     const v = e.target.value;
-    if (!v) { usunUstawienie('plan516Start'); zmiana(); return; }
+    if (!v) { W.zmienPlan({ plan516Start: null }); return; }
     if (!czyDzien(v)) { e.target.value = u.plan516Start || ''; return; }
     const pon = poniedzialek(v);
-    zapiszUstawienie('plan516Start', pon);
     if (pon !== v) toast('Tydzień planu zaczyna się w poniedziałek: ' + dzienSlownie(pon), 3600);
-    zmiana();
+    W.zmienPlan({ plan516Start: pon });
   };
   // Zmiana trybu działa od dziś: wpis w historii (plan516Tryby) sprawia, że wcześniejsze dni zostają przy trybie,
   // który wtedy obowiązywał. Druga zmiana tego samego dnia zastępuje pierwszą.
   const tryb = (t) => {
     const historia = (u.plan516Tryby || []).filter((z) => z && z.od !== d).concat([{ od: d, tryb: t }]).sort((a, b) => (a.od < b.od ? -1 : 1));
-    zapiszUstawienie('plan516Tryby', historia); zapiszUstawienie('plan516Tryb', t); zmiana();
+    W.zmienPlan({ plan516Tryby: historia, plan516Tryb: t });
   };
-  const wylacz = () => { usunUstawienie('plan516Start'); usunUstawienie('plan516Tryb'); usunUstawienie('plan516Tryby'); toast('Plan 5–16 wyłączony. Wraca plan 1–4.', 3200); zmiana(); };
+  const wylacz = () => { toast('Plan 5–16 wyłączony. Wraca plan 1–4.', 3200); W.zmienPlan({ plan516Start: null, plan516Tryb: null, plan516Tryby: null }); };
   const maTryb = TRYBY.includes(u.plan516Tryb);
   let stanPlanu;
   if (!u.plan516Start) stanPlanu = 'Wyłączony. Ustaw poniedziałek tygodnia 5 i tryb tygodnia.';

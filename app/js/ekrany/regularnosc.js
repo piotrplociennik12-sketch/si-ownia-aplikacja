@@ -17,6 +17,8 @@ const LEGENDA = [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 
 const OPIS = Object.fromEntries(LEGENDA);
 /** Ćwiczenia, których trend właściciel chce widzieć (decyzja 8 z 15.12.2026). */
 const KLUCZOWE = ['T01', 'T03', 'T04', 'T09'];
+/** „1 zaliczony dzień”, „3 zaliczone dni”, „18 zaliczonych dni”. */
+const ZALICZONY_DZIEN = ['zaliczony dzień', 'zaliczone dni', 'zaliczonych dni'];
 /** Nazwy stanów wpisu wstecznego na liście wizyt. */
 const WSTECZNY = { pelna: 'Pełna wizyta', skrocona: 'Wersja skrócona', dom: 'Dom albo walking pad' };
 
@@ -75,7 +77,7 @@ export function ekranRegularnosc() {
     <header class="pagehead"><h1 class="t-title">Regularność</h1></header>
     <div class="tiles">
       <div class="tile"><span class="t-label">${tydzien < 1 ? 'Rozruch' : 'Tydzień ' + tydzien}</span><span class="big num">${licz.zaliczone}<small> z ${licz.planowe}</small></span><span class="t-cap">${progKrotko}</span></div>
-      <div class="tile"><span class="t-label">Passa</span><span class="big num">${p}<small> ${odm(p, DZIEN)}</small></span><span class="t-cap">${p ? 'znosi jedno potknięcie' : zaliczone ? 'nowa zaczyna się od najbliższej wizyty' : 'zaczyna się od pierwszej wizyty'}</span></div>
+      <div class="tile"><span class="t-label">Passa</span><span class="big num">${p}<small> ${odm(p, DZIEN)}</small></span><span class="t-cap">${p ? 'znosi jedno potknięcie' : zaliczone ? 'nowa zaczyna się od najbliższej wizyty; od początku masz ' + ile(zaliczone, ZALICZONY_DZIEN) : 'zaczyna się od pierwszej wizyty'}</span></div>
     </div>
     <div class="weekstrip">${tydz.map((x, i) => html`<div class="wday ${x.dzien === d ? 'today' : ''}">${komorka(x.kod, x.dzien === d, DNI_PELNE[i], !!powroty.get(x.dzien))}<span aria-hidden="true">${DNI_KROTKIE[i]}</span></div>`)}</div>
     <section class="gridwrap">

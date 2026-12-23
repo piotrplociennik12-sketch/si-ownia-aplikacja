@@ -478,6 +478,7 @@ test('dzień ciężki skrócony przez ocenę poranną: arkusz i pasek oceny mów
   await gotowe(strona, arkusz);
   await calaWizyta(strona);
   assert.match(await tekst(strona), /Sesja A wraca do kolejki na piątek\./);
+  assert.doesNotMatch(await tekst(strona), /Rezerwa na ten tydzień/, 'wersja skrócona z reguły nie zużywa rezerwy i nie pokazuje jej stanu');
   const w = (await zBazy(strona)).wizyty[0];
   assert.deepEqual([w.sesja, w.zaplanowana, w.kolejka, w.stan, w.zReguly, w.naZadanie], ['DOM_D', 'CODZ_A', null, 'skrocona', true, false]);
   bezBledow(bledy); await kontekst.close();

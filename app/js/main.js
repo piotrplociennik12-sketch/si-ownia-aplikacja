@@ -152,6 +152,8 @@ function rysuj() {
     zapiszBlad('rysowanie', e);
     awarie++;
     try {
+      // Ekran powrotu, który się nie rysuje, nie może wracać przy każdej próbie wejścia na Dziś: dzień dostaje znacznik.
+      if (stan.ekran === 'powrot') W.oznaczPowrot();
       if (awarie === 1 && stan.ekran !== 'dzis') { stan.arkusz = null; przekieruj('dzis'); narysuj(); awarie = 0; }
       else { awarie = 2; render(ekranAwaryjny(e), korzen); }
     } catch (e2) {

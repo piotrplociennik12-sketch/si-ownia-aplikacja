@@ -5,7 +5,7 @@ import { html, nothing } from '../../vendor/lit-html/lit-html.js';
 import { dane } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
 import { DNI_PELNE, DNI_Z, DZIEN, ile, odm, mala } from '../logika/tekst.js';
-import { dzienTygodnia } from '../logika/czas.js';
+import { dzienTygodnia, roznicaDni } from '../logika/czas.js';
 import { dniOdOstatniejWizyty } from '../logika/regularnosc.js';
 import { tytulPlanu } from './dzis.js';
 
@@ -13,16 +13,21 @@ import { tytulPlanu } from './dzis.js';
 const NA_LISCIE = 3;
 /** Nazwy rodzaju męskiego („walking pad nie odbył się”); pozostałe to sesja albo wizyta. */
 const MESKIE = /^(walking pad|Dom )/;
+/** „z poniedziałku”, „ze środy”. */
+const zDnia = (dzien) => { const n = dzienTygodnia(dzien); return (n === 2 ? 'ze ' : 'z ') + DNI_Z[n]; };
 
 export function ekranPowrot() {
   const przerwa = W.przerwaPrzedDniem(), u = W.ustawieniaPlanu(), plan = W.planNaDzis(), d = W.dzis();
   const odOstatniej = dniOdOstatniejWizyty(dane, d), wczesniej = Math.max(0, przerwa.length - NA_LISCIE), lista = przerwa.slice(-NA_LISCIE);
   const cel = 'Cel się nie zmienił: ' + mala(String(u.cel || '').trim()).replace(/[.!]+$/, '') + '.';
-  const fakt = odOstatniej != null ? 'Ostatnia wizyta była ' + ile(odOstatniej, DZIEN) + ' temu.' : 'Od pierwszego uruchomienia aplikacji nie było jeszcze wizyty.';
-  // Ciężka sesja, która wypadła, wraca kolejką: ekran mówi, z którego dnia jest dzisiejsza.
-  const wraca = plan.kolejka != null ? przerwa.find((x) => x.co === plan.nazwa) : null;
+  // Aplikacja wie tylko o tym, co sama zapisała albo co właściciel uzupełnił, więc bez żadnej wizyty mówi o zapisie.
+  const fakt = odOstatniej != null ? 'Ostatnia wizyta była ' + ile(odOstatniej, DZIEN) + ' temu.' : 'Aplikacja nie ma jeszcze zapisanej żadnej wizyty.';
+  // Ciężka sesja, która wypadła, wraca kolejką: ekran mówi, z którego dnia jest dzisiejsza. Tylko w obrębie tygodnia,
+  // bo po dłuższej przerwie sama nazwa dnia tygodnia nie mówi, o który dzień chodzi.
+  const wraca = plan.kolejka != null && przerwa.length && roznicaDni(przerwa[0].dzien, d) <= 6 ? przerwa.find((x) => x.co === plan.nazwa) : null;
   const dalej = plan.tryb === 'wolne' ? 'Dziś jest dzień wolny z planu. Wracasz przy najbliższej wizycie.'
-    : 'Najbliższa wizyta jest dziś: ' + tytulPlanu(plan) + (wraca ? ' wraca z ' + DNI_Z[dzienTygodnia(wraca.dzien)] : '') + '.';
+    : plan.opcjonalna ? 'Dziś plan przewiduje tylko opcjonalny walking pad. Wracasz przy najbliższej wizycie.'
+      : 'Najbliższa wizyta jest dziś: ' + tytulPlanu(plan) + (wraca ? ' wraca ' + zDnia(wraca.dzien) : '') + '.';
   const odRazu = W.powrotOdRazu();
   return html`<section class="view view-powrot">
     <p class="back-goal">${cel}</p>

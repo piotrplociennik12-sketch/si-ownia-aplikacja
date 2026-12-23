@@ -6,7 +6,7 @@ import * as W from '../wizyta.js';
 import { ile, odm, SERIA, MINUTA, CWICZENIE, DZIEN, liczba, DNI_NA } from '../logika/tekst.js';
 import { nazwa } from '../logika/nazwy.js';
 import { dowodPostepu, maHistorie } from '../logika/progresja.js';
-import { kodWizyty, tydzienSiatki, ZALICZONE, cosZrobiono } from '../logika/regularnosc.js';
+import { kodWizyty, tydzienSiatki, ZALICZONE, cosZrobiono, dniOdOstatniejWizyty } from '../logika/regularnosc.js';
 import { LIMIT_SKROTU } from '../logika/wybor.js';
 import { nastepnyDzienCiezki } from '../logika/harmonogram.js';
 import { RDZEN, nastepnyDzienRdzenia, aktywny516, sesja516ZId, nazwaSesji } from '../logika/plan516.js';
@@ -14,11 +14,9 @@ import { dzienTygodnia, poniedzialek, dodajDni } from '../logika/czas.js';
 import { ikona } from '../komponenty/ikony.js';
 import { dataSlownie, tytulSkonczonej } from './dzis.js';
 
-function kratka(w, kod, przerwa) {
+function kratka(w, kod, przerwa, pierwsza) {
   const powrot = przerwa.length > 0;
   const u = W.ustawieniaPlanu(), tydz = tydzienSiatki(stan.plan, u, dane, w.dzien, W.pierwszyDzien(), { p516: stan.plan516 }), zal = tydz.filter((d) => ZALICZONE.has(d.kod)).length;
-  // Pierwsza kratka: przed tą wizytą nie ma żadnego zaliczonego dnia (dzień wpisany wstecznie jako opuszczony nim nie jest).
-  const pierwsza = !dane.wizyty.some((x) => x.id !== w.id && ZALICZONE.has(kodWizyty(x)));
   const gdzie = pierwsza ? 'To pierwsza kratka w siatce.' : 'To ' + zal + '. zaliczony dzień w tym tygodniu.';
   return html`<div class="lit"><i class="cell s-${kod} ${powrot ? 'ret' : ''} pop" aria-hidden="true"></i><div class="stack" style="gap:4px"><span class="t-h3">${kod === 'P' ? 'Kratka zapalona w połowie' : 'Kratka zapalona'}</span>
     <span class="t-sub">${gdzie}${kod === 'P' ? ' Niepełna wizyta też się liczy.' : ''}${przerwa.length === 1 ? ' Kratka ma znacznik powrotu po jednym opuszczonym dniu.' : ''}</span></div></div>`;
@@ -35,8 +33,10 @@ function rezerwaPo(w) {
  *  pojedynczy dzień wypada często i nie może za każdym razem zasłaniać dowodu postępu. */
 function dowod(w, kod, przerwa) {
   if (przerwa.length >= 2) {
-    const n = przerwa.length;
-    return html`<div class="proofline"><span class="t-label">Powrót po przerwie</span><span class="v num">${ile(n, DZIEN)}</span><span class="t-sub">przerwy ${odm(n, ['zakończony', 'zakończone', 'zakończonych'])} tą wizytą. Ta kratka dostaje znacznik powrotu.</span></div>`;
+    // Długość przerwy to dni kalendarzowe bez wizyty, a nie liczba dni, które wypadły z planu: w planie z dniami wolnymi
+    // „2 dni” po tygodniu nieobecności mówiłoby nieprawdę.
+    const od = dniOdOstatniejWizyty(dane, w.dzien), n = od != null ? od - 1 : przerwa.length;
+    return html`<div class="proofline"><span class="t-label">Powrót po przerwie</span><span class="v num">${ile(n, DZIEN)}</span><span class="t-sub">bez wizyty ${odm(n, ['zakończony', 'zakończone', 'zakończonych'])} tą wizytą. Ta kratka dostaje znacznik powrotu.</span></div>`;
   }
   if (kod === 'S' && w.naZadanie) {
     return html`<div class="proofline"><span class="t-label">Rezerwa na ten tydzień</span><span class="v num">${rezerwaPo(w)} z ${LIMIT_SKROTU} dni</span><span class="t-sub">Wersja skrócona na żądanie jest na dni, w których inaczej nie byłoby wizyty.</span></div>`;
@@ -62,8 +62,11 @@ export function ekranPo() {
   const w = W.doPodsumowania(), kod = w ? kodWizyty(w) : null;
   if (!w || !kod) { queueMicrotask(() => idz(W.aktywna() ? 'sesja' : 'dzis', { zastap: true })); return nothing; }
   const min = Math.max(1, Math.round((w.koniec - w.start) / 60000)), cwiczen = w.kolej.filter((i) => W.seriePozycji(w, i).length).length;
-  // Opuszczone dni bezpośrednio przed tą wizytą: wizyta po przerwie dostaje znacznik i własną linię.
-  const przerwa = W.przerwaPrzedDniem(w.dzien);
+  // Pierwsza kratka: przed tą wizytą nie ma żadnego zaliczonego dnia (dzień wpisany wstecznie jako opuszczony nim nie jest).
+  const pierwsza = !dane.wizyty.some((x) => x.id !== w.id && ZALICZONE.has(kodWizyty(x)));
+  // Opuszczone dni bezpośrednio przed tą wizytą: wizyta po przerwie dostaje znacznik i własną linię. Pierwsza kratka
+  // w siatce powrotem nie jest, nawet po pustych dniach od instalacji: nie było do czego wracać.
+  const przerwa = pierwsza ? [] : W.przerwaPrzedDniem(w.dzien);
   // Wersja skrócona zamiast sesji z kolejki: sesja wraca na najbliższy dzień, na który plan ją przewiduje.
   // O tym, czy dzień miał sesję z kolejki, mówi zapis wizyty (pole `zaplanowana`), a nie dzisiejsze ustawienia.
   const u = W.ustawieniaPlanu(), nowy = w.plan === '5-16', zKolejki14 = Object.values(stan.plan.harmonogramy).flatMap((h) => h.kolejkaStart);
@@ -74,7 +77,7 @@ export function ekranPo() {
   return html`<section class="view view-po">
     <div class="stack" style="gap:8px"><span class="t-label">${dataSlownie(w.dzien)}</span><h1 class="t-title">${tytulSkonczonej(w)}</h1>
       <p class="t-sub">${w.ws ? w.zr + ' z ' + ile(w.ws, SERIA) + ', ' + ile(cwiczen, CWICZENIE) + ', ' : ''}${ile(min, MINUTA)}${wraca ? '. ' + wracajaca + ' wraca do kolejki na ' + DNI_NA[dzienTygodnia(wraca)] + '.' : ''}</p></div>
-    ${kratka(w, kod, przerwa)}
+    ${kratka(w, kod, przerwa, pierwsza)}
     ${dowod(w, kod, przerwa)}
     <div class="hint">${ikona('warn')}<span>Wstań powoli i wypij wodę. Jutro rano wpisz ocenę poranną.</span></div>
     <div class="stack" style="gap:6px"><button class="btn btn-primary" @click=${() => idz('regularnosc')}>Zobacz regularność</button>

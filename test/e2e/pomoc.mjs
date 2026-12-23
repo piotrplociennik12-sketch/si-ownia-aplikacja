@@ -21,12 +21,23 @@ export async function zamknijSrodowisko() {
 export const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
 
 /** Otwiera aplikację. `czas` to chwila w czasie warszawskim, np. '2026-12-21T21:15:00+01:00' (poniedziałek tygodnia 1, wieczór). */
-export async function otworz({ czas = '2026-12-21T21:15:00+01:00', motyw = 'dark', szer = 440, wys = 956, skonfiguruj = true, wariant = 'codzienny', userAgent, skala = 1 } = {}) {
+export async function otworz({ czas = '2026-12-21T21:15:00+01:00', motyw = 'dark', szer = 440, wys = 956, skonfiguruj = true, wariant = 'codzienny', userAgent, skala = 1, podmien = null } = {}) {
   const { serwer: s, przegladarka: p } = await srodowisko();
   const kontekst = await p.newContext({
     viewport: { width: szer, height: wys }, deviceScaleFactor: skala, colorScheme: motyw, locale: 'pl-PL', timezoneId: 'Europe/Warsaw', hasTouch: true,
     acceptDownloads: true, ...(userAgent ? { userAgent } : {}),
+    // Podmiana pliku aplikacji działa tylko bez service workera (jego żądań przeglądarka testowa nie przechwytuje).
+    ...(podmien ? { serviceWorkers: 'block' } : {}),
   });
+  // `podmien`: { 'js/logika/regularnosc.js': (zrodlo) => zmienione źródło }. Służy do wstrzyknięcia awarii w jednym module,
+  // żeby sprawdzić, że błąd w nim nie odcina reszty aplikacji.
+  for (const [sciezka, zmiana] of Object.entries(podmien || {})) {
+    await kontekst.route('**/app/' + sciezka, async (trasa) => {
+      const odp = await trasa.fetch(), zrodlo = await odp.text(), nowe = zmiana(zrodlo);
+      if (nowe === zrodlo) throw new Error('podmiana niczego nie zmieniła w ' + sciezka);
+      await trasa.fulfill({ response: odp, body: nowe });
+    });
+  }
   // Testy nie łączą się z YouTube: wystarczy sprawdzić, że ramka filmu dostała właściwy adres.
   await kontekst.route(/youtube|ytimg|youtu\.be/, (r) => r.abort());
   const strona = await kontekst.newPage(), bledy = [];

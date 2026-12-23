@@ -4,10 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { plan, plan516, codzienny, podstawowy, puste, ciezka, lekka, serie } from './pomoc.mjs';
 import { dodajDni } from '../../app/js/logika/czas.js';
-import { typDnia } from '../../app/js/logika/harmonogram.js';
-import { idSesji516 } from '../../app/js/logika/plan516.js';
+import { typDnia, pozycjaWKolejce, poziomTygodnia } from '../../app/js/logika/harmonogram.js';
+import { idSesji516, kolejkaRdzenia } from '../../app/js/logika/plan516.js';
+import { rezerwaSkrotu } from '../../app/js/logika/wybor.js';
+import { planWizyty } from '../../app/js/logika/sesja.js';
+import { ustawieniaDnia, historiaPoZmianie } from '../../app/js/logika/historia.js';
 import { kodWizyty, kodDnia, wizytaDniaDoSiatki, ciagDni, passa, przerwaPrzed, dniPowrotu, siatka, tydzienUkonczony, ukonczoneTygodnie,
-  dniDoUzupelnienia, dniOdOstatniejWizyty, pierwszyDzienZ } from '../../app/js/logika/regularnosc.js';
+  dniDoUzupelnienia, dniOdOstatniejWizyty, pierwszyDzienZ, tydzienSiatki, licznikTygodnia } from '../../app/js/logika/regularnosc.js';
 import { przyrostOdStartu } from '../../app/js/logika/progresja.js';
 
 const PON0 = '2026-12-14';          // poniedziałek wiersza rozruchu; tydzień 1 zaczyna się 21.12.2026
@@ -105,7 +108,9 @@ test('znacznik powrotu dostaje pierwszy zaliczony dzień po opuszczonym', () => 
   const d = (napis) => [...dniPowrotu(napis.split('').map((kod, i) => ({ dzien: 'd' + i, kod })))];
   assert.deepEqual(d('FMMF'), ['d3']);
   assert.deepEqual(d('FMRS'), ['d3'], 'dzień wolny między opuszczonym a wizytą nie zdejmuje znacznika');
-  assert.deepEqual(d('MF'), ['d1']);
+  assert.deepEqual(d('MF'), [], 'pierwsza kratka w siatce nie jest powrotem: nie było do czego wracać');
+  assert.deepEqual(d('MMFMF'), ['d4']);
+  assert.deepEqual(d('ZMF'), ['d2'], 'odpoczynek z reguły liczy się jako wcześniejsza obecność');
   assert.deepEqual(d('FRF'), []);
   assert.deepEqual(d('FMFMZ'), ['d2', 'd4']);
 });
@@ -231,4 +236,123 @@ test('przyrost ciężaru od pierwszej wizyty: najwyższy ciężar pierwszej i os
   const o = puste();
   o.serie.push(...serie('a', '2026-12-21', 'T03', 'wyciag', [[5, 10, 3]]).map((s) => ({ ...s, jednostka: 'otwor' })), ...serie('b', '2026-12-25', 'T03', 'wyciag', [[6, 10, 3]]).map((s) => ({ ...s, jednostka: 'otwor' })));
   assert.equal(przyrostOdStartu(o, 'T03'), null);
+});
+
+// ---------- po przeglądzie kodu kroku B1 ----------
+const wst = (dzien, stan) => ({ id: 'wst-' + dzien, dzien, wsteczny: true, stan, nazwa: 'Wpis wsteczny', rodzaj: 'wsteczny', kolejka: null, plan: null, zr: 0, ws: 0, start: null, koniec: null, pozycje: [], kolej: [] });
+const migawka = (od, pola) => ({ od, wariant: 'codzienny', plan516Start: null, plan516Tryb: null, plan516Tryby: [], ...pola });
+
+test('zmiana wariantu działa od dnia zmiany: wcześniejsze dni zostają przy planie, który wtedy obowiązywał', () => {
+  // Trzy wzorowe tygodnie planu podstawowego (środa wolna, niedziela do wyboru), w poniedziałek 11.01 zmiana na codzienny.
+  const PON = '2026-12-21', dzis = '2027-01-11';
+  const dane = zTygodni(['FWRFWFR', 'FWRFWFR', 'FWRFWFR'], podstawowy, PON);
+  const u = { ...codzienny, historiaPlanu: [migawka('0000-00-00', { wariant: 'podstawowy' }), migawka(dzis, { wariant: 'codzienny' })] };
+  const c = ciagDni(plan, u, dane, dzis, PON);
+  assert.equal(kody(c), 'FWRFWFR'.repeat(3), 'środy i niedziele planu podstawowego zostają wolne');
+  assert.equal(passa(c), 15);
+  assert.deepEqual([...dniPowrotu(c)], []);
+  assert.deepEqual(przerwaPrzed(plan, u, dane, dzis, dzis, PON), []);
+  assert.equal(ukonczoneTygodnie(plan, u, dane, dzis, PON).ukonczone, 3);
+  // Próg tygodnia też idzie za planem z tamtego tygodnia: dwie ciężkie sesje wystarczały w podstawowym.
+  const dwie = zTygodni(['F--F---'], podstawowy, PON);
+  assert.equal(tydzienUkonczony(plan, u, dwie, 1, dzis, PON), true);
+  assert.equal(tydzienUkonczony(plan, codzienny, dwie, 1, dzis, PON), false, 'bez historii obowiązuje bieżący wariant');
+  // Przykład z przeglądu: poniedziałek zrobiony, wtorkowy walking pad opuszczony, środa wolna; w czwartek zmiana na codzienny.
+  const czw = '2026-12-24', jeden = { ...puste(), wizyty: [ciezka(PON, 0)] };
+  const uc = { ...codzienny, historiaPlanu: [migawka('0000-00-00', { wariant: 'podstawowy' }), migawka(czw, { wariant: 'codzienny' })] };
+  assert.deepEqual(przerwaPrzed(plan, uc, jeden, czw, czw, PON), [{ dzien: '2026-12-22', co: 'walking pad' }], 'jeden opuszczony dzień, nie dwa');
+  assert.equal(kody(ciagDni(plan, uc, jeden, czw, PON)), 'FMR');
+  // Licznik tygodnia zmiany: do środy liczą się dni planu podstawowego (środa wolna), od czwartku dni planu codziennego.
+  assert.deepEqual(licznikTygodnia(tydzienSiatki(plan, uc, jeden, czw, PON)), { zaliczone: 1, planowe: 6 });
+  // Wpis wsteczny „pełna” w czwartek i sobotę tygodnia planu podstawowego to dwie ciężkie sesje tamtego planu.
+  const wsteczne = { ...puste(), wizyty: [wst('2026-12-24', 'pelna'), wst('2026-12-26', 'pelna')] };
+  assert.equal(tydzienUkonczony(plan, u, wsteczne, 1, dzis, PON), true);
+  // W drugą stronę: opuszczona środa planu codziennego nie staje się po zmianie dniem wolnym.
+  const pt = '2026-12-25', cod = { ...puste(), wizyty: [ciezka(PON, 0), lekka('2026-12-22'), lekka('2026-12-24', 'CODZ_L2')] };
+  const up = { ...podstawowy, historiaPlanu: [migawka('0000-00-00', { wariant: 'codzienny' }), migawka(pt, { wariant: 'podstawowy' })] };
+  assert.equal(kody(ciagDni(plan, up, cod, pt, PON)), 'FFMF');
+  // Opuszczona środa zostaje dniem planowym tamtego tygodnia: 3 zaliczone, środa, piątkowy walking pad i sobotnia sesja.
+  assert.deepEqual(licznikTygodnia(tydzienSiatki(plan, up, cod, pt, PON)), { zaliczone: 3, planowe: 6 });
+});
+
+test('wyłączenie planu 5–16 nie przepisuje wcześniejszych dni', () => {
+  // Trzy wzorowe tygodnie trybu 3× (poniedziałek, czwartek, sobota), w poniedziałek 8.02 plan wyłączony.
+  const START = '2027-01-18', dzis = '2027-02-08', o = { p516: plan516 };
+  const wizyty = [];
+  for (let t = 0; t < 3; t++) [0, 3, 5].forEach((n, i) => { const k = (t * 3 + i) % 3; wizyty.push({ id: 'r' + t + i, dzien: dodajDni(START, t * 7 + n), plan: '5-16', sesja: idSesji516('ABC'[k]), kolejka: k, stan: 'pelna', zr: 17, ws: 17, rodzaj: 'ciezka' }); });
+  const dane = { ...puste(), wizyty };
+  const wlaczony = { ...codzienny, plan516Start: START, plan516Tryb: '3x' };
+  assert.equal(kody(ciagDni(plan, wlaczony, dane, dzis, START, o)), 'FRRFRFR'.repeat(3));
+  const wylaczony = { ...codzienny, plan516Start: null, plan516Tryb: null, plan516Tryby: null,
+    historiaPlanu: [migawka('0000-00-00', { plan516Start: START, plan516Tryb: '3x' }), migawka(dzis, {})] };
+  const c = ciagDni(plan, wylaczony, dane, dzis, START, o);
+  assert.equal(kody(c), 'FRRFRFR'.repeat(3), 'dni bez sesji trybu 3× zostają wolne');
+  assert.equal(passa(c), 9);
+  assert.equal(ukonczoneTygodnie(plan, wylaczony, dane, dzis, START, o).ukonczone, 3);
+  // Od dnia wyłączenia obowiązuje plan 1–4: wtorek po wyłączeniu bez wizyty jest już dniem planu codziennego.
+  assert.equal(kody(ciagDni(plan, wylaczony, dane, '2027-02-10', START, o)).slice(-2), 'MM');
+});
+
+test('historia ustawień planu: pierwszy wpis pamięta stan sprzed zmiany, zmiana tego samego dnia zastępuje poprzednią', () => {
+  const przed = { ...podstawowy }, po = { ...codzienny };
+  const h1 = historiaPoZmianie(undefined, przed, po, '2027-01-11');
+  assert.deepEqual(h1, [migawka('0000-00-00', { wariant: 'podstawowy' }), migawka('2027-01-11', { wariant: 'codzienny' })]);
+  const h2 = historiaPoZmianie(h1, po, { ...po, plan516Start: '2027-01-18', plan516Tryb: '3x' }, '2027-01-11');
+  assert.deepEqual(h2.map((z) => [z.od, z.wariant, z.plan516Start]), [['0000-00-00', 'podstawowy', null], ['2027-01-11', 'codzienny', '2027-01-18']]);
+  const h3 = historiaPoZmianie(h2, { ...po, plan516Start: '2027-01-18', plan516Tryb: '3x' }, po, '2027-02-08');
+  assert.deepEqual(h3.map((z) => z.od), ['0000-00-00', '2027-01-11', '2027-02-08']);
+  // Ustawienia dnia: przed zmianą stan sprzed zmiany, od ostatniej zmiany bieżące ustawienia (ten sam obiekt).
+  const u = { ...codzienny, dniBezSesji: ['x'], historiaPlanu: h3 };
+  assert.equal(ustawieniaDnia(u, '2027-01-05').wariant, 'podstawowy');
+  assert.equal(ustawieniaDnia(u, '2027-01-20').plan516Start, '2027-01-18');
+  assert.deepEqual(ustawieniaDnia(u, '2027-01-20').dniBezSesji, ['x'], 'pozostałe ustawienia są bieżące');
+  assert.equal(ustawieniaDnia(u, '2027-02-08'), u);
+  assert.equal(ustawieniaDnia(codzienny, '2026-12-01'), codzienny, 'bez historii obowiązują bieżące ustawienia');
+  // Uszkodzony wpis historii jest pomijany i niczego nie wywraca.
+  const zly = { ...codzienny, historiaPlanu: [{ od: '0000-00-00', wariant: 'zly' }, null, { od: 5, wariant: 'codzienny' }, 'napis'] };
+  assert.equal(ustawieniaDnia(zly, '2026-12-22'), zly);
+  assert.equal(kody(ciagDni(plan, zly, { ...puste(), wizyty: [ciezka('2026-12-21', 0)] }, '2026-12-23', '2026-12-21')), 'FM');
+});
+
+test('wpis wsteczny nie zmienia kolejki sesji, poziomu planu, rezerwy ani planu dnia', () => {
+  // Tydzień 1 planu codziennego: poniedziałek A, środa opuszczona, piątek B; w tygodniu 2 poniedziałek opuszczony. Dziś środa tygodnia 2.
+  const sr = '2026-12-30', pierwszy = '2026-12-21';
+  const zApp = [ciezka('2026-12-21', 0), lekka('2026-12-22'), ciezka('2026-12-25', 1), lekka('2026-12-26'), lekka('2026-12-29')];
+  const bez = { ...puste(), wizyty: zApp };
+  // Wpisy wsteczne trafiają dokładnie w dni, w których zmiana byłaby widoczna: ciężka środa tygodnia 1 i poniedziałek tygodnia 2
+  // jako pełne wizyty, a do tego wersja skrócona w bieżącym tygodniu i dzień sprzed aplikacji.
+  const z = { ...puste(), wizyty: [...zApp, wst('2026-12-23', 'pelna'), wst('2026-12-28', 'pelna'), wst('2026-12-27', 'skrocona'), wst('2026-12-24', 'dom'), wst('2026-12-18', 'pelna')] };
+  assert.equal(kodDnia(plan, codzienny, z, '2026-12-28', sr, pierwszy), 'F', 'wpis zmienia kratkę');
+  assert.equal(pozycjaWKolejce(plan, 'codzienny', z, sr), pozycjaWKolejce(plan, 'codzienny', bez, sr));
+  assert.equal(pozycjaWKolejce(plan, 'codzienny', bez, sr), 0, 'po sesjach A i B kolejna jest A; wpis „pełna” z poniedziałku jej nie przesuwa');
+  assert.deepEqual(poziomTygodnia(plan, codzienny, z, 2), poziomTygodnia(plan, codzienny, bez, 2));
+  assert.equal(poziomTygodnia(plan, codzienny, bez, 2), 1, 'dwie z trzech ciężkich sesji tygodnia 1 to brak awansu, także z wpisem „pełna” w środę');
+  assert.deepEqual(rezerwaSkrotu(z, sr), rezerwaSkrotu(bez, sr));
+  const a = planWizyty(plan, codzienny, z, sr), b = planWizyty(plan, codzienny, bez, sr);
+  assert.deepEqual([a.nazwa, a.sesjaId, a.poziom, a.tryb, a.czasMin, a.kolejka], [b.nazwa, b.sesjaId, b.poziom, b.tryb, b.czasMin, b.kolejka]);
+  // Plan 5–16: wpis „pełna” w dniu sesji rdzenia nie przesuwa kolejki A, B, C.
+  const START = '2027-01-18', r = { id: 'r1', dzien: START, plan: '5-16', sesja: idSesji516('A'), kolejka: 0, stan: 'pelna', zr: 17, ws: 17, rodzaj: 'ciezka' };
+  assert.equal(kolejkaRdzenia({ ...puste(), wizyty: [r, wst('2027-01-21', 'pelna')] }, '2027-01-23', START), kolejkaRdzenia({ ...puste(), wizyty: [r] }, '2027-01-23', START));
+  assert.equal(kolejkaRdzenia({ ...puste(), wizyty: [r] }, '2027-01-23', START), 1);
+});
+
+test('tygodnie ukończone w drugim stosie liczą się od tygodnia 13', () => {
+  // Tydzień 1 i tygodnie 13–14 ukończone; dziś poniedziałek tygodnia 15.
+  const PON13 = dodajDni('2026-12-21', 12 * 7), dzis = dodajDni(PON13, 14);
+  const dane = { ...puste(), wizyty: [...zTygodni(['FFFFF--'], codzienny, '2026-12-21').wizyty, ...zTygodni(['FFFFF--', 'FFFFF--'], codzienny, PON13).wizyty] };
+  assert.deepEqual(ukonczoneTygodnie(plan, codzienny, dane, dzis, '2026-12-21'), { ukonczone: 2, cel: 10, z: 12 });
+  assert.equal(ukonczoneTygodnie(plan, codzienny, dane, '2026-12-28', '2026-12-21').ukonczone, 1, 'w pierwszym stosie liczy się tydzień 1');
+});
+
+test('ostatnia wizyta to dzień z wizytą: odpoczynek z reguły i wpis „nie było” nią nie są', () => {
+  const dane = { ...puste(), wizyty: [ciezka('2027-01-01', 0), odpoczynek('2027-01-02'), wst('2027-01-03', 'opuszczona')] };
+  assert.equal(dniOdOstatniejWizyty(dane, '2027-01-05'), 4);
+  assert.equal(dniOdOstatniejWizyty({ ...puste(), wizyty: [...dane.wizyty, wst('2027-01-04', 'dom')] }, '2027-01-05'), 1, 'dzień uzupełniony jako wizyta w domu jest wizytą');
+  assert.equal(dniOdOstatniejWizyty({ ...puste(), wizyty: [odpoczynek('2027-01-02'), wst('2027-01-03', 'opuszczona')] }, '2027-01-05'), null);
+});
+
+test('spadek ciężaru nie jest dowodem postępu', () => {
+  const d = puste();
+  d.serie.push(...serie('a', '2026-12-21', 'T01', 'maszyna', [[40, 10, 3]]), ...serie('b', '2026-12-25', 'T01', 'maszyna', [[35, 12, 3]]));
+  assert.equal(przyrostOdStartu(d, 'T01'), null);
 });
