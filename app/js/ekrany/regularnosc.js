@@ -31,24 +31,42 @@ const WSTECZNY = { pelna: 'Pełna wizyta', skrocona: 'Wersja skrócona', dom: 'D
 /** Jednorazowa informacja o nowościach po aktualizacji: dwie rzeczy, które właściciel robi sam (uzupełnienie dni sprzed
  *  aplikacji i zaplanowanie dni wolnych). Stoi na górze karty Regularność, a w dolnym pasku zapowiada ją kropka przy tej
  *  karcie; ekranu Dziś nie zajmuje, żeby nie spychać głównego przycisku ani filmu pierwszego ćwiczenia. Znika po „Ukryj”
- *  albo gdy oba arkusze były otwarte, i nie pokazuje się w trakcie wizyty.
+ *  albo gdy oba arkusze były otwarte (z niej albo stałymi przyciskami pod siatką), i nie pokazuje się w trakcie wizyty.
  *  Wynik: { wsteczny, wolne, zapis } (które przyciski pokazać) albo null. */
 const NOWOSCI = 'nowosci:regularnosc';
+/** O czym informacja jeszcze przypomina. Kropkę w dolnym pasku rysuje się razem z każdym ekranem, także z ekranem Dziś,
+ *  więc błąd w regułach nie może ich odciąć: wtedy informacji po prostu nie ma. */
+function pozostaleNowosci(zapis) {
+  try {
+    const wsteczny = !zapis.wsteczny && dniDoUzupelnienia(stan.plan, W.ustawieniaPlanu(), dane, W.dzis(), W.pierwszyDzien(), { p516: stan.plan516 }).length > 0;
+    return { wsteczny, wolne: !zapis.wolne };
+  } catch (e) { return null; }
+}
 export function nowosci() {
   const zapis = ustawienie(NOWOSCI, null) || {};
   if (zapis.ukryte || W.aktywna()) return null;
-  const wolne = !zapis.wolne;
-  const wsteczny = !zapis.wsteczny && dniDoUzupelnienia(stan.plan, W.ustawieniaPlanu(), dane, W.dzis(), W.pierwszyDzien(), { p516: stan.plan516 }).length > 0;
-  return wsteczny || wolne ? { wsteczny, wolne, zapis } : null;
+  const p = pozostaleNowosci(zapis);
+  return p && (p.wsteczny || p.wolne) ? { ...p, zapis } : null;
+}
+/** Otwiera arkusz dni wolnych albo uzupełniania dni i odnotowuje, że właściciel go widział. Gdy nie ma już o czym
+ *  przypominać, informacja znika na stałe: nie wróci, kiedy lista dni do uzupełnienia zapełni się później. */
+function otworzZKarty(typ) {
+  const zapis = ustawienie(NOWOSCI, null) || {};
+  if (!zapis.ukryte && !zapis[typ]) {
+    const nowy = { ...zapis, [typ]: true }, p = pozostaleNowosci(nowy);
+    zapiszUstawienie(NOWOSCI, p && !p.wsteczny && !p.wolne ? { ...nowy, ukryte: true } : nowy);
+  }
+  otworzArkusz({ typ });
 }
 function kartaNowosci() {
   const n = nowosci();
   if (!n) return nothing;
-  const otworz = (typ) => { zapiszUstawienie(NOWOSCI, { ...n.zapis, [typ]: true }); otworzArkusz({ typ }); };
+  const oDniach = n.wsteczny ? 'Uzupełnij dni, w których trenowałeś bez aplikacji.' : '';
+  const oWolnych = !n.wolne ? '' : n.wsteczny ? ' Możesz też z góry zaplanować dni wolne, na przykład święta.' : 'Możesz z góry zaplanować dni wolne, na przykład święta.';
   return html`<div class="baner info" data-nowosci>${ikona('info')}<span class="grow stack" style="gap:8px">
-    <span><b>Nowe w tej karcie.</b> ${n.wsteczny ? 'Uzupełnij dni, w których trenowałeś, zanim aplikacja zaczęła je zapisywać. ' : ''}${n.wolne ? 'Możesz z góry zaplanować dni wolne, na przykład święta.' : ''}</span>
-    <span class="chips">${n.wsteczny ? html`<button class="chip" @click=${() => otworz('wsteczny')}>Uzupełnij dni</button>` : nothing}
-      ${n.wolne ? html`<button class="chip" @click=${() => otworz('wolne')}>Zaplanuj dni wolne</button>` : nothing}
+    <span><b>Nowe w tej karcie.</b> ${oDniach}${oWolnych}</span>
+    <span class="chips">${n.wsteczny ? html`<button class="chip" @click=${() => otworzZKarty('wsteczny')}>Uzupełnij dni</button>` : nothing}
+      ${n.wolne ? html`<button class="chip" @click=${() => otworzZKarty('wolne')}>Zaplanuj dni wolne</button>` : nothing}
       <button class="chip" @click=${() => { zapiszUstawienie(NOWOSCI, { ...n.zapis, ukryte: true }); zmiana(); }}>Ukryj</button></span></span></div>`;
 }
 
@@ -117,8 +135,8 @@ export function ekranRegularnosc() {
       <div class="legend">${LEGENDA.map(([k, t]) => html`<span>${komorka(k)}${t}</span>`)}<span>${komorka('F', false, null, true)}powrót po przerwie</span></div>
       <p class="t-cap">Passa liczy zaliczone dni. Jedno potknięcie jej nie przerywa; przerywają dopiero dwa opuszczone dni z rzędu. Dzień wolny, z planu albo zaplanowany przez Ciebie, nie jest przerwą. ${s.stos === 0 ? 'Wiersz 0 to rozruch przed tygodniem 1. ' : ''}${prog}</p>
       <div class="stack" style="gap:10px">
-        <button class="btn btn-second" @click=${() => otworzArkusz({ typ: 'wolne' })}>Zaplanuj dzień wolny</button>
-        ${doUzupelnienia ? html`<button class="btn btn-second" @click=${() => otworzArkusz({ typ: 'wsteczny' })}>Uzupełnij wcześniejsze dni</button>` : nothing}
+        <button class="btn btn-second" @click=${() => otworzZKarty('wolne')}>Zaplanuj dzień wolny</button>
+        ${doUzupelnienia ? html`<button class="btn btn-second" @click=${() => otworzZKarty('wsteczny')}>Uzupełnij wcześniejsze dni</button>` : nothing}
       </div>
     </section>
     <section class="stack" style="gap:4px"><h2 class="t-h3">Dowody postępu</h2>${dowody(uk, tydzien, zaliczone)}</section>

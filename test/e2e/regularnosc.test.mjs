@@ -484,6 +484,16 @@ test('błąd w regułach regularności nie odcina ekranu Dziś, a błąd ekranu 
   assert.equal(await a.strona.getByRole('button', { name: 'Zaczynam wizytę' }).count(), 1);
   assert.equal((await zBazy(a.strona)).dziennik.some((d) => d.typ === 'blad' && /awaria reguł regularności/.test(JSON.stringify(d))), true, 'błąd jest zapisany do wglądu w Ustawieniach');
   await a.kontekst.close();
+  // Awaria w liczeniu kratki dnia: z niej korzystają też zdanie o dniu wolnym na ekranie Dziś i kropka z nowościami
+  // w dolnym pasku, czyli kod rysowany razem z ekranem Dziś. Ekran Dziś ma ją przeżyć.
+  const KRATKA = 'export function kodDnia(plan, ustawieniaDzis, dane, dzien, dzis, pierwszyDzien, opcje = {}) {';
+  const k = await otworz({ czas: '2027-01-06T18:00:00+01:00', podmien: { 'js/logika/regularnosc.js': (z) => z.replace(KRATKA, KRATKA + ' throw new Error("test: awaria kratki dnia");') } });
+  await wpiszDoBazy(k.strona, { ...przyklad(), ustawienia: { pierwszyDzien: '2026-12-16', dniWolne: ['2027-01-06'] } });
+  await naEkran(k.strona, 'dzis');
+  assert.equal(await k.strona.locator('.hero h1').innerText(), 'Sesja A');
+  assert.equal(await k.strona.getByRole('button', { name: 'Zaczynam wizytę' }).count(), 1);
+  assert.equal(await k.strona.locator('.tabbar .tab').count(), 4, 'dolny pasek jest narysowany');
+  await k.kontekst.close();
   // Awaria samego ekranu powrotu: aplikacja oznacza dzień i pokazuje ekran Dziś zamiast ekranu awaryjnego.
   const b = await otworz({ czas: '2027-01-06T18:00:00+01:00', podmien: { 'js/ekrany/powrot.js': (z) => z.replace('export function ekranPowrot() {', 'export function ekranPowrot() { throw new Error("test: awaria ekranu powrotu");') } });
   await wpiszDoBazy(b.strona, przyklad());

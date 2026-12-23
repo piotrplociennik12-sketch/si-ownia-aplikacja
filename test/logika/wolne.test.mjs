@@ -7,11 +7,14 @@ import { dodajDni } from '../../app/js/logika/czas.js';
 import { idSesji516 } from '../../app/js/logika/plan516.js';
 import { kodDnia, ciagDni, passa, przerwaPrzed, dniPowrotu, tydzienSiatki, licznikTygodnia, tydzienUkonczony, dniDoUzupelnienia, dzienWolny, NEUTRALNE } from '../../app/js/logika/regularnosc.js';
 import { LIMIT_WOLNYCH, DNI_NAPRZOD, dniWolneTygodnia, dniDoZaplanowania, poPrzelaczeniu } from '../../app/js/logika/wolne.js';
+import * as REG from '../../app/js/logika/regularnosc.js';
+import * as WOL from '../../app/js/logika/wolne.js';
 
 const PIERWSZY = '2026-12-21';                                   // poniedziałek tygodnia 1 planu codziennego
 const SWIETA = ['2026-12-24', '2026-12-25', '2026-12-26'];       // czwartek (L2), piątek (ciężka), sobota (L1)
 const zeSwietami = { ...codzienny, dniWolne: SWIETA };
 const kody = (c) => c.map((x) => x.kod).join('');
+const wst = (dzien, stan) => ({ id: 'wst-' + dzien, dzien, wsteczny: true, stan, nazwa: 'Wpis wsteczny', rodzaj: 'wsteczny', kolejka: null, plan: null, zr: 0, ws: 0, start: null, koniec: null, pozycje: [], kolej: [] });
 const trzyDni = () => ({ ...puste(), wizyty: [ciezka('2026-12-21', 0), lekka('2026-12-22'), ciezka('2026-12-23', 1)] });
 
 test('kratka dnia wolnego: widać ją z wyprzedzeniem, w samym dniu i po nim; wizyta ma pierwszeństwo', () => {
@@ -94,6 +97,13 @@ test('zaznaczanie: tylko dziś i dni przyszłe, tylko dzień z wizytą w planie,
   const bezPiatku = { ...u, dniWolne: poPrzelaczeniu(plan, u, dane, sr, '2026-12-25') };
   assert.deepEqual(bezPiatku.dniWolne, ['2026-12-24', '2026-12-26']);
   assert.deepEqual(poPrzelaczeniu(plan, bezPiatku, dane, sr, '2026-12-27'), ['2026-12-24', '2026-12-26', '2026-12-27']);
+  // Dzisiejszy dzień też da się zaznaczyć, dopóki nie ma w nim zapisu.
+  assert.deepEqual(poPrzelaczeniu(plan, codzienny, dane, sr, sr), [sr]);
+  // Tydzień limitu to poniedziałek–niedziela włącznie.
+  const brzegi = { ...codzienny, dniWolne: ['2026-12-28', '2027-01-03'] };
+  assert.equal(dniWolneTygodnia(brzegi, dane, '2026-12-30'), 2);
+  assert.equal(dniWolneTygodnia(brzegi, dane, '2026-12-27'), 0);
+  assert.equal(dniWolneTygodnia(brzegi, dane, '2027-01-04'), 0);
   // Dnia przeszłego nie da się ani zaznaczyć, ani zdjąć; dnia za horyzontem nie da się zaznaczyć.
   assert.equal(poPrzelaczeniu(plan, codzienny, dane, sr, '2026-12-22'), null);
   assert.equal(poPrzelaczeniu(plan, u, dane, '2026-12-27', '2026-12-24'), null, 'zaznaczenie z czwartku zostaje, gdy czwartek minął');
@@ -106,12 +116,14 @@ test('dzień z zapisem nie da się zaznaczyć i nie zużywa limitu', () => {
   const zrobiona = { ...puste(), wizyty: [ciezka(sr, 1)] };
   assert.deepEqual([dniDoZaplanowania(plan, codzienny, zrobiona, sr)[0].mozna, dniDoZaplanowania(plan, codzienny, zrobiona, sr)[0].powod], [false, 'jest-wizyta']);
   assert.equal(poPrzelaczeniu(plan, codzienny, zrobiona, sr, sr), null);
+  assert.equal(dniDoZaplanowania(plan, { ...codzienny, dniWolne: [sr] }, zrobiona, sr)[0].wolny, false, 'dzień z wizytą nie jest pokazany jako wolny');
   const wToku = { ...puste(), wizyty: [ciezka(sr, 1, { stan: 'w-toku', zr: 0 })] };
   assert.equal(dniDoZaplanowania(plan, codzienny, wToku, sr)[0].powod, 'jest-wizyta');
   // Wizyta zrobiona w zaznaczonym dniu zwalnia jego miejsce w limicie.
   const piatek = { ...puste(), wizyty: [ciezka('2026-12-25', 0)] };
   assert.equal(dniWolneTygodnia(zeSwietami, piatek, '2026-12-24'), 2);
-  assert.deepEqual(poPrzelaczeniu(plan, zeSwietami, piatek, '2026-12-26', '2026-12-27'), [...SWIETA, '2026-12-27']);
+  // Nowe zaznaczenie zabiera z listy piątek, który miejsce zwolnił: lista ma w tygodniu najwyżej trzy dni.
+  assert.deepEqual(poPrzelaczeniu(plan, zeSwietami, piatek, '2026-12-26', '2026-12-27'), ['2026-12-24', '2026-12-26', '2026-12-27']);
 });
 
 test('dzień wolny z planu nie potrzebuje zaznaczenia: plan podstawowy i plan 5–16', () => {
@@ -131,4 +143,108 @@ test('dzień wolny z planu nie potrzebuje zaznaczenia: plan podstawowy i plan 5�
 test('dzień wolny, który minął, da się uzupełnić wpisem wstecznym', () => {
   const dane = trzyDni(), dni = dniDoUzupelnienia(plan, zeSwietami, dane, '2026-12-28', PIERWSZY);
   assert.deepEqual(dni.map((x) => [x.dzien.slice(8), x.kod]), [['27', 'M'], ['26', 'U'], ['25', 'U'], ['24', 'U'], ['20', 'pre'], ['19', 'pre'], ['18', 'pre'], ['17', 'pre'], ['16', 'pre'], ['15', 'pre'], ['14', 'pre']]);
+});
+
+// ---------- po przeglądzie kodu ----------
+test('wpis „nie było” w zaplanowanym dniu wolnym nie robi z niego dnia opuszczonego', () => {
+  const nd = '2026-12-27', dane = { ...puste(), wizyty: [...trzyDni().wizyty, ...SWIETA.map((d) => wst(d, 'opuszczona'))] };
+  const c = ciagDni(plan, zeSwietami, dane, nd, PIERWSZY);
+  assert.equal(kody(c), 'FFFUUU', 'uczciwe „nie było” mówi to samo co zaznaczenie');
+  assert.equal(passa(c), 3);
+  assert.deepEqual(przerwaPrzed(plan, zeSwietami, dane, nd, nd, PIERWSZY), []);
+  // Bez zaznaczenia ten sam wpis znaczy to co zawsze.
+  assert.equal(kody(ciagDni(plan, codzienny, dane, nd, PIERWSZY)), 'FFFMMM');
+  // Wizyta wpisana wstecznie w dniu wolnym daje kratkę wizyty.
+  const zPelna = { ...puste(), wizyty: [...trzyDni().wizyty, wst('2026-12-25', 'pelna')] };
+  assert.equal(kody(ciagDni(plan, zeSwietami, zPelna, nd, PIERWSZY)), 'FFFUFU');
+  // Arkusz uzupełniania wie, które dni są zaplanowane jako wolne (nie proponuje w nich „nie było”).
+  assert.deepEqual(dniDoUzupelnienia(plan, zeSwietami, trzyDni(), '2026-12-28', PIERWSZY).filter((x) => x.wolny).map((x) => x.dzien.slice(8)), ['26', '25', '24']);
+});
+
+test('miejsce w limicie zwalnia tylko zaliczona wizyta, a lista nie ma nigdy więcej niż trzech dni w tygodniu', () => {
+  // Wizyta w toku i wizyta zaczęta, w której nic nie zrobiono, miejsca nie zwalniają.
+  const wToku = { ...puste(), wizyty: [lekka('2026-12-24', 'CODZ_L2', { stan: 'w-toku', zr: 0 })] };
+  assert.equal(dniWolneTygodnia(zeSwietami, wToku, '2026-12-24'), 3);
+  assert.equal(poPrzelaczeniu(plan, zeSwietami, wToku, '2026-12-24', '2026-12-27'), null);
+  // Zaznaczony dzień z wizytą w toku jest pokazany jako zaznaczony i da się go zdjąć.
+  const dzisWToku = dniDoZaplanowania(plan, zeSwietami, wToku, '2026-12-24')[0];
+  assert.deepEqual([dzisWToku.wolny, dzisWToku.mozna, dzisWToku.powod], [true, true, 'jest-wizyta']);
+  assert.deepEqual(poPrzelaczeniu(plan, zeSwietami, wToku, '2026-12-24', '2026-12-24'), ['2026-12-25', '2026-12-26']);
+  const porzucona = { ...puste(), wizyty: [lekka('2026-12-24', 'CODZ_L2', { stan: 'niepelna', zr: 0 })] };
+  assert.equal(dniWolneTygodnia(zeSwietami, porzucona, '2026-12-24'), 3);
+  // Wpis wsteczny „nie było” też nie zwalnia: dzień zostaje dniem wolnym.
+  assert.equal(dniWolneTygodnia(zeSwietami, { ...puste(), wizyty: [wst('2026-12-24', 'opuszczona')] }, '2026-12-26'), 3);
+  // Zaliczona wizyta zwalnia miejsce. Nowe zaznaczenie zabiera wtedy z listy to, które je zwolniło.
+  const zrobiona = { ...puste(), wizyty: [lekka('2026-12-24', 'CODZ_L2')] };
+  assert.equal(dniWolneTygodnia(zeSwietami, zrobiona, '2026-12-24'), 2);
+  const poNowym = poPrzelaczeniu(plan, zeSwietami, zrobiona, '2026-12-24', '2026-12-27');
+  assert.deepEqual(poNowym, ['2026-12-25', '2026-12-26', '2026-12-27']);
+  // Usunięcie zapisu tamtej wizyty nie robi czwartego dnia wolnego: czwartek jest wtedy zwykłym dniem bez wizyty.
+  assert.equal(kody(ciagDni(plan, { ...codzienny, dniWolne: poNowym }, puste(), '2026-12-28', PIERWSZY)), 'MMMMUUU');
+  // To samo po wizycie wpisanej wstecznie.
+  const wsteczna = { ...puste(), wizyty: [wst('2026-12-24', 'pelna')] };
+  assert.equal(dniWolneTygodnia(zeSwietami, wsteczna, '2026-12-26'), 2);
+  assert.deepEqual(poPrzelaczeniu(plan, zeSwietami, wsteczna, '2026-12-26', '2026-12-27'), ['2026-12-25', '2026-12-26', '2026-12-27']);
+  // Zaznaczenia innych tygodni zostają na liście.
+  const dwaTygodnie = { ...codzienny, dniWolne: ['2026-12-24', '2026-12-30'] };
+  assert.deepEqual(poPrzelaczeniu(plan, dwaTygodnie, zrobiona, '2026-12-24', '2026-12-27'), ['2026-12-27', '2026-12-30']);
+  // Zwolnione zaznaczenie z innego tygodnia też zostaje: nowe zaznaczenie porządkuje tylko swój tydzień.
+  assert.deepEqual(poPrzelaczeniu(plan, { ...codzienny, dniWolne: ['2026-12-24'] }, zrobiona, '2026-12-24', '2026-12-30'), ['2026-12-24', '2026-12-30']);
+});
+
+test('zaznaczenie na dniu, który przestał być dniem planu, zostaje widoczne i da się je zdjąć', () => {
+  // Zaznaczona środa 30.12 i niedziela 3.01 w planie codziennym; potem zmiana na podstawowy (środa wolna, niedziela do wyboru).
+  const pon = '2026-12-28', u = { ...podstawowy, dniWolne: ['2026-12-30', '2027-01-03'] };
+  const l = dniDoZaplanowania(plan, u, puste(), pon);
+  assert.deepEqual(l.filter((x) => x.wolny).map((x) => [x.dzien, x.mozna, x.powod]), [['2026-12-30', true, 'wolne-z-planu'], ['2027-01-03', true, 'wolne-z-planu']]);
+  assert.deepEqual(poPrzelaczeniu(plan, u, puste(), pon, '2026-12-30'), ['2027-01-03']);
+  assert.equal(dniWolneTygodnia(u, puste(), pon), 2, 'dopóki zaznaczenie zostaje, liczy się do limitu');
+  // Niezaznaczonego dnia wolnego z planu nadal nie da się zaznaczyć.
+  assert.equal(dniDoZaplanowania(plan, podstawowy, puste(), pon)[2].mozna, false);
+});
+
+test('próg tygodnia a dni wolne: wiadomo, kiedy tydzień nie może już zostać ukończony', () => {
+  // Plan codzienny, środa 23.12: poniedziałek i wtorek zaliczone. Trzy dni wolne zostawiają najwyżej cztery zaliczone dni.
+  const sr = '2026-12-23', dane = { ...puste(), wizyty: [ciezka('2026-12-21', 0), lekka('2026-12-22')] };
+  assert.equal(REG.tydzienOsiagalny(plan, zeSwietami, dane, 1, sr, PIERWSZY), false);
+  assert.equal(REG.tydzienOsiagalny(plan, zeSwietami, dane, 1, sr, PIERWSZY, { gdybyBezWolnych: true }), true);
+  assert.equal(REG.tydzienOsiagalny(plan, { ...codzienny, dniWolne: ['2026-12-24', '2026-12-26'] }, dane, 1, sr, PIERWSZY), true, 'dwa dni wolne: pięć dni i dwie ciężkie sesje są jeszcze możliwe');
+  assert.equal(REG.tydzienOsiagalny(plan, codzienny, dane, 1, sr, PIERWSZY), true);
+  // Dzień opuszczony też zabiera miejsce: wtorek opuszczony i dwa dni wolne to najwyżej cztery.
+  const bezWtorku = { ...puste(), wizyty: [ciezka('2026-12-21', 0)] };
+  assert.equal(REG.tydzienOsiagalny(plan, { ...codzienny, dniWolne: ['2026-12-24', '2026-12-26'] }, bezWtorku, 1, sr, PIERWSZY), false);
+  // Plan podstawowy liczy same ciężkie sesje (poniedziałek, czwartek, sobota): potrzebne są dwie, każda w swoim dniu.
+  const pon = '2026-12-21';
+  assert.equal(REG.tydzienOsiagalny(plan, { ...podstawowy, dniWolne: ['2026-12-24'] }, puste(), 1, pon, pon), true);
+  assert.equal(REG.tydzienOsiagalny(plan, { ...podstawowy, dniWolne: ['2026-12-24', '2026-12-26'] }, puste(), 1, pon, pon), false);
+  // Rozruch nie wchodzi do celu, więc nie ma czego stracić.
+  assert.equal(REG.tydzienOsiagalny(plan, { ...codzienny, dniWolne: ['2026-12-16', '2026-12-17', '2026-12-18'] }, puste(), 0, '2026-12-14', '2026-12-14'), true);
+  // Plan 5–16: sesję rdzenia można zrobić w innym dniu, byle nie dzień po dniu, więc wolne w dniach rdzenia tygodnia nie zamyka.
+  const START = '2027-01-18', u5 = { ...codzienny, plan516Start: START, plan516Tryb: 'codzienny' }, o = { p516: plan516 };
+  assert.equal(REG.tydzienOsiagalny(plan, { ...u5, dniWolne: [dodajDni(START, 2), dodajDni(START, 4)] }, puste(), 5, START, START, o), true);
+  // W piątek bez żadnej sesji rdzenia zostają piątek i niedziela. Z wolną niedzielą zostają piątek i sobota, dzień po dniu.
+  const pt = dodajDni(START, 4), nd = dodajDni(START, 6);
+  assert.equal(REG.tydzienOsiagalny(plan, u5, puste(), 5, pt, START, o), true);
+  assert.equal(REG.tydzienOsiagalny(plan, { ...u5, dniWolne: [nd] }, puste(), 5, pt, START, o), false);
+  assert.equal(REG.tydzienOsiagalny(plan, { ...u5, dniWolne: [nd] }, puste(), 5, pt, START, { ...o, gdybyBezWolnych: true }), true);
+  // Tydzień już ukończony pozostaje osiągalny, cokolwiek zaznaczysz na jego koniec.
+  const piec = { ...puste(), wizyty: [ciezka('2026-12-21', 0), lekka('2026-12-22'), ciezka('2026-12-23', 1), lekka('2026-12-24', 'CODZ_L2'), ciezka('2026-12-25', 0)] };
+  assert.equal(tydzienUkonczony(plan, { ...codzienny, dniWolne: ['2026-12-26', '2026-12-27'] }, piec, 1, '2026-12-26', PIERWSZY), true);
+  assert.equal(REG.tydzienOsiagalny(plan, { ...codzienny, dniWolne: ['2026-12-26', '2026-12-27'] }, piec, 1, '2026-12-26', PIERWSZY), true);
+});
+
+test('arkusz dni wolnych mówi, kiedy to dni wolne zamykają tydzień, i milczy, gdy tydzień i tak jest stracony', () => {
+  const sr = '2026-12-23', dane = { ...puste(), wizyty: [ciezka('2026-12-21', 0), lekka('2026-12-22')] };
+  assert.equal(WOL.wolneZamykajaTydzien(plan, zeSwietami, dane, sr, sr, PIERWSZY), true);
+  assert.equal(WOL.wolneZamykajaTydzien(plan, { ...codzienny, dniWolne: ['2026-12-24', '2026-12-26'] }, dane, sr, sr, PIERWSZY), false);
+  assert.equal(WOL.wolneZamykajaTydzien(plan, codzienny, dane, sr, sr, PIERWSZY), false);
+  // Następny tydzień, jeszcze cały przed nami, z jednym dniem wolnym: nic go nie zamyka.
+  assert.equal(WOL.wolneZamykajaTydzien(plan, { ...codzienny, dniWolne: ['2026-12-30'] }, dane, '2026-12-28', sr, PIERWSZY), false);
+  // W niedzielę po świętach dni wolne już minęły, ale to nadal one zamknęły tydzień.
+  assert.equal(WOL.wolneZamykajaTydzien(plan, zeSwietami, trzyDni(), '2026-12-27', '2026-12-27', PIERWSZY), true);
+  // Tydzień stracony przez dni opuszczone: zaznaczenie niczego nie zmienia, więc arkusz o nim nie mówi.
+  const czw = '2026-12-24';
+  assert.equal(WOL.wolneZamykajaTydzien(plan, { ...codzienny, dniWolne: ['2026-12-26'] }, puste(), czw, czw, PIERWSZY), false);
+  // Rozruch nie ma progu.
+  assert.equal(WOL.wolneZamykajaTydzien(plan, { ...codzienny, dniWolne: ['2026-12-16', '2026-12-17', '2026-12-18'] }, puste(), '2026-12-14', '2026-12-14', '2026-12-14'), false);
 });

@@ -9,7 +9,7 @@
 
 import { typDnia, dzienWPlanie, przesuwaKolejke } from './harmonogram.js';
 import { poniedzialek, dodajDni, roznicaDni, tydzienPlanu, poczatekTygodnia } from './czas.js';
-import { aktywny516, sesjaDnia516, rdzenDzienPozniej, zTrybu, RDZEN } from './plan516.js';
+import { aktywny516, sesjaDnia516, rdzenDzienPozniej, rdzenWDniu, zTrybu, RDZEN } from './plan516.js';
 import { ustawieniaDnia } from './historia.js';
 
 export const ZALICZONE = new Set(['F', 'P', 'S', 'W', 'Z']);
@@ -52,7 +52,14 @@ export function wizytaDniaDoSiatki(dane, dzien) {
  *  `opcje.p516` to dane planu 5–16 (bez nich każdy dzień liczy się z planu 1–4). */
 export function kodDnia(plan, ustawieniaDzis, dane, dzien, dzis, pierwszyDzien, opcje = {}) {
   const z = wizytaDniaDoSiatki(dane, dzien);
-  if (z) return z.kod;
+  if (z && z.kod !== 'M') return z.kod;
+  const kod = kodBezZapisu(plan, ustawieniaDzis, dane, dzien, dzis, pierwszyDzien, opcje);
+  // Wpis wsteczny „nie było” w dniu, który właściciel zaplanował jako wolny, mówi to samo co zaznaczenie: dzień zostaje
+  // wolny i nie jest przerwą. W każdym innym dniu taki wpis znaczy dzień opuszczony.
+  return z && kod !== 'U' ? 'M' : kod;
+}
+/** Stan dnia z samego planu i zaznaczeń właściciela, bez zapisanych wizyt (te same kody co `kodDnia`). */
+export function kodBezZapisu(plan, ustawieniaDzis, dane, dzien, dzis, pierwszyDzien, opcje = {}) {
   if (pierwszyDzien && dzien < pierwszyDzien) return 'pre';
   // Dzień czyta się ustawieniami, które wtedy obowiązywały: zmiana wariantu albo planu 5–16 nie przepisuje siatki wstecz.
   const ustawienia = ustawieniaDnia(ustawieniaDzis, dzien);
@@ -230,6 +237,37 @@ export function tydzienUkonczony(plan, ustawienia, dane, tydzien, dzis, pierwszy
   for (let i = 0; i < 7; i++) if (ZALICZONE.has(kodDnia(plan, ustawienia, dane, dodajDni(od, i), dzis, pierwszyDzien, opcje))) zaliczone++;
   return zaliczone >= 5;
 }
+/** Czy tydzień może jeszcze zostać ukończony: do tego, co już zaliczone, dochodzą dni, które są jeszcze przed nami i nie
+ *  są zaplanowane jako wolne. Z `opcje.gdybyBezWolnych` zaplanowane dni wolne liczą się tak, jakby właściciel w nich
+ *  trenował; różnica między oboma wynikami mówi, czy to dni wolne zamykają tydzień (logika/wolne.js).
+ *  Liczy się to, na co aplikacja pozwala: w planie 1–4 ciężka sesja jest tylko w swoim dniu, a w planie 5–16 sesję rdzenia
+ *  można zrobić w każdym dniu, byle nie dzień po dniu. Rozruch nie wchodzi do celu, więc nie ma w nim czego stracić. */
+export function tydzienOsiagalny(plan, ustawienia, dane, tydzien, dzis, pierwszyDzien, opcje = {}) {
+  if (tydzien < 1) return true;
+  const od = poczatekTygodnia(tydzien, ustawienia.dataStartu), do_ = dodajDni(od, 6);
+  const u = ustawieniaDnia(ustawienia, do_ < dzis ? do_ : dzis);
+  const nowy = !!opcje.p516 && aktywny516(u, od);
+  const ciezkie = new Set(dane.wizyty.filter((w) => w.dzien >= od && w.dzien <= do_ && ciezkaDoProgu(plan, ustawienia, w, opcje)).map((w) => w.dzien)).size;
+  let zaliczone = 0;
+  const otwarte = [];
+  for (let i = 0; i < 7; i++) {
+    const d = dodajDni(od, i), kod = kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje);
+    if (ZALICZONE.has(kod)) zaliczone++;
+    else if (kod === 'U' ? !!opcje.gdybyBezWolnych : kod === '') otwarte.push(d);
+  }
+  let mozliweCiezkie = 0, ostatni = null;
+  for (const d of otwarte) {
+    if (nowy) {
+      const wczoraj = dodajDni(d, -1);
+      if (ostatni === wczoraj || rdzenWDniu(dane, wczoraj)) continue;
+      ostatni = d;
+    } else if (typDnia(plan, ustawieniaDnia(ustawienia, d).wariant, d) !== 'ciezka') continue;
+    mozliweCiezkie++;
+  }
+  if (ciezkie + mozliweCiezkie < 2) return false;
+  if (nowy || u.wariant !== 'codzienny') return true;
+  return zaliczone + otwarte.length >= 5;
+}
 /** Tygodnie ukończone w bieżącym stosie, do bieżącego tygodnia włącznie: { ukonczone, cel: 10, z: 12 }. */
 export function ukonczoneTygodnie(plan, ustawienia, dane, dzis, pierwszyDzien, opcje = {}) {
   const tydzien = tydzienPlanu(dzis, ustawienia.dataStartu), stos = Math.floor((Math.max(tydzien, 1) - 1) / TYGODNI_W_STOSIE);
@@ -239,15 +277,17 @@ export function ukonczoneTygodnie(plan, ustawienia, dane, dzis, pierwszyDzien, o
 }
 
 /** Dni, które właściciel może uzupełnić wpisem wstecznym: przeszłe dni sprzed aplikacji i dni opuszczone, a także dni
- *  już uzupełnione (żeby wpis dało się zmienić albo usunąć). Od najnowszego, najwyżej 28: [{ dzien, kod, wsteczny }]. */
+ *  już uzupełnione (żeby wpis dało się zmienić albo usunąć). Od najnowszego, najwyżej 28:
+ *  [{ dzien, kod, wsteczny, wolny }]. `wolny` znaczy zaplanowany dzień wolny: tam wpis „nie było” niczego nie wnosi. */
 export function dniDoUzupelnienia(plan, ustawienia, dane, dzis, pierwszyDzien, opcje = {}) {
   const od = poczatekTygodnia(0, ustawienia.dataStartu), wynik = [];
   for (let d = dodajDni(dzis, -1); d >= od && wynik.length < 28; d = dodajDni(d, -1)) {
     const z = wizytaDniaDoSiatki(dane, d), wsteczny = !!(z && z.wizyta.wsteczny);
     if (z && !wsteczny) continue;                        // dzień ma zapis z aplikacji
-    const kod = wsteczny ? z.kod : kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje);
+    const kod = kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje);
+    const wolny = kodBezZapisu(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje) === 'U';
     // Dzień wolny, który minął, też da się uzupełnić: zaznaczenie nie może blokować prawdziwego zapisu.
-    if (wsteczny || kod === 'pre' || kod === 'M' || kod === 'U') wynik.push({ dzien: d, kod, wsteczny });
+    if (wsteczny || kod === 'pre' || kod === 'M' || kod === 'U') wynik.push({ dzien: d, kod, wsteczny, wolny });
   }
   return wynik;
 }

@@ -205,7 +205,7 @@ test('dni do uzupełnienia: dni sprzed aplikacji i dni opuszczone, od najnowszeg
   assert.equal(lista.every((x) => x.wsteczny === false), true);
   // Po wpisie dzień zostaje na liście (żeby dało się go poprawić albo usunąć) i pokazuje swój stan.
   const z = { ...dane, wizyty: [...dane.wizyty, { id: 'wst-2026-12-16', dzien: '2026-12-16', wsteczny: true, stan: 'pelna', kolejka: null, zr: 0, ws: 0 }] };
-  assert.deepEqual(dniDoUzupelnienia(plan, codzienny, z, dzis, pierwszy).find((x) => x.dzien === '2026-12-16'), { dzien: '2026-12-16', kod: 'F', wsteczny: true });
+  assert.deepEqual(dniDoUzupelnienia(plan, codzienny, z, dzis, pierwszy).find((x) => x.dzien === '2026-12-16'), { dzien: '2026-12-16', kod: 'F', wsteczny: true, wolny: false });
   // Plan podstawowy: środa wolna nie jest na liście.
   assert.equal(dniDoUzupelnienia(plan, podstawowy, puste(), '2026-12-25', '2026-12-21').some((x) => x.dzien === '2026-12-23'), false);
   // Lista ma najwyżej 28 dni.

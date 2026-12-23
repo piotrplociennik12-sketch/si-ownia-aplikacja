@@ -1,5 +1,6 @@
 // Arkusz „Uzupełnij wcześniejsze dni” (decyzja 6A z 17.12.2026): dzień sprzed aplikacji albo dzień bez zapisu dostaje
 // jeden z czterech stanów, bez serii. Wpis zmienia siatkę, passę i licznik tygodnia; kolejki sesji i ciężarów nie rusza.
+// Zaplanowany dzień wolny nie ma pozycji „Nie było”: mówi to samo, a wpis zrobiłby z niego dzień opuszczony.
 import { html } from '../../vendor/lit-html/lit-html.js';
 import { stan, zamknijArkusz } from '../stan.js';
 import { dane } from '../baza/magazyn.js';
@@ -20,8 +21,8 @@ export function arkuszWsteczny() {
   return html`${glowaArkusza('Uzupełnij wcześniejsze dni', 'Dni sprzed aplikacji i dni bez zapisu, od najnowszego.')}
     <p class="t-sub">Wpis zmienia siatkę, passę i licznik tygodnia; nie zmienia kolejki sesji ani podpowiedzi ciężaru. Drugie dotknięcie zaznaczonej pozycji zdejmuje wpis.</p>
     <div class="wst-lista">${dni.map((x) => { const s = wybrany(x), kiedy = dataSlownie(x.dzien); return html`<div class="wst-dzien">
-      <div class="wst-glowa">${komorka(x.kod === 'pre' ? '' : x.kod)}<b>${kiedy}</b><small>${x.wsteczny ? OPIS[x.kod] : BEZ_WPISU[x.kod]}</small></div>
-      <div class="seg" role="group" aria-label=${'Co było: ' + kiedy}>${STANY.map(([id, etykieta]) => html`<button aria-pressed=${s === id} @click=${() => W.wpiszWstecznie(x.dzien, id)}>${etykieta}</button>`)}</div>
+      <div class="wst-glowa">${komorka(x.kod === 'pre' ? '' : x.kod)}<b>${kiedy}</b><small>${(x.wsteczny && OPIS[x.kod]) || BEZ_WPISU[x.kod]}</small></div>
+      <div class="seg" role="group" aria-label=${'Co było: ' + kiedy}>${STANY.filter(([id]) => !(x.wolny && id === 'opuszczona')).map(([id, etykieta]) => html`<button aria-pressed=${s === id} @click=${() => W.wpiszWstecznie(x.dzien, id)}>${etykieta}</button>`)}</div>
     </div>`; })}</div>
     <button class="btn btn-primary" @click=${zamknijArkusz}>Gotowe</button>`;
 }

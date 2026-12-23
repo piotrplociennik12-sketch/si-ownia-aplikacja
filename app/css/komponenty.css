@@ -311,14 +311,15 @@
 
 /* ---------- powrót ---------- */
 .view-powrot { justify-content: center; gap: 24px; }
-/* Arkusz wpisu wstecznego: dzień z kratką i cztery stany do wyboru. */
 /* Arkusz dni wolnych: tygodnie z licznikiem limitu, w każdym dni z przełącznikiem. */
 .wol-tydz { display: flex; flex-direction: column; gap: 2px; }
+.wol-koszt { margin: 2px 0 4px; font-size: 14px; line-height: 1.4; color: var(--text2); }
 .wol-tydz .toggle b { color: var(--text); font-weight: 600; font-size: 16px; }
 .wol-tydz .toggle small { font-size: 13px; color: var(--text2); }
 .wol-tydz .toggle:disabled { opacity: 1; }
 .wol-tydz .toggle:disabled b { color: var(--text2); font-weight: 400; }
 .wol-tydz .toggle:disabled .sw { opacity: .45; }
+/* Arkusz wpisu wstecznego: dzień z kratką i stany do wyboru. */
 .wst-lista { display: flex; flex-direction: column; gap: 14px; }
 .wst-dzien { display: flex; flex-direction: column; gap: 8px; }
 .wst-glowa { display: grid; grid-template-columns: 22px 1fr; gap: 2px 10px; align-items: center; }

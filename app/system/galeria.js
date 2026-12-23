@@ -11,7 +11,7 @@ const KOLORY = [
   ['--fill', 'Wypełnienie: zaliczona kratka, łuk przerwy', '--bg'], ['--second', 'Drugi ton: dom i walking pad', '--bg'],
   ['--warn', 'Ostrzeżenie', '--bg'], ['--cell', 'Pusta kratka', null], ['--setting', 'Znacznik ustawienia maszyny', '--on-setting'],
 ];
-const STANY = [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'dom, walking pad'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona'], ['R', 'wolne z planu'], ['', 'przed nami']];
+const STANY = [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'dom, walking pad'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona'], ['R', 'wolne z planu'], ['U', 'wolne zaplanowane'], ['', 'przed nami']];
 
 const rgb = (t) => (t.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
 const jasnosc = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
@@ -79,7 +79,7 @@ function galeria() {
     ${sekcja('Przerwa', 'Pierścień w miejscu przycisku. Czas liczy się z zegara telefonu, więc zgadza się po powrocie z innej aplikacji.', html`<div class="timer"><div class="ring"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="92"/></svg>
       <div class="ring-in"><span class="tval num">1:00</span><span class="tsub">potem seria 2 z 2</span></div></div></div>`)}
 
-    ${sekcja('Kratki dnia', 'Osiem stanów, każdy o innym kształcie. Dzisiejszy dzień ma dodatkowy pierścień.', html`<div class="legend">${STANY.map(([k, t]) => html`<span><i class="cell ${k ? 's-' + k : ''}"></i>${t}</span>`)}<span><i class="cell s-F is-today"></i>dziś</span></div>
+    ${sekcja('Kratki dnia', 'Dziewięć stanów, każdy o innym kształcie. Dzisiejszy dzień ma dodatkowy pierścień.', html`<div class="legend">${STANY.map(([k, t]) => html`<span><i class="cell ${k ? 's-' + k : ''}"></i>${t}</span>`)}<span><i class="cell s-F is-today"></i>dziś</span></div>
       <div class="weekstrip" style="margin-top:14px">${['F', 'F', 'M', 'S', '', '', 'R'].map((k, i) => html`<div class="wday ${i === 3 ? 'today' : ''}"><i class="cell ${k ? 's-' + k : ''} ${i === 3 ? 'is-today' : ''}"></i>${['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'][i]}</div>`)}</div>`)}
 
     ${sekcja('Karty, wiersze i komunikaty', null, html`<div class="stack" style="gap:12px">

@@ -22,7 +22,7 @@
 import { dane, zapisz, zmien, usun, usunWizyte, znajdz, noweId, ustawienie, zapiszUstawienie, usunUstawienie } from './baza/magazyn.js';
 import { stan, teraz, zmiana, toast, idz, ustaw } from './stan.js';
 import { dzienPlanu, minutyDnia, minutyDniaPlanu } from './logika/czas.js';
-import { pierwszyDzienZ, przerwaPrzed, wizytaDniaDoSiatki, STAN_WSTECZNY, kodDnia } from './logika/regularnosc.js';
+import { pierwszyDzienZ, przerwaPrzed, wizytaDniaDoSiatki, STAN_WSTECZNY, kodDnia, kodBezZapisu } from './logika/regularnosc.js';
 import { poPrzelaczeniu } from './logika/wolne.js';
 import { historiaPoZmianie } from './logika/historia.js';
 import { zapiszBlad } from './platforma/bledy.js';
@@ -166,10 +166,16 @@ export function wracam() {
   oznaczPowrot();
   if (odRazu) zacznij(); else idz('dzis');
 }
-/** Czy dziś jest planowany dzień wolny: zaznaczony, z wizytą w planie i jeszcze bez wizyty. */
+/** Czy dziś jest planowany dzień wolny: zaznaczony, z wizytą w planie i jeszcze bez wizyty. Pyta o to ekran Dziś przy
+ *  każdym rysowaniu, więc błąd w liczeniu kratki nie może go odciąć: zostaje zapisany, a odpowiedź brzmi „nie”. */
 export function dzisWolny() {
-  const d = dzis();
-  return !aktywna() && kodDnia(stan.plan, ustawieniaPlanu(), dane, d, d, pierwszyDzien(), { p516: stan.plan516 }) === 'U';
+  try {
+    const d = dzis();
+    return !aktywna() && kodDnia(stan.plan, ustawieniaPlanu(), dane, d, d, pierwszyDzien(), { p516: stan.plan516 }) === 'U';
+  } catch (e) {
+    if (!bladPowrotu) { bladPowrotu = true; zapiszBlad('dzień wolny', e); }
+    return false;
+  }
 }
 /** Zaznacza albo zdejmuje planowany dzień wolny. Reguły (tylko dziś i dni przyszłe, limit tygodnia, dzień bez zapisu)
  *  są w logika/wolne.js; niedozwolona zmiana niczego nie zapisuje. */
@@ -186,6 +192,8 @@ export function wpiszWstecznie(dzien, stanDnia) {
   const zapis = wizytaDniaDoSiatki(dane, dzien);
   if (zapis && !zapis.wizyta.wsteczny) return;                       // dzień ma zapis z aplikacji
   const id = 'wst-' + dzien, jest = znajdz('wizyty', id);
+  // „Nie było” w zaplanowanym dniu wolnym niczego nie wnosi: dzień wolny mówi to samo i nie jest przerwą.
+  if (stanDnia === 'opuszczona' && !jest && kodBezZapisu(stan.plan, ustawieniaPlanu(), dane, dzien, dzis(), pierwszyDzien(), { p516: stan.plan516 }) === 'U') return;
   if (jest && jest.stan === stanDnia) usunWizyte(id);
   else zapisz('wizyty', { id, dzien, wsteczny: true, stan: stanDnia, nazwa: 'Wpis wsteczny', rodzaj: 'wsteczny', kolejka: null, plan: null, zr: 0, ws: 0, start: null, koniec: null, pozycje: [], kolej: [] });
   zmiana();
