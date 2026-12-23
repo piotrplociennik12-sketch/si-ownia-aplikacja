@@ -260,9 +260,20 @@ test('zamienniki: ta sama funkcja mięśnia, własny zakres i przerwa, serie i R
   const a3 = pozycjeSesji(plan, sesjaPoId(plan, 'CODZ_A'), 3, 'codzienny');
   const t01 = a3.find((c) => c.id === 'T01'), t07 = a3.find((c) => c.id === 'T07'), t12 = a3.find((c) => c.id === 'T12');
   assert.deepEqual(zamienniki(plan, t01), [['T02:maszyna'], ['T02:brama'], ['T01:talerze-skos']]);
-  // Decyzja właściciela z 23.12.2026: żadnych ćwiczeń z asystą. Dipy z asystą były jedynym zamiennikiem tricepsa na siłowni.
-  assert.deepEqual(zamienniki(plan, t07), [], 'dipy z asystą są wykluczone, a triceps nie zamienia się w biceps');
-  assert.equal(plan.moduly.find((m) => m.id === 'M5').zamiennikSilownia.includes('T22:asysta'), true, 'dane planu zostają jak w dokumencie');
+  // Decyzje właściciela z 23.12.2026: żadnych ćwiczeń z asystą, a zamiennikiem prostowania ramion na wyciągu jest
+  // prostowanie ramienia nad głową z hantlem (to samo ćwiczenie plan podaje w tym module jako wersję domową).
+  assert.deepEqual(zamienniki(plan, t07), [['T17:hantel']], 'dipy z asystą są wykluczone, a triceps nie zamienia się w biceps');
+  const m5 = plan.moduly.find((m) => m.id === 'M5');
+  assert.equal(m5.zamiennikSilownia.includes('T22:asysta'), true, 'dane planu zostają jak w dokumencie');
+  assert.equal(m5.zamiennikSilownia.includes('T17:hantel'), false, 'zamiennik z hantlem jest dopisany po stronie aplikacji');
+  // Zamiennik bierze serie i RIR z prostowania ramion, a zakres powtórzeń i przerwę z własnego wiersza w planie.
+  const h = pozycjaZamiennika(plan, t07, 'T17:hantel', false, 3, 'codzienny');
+  assert.deepEqual([h.id, h.wariant, h.serie, h.rir, h.powt, h.przerwa, h.plan.id], ['T17', 'hantel', 2, 2, [10, 15], 60, 'T07']);
+  // Po zamianie lista jest pusta (powrót do planu ma własny przycisk); w domu zamienników nie ma; hantel, który już
+  // jest w wizycie, nie pojawia się drugi raz.
+  assert.deepEqual(zamienniki(plan, h), []);
+  assert.deepEqual(zamienniki(plan, t07, { wDomu: true }), []);
+  assert.deepEqual(zamienniki(plan, t07, { obecne: ['T17:hantel'] }), []);
   const b1 = pozycjeSesji(plan, sesjaPoId(plan, 'CODZ_B'), 1, 'codzienny');
   assert.deepEqual(zamienniki(plan, b1.find((c) => c.id === 'T08')), [['T08:modlitewnik'], ['T08:hantle']]);
   const z = pozycjaZamiennika(plan, t01, 'T02:maszyna', false, 3, 'codzienny');

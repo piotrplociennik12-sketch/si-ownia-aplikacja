@@ -38,17 +38,17 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   const odpowiedz = () => strona.locator('#gotowa-odpowiedz').inputValue();
   const ile = () => strona.locator('.pasek [data-ile]').innerText();
   assert.equal(await strona.locator('h1').innerText(), 'Pod ręką');
-  // Wydanie 3 z 23.12.2026: 3 decyzje (zamiennik tricepsa i 2 starsze) oraz 2 wymagane informacje z telefonu.
-  assert.equal(await ile(), '0 z 5');
-  assert.match(await odpowiedz(), /^Odpowiedź do pliku „Pod ręką”, wydanie \d\d\.\d\d\.\d{4}( \(\d\))?\nBez odpowiedzi: D1, D2, D3, I1, I2$/);
+  // Wydanie 4 z 23.12.2026: 2 decyzje i 2 wymagane informacje z telefonu.
+  assert.equal(await ile(), '0 z 4');
+  assert.match(await odpowiedz(), /^Odpowiedź do pliku „Pod ręką”, wydanie \d\d\.\d\d\.\d{4}( \(\d\))?\nBez odpowiedzi: D1, D2, I1, I2$/);
 
   // Jedna odpowiedź ręcznie, reszta decyzji przyciskiem rekomendacji; ręczny wybór zostaje.
   await strona.locator('label.opcja', { has: strona.locator('#koniec-od-biezacej-chwili-B') }).click();
-  assert.match(await odpowiedz(), /D2 \(godzina końca przy późniejszym wyjściu\): B/);
+  assert.match(await odpowiedz(), /D1 \(godzina końca przy późniejszym wyjściu\): B/);
   await strona.getByRole('button', { name: 'Zaznacz rekomendacje' }).click();
   const poRek = await odpowiedz();
-  assert.match(poRek, /D1 \(zamiennik tricepsa\): B\nD2 \(godzina końca przy późniejszym wyjściu\): B\nD3 \(porządek na GitHubie\): A/);
-  assert.equal(await ile(), '3 z 5');
+  assert.match(poRek, /D1 \(godzina końca przy późniejszym wyjściu\): B\nD2 \(porządek na GitHubie\): A/);
+  assert.equal(await ile(), '2 z 4');
 
   await strona.locator('#wersja-ios-pole').fill('26.2');
   assert.match(await odpowiedz(), /I1 \(wersja iOS\): 26\.2/);
@@ -89,7 +89,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   assert.equal(uklad.poziom, false, 'strona nie przewija się w poziomie');
 
   await strona.getByRole('button', { name: 'Wyczyść odpowiedzi' }).click();
-  assert.equal(await ile(), '0 z 5');
+  assert.equal(await ile(), '0 z 4');
   assert.deepEqual(bledy, [], 'konsola bez błędów');
   await kontekst.close();
 });

@@ -648,7 +648,7 @@ test('dzień po sesji zrobionej dzień wcześniej: w arkuszu jest „Dzień bez 
   bezBledow(bledy); await kontekst.close();
 });
 
-test('żadnych ćwiczeń z asystą: dipów z asystą nie ma w zamiennikach, w karcie prostowania ramion ani w bibliotece', async () => {
+test('żadnych ćwiczeń z asystą: dipów nie ma w zamiennikach, w karcie ani w bibliotece, a zamiennikiem tricepsa jest hantel', async () => {
   const { strona, kontekst, bledy } = await otworz();
   // Biblioteka: 30 kart, bez dipów z asystą; karta prostowania ramion nie ma uwagi „Zamiennik”.
   await karta(strona, 'Ćwiczenia');
@@ -658,7 +658,8 @@ test('żadnych ćwiczeń z asystą: dipów z asystą nie ma w zamiennikach, w ka
   await strona.locator('.pagehead .t-sub', { hasText: 'T07' }).waitFor();
   assert.equal(await strona.locator('.kv .t-label', { hasText: 'Zamiennik' }).count(), 0);
   assert.doesNotMatch(await tekst(strona), /Dipy|T22/);
-  // Sesja A planu 1–4: przy prostowaniu ramion „Zajęta?” nie podaje innego ćwiczenia, zostaje „Zrób później”.
+  // Sesja A planu 1–4: przy prostowaniu ramion „Zajęta?” podaje prostowanie ramienia nad głową z hantlem (decyzja
+  // właściciela z 23.12.2026), a nie dipy z asystą.
   await karta(strona, 'Dziś');
   await strona.getByRole('button', { name: 'Zaczynam wizytę' }).click(); await naEkran(strona, 'sesja');
   await minelo(strona, 11 * 60); await strona.getByRole('button', { name: 'Bieżnia zrobiona' }).click();
@@ -674,6 +675,19 @@ test('żadnych ćwiczeń z asystą: dipów z asystą nie ma w zamiennikach, w ka
   const t = await zam.innerText();
   assert.doesNotMatch(t, /Dipy/);
   assert.match(t, /Zrób później/);
-  assert.match(t, /Plan nie podaje innego odpowiednika dla tego ćwiczenia\./);
+  assert.deepEqual(await zam.locator('.opt:not(.first) b').allInnerTexts(), ['Prostowanie ramienia nad głową']);
+  assert.match(await zam.locator('.opt:not(.first)').innerText(), /hantel ciężki, 2 serie, 10–15 powt\., RIR 3/);
+  await zam.locator('.opt:not(.first)').click();
+  await zam.waitFor({ state: 'detached' });
+  assert.equal(await strona.locator('.ex-title h1').innerText(), 'Prostowanie ramienia nad głową');
+  assert.match(await tekst(strona), /hantel ciężki, triceps.*Zamiast: prostowanie ramion na wyciągu/);
+  // Zamiana przyszła w trakcie przerwy po poprzednim ćwiczeniu; po przerwie ekran podaje cel zamiennika.
+  if (await strona.getByRole('button', { name: 'Pomiń' }).count()) await pomin(strona);
+  assert.match(await tekst(strona), /Seria 1 z 2, cel 10–15 powt\., RIR 3/);
+  // Z zamiennika da się wrócić do ćwiczenia z planu.
+  await strona.getByRole('button', { name: 'Zajęta?' }).click();
+  const znowu = strona.locator('.sheet[data-typ="zamien"]'); await znowu.waitFor();
+  assert.match(await znowu.innerText(), /Wróć do planu: Prostowanie ramion na wyciągu/);
+  await dobryUklad(strona, 'arkusz zamiennika z hantlem');
   bezBledow(bledy); await kontekst.close();
 });

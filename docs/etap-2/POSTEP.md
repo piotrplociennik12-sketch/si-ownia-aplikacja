@@ -16,6 +16,7 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | Plik „Pod ręką” | pierwsze wydanie 22.12.2026 | Zasada właściciela: jeden plik ze wszystkim, do czego ma się odnieść. Źródło `pod-reka/tresc.mjs`, generator `tools/build-pod-reka.mjs`. |
 | Wersja 2B.1 (22.12.2026): wybór planu na dziś i plan 5–16 | wydana | Polecenie właściciela: „przetraw, buduj, poprawki po zbudowaniu”. Plan wdrożenia `PLAN-2B1.md`, opis niżej, założenia Z1–Z28 w `../DECYZJE.md`. |
 | Wersja 2B.2 (23.12.2026): poprawki z odpowiedzi właściciela | wydana | Dzień bez sesji na życzenie po przesuniętej sesji rdzenia i wyłączenie dipów z asystą. Opis niżej i w `../DECYZJE.md`. |
+| Wersja 2B.3 (23.12.2026): zamiennik tricepsa z hantlem | wydana | Decyzja właściciela „Dodaj hantel”: `ZAMIENNIKI_WLASCICIELA` w `logika/zamienniki.js`. |
 | Niezależny przegląd kodu 2B.1 | zrobione 22.12.2026 | Bez błędów krytycznych; 4 ustalenia ważne i 10 mniejszych poprawionych przed wydaniem, 7 drobnych odłożonych. Opis w `../DECYZJE.md`. |
 | B1. Regularność | nie zaczęty | Kody stanów dnia są już w `app/js/logika/regularnosc.js`; siatka zna plan 5–16 (dni bez sesji, przesunięta sesja rdzenia). |
 | B2. Reguły | częściowo | Zrobione w 2B.1: wersja skrócona na żądanie z rezerwą 2 dni i dom do wyboru (arkusz „Plan na dziś”). Zostało: wpis wsteczny, flaga i powtórka tygodnia na ekranach. |
@@ -57,6 +58,8 @@ Właściciel odpowiedział na osiem pytań o założenia planu 5–16: sześć z
 | Pamięć wyboru | `wizyta.js` (`zapiszDzienBezSesji`), ustawienie `dniBezSesji` | Lista dni; zostaje na stałe, bo siatka ma po czasie wiedzieć, że dzień był wolny z wyboru. Wybór na dziś (`wybor:<dzień>`) znika po 14 dniach, dlatego nie wystarcza. |
 | Siatka i licznik | `logika/regularnosc.js`: `kodDnia`, `dzienPlanowy` (teraz z danymi wizyt), `licznikTygodnia` | Wybrany dzień bez sesji ma stan „wolne z planu”. Licznik nie liczy dnia, który po przesunięciu sesji stał się wolny. |
 | Ćwiczenia wyłączone przez właściciela | `WYKLUCZONE` i `wykluczone()` w `logika/nazwy.js` | Dipy z asystą (T22). Filtrują: `zamienniki` (plan 1–4), `wariantySlotu` (plan 5–16), lista biblioteki, `notatkiWariantu` (uwaga „Zamiennik”). Dane planów bez zmian. |
+
+Wersja 2B.3 z tego samego dnia dodaje zamiennik, o który właściciel został zapytany po wyłączeniu dipów: przy prostowaniu ramion na wyciągu „Zajęta?” proponuje prostowanie ramienia nad głową z hantlem (`ZAMIENNIKI_WLASCICIELA` w `logika/zamienniki.js`; test w `test/logika/plan.test.mjs` i w scenariuszu „żadnych ćwiczeń z asystą” w `test/e2e/wybor.test.mjs`).
 
 Testy: `test/logika/wybor.test.mjs` (cztery nowe), `test/logika/plan516.test.mjs` (trzy nowe), `test/e2e/wybor.test.mjs` (dwa nowe scenariusze). Każdą nową regułę sprawdziłem też celowym zepsuciem: 12 z 12 zmian wyłapanych przez testy. Niezależnego przeglądu tych dwóch poprawek nie było.
 
@@ -176,11 +179,10 @@ Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osad
 
 Wszystko, na co czekamy, jest w pliku „Pod ręką” (treść w `pod-reka/tresc.mjs`); tu tylko skrót dla kolejnej sesji.
 
-1. Nowa decyzja po odpowiedzi z 23.12.2026: zamiennik prostowania ramion w planie 1–4 po wyłączeniu dipów z asystą.
-2. Rzeczy otwarte w samym planie 5–16: data startu tygodnia 5 i tryb (ustawia w aplikacji), filmy do pięciu nowych kart.
-3. Starsze decyzje: godzina końca przy późniejszym wyjściu, gałąź główna.
-4. Informacje z telefonu: wersja iOS i linia „Ekran” z Ustawień aplikacji.
-5. Raport z telefonu, opcjonalny.
+1. Rzeczy otwarte w samym planie 5–16: data startu tygodnia 5 i tryb (ustawia w aplikacji), filmy do pięciu nowych kart.
+2. Starsze decyzje: godzina końca przy późniejszym wyjściu, gałąź główna.
+3. Informacje z telefonu: wersja iOS i linia „Ekran” z Ustawień aplikacji.
+4. Raport z telefonu, opcjonalny.
 
 Adres e-mail w polu autora pierwszego commitu zostaje (decyzja właściciela z 18.12.2026, opis w `../DECYZJE.md`).
 

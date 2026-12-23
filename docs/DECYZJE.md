@@ -200,7 +200,7 @@ Osiem założeń, które miały opcje do wyboru, właściciel rozstrzygnął w r
 
 - Wyłączenie dotyczy całej aplikacji, nie tylko sesji C: w planie 1–4 dipy były zamiennikiem prostowania ramion, w planie 5–16 drugim wariantem tricepsa na siłowni. Znikają też z biblioteki ćwiczeń i z uwagi „Zamiennik” w karcie prostowania ramion.
 - Dane planów zostają takie jak w dokumentach. Wyłączone karty są na liście `WYKLUCZONE` w `app/js/logika/nazwy.js`; korzystają z niej zamienniki planu 1–4, warianty slotów planu 5–16, biblioteka i uwagi kart. Zapisane wcześniej serie zostają w historii.
-- Skutek w planie 1–4: prostowanie ramion na wyciągu nie ma innego zamiennika na siłowni, więc „Zajęta?” proponuje tylko „Zrób później”. Czy dodać prostowanie ramienia nad głową z hantlem (wersja domowa tricepsa z tego samego modułu), pytam właściciela w pliku „Pod ręką”; bez odpowiedzi zostaje samo „Zrób później”.
+- Skutek w planie 1–4: po wyłączeniu dipów prostowanie ramion na wyciągu nie miało innego zamiennika na siłowni. Zapytany o to właściciel zdecydował tego samego dnia („Dodaj hantel”): zamiennikiem jest prostowanie ramienia nad głową z hantlem (T17, w planie podane w module „Ramiona” jako wersja domowa). Jest dopisane w `ZAMIENNIKI_WLASCICIELA` w `app/js/logika/zamienniki.js`, a dane planu zostają bez zmian. Jak każdy zamiennik bierze liczbę serii i RIR z pozycji, którą zastępuje, a zakres powtórzeń (10–15) i przerwę (60 s) z własnego wiersza w planie.
 
 ### Niezależny przegląd kodu 2B.1 (22.12.2026)
 
@@ -223,11 +223,10 @@ Odłożone drobiazgi (do decyzji właściciela albo na kolejny krok): wyłączen
 
 Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
 
-Stan na 23.12.2026 po wydaniu 2B.2: osiem założeń z opcjami jest rozstrzygniętych (dział „Odpowiedzi właściciela na osiem pytań”). W pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają trzy decyzje; pozostałe założenia z listy Z1–Z28 są tam do wglądu.
+Stan na 23.12.2026 po wydaniu 2B.3: osiem założeń z opcjami i pytanie o zamiennik tricepsa są rozstrzygnięte (dział „Odpowiedzi właściciela na osiem pytań”). W pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają dwie decyzje; pozostałe założenia z listy Z1–Z28 są tam do wglądu.
 
 | Pytanie | Rekomendacja | Bez odpowiedzi |
 |---|---|---|
-| Zamiennik prostowania ramion na wyciągu w planie 1–4 po wyłączeniu dipów z asystą | Dodać prostowanie ramienia nad głową z hantlem | Zostaje samo „Zrób później” |
 | Godzina końca wizyty po planowej godzinie wyjścia | Liczyć od bieżącej chwili | Zostają planowe godziny |
 | Przesunięcie gałęzi głównej na aktualny stan | Zgoda | Gałąź główna bez zmian |
 

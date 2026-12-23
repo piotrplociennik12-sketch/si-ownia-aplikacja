@@ -75,7 +75,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     ['Z26', 'Kolejka A, B, C jest ciągła między tygodniami; „tydzień minimalny” (dwie sesje rdzenia) to próg ukończenia tygodnia, a nie zerowanie kolejki.', 'dokument zawiera obie reguły'],
     ['Z27', '„Zrób później” na ćwiczeniu z superserii wyłącza naprzemienność do końca wizyty: biceps i triceps idą wtedy zwykłymi seriami z przerwą 90 s.', 'inaczej aplikacja po każdej serii odsyłałaby do zajętego sprzętu'],
     ['Z28', 'Plan 5–16 jest w aplikacji, choć jego dokument ma status „propozycja do akceptacji”. Nie działa, dopóki nie ustawisz daty i trybu; status widać w Ustawieniach.', 'Twoje polecenie: najpierw przetrawić, potem budować'],
-    ['Z29', 'Dipy z asystą są wyłączone w całej aplikacji, nie tylko w sesji C: nie ma ich wśród zamienników, wśród ćwiczeń na triceps w planie 5–16 ani na liście ćwiczeń.', 'Twoje „żadnych asyst”; to, że dotyczy obu planów i listy ćwiczeń, jest moim wyborem'],
+    ['Z29', 'Dipy z asystą są wyłączone w całej aplikacji, nie tylko w sesji C: nie ma ich wśród zamienników, wśród ćwiczeń na triceps w planie 5–16 ani na liście ćwiczeń. Zamiennikiem prostowania ramion na wyciągu jest prostowanie ramienia nad głową z hantlem.', 'Twoje „żadnych asyst” i „Dodaj hantel”; to, że wyłączenie dotyczy obu planów i listy ćwiczeń, jest moim wyborem'],
     ['Z30', 'Dzień bez sesji wybrany ręcznie jest w karcie Regularność dniem wolnym, a nie opuszczonym, i nie wchodzi do licznika tygodnia. Lekka wizyta z poprzedniego dnia wtedy przepada.', 'plan nie każe nadrabiać opuszczonej lekkiej wizyty'],
   ];
 
@@ -84,28 +84,20 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     opisDoWyszukiwania: 'Plik zbiorczy właściciela aplikacji treningowej Siłownia. W jednym miejscu są: stan projektu, decyzje do podjęcia z odpowiedzią do skopiowania, kroki do wykonania, adresy i dostępy. Jedna kolumna tekstu z kartami decyzji, zrzutami ekranu i przyciskami wyboru, w kolorach aplikacji.',
     nadtytul: 'Siłownia',
     tytul: 'Pod ręką',
-    wydanie: '23.12.2026',
-    stanNa: 'Trzecie wydanie, z 23 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
+    wydanie: '23.12.2026 (2)',
+    stanNa: 'Czwarte wydanie, z 23 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
     skrot: [
       '<b>Twoje odpowiedzi są wprowadzone.</b> Sześć spraw zostało tak, jak było. Dwie zmieniły aplikację i czekają na telefonie jako nowa wersja.',
       '<b>Możesz sam zrobić dzień wolny po przesuniętym treningu.</b> Gdy ciężki trening zrobisz dzień wcześniej, następnego dnia aplikacja pokaże lekki trening z poprzedniego dnia. Pod „Inny plan na dziś” jest teraz także „Dzień bez sesji”. Dotyczy planu na tygodnie 5–16.',
-      '<b>Dipy z asystą zniknęły z aplikacji.</b> Nie ma ich wśród zamienników ani na liście ćwiczeń. Wznosy na wyciągu zostały jako alternatywa pod przyciskiem „Zajęta?”.',
+      '<b>Dipy z asystą zniknęły z aplikacji.</b> Nie ma ich wśród zamienników ani na liście ćwiczeń. Gdy wyciąg do tricepsa jest zajęty, „Zajęta?” proponuje teraz prostowanie ramienia nad głową z hantlem. Wznosy na wyciągu zostały jako alternatywa dla barków.',
       '<b>Na telefonie zrób jedno:</b> otwórz aplikację i dotknij paska „Jest nowa wersja aplikacji”.',
-      '<b>Zostały trzy pytania i dwie informacje z telefonu.</b> Są niżej, w dziale „Odpowiedz”. Żadne nie blokuje treningu.',
+      '<b>Zostały dwa pytania i dwie informacje z telefonu.</b> Są niżej, w dziale „Odpowiedz”. Żadne nie blokuje treningu.',
     ],
 
     odpowiedz: {
       wstep: 'Zaznacz odpowiedzi i dotknij „Kopiuj odpowiedź” (jest też w pasku na dole ekranu), a potem wklej tekst w rozmowie. Przycisk „Zaznacz rekomendacje” zaznacza to, co sam bym wybrał. Możesz też odpowiedzieć własnymi słowami.',
       grupy: [
-        { tytul: 'Trzy pytania', wstep: 'Pierwsze wynika z Twojej odpowiedzi o asystach. Dwa pozostałe czekają od poprzedniego wydania.', pozycje: [
-          { id: 'triceps-zamiennik-1-4', rodzaj: 'decyzja', tytul: 'Zajęty wyciąg do tricepsa w obecnym planie', skrot: 'zamiennik tricepsa',
-            opis: '<p>W planie na tygodnie 1–4 jedynym zamiennikiem prostowania ramion na wyciągu były dipy z asystą. Po Twoim „żadnych asyst” przycisk „Zajęta?” proponuje przy tym ćwiczeniu tylko „Zrób później”, czyli przesunięcie go na koniec treningu.</p>',
-            opcje: [
-              { k: 'A', nazwa: 'Zostaw samo „Zrób później”', opis: 'Tak jest teraz.' },
-              { k: 'B', rekomendacja: true, nazwa: 'Dodaj prostowanie ramienia nad głową z hantlem', opis: 'To ćwiczenie jest już w Twoim planie jako domowa wersja tricepsa. Na siłowni wystarczy jeden hantel.' },
-            ],
-            dlaczego: '„Zajęta?” ma dawać gotowe wyjście, żeby zajęty sprzęt nie przerywał treningu. Plan na tygodnie 5–16 sam pozwala wziąć na siłowni ćwiczenie z wersji domowej, gdy sprzęt jest zajęty. Plan na tygodnie 1–4 tego nie mówi, dlatego pytam, zamiast dodać sam.',
-            bezOdpowiedzi: 'Zostaje samo „Zrób później”.' },
+        { tytul: 'Dwa pytania', wstep: 'Oba czekają od wcześniejszych wydań. Odpowiedź na pytanie o zamiennik tricepsa („Dodaj hantel”) jest już wprowadzona.', pozycje: [
           { id: 'koniec-od-biezacej-chwili', rodzaj: 'decyzja', tytul: 'Godzina końca treningu, gdy wychodzisz później', skrot: 'godzina końca przy późniejszym wyjściu',
             opis: '<p>Karta na ekranie Dziś pokazuje, o której zaczniesz i o której skończysz, licząc od zaplanowanej godziny wyjścia. Gdy wyjdziesz później, pokazana godzina końca jest za wczesna.</p>',
             opcje: [
@@ -161,7 +153,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
             ['odbior-ekran-po-wizycie', 'Ekran po wizycie', 'Po „Zakończ wizytę” ekran znów gaśnie sam.'],
             ['odbior-kopia', 'Kopia danych', 'Ustawienia, „Zrób kopię danych”, „Zachowaj w Plikach”: plik silownia-kopia-…json jest w aplikacji Pliki.'],
             ['odbior-nastepny-dzien', 'Następnego dnia', 'Wczorajsza wizyta jest w karcie Regularność, a ciężary w karcie Postęp.'],
-            ['odbior-bez-asyst', 'Bez dipów z asystą', 'Przy prostowaniu ramion na wyciągu „Zajęta?” nie pokazuje dipów z asystą, a karta Ćwiczenia ich nie wymienia.'],
+            ['odbior-bez-asyst', 'Bez dipów z asystą', 'Przy prostowaniu ramion na wyciągu „Zajęta?” proponuje prostowanie ramienia nad głową z hantlem, a nie dipy z asystą. Karta Ćwiczenia dipów nie wymienia.'],
           ].map(([id, tytul, jak]) => ({ id, rodzaj: 'sprawdzenie', tytul, skrot: tytul, jak })) },
       ],
     },
@@ -203,7 +195,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>Ta pozycja jest tylko w takim dniu. W zwykły dzień lekki nadal masz do wyboru plan, wersję skróconą i dom.</li>
           <li><b>Bez asyst.</b> Dipy z asystą zniknęły z zamienników, z ćwiczeń na triceps w planie 5–16 i z listy ćwiczeń. Serie zapisane wcześniej, jeśli jakieś były, zostają w historii.</li>
           <li>W sesji C bok barków i triceps zostały takie jak w sesji A. Wznosy na wyciągu jedną ręką są pod przyciskiem „Zajęta?” jako alternatywa.</li>
-          <li>Skutek w obecnym planie: prostowanie ramion na wyciągu nie ma już innego zamiennika, więc „Zajęta?” proponuje przy nim tylko „Zrób później”. Pytam o to w dziale „Odpowiedz”.</li>
+          <li>Gdy wyciąg do tricepsa jest zajęty, „Zajęta?” proponuje prostowanie ramienia nad głową z hantlem (Twoje „Dodaj hantel”). Liczbę serii i zapas bierze z prostowania ramion, a zakres 10–15 powtórzeń i przerwę 60 s ma własne.</li>
         </ul>
         <h3>Dzień wcześniej: wybór planu na dziś</h3>
         <div class="zrzuty">
@@ -270,7 +262,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li><b>Etap 1</b>: badanie, design mapa, komplet 20 decyzji projektowych (kierunek „Nocna siłownia”, akcent bordo, tryb kolorów jak w telefonie).</li>
           <li><b>Punkt 2A, wersja na siłownię</b>: ekran Dziś, prowadzenie przez wizytę, zapis serii, przerwy, film i karta do każdego ćwiczenia, ustawienie i zdjęcie maszyny, kopia danych. Działa bez sieci.</li>
           <li><b>Wersja 2B.1 z 22.12</b>: wybór planu na dziś (siłownia albo dom, wersja skrócona z rezerwą), plan 5–16 z trybami, blokami i wariantami, 9 nowych kart ćwiczeń.</li>
-          <li><b>Wersja ${e(wersja.wersja)} z 23.12</b>: poprawki z Twoich odpowiedzi (dzień bez sesji na życzenie, bez dipów z asystą).</li>
+          <li><b>Wersja ${e(wersja.wersja)} z 23.12</b>: poprawki z Twoich odpowiedzi (dzień bez sesji na życzenie, bez dipów z asystą, hantel jako zamiennik przy zajętym wyciągu do tricepsa).</li>
         </ul>
         <h3>Następne</h3>
         <ul>
@@ -284,7 +276,6 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>Jedna wizyta dziennie (Twoja decyzja B5). Dlatego wybór planu działa do startu wizyty.</li>
           <li>Kopia danych to na razie tylko eksport; przywracanie dojdzie w 2C.</li>
           <li>Plan 5–16 nie ma jeszcze passy ani ukończenia tygodnia w siatce; licznik „ten tydzień” liczy dni, na które plan przewiduje trening.</li>
-          <li>W planie 1–4 prostowanie ramion na wyciągu nie ma zamiennika na siłowni (pytanie D1).</li>
         </ul>
         <h3>Odłożone drobiazgi z przeglądu kodu</h3>
         <p class="maly">Drobne rzeczy, które zauważył niezależny sprawdzający przy poprzedniej wersji. Żadna nie zmienia treningu. Napisz numer, jeśli któraś ma wejść wcześniej.</p>
@@ -358,6 +349,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
       <p>Gdy pojawi się coś do logowania albo token (możliwe przy powiadomieniach w etapie 3), trafi do tego działu z opisem: do czego służy, gdzie go wkleić i jak go wymienić. Tokenów nie zapisuję w repozytorium, bo jest publiczne; ten plik jest prywatny.</p>`,
 
     wydania: [
+      { kiedy: '23.12.2026, wydanie 4', co: 'Twoje „Dodaj hantel”: przy zajętym wyciągu do tricepsa „Zajęta?” proponuje prostowanie ramienia nad głową z hantlem. Zostały dwa pytania.' },
       { kiedy: '23.12.2026, wydanie 3', co: 'Twoje odpowiedzi na osiem pytań: sześć spraw bez zmian, do tego dzień bez sesji na życzenie po przesuniętym treningu i wyłączenie dipów z asystą. Nowe pytanie o zamiennik tricepsa w obecnym planie. Plik napisany prostszym językiem.' },
       { kiedy: '22.12.2026, wydanie 2', co: 'Wersja 2B.1: wybór planu na dziś i plan 5–16. Założenia Z1–Z28 do Twoich poprawek. Zamknięte dwie decyzje z pierwszego wydania: wybór planu jest zbudowany, a odpowiedzią na pytanie o nowe plany wizyt jest plan 5–16.' },
       { kiedy: '22.12.2026, wydanie 1', co: 'Odpowiedź w sprawie krótkiego planu wizyty L1 (to dzień lekki, nie błąd), projekt wyboru planu na dziś, dwie usterki ekranu z Twojego zrzutu, wersja 2A.3 aplikacji.' },
@@ -368,9 +360,9 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
 
 /** Zdania o tym, jak wersja została sprawdzona. Liczby uzupełnia się przy wydaniu, po ostatnim przebiegu `npm run sprawdz`. */
 const SPRAWDZENIA = {
-  testy: 'Komplet testów przechodzi: 101 testów reguł planu, 320 sprawdzeń kolorów i 62 scenariusze w przeglądarce. Dla poprawek z 23 grudnia doszło 9 testów.',
+  testy: 'Komplet testów przechodzi: 101 testów reguł planu, 320 sprawdzeń kolorów i 62 scenariusze w przeglądarce. Dla poprawek z 23 grudnia doszło 9 testów, a dwa istniejące sprawdzają zamiennik z hantlem.',
   kryteria: 'Cztery kryteria akceptacji z dokumentu planu 5–16 są testami: zmiana trybu nie zmienia tygodnia ani sesji rdzenia, sesja w domu ma te same serie i RIR, tygodnie 8, 12 i 16 to deload, objętość tygodniowa zgadza się z tabelami.',
   przeglad: 'Wersję z 22 grudnia przejrzał przed wydaniem niezależny sprawdzający; jego uwagi są poprawione albo na liście wyżej. Poprawek z 23 grudnia drugi sprawdzający nie oglądał: sprawdziłem je testami i celowym psuciem każdej nowej reguły (12 z 12 takich zmian testy wyłapały).',
   // Uzupełnia się po publikacji, wynikiem `tools/sprawdz-publikacje.mjs` i `tools/przejdz-strone.mjs`; puste zdanie nie trafia do pliku.
-  strona: 'Strona projektu podaje wersję 2B.2: wszystkie 67 plików aplikacji zgadza się z wykazem, a przebieg pod prawdziwym adresem (pierwsze uruchomienie, praca bez sieci, sprawdzenie wersji, instrukcja instalacji) przeszedł 20 z 20 sprawdzeń.',
+  strona: '',
 };
