@@ -37,6 +37,7 @@ Krok B1 jest wydany (2B.4, 23.12.2026). Następne: odpowiedź właściciela na p
 | Ekran powrotu | `app/js/ekrany/powrot.js`, `straznik()` w `main.js` | Ekran `powrot` bez paska kart; strażnik kieruje na niego z ekranu Dziś i wypuszcza, gdy nie ma już powodu. Znacznik `powrot:<dzień planu>` sprząta się po 14 dniach. Ekran, który się nie narysuje, oznacza dzień i ustępuje ekranowi Dziś. |
 | Karta Regularność i podsumowanie | `app/js/ekrany/regularnosc.js`, `app/js/ekrany/po.js` | Kafel passy po przerwie pokazuje zaliczone dni od początku zamiast zera. |
 | Wpis wsteczny | `app/js/komponenty/arkusz-wsteczny.js` | Rekord wizyty `wst-<dzień>` z `wsteczny: true`; drugie dotknięcie tego samego stanu zdejmuje wpis. |
+| Publikacja | gałąź `gh-pages` na commicie wydania | Sprawdzona 23.12.2026: `sprawdz-publikacje` (70 plików zgodnych z wykazem, wersja 2B.4-440bcb7e) i `przejdz-strone` (20 z 20). |
 | Testy | `test/logika/regularnosc.test.mjs` (18), `test/e2e/regularnosc.test.mjs` (24) | W testach przeglądarkowych: `przezPowrot(strona)` przechodzi przez ekran powrotu po przestawieniu zegara o kilka dni; `otworz({ podmien })` podmienia plik aplikacji, żeby wstrzyknąć awarię jednego modułu. |
 
 ## Wersja 2B.1 (22.12.2026)
