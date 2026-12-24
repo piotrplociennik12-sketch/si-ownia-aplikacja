@@ -1,9 +1,10 @@
-// Kopia zapasowa: wszystkie dane aplikacji w jednym pliku JSON.
-// Eksport jest w punkcie kontrolnym 2A; odtwarzanie z pliku (import) dochodzi w kroku C2.
+// Kopia zapasowa: wszystkie dane aplikacji w jednym pliku JSON i ich przywracanie z takiego pliku.
+// Plik sprawdza logika/kopia.js (czyste funkcje); tu jest to, co dotyka bazy i telefonu.
 
-import { dane, stanBazy, wszystkieZdjecia, zapiszUstawienie } from './magazyn.js';
+import { dane, stanBazy, wszystkieZdjecia, zapiszUstawienie, zastapWszystko } from './magazyn.js';
+import { FORMAT_KOPII, bajtyZDataUrl } from '../logika/kopia.js';
 
-export const FORMAT = 'silownia-kopia';
+export const FORMAT = FORMAT_KOPII;
 
 function naDataUrl(blob) {
   return new Promise((ok, zle) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => zle(r.error); r.readAsDataURL(blob); });
@@ -30,7 +31,8 @@ export function nazwaPliku(teraz = Date.now()) {
 /** Oddaje kopię właścicielowi: arkusz udostępniania (na iPhonie „Zachowaj w Plikach”), a gdzie go nie ma, zwykłe pobranie pliku.
  *  Zwraca 'udostepniono', 'pobrano', 'anulowano' albo 'blad'. Datę ostatniej kopii zapisuje tylko po sukcesie. */
 export async function oddajKopie(opcje = {}) {
-  const teraz = opcje.teraz || Date.now(), kopia = await zbudujKopie(opcje), tekst = JSON.stringify(kopia, null, 1), nazwa = nazwaPliku(teraz);
+  // Jedna chwila dla pliku i dla „Ostatniej kopii”: po przywróceniu z tego pliku telefon pokaże dokładnie tę samą datę.
+  const teraz = opcje.teraz || Date.now(), kopia = await zbudujKopie({ ...opcje, teraz }), tekst = JSON.stringify(kopia, null, 1), nazwa = nazwaPliku(teraz);
   let probowano = false;
   // Telefon przyjmuje do udostępnienia tylko niektóre rodzaje plików. Najpierw próbujemy właściwego (JSON), potem tego samego
   // pliku opisanego jako zwykły tekst; nazwa z końcówką .json zostaje.
@@ -55,4 +57,24 @@ export async function oddajKopie(opcje = {}) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
   await zapiszUstawienie('ostatniaKopia', teraz);
   return 'pobrano';
+}
+
+/** Zastępuje dane w telefonie zawartością kopii, która przeszła `odczytajKopie`. Zdjęcia maszyn wracają, gdy kopia je
+ *  zawiera; gdy nie zawiera, zdjęcia w telefonie zostają. Rekord maszyny, dla której po przywróceniu nie ma zdjęcia,
+ *  traci znacznik zdjęcia, żeby karta ćwiczenia nie pokazywała pustej ramki. „Ostatnia kopia” dostaje datę tej kopii.
+ *  Gdy zapis się nie uda, funkcja zgłasza błąd, a dane w telefonie i w pamięci zostają takie jak były. */
+export async function przywrocKopie(kopia) {
+  let zdjecia = null;
+  if (kopia.zdjecia) {
+    zdjecia = kopia.zdjecia.map((z) => {
+      const b = bajtyZDataUrl(z.dane);
+      if (!b) throw new Error('Zdjęcie w kopii jest uszkodzone: ' + z.klucz);
+      return { klucz: z.klucz, blob: new Blob([b.bajty], { type: b.typ }) };
+    });
+  }
+  const zeZdjeciem = new Set(zdjecia ? zdjecia.map((z) => z.klucz) : (await wszystkieZdjecia()).filter((z) => z.blob).map((z) => z.klucz));
+  const nowe = JSON.parse(JSON.stringify(kopia.dane));
+  nowe.maszyny = nowe.maszyny.map((m) => (m.zdjecie && !zeZdjeciem.has(m.klucz) ? { ...m, zdjecie: false } : m));
+  if (kopia.utworzono) nowe.ustawienia.ostatniaKopia = kopia.utworzono;
+  await zastapWszystko(nowe, zdjecia);
 }

@@ -13,6 +13,7 @@ import { ekranDzis } from './ekrany/dzis.js';
 import { ekranSesja } from './ekrany/sesja.js';
 import { ekranPo } from './ekrany/po.js';
 import { ekranRegularnosc, nowosci } from './ekrany/regularnosc.js';
+import { komunikatPoPrzywroceniu } from './komponenty/arkusz-przywroc.js';
 import { ekranPostep } from './ekrany/postep.js';
 import { ekranCwiczenia } from './ekrany/cwiczenia.js';
 import { ekranUstawienia } from './ekrany/ustawienia.js';
@@ -241,6 +242,7 @@ async function start(zachowane = {}) {
   addEventListener('hashchange', zAdresu);
   zAdresu();
   if (stan.gotowe) {
+    komunikatPoPrzywroceniu();
     // Wizyta w toku: po ponownym uruchomieniu (np. gdy telefon przeładował aplikację) wracamy prosto do niej.
     const w = W.aktywna();
     if (w && (stan.ekran === 'dzis' || !location.hash)) idz('sesja', { zastap: true });

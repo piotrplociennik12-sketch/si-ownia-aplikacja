@@ -4,6 +4,7 @@ import { idz } from '../stan.js';
 import { zapiszUstawienie, ustawienie } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
 import { polaPlanu } from './ustawienia.js';
+import { wejsciePrzywracania } from '../komponenty/arkusz-przywroc.js';
 
 async function zacznij() {
   // Wartości domyślne też trafiają do bazy, żeby późniejsza zmiana domyślnych w kodzie nie zmieniła czyjegoś planu.
@@ -20,5 +21,6 @@ export function ekranStart() {
       <p class="t-sub">Pięć rzeczy z gotowymi wartościami, każdą zmienisz później w ustawieniach. Wszystko zostaje na tym telefonie: bez konta i bez serwera.</p></header>
     ${polaPlanu()}
     <button class="btn btn-primary" @click=${zacznij}>Gotowe, pokaż dzisiejszy dzień</button>
+    ${wejsciePrzywracania({ cichy: true })}
   </section>`;
 }

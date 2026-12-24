@@ -1,7 +1,7 @@
 // Ekran po wizycie (decyzja 11D): zapalona kratka dnia i jeden dowód postępu.
 import { html, nothing } from '../../vendor/lit-html/lit-html.js';
-import { stan, idz } from '../stan.js';
-import { dane } from '../baza/magazyn.js';
+import { stan, idz, teraz } from '../stan.js';
+import { dane, ustawienie } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
 import { ile, odm, SERIA, MINUTA, CWICZENIE, DZIEN, liczba, DNI_NA } from '../logika/tekst.js';
 import { nazwa } from '../logika/nazwy.js';
@@ -13,6 +13,7 @@ import { RDZEN, nastepnyDzienRdzenia, aktywny516, sesja516ZId, nazwaSesji } from
 import { dzienTygodnia, poniedzialek, dodajDni } from '../logika/czas.js';
 import { ikona } from '../komponenty/ikony.js';
 import { dataSlownie, tytulSkonczonej } from './dzis.js';
+import { zrobKopie } from './ustawienia.js';
 
 function kratka(w, kod, przerwa, pierwsza) {
   const powrot = przerwa.length > 0;
@@ -62,6 +63,18 @@ function dowod(w, kod, przerwa) {
   return html`<div class="proofline"><span class="t-label">Punkt odniesienia zapisany</span><span class="v num">${ile(l.zr, SERIA)}</span><span class="t-sub">${tekst}</span></div>`;
 }
 
+/** Po ilu dniach bez kopii ekran po wizycie o niej przypomina (w Ustawieniach stoi rada: kopia po każdym tygodniu). */
+const DNI_DO_KOPII = 7;
+/** Przypomnienie o kopii danych: cicha linia, gdy kopii nie było od tygodnia albo nigdy. Stoi tu, bo po wizycie telefon
+ *  jest w ręku, a ekran Dziś ma zostać bez dodatków. */
+function przypomnienieOKopii() {
+  if (stan.podglad) return nothing;
+  const ost = ustawienie('ostatniaKopia', null), dni = ost == null ? null : Math.floor((teraz() - ost) / 86400000);
+  if (dni != null && dni < DNI_DO_KOPII) return nothing;
+  return html`<div class="hint kop-przyp" data-przypomnienie-kopii>${ikona('share', 20)}<span class="grow">${dni == null ? 'Kopii danych jeszcze nie było.' : 'Ostatnia kopia danych: ' + ile(dni, DZIEN) + ' temu.'} Dane są tylko w tym telefonie.</span>
+    <button class="chip" ?disabled=${!!stan.ui.kopiaWToku} @click=${() => zrobKopie(false)}>Zrób kopię</button></div>`;
+}
+
 export function ekranPo() {
   const w = W.doPodsumowania(), kod = w ? kodWizyty(w) : null;
   if (!w || !kod) { queueMicrotask(() => idz(W.aktywna() ? 'sesja' : 'dzis', { zastap: true })); return nothing; }
@@ -87,5 +100,6 @@ export function ekranPo() {
     <div class="stack" style="gap:6px"><button class="btn btn-primary" @click=${() => idz('regularnosc')}>Zobacz regularność</button>
       ${kod === 'P' ? html`<button class="btn btn-second" @click=${() => W.wznow()}>Wróć do wizyty</button>` : nothing}
       <button class="btn-quiet" @click=${() => idz('dzis')}><u>Wróć do ekranu Dziś</u></button></div>
+    ${przypomnienieOKopii()}
   </section>`;
 }

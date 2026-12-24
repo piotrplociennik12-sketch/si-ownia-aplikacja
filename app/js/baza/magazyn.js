@@ -239,20 +239,24 @@ export function noweId() {
   return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 }
 
-/** Zastępuje wszystkie dane (odtwarzanie z kopii albo stan podglądu). Zdjęcia: lista { klucz, blob } albo null, gdy kopia ich nie zawiera. */
+/** Zastępuje wszystkie dane (odtwarzanie z kopii albo stan podglądu). Zdjęcia: lista { klucz, blob } albo null, gdy kopia ich nie zawiera.
+ *  Najpierw dysk, potem pamięć: cały zapis to jedna transakcja, a gdy się nie uda, funkcja zgłasza błąd i zostawia w pamięci
+ *  dotychczasowe dane, zgodne z bazą. Nieudane przywracanie kopii niczego więc nie zmienia. */
 export async function zastapWszystko(nowe, zdjecia) {
-  dane.ustawienia = { ...(nowe.ustawienia || {}) };
-  LISTY.forEach((m) => { dane[m] = Array.isArray(nowe[m]) ? nowe[m].slice() : []; });
+  const ustawienia = { ...(nowe.ustawienia || {}) }, listy = Object.fromEntries(LISTY.map((m) => [m, Array.isArray(nowe[m]) ? nowe[m].slice() : []]));
+  if (db) {
+    // Bajty zdjęć trzeba przygotować przed otwarciem transakcji: transakcja IndexedDB zamyka się, gdy kod na coś czeka.
+    const rekordyZdjec = zdjecia ? await Promise.all(zdjecia.map(async (z) => ({ klucz: z.klucz, typ: z.blob.type || 'image/jpeg', bufor: await z.blob.arrayBuffer(), czas: Date.now() }))) : null;
+    await new Promise((ok, zle) => {
+      const magazyny = Object.keys(SCHEMAT).filter((m) => rekordyZdjec || m !== 'zdjecia'), t = db.transaction(magazyny, 'readwrite', TRWALE);
+      magazyny.forEach((m) => t.objectStore(m).clear());                 // zastapWszystko: czyszczenie przed zapisem
+      Object.entries(ustawienia).forEach(([klucz, wartosc]) => t.objectStore('ustawienia').put({ klucz, wartosc }));
+      LISTY.forEach((m) => listy[m].forEach((r) => t.objectStore(m).put(r)));
+      if (rekordyZdjec) rekordyZdjec.forEach((r) => t.objectStore('zdjecia').put(r));
+      t.oncomplete = () => ok(); t.onerror = t.onabort = () => zle(t.error || new Error('Zapis danych został przerwany'));
+    });
+  }
+  dane.ustawienia = ustawienia;
+  LISTY.forEach((m) => { dane[m] = listy[m]; });
   if (zdjecia) zdjeciaWPamieci = new Map(zdjecia.map((z) => [z.klucz, z.blob]));
-  if (!db) return;
-  // Bajty zdjęć trzeba przygotować przed otwarciem transakcji: transakcja IndexedDB zamyka się, gdy kod na coś czeka.
-  const rekordyZdjec = zdjecia ? await Promise.all(zdjecia.map(async (z) => ({ klucz: z.klucz, typ: z.blob.type || 'image/jpeg', bufor: await z.blob.arrayBuffer(), czas: Date.now() }))) : null;
-  await new Promise((ok, zle) => {
-    const magazyny = Object.keys(SCHEMAT).filter((m) => rekordyZdjec || m !== 'zdjecia'), t = db.transaction(magazyny, 'readwrite', TRWALE);
-    magazyny.forEach((m) => t.objectStore(m).clear());
-    Object.entries(dane.ustawienia).forEach(([klucz, wartosc]) => t.objectStore('ustawienia').put({ klucz, wartosc }));
-    LISTY.forEach((m) => dane[m].forEach((r) => t.objectStore(m).put(r)));
-    if (rekordyZdjec) rekordyZdjec.forEach((r) => t.objectStore('zdjecia').put(r));
-    t.oncomplete = () => ok(); t.onerror = t.onabort = () => zle(t.error);
-  });
 }

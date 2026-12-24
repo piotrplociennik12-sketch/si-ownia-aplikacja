@@ -319,6 +319,13 @@
 .proof-btn > span:first-child::after { content: ' ›'; color: var(--accent-text); }
 .poz-zdanie { margin: 0; font-size: 16px; line-height: 1.45; }
 .poz-lista { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--text2); font-size: 15px; line-height: 1.4; }
+/* Przywracanie kopii: dwie strony porównania (kopia i telefon), komunikat o złym pliku, przypomnienie po wizycie. */
+.kop-porownanie { display: flex; flex-direction: column; gap: 10px; }
+.kop-strona { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: var(--r-ctl); background: var(--surface2); box-shadow: inset 0 0 0 1.5px var(--edge); font-size: 15px; line-height: 1.4; }
+.kop-strona b { font-size: 16px; }
+.kop-blad { margin: 0; }
+.kop-przyp { align-items: center; }
+.kop-przyp svg { color: var(--text2); margin-top: 0; }
 /* Arkusz dni wolnych: tygodnie z licznikiem limitu, w każdym dni z przełącznikiem. */
 .wol-tydz { display: flex; flex-direction: column; gap: 2px; }
 .wol-koszt { margin: 2px 0 4px; font-size: 14px; line-height: 1.4; color: var(--text2); }

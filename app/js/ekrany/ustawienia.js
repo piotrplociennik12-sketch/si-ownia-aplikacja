@@ -4,6 +4,7 @@ import { html, nothing } from '../../vendor/lit-html/lit-html.js';
 import { stan, idz, ustawUi, toast, zmiana } from '../stan.js';
 import { dane, stanBazy, ustawienie, zapiszUstawienie } from '../baza/magazyn.js';
 import { oddajKopie } from '../baza/kopia.js';
+import { wejsciePrzywracania } from '../komponenty/arkusz-przywroc.js';
 import * as W from '../wizyta.js';
 import { czyDzien, poniedzialek, czesci, dzienTygodnia, dodajDni } from '../logika/czas.js';
 import { aktywny516, tydzien516, TRYBY } from '../logika/plan516.js';
@@ -102,7 +103,8 @@ function sekcjaPlanu516() {
 }
 
 const WYNIK_KOPII = { udostepniono: 'Kopia przekazana', pobrano: 'Kopia pobrana jako plik', anulowano: 'Kopia nie została zapisana', blad: 'Nie udało się przekazać pliku kopii. Spróbuj jeszcze raz.' };
-async function kopia(zeZdjeciami) {
+/** Robi kopię danych i mówi, jak się skończyło. Używają jej Ustawienia i przypomnienie na ekranie po wizycie. */
+export async function zrobKopie(zeZdjeciami) {
   ustawUi({ kopiaWToku: true });
   // Arkusz udostępniania, który nie odpowie, nie może zostawić przycisku wyłączonego do końca dnia.
   const odblokuj = setTimeout(() => ustawUi({ kopiaWToku: false }), 20000);
@@ -119,9 +121,11 @@ function sekcjaKopii() {
   return html`<section class="stack" style="gap:10px"><h2 class="t-h3">Kopia danych</h2>
     <p class="t-sub">Na tym telefonie: ${ile(dane.wizyty.length, WIZYTA)}, ${ile(dane.serie.length, SERIA)}, zdjęcia maszyn: ${zdjec}. ${ochrona}</p>
     <p class="t-sub">${ost ? 'Ostatnia kopia: ' + chwilaSlownie(ost) + '.' : 'Kopii jeszcze nie było.'} Usunięcie ikony aplikacji z ekranu głównego usuwa także dane, więc kopia jest jedynym zabezpieczeniem.</p>
-    <button class="btn btn-second" ?disabled=${!!stan.ui.kopiaWToku || stan.podglad} @click=${() => kopia(false)}>${ikona('share', 20)}${stan.podglad ? 'Kopia działa w aplikacji z ikony' : 'Zrób kopię danych'}</button>
-    ${zdjec ? html`<button class="btn-quiet" ?disabled=${!!stan.ui.kopiaWToku} @click=${() => kopia(true)}><u>Kopia razem ze zdjęciami maszyn (większy plik)</u></button>` : nothing}
-    <p class="t-cap">Kopia to jeden plik. Na iPhonie wybierz „Zachowaj w Plikach”. Przywracanie danych z pliku dojdzie w kolejnej wersji aplikacji; format pliku jest już ten sam.</p>
+    <button class="btn btn-second" ?disabled=${!!stan.ui.kopiaWToku || stan.podglad} @click=${() => zrobKopie(false)}>${ikona('share', 20)}${stan.podglad ? 'Kopia działa w aplikacji z ikony' : 'Zrób kopię danych'}</button>
+    ${zdjec ? html`<button class="btn-quiet" ?disabled=${!!stan.ui.kopiaWToku} @click=${() => zrobKopie(true)}><u>Kopia razem ze zdjęciami maszyn (większy plik)</u></button>` : nothing}
+    <p class="t-cap">Kopia to jeden plik. Na iPhonie wybierz „Zachowaj w Plikach”.</p>
+    ${wejsciePrzywracania()}
+    <p class="t-cap">Przywrócenie zastępuje wszystko, co jest w telefonie, zawartością wybranego pliku. Zanim cokolwiek się zmieni, zobaczysz porównanie kopii z telefonem.</p>
   </section>`;
 }
 
