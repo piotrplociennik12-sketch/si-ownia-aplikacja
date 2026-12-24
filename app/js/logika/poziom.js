@@ -25,8 +25,8 @@ export const POZIOM_MAKS = 4;
  *      pozostale: dni, w które ciężka sesja wypada jeszcze z harmonogramu (także dzisiejszy, dopóki wizyta się nie
  *        skończyła). Dzień ciężkiej sesji zrobionej dzień wcześniej do nich nie należy: z harmonogramu wypada w nim
  *        wczorajsza wizyta;
- *      doWyboru: dni od dziś do niedzieli, w które ciężką sesję da się jeszcze zrobić, także z własnego wyboru: bez dni
- *        z ciężką sesją już zrobioną, z wizytą skończoną inaczej i bez zaplanowanych dni wolnych;
+ *      doWyboru: dni od dziś do niedzieli, w które ciężką sesję da się jeszcze zrobić, także z własnego wyboru: bez dnia
+ *        ze skończoną wizytą (jedna wizyta dziennie) i bez zaplanowanych dni wolnych;
  *      zamkniete: dni ciężkich sesji z harmonogramu, w które pełnej sesji z harmonogramu już nie będzie: { dzien, powod },
  *        gdzie powod to 'minal' (dzień minął albo wizyta skończyła się inaczej), 'sprzed' (dzień sprzed instalacji
  *        aplikacji), 'wolny' (zaplanowany dzień wolny) albo 'regula' (dziś reguła oceny porannej skraca plan
@@ -54,7 +54,7 @@ export function opisPoziomu(plan, ustawienia, dane, dzis, opcje = {}) {
     // Dziś wizyta skończona inaczej niż pełną ciężką sesją (jedna wizyta dziennie). Sesję z kolejki przerwaną przed
     // końcem da się jeszcze dziś dokończyć („Wróć do wizyty” na ekranie po wizycie), więc ona dnia nie zamyka.
     const dzisSkonczona = d === dzis && wizyty.some((w) => w.stan !== 'w-toku' && (w.wsteczny || cosZrobiono(w)) && !(w.kolejka != null && w.stan === 'niepelna'));
-    if (d >= dzis && !zrobiona && !dzisSkonczona && !wolny) doWyboru.push(d);
+    if (d >= dzis && !dzisSkonczona && !wolny) doWyboru.push(d);
     // Dalej tylko dni, w które ciężka sesja wypada z harmonogramu (po uwzględnieniu sesji zrobionej dzień wcześniej).
     if (typDniaPoSesji(plan, ustawienia.wariant, dane, d).typ !== 'ciezka') continue;
     if (zrobiona) continue;                                          // ta sesja jest już w liczbie zrobionych

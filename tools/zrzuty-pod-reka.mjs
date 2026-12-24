@@ -162,6 +162,23 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   await zrzut(strona, 'arkusz-dni-wolne', 956 - gora, gora);
   await kontekst.close();
 }
+// 7. Ciężka sesja z wyboru (decyzja właściciela z 24.12.2026): czwartek, dzień lekki, po sesjach A i B. Arkusz „Plan na
+//    dziś” z zaznaczoną sesją A z kolejki i ekran Dziś po wyborze.
+{
+  const ciezka = (d, k) => gotowaWizyta(d, { sesja: k ? 'CODZ_B' : 'CODZ_A', nazwa: k ? 'Sesja B' : 'Sesja A', kolejka: k, plan: '1-4', miejsce: 'silownia', zr: 12, ws: 12 });
+  const { strona, kontekst } = await otworzCiemny('2026-12-24T20:13:00+01:00');
+  await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-21', 'nowosci:regularnosc': { ukryte: true } }, wizyty: [ciezka('2026-12-21', 0), ciezka('2026-12-23', 1)],
+    maszyny: [{ klucz: 'T01:maszyna', ustawienie: '4', uwagi: '', zdjecie: false, czas: 1 }] });
+  await strona.evaluate(() => { location.hash = '#/dzis'; }); await naEkran(strona, 'dzis');
+  await strona.getByRole('button', { name: 'Inny plan na dziś' }).click();
+  const arkusz = strona.locator('.sheet[data-typ="plan"]'); await arkusz.waitFor();
+  await arkusz.locator('.opt[data-co="ciezka"]').click();
+  const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
+  await zrzut(strona, 'arkusz-ciezka', 956 - gora, gora);
+  await arkusz.getByRole('button', { name: 'Gotowe' }).click(); await arkusz.waitFor({ state: 'detached' });
+  await zrzut(strona, 'dzis-ciezka', 700);
+  await kontekst.close();
+}
 // 6. Poziom planu i przywracanie kopii: arkusz „Poziom planu” w tygodniu po tygodniu bez kompletu oraz arkusz
 //    przywracania, gdy telefon ma wpisy, których w kopii nie ma.
 {

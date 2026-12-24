@@ -23,7 +23,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   // Strona jest samowystarczalna: żadnych plików z zewnątrz (odnośniki do kliknięcia są dozwolone, a zrzuty ekranu
   // są wpisane w stronę w całości).
   assert.doesNotMatch(html, /<link\b|<script[^>]+src=|url\(\s*["']?https?:|<img\b(?![^>]*\bsrc="data:image\/jpeg;base64,)|<iframe\b/);
-  assert.equal((html.match(/<img\b/g) || []).length, 13, 'trzynaście zrzutów ekranu');
+  assert.equal((html.match(/<img\b/g) || []).length, 15, 'piętnaście zrzutów ekranu');
   assert.match(html, /<meta name="claude:search" content="[^"]{40,600}">/);
 
   serwer = await uruchomSerwer({ katalog: kat });
@@ -38,7 +38,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   const odpowiedz = () => strona.locator('#gotowa-odpowiedz').inputValue();
   const ile = () => strona.locator('.pasek [data-ile]').innerText();
   assert.equal(await strona.locator('h1').innerText(), 'Pod ręką');
-  // Wydanie 8 z 24.12.2026: 4 decyzje i 2 wymagane informacje z telefonu.
+  // Wydanie 9 z 24.12.2026: 4 decyzje i 2 wymagane informacje z telefonu.
   assert.equal(await ile(), '0 z 6');
   assert.match(await odpowiedz(), /^Odpowiedź do pliku „Pod ręką”, wydanie \d\d\.\d\d\.\d{4}( \(\d\))?\nBez odpowiedzi: D1, D2, D3, D4, I1, I2$/);
 
@@ -61,10 +61,10 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   await strona.locator('details.zwin:has([data-poz]) > summary').click();
   await strona.locator('label', { has: strona.locator('#odbior-inny-plan-ok') }).click();
   await strona.locator('label', { has: strona.locator('#odbior-ustawienia-516-zle') }).click();
-  assert.match(await odpowiedz(), /Raport z telefonu: działa 7; nie działa 9; bez odpowiedzi 1–6, 8, 10–27/);
+  assert.match(await odpowiedz(), /Raport z telefonu: działa 8; nie działa 10; bez odpowiedzi 1–7, 9, 11–28/);
   await strona.getByRole('button', { name: 'Zaznacz „działa” w pozostałych' }).click();
-  assert.match(await odpowiedz(), /Raport z telefonu: działa 1–8, 10–27; nie działa 9\n/);
-  assert.equal(await strona.locator('summary [data-ile-spr]').innerText(), '27 z 27');
+  assert.match(await odpowiedz(), /Raport z telefonu: działa 1–9, 11–28; nie działa 10\n/);
+  assert.equal(await strona.locator('summary [data-ile-spr]').innerText(), '28 z 28');
 
   // Kopiowanie z paska na dole.
   await strona.locator('.pasek').getByRole('button', { name: 'Kopiuj odpowiedź' }).click();

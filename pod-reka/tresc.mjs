@@ -61,11 +61,11 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     ['Z12', 'Blok 3, tydzień 3, ćwiczenia izolowane i brzuch: serie przed ostatnią mają RIR 1, ostatnia 0–1. Przy ćwiczeniu stoi warunek z planu (tylko na maszynie lub z bezpiecznym odłożeniem ciężaru); w wersji skróconej dopisku nie ma.', 'tabela podaje tylko „0–1 w ostatniej serii”'],
     ['Z13', 'Wizyta L w domu (plany 1–4): walking pad 20–40 min i dead bug, 1 seria teraz, 2 serie od poziomu 3.', 'potwierdziłeś 23.12'],
     ['Z14', 'Siatka: sesja rdzenia zrobiona dzień później, w dniu bez sesji, nie zostawia dnia opuszczonego.', 'plan pozwala przesuwać dni sesji'],
-    ['Z15', 'Dzień po ciężkiej sesji zrobionej dzień wcześniej dostaje lekką wizytę albo dodatek z poprzedniego dnia. Możesz ją sam zamienić na dzień bez sesji („Inny plan na dziś”).', 'potwierdziłeś 23.12 i poprosiłeś o ręczną zmianę'],
+    ['Z15', 'Dzień po ciężkiej sesji zrobionej dzień wcześniej dostaje lekką wizytę albo dodatek z poprzedniego dnia. Możesz ją sam zamienić na dzień bez sesji albo na kolejną ciężką sesję („Inny plan na dziś”).', 'potwierdziłeś 23.12 i poprosiłeś o ręczną zmianę; ciężka sesja doszła 24.12'],
     ['Z16', 'Sesja zrobiona w domu ma w siatce stan „dom, walking pad”, a do kolejki liczy się jak sesja ciężka.', 'tak dotąd działał Dom D'],
     ['Z17', 'Zamiana wariantu działa na bieżącą wizytę; stały wariant ustawia przełącznik.', 'potwierdziłeś 23.12'],
     ['Z18', 'Rezerwa wersji skróconej: 2 dni w tygodniu liczonym od poniedziałku; wersja skrócona z reguły oceny porannej jej nie zużywa.', 'plan etapu 2 podaje samą liczbę'],
-    ['Z19', 'Sesję rdzenia można przesunąć na dzień, na który nie wypada, tylko gdy ani wczoraj, ani dziś jej nie było.', 'reguła z planu: dzień przerwy albo wizyta lekka między sesjami rdzenia'],
+    ['Z19', 'Nieaktualne od 24.12: sesję rdzenia możesz wybrać każdego dnia, także dzień po poprzedniej (Z63–Z67). Wcześniej było to możliwe tylko wtedy, gdy ani wczoraj, ani dziś jej nie było.', 'Twoja decyzja z 24.12 zmienia regułę z planu'],
     ['Z20', 'Seria rozgrzewkowa w planie 5–16: przed pierwszym ćwiczeniem sesji oraz pierwszym ćwiczeniem klatki, pleców i nóg.', 'tak jak w planach 1–4'],
     ['Z21', 'Czas wizyty to środek przedziału z planu (osobno siłownia i dom), potem średnia z Twoich wizyt. Tydzień deload nie skraca tego szacunku.', 'tak jak w planach 1–4'],
     ['Z22', 'W sesji C bok barków i triceps mają to samo ćwiczenie co w sesji A. Wznosy na wyciągu jedną ręką są alternatywą pod „Zajęta?”.', 'potwierdziłeś 23.12'],
@@ -109,6 +109,15 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     ['Z60', 'Po przywróceniu aplikacja wczytuje się od nowa, a „Ostatnia kopia” pokazuje datę wczytanego pliku.', 'każdy ekran liczy się wtedy z tego, co naprawdę jest w telefonie'],
     ['Z61', 'Przywracanie jest wyłączone w trakcie wizyty i w podglądzie w aplikacji Claude.', 'wizyta w toku zapisuje serie'],
     ['Z62', 'Przypomnienie o kopii stoi tylko na ekranie po wizycie i pojawia się po 7 dniach bez kopii.', 'po wizycie telefon jest w ręku; ekran Dziś zostaje czysty'],
+    ['Z63', 'Ciężka sesja jest na liście „Co robisz” każdego dnia, w którym plan z kalendarza sam nie jest pełną ciężką sesją: w dniu lekkim, w dniu z walking padem, w dniu wolnym z planu, dzień po ciężkiej sesji i w zaplanowanym dniu wolnym.', 'Twoje „niezależnie od dnia”'],
+    ['Z64', 'Jest to zawsze następna sesja z kolejki (teraz A albo B, w planie 5–16 A, B albo C), z seriami i zapasem powtórzeń bieżącego poziomu. W domu: Dom D, a w planie 5–16 warianty domowe. Kolejka idzie po niej dalej jak po każdej sesji.', 'kolejka jest w planie jedynym źródłem następnej sesji'],
+    ['Z65', 'Ocena poranna nie zmienia sesji, którą wybrałeś sam, także wtedy, gdy zaznaczysz objawy po wysiłku. Zapis wizyty pamięta, że sesja była z wyboru i co tego dnia wynikało z oceny, żeby dało się później sprawdzić, jak takie dni się kończyły.', 'Twoje „to ma być normalny, standardowy dzień ciężki”'],
+    ['Z66', 'W dniu ciężkim, w którym ocena poranna zmniejsza albo skraca plan z kalendarza, na liście jest ta sama sesja z dopiskiem „w całości”.', 'Twoje „nie chcę widzieć kolejnej okrojonej wersji”'],
+    ['Z67', 'Dzień po ciężkiej sesji zrobionej dzień przed terminem aplikacja domyślnie pokazuje to, co kalendarz miał poprzedniego dnia (wizytę lekką, walking pad albo dzień wolny). Ciężką możesz wtedy wybrać tak samo. Skutek uboczny: po sesji dołożonej w niedzielę poniedziałek jest domyślnie lekki.', 'sesja została przesunięta, nie dołożona; dwa ciężkie dni pod rząd są tylko z Twojego wyboru; tak już działał plan 5–16'],
+    ['Z68', 'Sesja z wyboru liczy się do awansu poziomu i do tygodnia ukończonego jak każda ciężka sesja. Reguły awansu się nie zmieniły.', 'bez zmian w regułach, o które nie prosiłeś'],
+    ['Z69', 'Arkusz „Poziom planu” rozróżnia sesje, które wypadają z kalendarza, i dni, w które ciężką sesję możesz jeszcze wybrać. „Kompletu już nie będzie” pojawia się dopiero, gdy do niedzieli zabraknie dni.', 'wcześniejsze zdanie byłoby teraz nieprawdą'],
+    ['Z70', 'Zdanie w arkuszu dni wolnych o tym, że tydzień nie będzie ukończony, liczy każdy otwarty dzień jako możliwy dzień ciężkiej sesji.', 'to samo co Z69'],
+    ['Z71', 'Bez zmian zostały: limit wersji skróconej (2 w tygodniu), pozycja „Dzień bez sesji” i jedna wizyta dziennie. W dniu ciężkim nie ma na liście wizyty lekkiej.', 'poza zakresem Twojego zgłoszenia; napisz, jeśli ma dojść'],
   ];
 
   return {
@@ -117,19 +126,19 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     nadtytul: 'Siłownia',
     tytul: 'Pod ręką',
     wydanie: '24.12.2026',
-    stanNa: 'Ósme wydanie, z 24 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
+    stanNa: 'Dziewiąte wydanie, z 24 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
     skrot: [
-      '<b>Aplikacja mówi teraz, od czego zależy poziom planu.</b> Dotknij daty i tygodnia na górze ekranu Dziś: arkusz „Poziom planu” pokazuje, dlaczego poziom został i czego trzeba do awansu. Ten sam arkusz otwiera wiersz „Poziom planu” w karcie Regularność.',
-      '<b>Kopię danych da się wczytać z powrotem.</b> W Ustawieniach jest „Przywróć dane z kopii”, a na ekranie pierwszego uruchomienia „Mam kopię danych”. Zanim cokolwiek się zmieni, widzisz porównanie kopii z telefonem.',
-      '<b>Po wizycie aplikacja przypomina o kopii</b>, gdy nie było jej od tygodnia. Pierwszą zrób po włączeniu nowej wersji: dane są tylko w telefonie, a kopia jest jedynym zabezpieczeniem.',
-      '<b>Na telefonie:</b> włącz nową wersję, zrób kopię danych i raz wypróbuj przywracanie na próbę (krok jest opisany niżej i niczego nie zmienia). Kroki z poprzedniego wydania, czyli uzupełnienie dni i dni wolne, są nadal aktualne.',
+      '<b>Ciężką sesję możesz teraz wybrać każdego dnia.</b> Pod „Zaczynam wizytę” dotknij „Inny plan na dziś”: na liście „Co robisz” jest następna ciężka sesja z kolejki (Sesja A albo B), także w dniu lekkim i w dniu wolnym.',
+      '<b>To jest zwykła, pełna sesja:</b> te same ćwiczenia, serie i zapas powtórzeń co w dniu ciężkim z kalendarza. Ocena poranna jej nie skraca. Plan z kalendarza, czyli to, co aplikacja pokazuje bez Twojego wyboru, działa jak dotąd.',
+      '<b>Dzień po takiej sesji</b> aplikacja domyślnie pokazuje wizytę lekką z poprzedniego dnia, więc dwa ciężkie dni pod rząd są tylko z Twojego wyboru. Ciężką wybierasz wtedy tak samo.',
+      '<b>Na telefonie:</b> otwórz aplikację i dotknij paska „Jest nowa wersja aplikacji”. Kroki z poprzednich wydań (kopia danych, uzupełnienie dni, dni wolne) są nadal aktualne.',
       '<b>Czekają cztery pytania i dwie informacje z telefonu.</b> Żadne nie blokuje treningu.',
     ],
 
     odpowiedz: {
       wstep: 'Zaznacz odpowiedzi i dotknij „Kopiuj odpowiedź” (jest też w pasku na dole ekranu), a potem wklej tekst w rozmowie. Przycisk „Zaznacz rekomendacje” zaznacza to, co sam bym wybrał. Możesz też odpowiedzieć własnymi słowami.',
       grupy: [
-        { tytul: 'Cztery pytania', wstep: 'Pierwsze jest nowe i dotyczy awansu poziomu planu. Trzy pozostałe czekają od wcześniejszych wydań.', pozycje: [
+        { tytul: 'Cztery pytania', wstep: 'Wszystkie cztery czekają od poprzednich wydań. Pierwsze dotyczy awansu poziomu planu.', pozycje: [
           { id: 'wpis-wsteczny-a-awans', rodzaj: 'decyzja', tytul: 'Trening bez telefonu a awans poziomu planu', skrot: 'trening bez telefonu a awans',
             opis: '<p>Poziom planu rośnie po tygodniu, w którym aplikacja ma zapisany komplet ciężkich sesji, każdą zrobioną w całości. Jeśli jedną z nich zrobisz bez telefonu i potem dopiszesz ją przez „Uzupełnij wcześniejsze dni”, kratka w siatce się zapali, ale do awansu ta sesja się nie liczy. Tak było od początku; teraz arkusz „Poziom planu” mówi to wprost.</p><p>Skutek: tydzień, w którym jedną ciężką sesję zrobiłeś bez telefonu, powtarza poziom, czyli następny tydzień ma tyle samo serii co ten.</p>',
             opcje: [
@@ -178,9 +187,10 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
             opis: '<p>Pole nieobowiązkowe. Wszystko, czego nie ma w pytaniach wyżej: inna kolejność, inne nazwy, błąd w liczbach, numer z działu „Moje wybory”.</p>' },
         ] },
         { tytul: 'Raport z telefonu, opcjonalny', zwinieta: true, licznik: '<span data-ile-spr>0 z 27</span>',
-          wstep: 'Raport nie blokuje dalszej pracy. Najbardziej przydadzą mi się dwa pierwsze punkty, bo są nowe, i cztery kolejne z poprzedniego wydania. Zaznacz tylko to, co sprawdziłeś.',
+          wstep: 'Raport nie blokuje dalszej pracy. Najbardziej przyda mi się pierwszy punkt, bo jest nowy, i sześć kolejnych z poprzednich wydań. Zaznacz tylko to, co sprawdziłeś.',
           przyciski: '<div class="rzad"><button class="btn maly" type="button" data-wszystko-dziala>Zaznacz „działa” w pozostałych</button></div>',
           pozycje: [
+            ['odbior-ciezka', 'Ciężka sesja z arkusza', '„Inny plan na dziś” ma na liście „Co robisz” pozycję z ciężką sesją, na przykład „Sesja A”. Po jej wyborze i „Gotowe” karta ma tytuł tej sesji i pełną listę ćwiczeń, a „Zaczynam wizytę” prowadzi przez nią jak zwykle. Arkusz mieści się na ekranie razem z przyciskiem „Gotowe”.'],
             ['odbior-poziom', 'Poziom planu', 'Dotknięcie daty i tygodnia na górze ekranu Dziś otwiera arkusz „Poziom planu”. Ekran Dziś wygląda poza tym jak wcześniej: przycisk „Zaczynam wizytę” i film pierwszego ćwiczenia są tam, gdzie były.'],
             ['odbior-przywracanie', 'Przywracanie kopii na próbę', 'Ustawienia, „Przywróć dane z kopii”: otwiera się wybór pliku, po wybraniu świeżej kopii arkusz pisze „Wszystko, co jest teraz w telefonie, jest też w tej kopii”, a po „Zastąp dane w telefonie” aplikacja wczytuje się od nowa z tymi samymi danymi.'],
             ['odbior-regularnosc-siatka', 'Karta Regularność', 'Widać dwa kafle (tydzień i passa), pasek bieżącego tygodnia i siatkę z 13 wierszami. Bieżący tydzień ma znacznik z prawej strony.'],
@@ -213,11 +223,14 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     },
 
     kroki: {
-      wstep: 'Trzy pierwsze kroki to całe „po aktualizacji”: razem kilka minut. Pozostałe czekają od poprzednich wydań. Żaden nie blokuje dzisiejszego treningu.',
+      wstep: 'Dwa pierwsze kroki dotyczą tego wydania: aktualizacja i wybór ciężkiej sesji. Pozostałe czekają od poprzednich wydań. Żaden nie blokuje dzisiejszego treningu.',
       pozycje: [
         { tytul: 'Włącz nową wersję aplikacji', kiedy: 'Przy najbliższym otwarciu aplikacji z włączoną siecią.',
           kroki: ['Otwórz aplikację z ikony.', 'Gdy na ekranie Dziś pojawi się pasek „Jest nowa wersja aplikacji”, dotknij go. Aplikacja uruchomi się ponownie, a dane zostają.', 'Jeśli paska nie ma: ikona ustawień w prawym górnym rogu, dział „Aplikacja”, przycisk „Sprawdź”.', 'W wierszu „Wersja” ma być ' + wersja.wersja + '.'],
           poCo: 'Ta wersja ma kartę Regularność, passę, ekran powrotu, uzupełnianie dni i planowane dni wolne. Zapisane wizyty i ustawienia zostają bez zmian. Jeśli w ostatnich dniach aplikacja nie zapisała dwóch wizyt z rzędu, po aktualizacji zobaczysz najpierw ekran powrotu: dotknij przycisku i przejdź do następnego kroku.' },
+        { tytul: 'Wybierz ciężką sesję w dniu, w którym kalendarz jej nie ma', kiedy: 'Kiedy chcesz, przed wizytą. Działa każdego dnia.',
+          kroki: ['Na ekranie Dziś, pod przyciskiem „Zaczynam wizytę”, dotknij „Inny plan na dziś”. W dniu wolnym z planu ten odnośnik jest pod napisem „Dziś wolne”.', 'W części „Co robisz” dotknij pozycji z nazwą sesji, na przykład „Sesja A”. Pod nazwą stoi „Następna ciężka sesja z kolejki, w całości”.', 'W części „Gdzie” wybierz siłownię albo dom. Niżej widać listę ćwiczeń, czas i to, co wybór zmienia jutro.', '„Gotowe” zamyka arkusz. Karta na ekranie Dziś ma teraz tytuł tej sesji; „Zaczynam wizytę” prowadzi przez nią jak zwykle.', 'Pomyłkę cofa „Jak w planie” w tym samym arkuszu. Wybór działa do startu wizyty i dotyczy tylko dzisiejszego dnia.'],
+          poCo: 'To zwykła, pełna ciężka sesja, niezależnie od dnia tygodnia i od oceny porannej. Liczy się do kolejki, do awansu poziomu i do tygodnia jak każda inna. Następnego dnia aplikacja domyślnie pokaże wizytę lekką z dzisiaj, a ciężką wybierzesz znów tak samo, jeśli zechcesz.' },
         { tytul: 'Uzupełnij dni sprzed aplikacji', kiedy: 'Raz, po włączeniu nowej wersji. Potem tylko wtedy, gdy trenowałeś bez telefonu.',
           kroki: ['W dolnym pasku przy karcie „Regularność” jest kropka. Dotknij tej karty.', 'Na górze jest ramka „Nowe w tej karcie”. Dotknij „Uzupełnij dni”. Ten sam arkusz otwiera przycisk „Uzupełnij wcześniejsze dni” pod siatką.', 'Lista zaczyna się od najnowszego dnia. Przy każdym dniu, w którym trenowałeś, dotknij: „Pełna”, „Skrócona” albo „W domu”. Dzień, w którym wizyty nie było, możesz oznaczyć „Nie było” albo zostawić bez wpisu.', 'Pomyłkę poprawisz drugim dotknięciem tej samej pozycji: wpis znika.', '„Gotowe” zamyka arkusz. Siatka, passa i tygodnie ukończone zmieniają się od razu.'],
           poCo: 'Aplikacja zna tylko dni, które sama zapisała. Po uzupełnieniu passa i tygodnie ukończone liczą się od początku planu, a nie od dnia instalacji. Kolejka sesji i podpowiedzi ciężaru się nie zmieniają.' },
@@ -225,7 +238,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           kroki: ['W karcie „Regularność” dotknij „Zaplanuj dni wolne” w ramce na górze albo „Zaplanuj dzień wolny” pod siatką.', 'Przy każdym dniu, w który nie trenujesz, przesuń przełącznik. Licznik przy tygodniu pokazuje, ile dni wolnych już zaznaczyłeś (najwyżej 3 w tygodniu).', 'Pomyłkę cofniesz tym samym przełącznikiem. Dnia, który już minął, zmienić się nie da.', '„Gotowe” zamyka arkusz. Zaznaczone dni mają w siatce kratkę ze znakiem pauzy.'],
           poCo: 'Dzień zaznaczony z góry nie przerywa passy i nie wywołuje ekranu powrotu. Jeśli jednak pójdziesz na trening, wizyta liczy się normalnie. Na ten tydzień: 24, 25 i 26 grudnia to trzy dni, czyli cały limit, więc niedziela 27 grudnia zostaje zwykłym dniem planu. Z trzema dniami wolnymi tydzień nie będzie „ukończony”; arkusz powie to od razu. Cel „10 z 12 tygodni” ma na to zapas dwóch tygodni.' },
         { tytul: 'Wypróbuj „Inny plan na dziś”', kiedy: 'Przed wizytą, na ekranie Dziś.',
-          kroki: ['Pod przyciskiem „Zaczynam wizytę” dotknij „Inny plan na dziś”.', 'W części „Co robisz” wybierz plan albo wersję skróconą, w części „Gdzie” siłownię albo dom. Pod spodem widać, co wybrałeś i ile to potrwa.', '„Gotowe” zamyka arkusz. „Jak w planie” cofa wybór.', 'Wybór dotyczy tylko dziś i działa do startu wizyty.'],
+          kroki: ['Pod przyciskiem „Zaczynam wizytę” dotknij „Inny plan na dziś”.', 'W części „Co robisz” wybierz plan, ciężką sesję albo wersję skróconą, w części „Gdzie” siłownię albo dom. Pod spodem widać, co wybrałeś i ile to potrwa.', '„Gotowe” zamyka arkusz. „Jak w planie” cofa wybór.', 'Wybór dotyczy tylko dziś i działa do startu wizyty.'],
           poCo: 'Gdy siłownia odpada albo nie masz siły, dzień nadal da się zaliczyć: w domu albo wersją skróconą.' },
         { tytul: 'Włącz plan 5–16, gdy zdecydujesz o dacie i trybie', kiedy: 'W dowolnej chwili przed startem tygodnia 5. Do tego czasu działa plan 1–4.',
           kroki: ['W aplikacji: ikona ustawień, dział „Plan 5–16”.', 'W polu „Poniedziałek tygodnia 5” wybierz datę. Inny dzień tygodnia zamieni się na poniedziałek tego samego tygodnia. Według kalendarza planu 1–4 tydzień 5 zaczyna się ' + tydzien5 + '.', 'Wybierz tryb tygodnia: 3×, 4× albo codzienny. Ramka nad polami powie, od kiedy plan działa.', 'Tryb możesz zmieniać w trakcie planu. „Wyłącz plan 5–16” wraca do planu 1–4.'],
@@ -250,16 +263,35 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
 
     sekcje: [
       { id: 'co-nowego', tytul: 'Co nowego', html: `
-        <p>Najpierw to, co doszło teraz. Potem dni wolne i karta Regularność z poprzednich wydań, a po rozwinięciu to, co weszło wcześniej. Zrzuty pochodzą z aplikacji uruchomionej na komputerze, w szerokości Twojego telefonu, z danymi przykładowymi.</p>
-        <h3>Teraz: poziom planu i przywracanie kopii</h3>
+        <p>Najpierw to, co doszło teraz. Potem poziom planu, kopia, dni wolne i karta Regularność z poprzednich wydań, a po rozwinięciu to, co weszło wcześniej. Zrzuty pochodzą z aplikacji uruchomionej na komputerze, w szerokości Twojego telefonu, z danymi przykładowymi.</p>
+        <h3>Teraz: ciężka sesja do wyboru każdego dnia</h3>
         <div class="zrzuty">
-          ${obraz('arkusz-poziom.jpg', 'Arkusz Poziom planu: tydzień 2 planu, poziom 1 z 4, ciężkie sesje w tym tygodniu 1 z 3, do zrobienia środa, dzień wolny piątek, w poprzednim tygodniu 2 z 3 ciężkich sesji', 'Arkusz „Poziom planu” w tygodniu, w którym kompletu już nie będzie.')}
+          ${obraz('arkusz-ciezka.jpg', 'Arkusz Plan na dziś w czwartek: na liście Wizyta L2 z harmonogramu, zaznaczona Sesja A z dopiskiem Następna ciężka sesja z kolejki, w całości, oraz Wersja skrócona; niżej wybór miejsca, lista sześciu ćwiczeń i zdanie o jutrzejszym dniu', 'Czwartek, dzień lekki: na liście jest Sesja A z kolejki.')}
+          ${obraz('dzis-ciezka.jpg', 'Ekran Dziś po wyborze: karta Sesja A z dopiskiem Twój wybór na dziś, plan z harmonogramu Wizyta L2, sześć ćwiczeń, dwanaście serii, godziny wyjścia i przycisk Zaczynam wizytę', 'Ekran Dziś po wyborze: zwykła ciężka sesja.')}
+        </div>
+        <ul>
+          <li><b>Gdzie:</b> „Inny plan na dziś” pod przyciskiem „Zaczynam wizytę”, część „Co robisz”. Pozycja nazywa się tak jak sesja, na przykład „Sesja A”.</li>
+          <li><b>Kiedy:</b> każdego dnia, w którym kalendarz sam nie daje pełnej ciężkiej sesji. W dniu lekkim, w dniu wolnym z planu, dzień po innej ciężkiej sesji i w dniu, który zaznaczyłeś jako wolny.</li>
+          <li><b>Która sesja:</b> zawsze następna z kolejki. Po sesji A jest B, po B znowu A, niezależnie od dnia tygodnia.</li>
+          <li><b>W całości:</b> te same ćwiczenia, serie i zapas powtórzeń co w dniu ciężkim z kalendarza. Ocena poranna jej nie zmniejsza ani nie skraca, także przy zaznaczonych objawach. Pasek oceny na ekranie Dziś mówi wtedy „ciężka sesja z Twojego wyboru, w całości”.</li>
+          <li><b>Gorszy dzień w dniu ciężkim:</b> gdy ocena poranna zmniejsza albo skraca plan z kalendarza, na liście jest ta sama sesja z dopiskiem „w całości”.</li>
+          <li><b>Plan z kalendarza się nie zmienił.</b> Kto nie dotknie „Inny plan na dziś”, dostaje to samo co dotąd, razem z korektą z oceny porannej.</li>
+          <li><b>Dzień po:</b> jeśli sesję zrobisz dzień przed jej terminem, w dniu terminu aplikacja pokaże wizytę lekką z poprzedniego dnia i napisze dlaczego. Ciężką wybierzesz wtedy tak samo.</li>
+          <li><b>W domu:</b> „Dom” w części „Gdzie” daje Dom D, który liczy się jak sesja z kolejki.</li>
+          <li><b>Poziom planu:</b> sesja z wyboru liczy się do kompletu tygodnia. Opuszczony dzień ciężki nie zamyka już awansu, dopóki do niedzieli zostają dni; arkusz „Poziom planu” mówi, ile sesji brakuje.</li>
+          <li><b>Bez zmian:</b> jedna wizyta dziennie, limit wersji skróconej, reguły awansu.</li>
+        </ul>
+        <p><b>Zmieniona zasada planu.</b> Napisałeś, żeby zmienić zasady z dokumentów planu, jeśli mówią co innego. Mówiły: plan 5–16 pozwalał przesuwać sesję rdzenia tylko wtedy, gdy między sesjami jest dzień przerwy albo wizyta lekka, a plan 1–4 nie przewidywał ciężkiej sesji poza poniedziałkiem, środą i piątkiem. W aplikacji i w jej dokumentach obowiązuje teraz nowa zasada. Twoich plików z planami nie mam jak zmienić (są u Ciebie), więc jeśli chcesz mieć w nich to samo, wklej to zdanie:</p>
+        <blockquote>Zmiana z 24.12.2026: ciężką sesję (A albo B, w planie na tygodnie 5–16 A, B albo C) można zrobić w dowolnym dniu tygodnia, także dzień po poprzedniej i niezależnie od oceny porannej. Jest to zawsze następna sesja z kolejki, w pełnej wersji. Rozkład tygodnia z planu zostaje rozkładem domyślnym.</blockquote>
+        <h3>Z poprzedniego wydania: poziom planu i przywracanie kopii</h3>
+        <div class="zrzuty">
+          ${obraz('arkusz-poziom.jpg', 'Arkusz Poziom planu: tydzień 2 planu, poziom 1 z 4, ciężkie sesje w tym tygodniu 1 z 3, do kompletu brakuje 2 ciężkich sesji, w harmonogramie środa, pozostałą można wybrać w Inny plan na dziś; w poprzednim tygodniu 2 z 3 ciężkich sesji', 'Arkusz „Poziom planu”: jedna brakująca sesja jest w kalendarzu, drugą można wybrać.')}
           ${obraz('arkusz-przywracanie.jpg', 'Arkusz Przywróć dane z kopii: w kopii 3 wizyty i 38 serii, w telefonie 5 wizyt i 59 serii, ostrzeżenie o wpisach, których nie ma w kopii, przełącznik zgody i wyłączony przycisk Zastąp dane w telefonie', 'Przywracanie: starsza kopia wymaga osobnej zgody.')}
         </div>
         <ul>
           <li><b>Poziom planu pod ręką.</b> Data i tydzień na górze ekranu Dziś są przyciskiem (znak › obok). Ekran nie dostał ani jednej linii więcej.</li>
           <li><b>Arkusz „Poziom planu”</b> mówi, co ustala poziom (liczbę serii i zapas powtórzeń), ile ciężkich sesji jest w tym tygodniu i czy awans jest jeszcze możliwy. Wymienia też tygodnie, po których poziom został, razem z powodem.</li>
-          <li><b>Dzień wolny w dniu ciężkiej sesji</b> zamyka awans w tym tygodniu i arkusz mówi to wprost. Sesja zrobiona mimo dnia wolnego liczy się normalnie.</li>
+          <li><b>Dzień wolny w dniu ciężkiej sesji:</b> sesja czeka w kolejce. Możesz ją wybrać innego dnia, a arkusz mówi, ile sesji brakuje do kompletu. Sesja zrobiona mimo dnia wolnego liczy się normalnie.</li>
           <li><b>Objawy po wysiłku</b> nadal powtarzają poziom. Arkusz nazywa to zabezpieczeniem z planu, a nie karą, i prosi, żeby zaznaczać je zawsze, gdy są.</li>
           <li><b>Po wizycie</b>, która domyka komplet ciężkich sesji tygodnia, podsumowanie mówi, że to warunek awansu.</li>
           <li><b>Reguły awansu się nie zmieniły.</b> Zmieniło się tylko to, że aplikacja je tłumaczy.</li>
@@ -268,7 +300,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li><b>Zły plik niczego nie zmienia.</b> Aplikacja odrzuca plik, który nie jest jej kopią, jest uszkodzony albo pochodzi z nowszej wersji, i mówi dlaczego.</li>
           <li><b>Przypomnienie o kopii</b> stoi na dole podsumowania wizyty, gdy kopii nie było od 7 dni albo nigdy. Na ekranie Dziś go nie ma.</li>
         </ul>
-        <h3>Z poprzedniego wydania: planowany dzień wolny</h3>
+        <h3>Wcześniej: planowany dzień wolny</h3>
         <div class="zrzuty">
           ${obraz('regularnosc-nowosci.jpg', 'Karta Regularność po aktualizacji: na górze ramka Nowe w tej karcie z przyciskami Uzupełnij dni, Zaplanuj dni wolne i Ukryj, w dolnym pasku kropka przy karcie Regularność', 'Po aktualizacji: ramka na górze karty i kropka w dolnym pasku.')}
           ${obraz('arkusz-dni-wolne.jpg', 'Arkusz Zaplanuj dzień wolny: tydzień z licznikiem dni wolne 3 z 3, zaznaczone przełączniki przy 24, 25 i 26 grudnia, dzień dzisiejszy i niedziela niedostępne z powodu limitu', 'Arkusz „Zaplanuj dzień wolny” z zaznaczonymi świętami.')}
@@ -312,10 +344,10 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
         <details class="zwin"><summary>Wcześniej: 22 i 23 grudnia</summary><div class="srodek">
         <h3>Poprawki z Twoich odpowiedzi (23 grudnia)</h3>
         <div class="zrzuty">
-          ${obraz('arkusz-dzien-bez-sesji.jpg', 'Arkusz Plan na dziś w dniu po przesuniętym treningu: Wizyta L1, Wersja skrócona i zaznaczona nowa pozycja Dzień bez sesji', 'Pozycja „Dzień bez sesji” w arkuszu „Plan na dziś”.')}
+          ${obraz('arkusz-dzien-bez-sesji.jpg', 'Arkusz Plan na dziś w dniu po przesuniętym treningu: Wizyta L1, Sesja C, Wersja skrócona i zaznaczona pozycja Dzień bez sesji', 'Pozycja „Dzień bez sesji” w arkuszu „Plan na dziś”.')}
         </div>
         <ul>
-          <li><b>Dzień wolny po przesuniętym treningu.</b> Dotyczy planu na tygodnie 5–16. Gdy ciężki trening zrobisz dzień wcześniej, niż wypadał, następnego dnia aplikacja pokaże lekki trening z poprzedniego dnia. Jeśli wolisz mieć wolne, dotknij „Inny plan na dziś” i wybierz „Dzień bez sesji”. Taki dzień ma w siatce kratkę „wolne z planu”.</li>
+          <li><b>Dzień wolny po przesuniętym treningu.</b> Pozycja „Dzień bez sesji” dotyczy planu na tygodnie 5–16. Gdy ciężki trening zrobisz dzień wcześniej, niż wypadał, następnego dnia aplikacja pokaże lekki trening z poprzedniego dnia. Jeśli wolisz mieć wolne, dotknij „Inny plan na dziś” i wybierz „Dzień bez sesji”. Taki dzień ma w siatce kratkę „wolne z planu”.</li>
           <li><b>Bez asyst.</b> Dipy z asystą zniknęły z zamienników, z ćwiczeń na triceps w planie 5–16 i z listy ćwiczeń.</li>
           <li>Gdy wyciąg do tricepsa jest zajęty, „Zajęta?” proponuje prostowanie ramienia nad głową z hantlem. Wznosy na wyciągu jedną ręką są alternatywą dla barków w sesji C.</li>
         </ul>
@@ -325,11 +357,11 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           ${obraz('arkusz-plan-dom.jpg', 'Arkusz Plan na dziś: wybrana Wizyta L1, miejsce Dom, pod spodem opis: walking pad 20–40 minut i dead bug', 'Arkusz „Plan na dziś” po wyborze domu w dniu lekkim.')}
         </div>
         <ul>
-          <li><b>Co robisz:</b> plan z harmonogramu albo wersja skrócona (bieżnia 15–20 min i 1 seria brzucha). W planie 5–16 dochodzi sesja rdzenia przesunięta na dziś, a we wtorek planu podstawowego walking pad zamiast Dom D.</li>
+          <li><b>Co robisz:</b> plan z harmonogramu, następna ciężka sesja z kolejki (od 24.12, każdego dnia) albo wersja skrócona (bieżnia 15–20 min i 1 seria brzucha). We wtorek planu podstawowego dochodzi walking pad zamiast Dom D.</li>
           <li><b>Gdzie:</b> siłownia albo dom. W planach 1–4 dom oznacza Dom D zamiast sesji A lub B oraz walking pad z dead bugiem zamiast wizyty L. W planie 5–16 to ta sama sesja z wariantami domowymi.</li>
           <li>Wybór dotyczy tylko dzisiejszego dnia i działa do startu wizyty. „Jak w planie” cofa go jednym dotknięciem.</li>
           <li>Wersja skrócona na żądanie ma rezerwę 2 dni w tygodniu. Dzień jest zaliczony, a sesja A, B albo C wraca do kolejki.</li>
-          <li>Reguła oceny porannej ma pierwszeństwo. Gdy skraca dzień, lista pokazuje tylko to, co z niej wynika.</li>
+          <li>Reguła oceny porannej ma pierwszeństwo przed planem z harmonogramu i wersją skróconą. Ciężka sesja, którą wybierzesz sam, jest zawsze w całości.</li>
         </ul>
         <h3>Plan na tygodnie 5–16 (22 grudnia)</h3>
         <div class="zrzuty">
@@ -337,7 +369,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           ${obraz('arkusz-warianty.jpg', 'Arkusz Maszyna zajęta w planie 5–16: Zrób później, cztery warianty tego samego slotu i przełącznik Zapamiętaj ten wariant dla tej sesji', '„Zajęta?” w planie 5–16: warianty tego samego slotu.')}
         </div>
         <ul>
-          <li>Sesje rdzenia A, B, C idą kolejką. Opuszczona wraca jako następna i nigdy nie wypadają dwie dzień po dniu.</li>
+          <li>Sesje rdzenia A, B, C idą kolejką. Opuszczona wraca jako następna, a z kalendarza nigdy nie wypadają dwie dzień po dniu. Sam możesz wybrać sesję rdzenia każdego dnia.</li>
           <li>Czwarty tydzień każdego bloku to deload: aplikacja sama zmniejsza liczbę serii i podaje RIR 4.</li>
           <li>„Zajęta?” pokazuje warianty tego samego slotu, na przykład hantle na skosie zamiast maszyny. Przełącznik „Zapamiętaj ten wariant” robi z zamiany stały wybór dla tej sesji.</li>
           <li>W sesji C biceps i triceps idą superserią: po serii jednego aplikacja sama przechodzi do drugiego.</li>
@@ -372,7 +404,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
         <details class="zwin"><summary>Biblioteka ćwiczeń T01–T31</summary><div class="srodek">${biblioteka}</div></details>` },
 
       { id: 'zalozenia', tytul: 'Moje wybory', html: `
-        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Pozycje Z31–Z42 dotyczą regularności, Z43–Z52 planowanych dni wolnych, a Z53–Z62 poziomu planu i kopii danych. Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
+        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Pozycje Z31–Z42 dotyczą regularności, Z43–Z52 planowanych dni wolnych, Z53–Z62 poziomu planu i kopii danych, a Z63–Z71 ciężkiej sesji do wyboru każdego dnia. Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
         ${tab(['Nr', 'Co wybrałem', 'Skąd'], ZALOZENIA.map((z) => [z[0], e(z[1]), e(z[2])]))}` },
 
       { id: 'stan', tytul: 'Stan projektu', html: `
@@ -384,11 +416,12 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li><b>Poprawki z 23.12</b>: dzień bez sesji na życzenie, bez dipów z asystą, hantel jako zamiennik przy zajętym wyciągu do tricepsa.</li>
           <li><b>Regularność z 23.12</b>: karta z siatką 12 tygodni, passa, tygodnie ukończone, ekran powrotu po przerwie, uzupełnianie dni sprzed aplikacji.</li>
           <li><b>Dni wolne z 23.12</b>: planowany dzień wolny i ramka z nowościami w karcie Regularność.</li>
-          <li><b>Wersja ${e(wersja.wersja)} z 24.12</b>: wyjaśnienie poziomu planu, przywracanie danych z kopii i przypomnienie o kopii po wizycie.</li>
+          <li><b>Wersja 2B.6 z 24.12</b>: wyjaśnienie poziomu planu, przywracanie danych z kopii i przypomnienie o kopii po wizycie.</li>
+          <li><b>Wersja ${e(wersja.wersja)} z 24.12</b>: ciężka sesja z kolejki do wyboru każdego dnia, w całości.</li>
         </ul>
         <h3>Następne</h3>
         <ul>
-          <li><b>Twoje sprawdzenie na telefonie</b> tego, co doszło od 22 grudnia: wybór planu, regularność, dni wolne, poziom planu, kopia.</li>
+          <li><b>Twoje sprawdzenie na telefonie</b> tego, co doszło od 22 grudnia: wybór planu z ciężką sesją, regularność, dni wolne, poziom planu, kopia.</li>
           <li><b>Niedzielny check-in i wykresy postępu</b>, a po nich przegląd całości i odbiór.</li>
           <li><b>Etap 3</b>: powiadomienia.</li>
         </ul>
@@ -396,7 +429,6 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
         <ul>
           <li>Pusty pas pod dolnym paskiem na Twoim iPhonie. Przyczyna do potwierdzenia (I1, I2).</li>
           <li>Jedna wizyta dziennie (Twoja decyzja B5). Dlatego wybór planu działa do startu wizyty.</li>
-          <li>Kopia danych to na razie tylko eksport; przywracanie dojdzie w 2C.</li>
           <li>Dni wolnych jest najwyżej 3 w tygodniu. Tygodniowy wyjazd bez treningu zapisze się więc częściowo jako dni opuszczone, a po dwóch z rzędu zobaczysz ekran powrotu.</li>
           <li>Dzień, w którym ocena poranna pozwala odpocząć, jest zaliczony dopiero po dotknięciu „Odpoczywam dziś”. Bez tego jest opuszczony i nie da się go potem uzupełnić jako odpoczynku.</li>
           <li>Uzupełnić można najwyżej 28 ostatnich dni i tylko te, których aplikacja sama nie zapisała.</li>
@@ -438,7 +470,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
         </ul>
         <h3>Czego nie zweryfikowałem</h3>
         <ul>
-          <li>Niczego na iPhonie: nowej karty Regularność, ekranu powrotu, arkusza uzupełniania dni i arkusza dni wolnych w Safari, systemowego wyboru daty w Ustawieniach, stuknięcia, dźwięku, niegasnącego ekranu, filmu. Testy przechodzą w przeglądarce Chromium na komputerze.</li>
+          <li>Niczego na iPhonie: arkusza „Plan na dziś” z ciężką sesją, nowej karty Regularność, ekranu powrotu, arkusza uzupełniania dni i arkusza dni wolnych w Safari, systemowego wyboru daty w Ustawieniach, stuknięcia, dźwięku, niegasnącego ekranu, filmu. Testy przechodzą w przeglądarce Chromium na komputerze.</li>
           <li>Tego, jak ekran powrotu działa na Ciebie. To, że rzeczowy ton i jeden przycisk pomagają wrócić, jest wnioskiem z badań z etapu 1, a nie pomiarem. Rozstrzygnie pierwsza prawdziwa przerwa.</li>
           <li>Treści czterech nowych filmów. Sprawdziłem, że istnieją i jak się nazywają; nie oglądałem ich.</li>
           <li>Samego planu 5–16 jako planu treningowego. Aplikacja wykonuje to, co jest w dokumencie, i nie ocenia doboru ćwiczeń ani objętości.</li>
@@ -500,6 +532,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
       <p>Gdy pojawi się coś do logowania albo token (możliwe przy powiadomieniach w etapie 3), trafi do tego działu z opisem: do czego służy, gdzie go wkleić i jak go wymienić. Tokenów nie zapisuję w repozytorium, bo jest publiczne; ten plik jest prywatny.</p>`,
 
     wydania: [
+      { kiedy: '24.12.2026, wydanie 9', co: 'Twoje zgłoszenie ze zrzutem arkusza „Plan na dziś”: ciężką sesję z kolejki da się wybrać każdego dnia, także niezgodnie z kalendarzem, i jest wtedy zawsze w całości, niezależnie od oceny porannej. Zmieniona zasada przesuwania sesji z planu 5–16. Lista moich wyborów Z63–Z71.' },
       { kiedy: '24.12.2026, wydanie 8', co: 'Twoje „Poziom i kopia”: arkusz „Poziom planu” z wejściem z nagłówka ekranu Dziś i z karty Regularność, przywracanie danych z pliku kopii, przypomnienie o kopii po wizycie. Nowe pytanie o trening bez telefonu a awans; razem cztery.' },
       { kiedy: '23.12.2026, wydanie 7', co: 'Twoje „Zostaw próg tygodnia”: dzień wolny nie obniża progu tygodnia ukończonego, więc tydzień z trzema dniami wolnymi nie wchodzi do celu „10 z 12”. Pytanie zamknięte; zostały trzy.' },
       { kiedy: '23.12.2026, wydanie 6', co: 'Twoje „możesz dodać planowany dzień wolny”: przycisk i arkusz w karcie Regularność, własna kratka w siatce, limit 3 dni w tygodniu. Ramka z nowościami prowadzi przez uzupełnienie dni i zaznaczenie świąt. Pytanie o dni wolne zamknięte; zostały trzy.' },

@@ -162,7 +162,7 @@ Rzeczy, których dokumenty nie rozstrzygają, a aplikacja musi coś zrobić. Ka�
 | Z16 | Sesja zrobiona w domu ma w siatce stan „dom, walking pad”; do kolejki liczy się jak sesja ciężka. | Tak dotąd działał Dom D. |
 | Z17 | Zamiana wariantu w slocie działa na bieżącą wizytę; stałym wariantem sesji robi go przełącznik „Zapamiętaj ten wariant”. | Jednorazowa zamiana (zajęta maszyna) nie powinna przestawiać planu na kolejne tygodnie, a plan każe trzymać wariant w obrębie bloku. |
 | Z18 | Rezerwa wersji skróconej na żądanie: 2 dni w tygodniu liczonym od poniedziałku. Wersja skrócona z reguły oceny porannej rezerwy nie zużywa. | Plan etapu 2 (17.12.2026) podaje samą liczbę. |
-| Z19 | Sesję rdzenia można przesunąć na dzień, na który nie wypada, tylko gdy ani wczoraj, ani dziś jej nie było. | Reguła przełączania z planu. |
+| Z19 | Sesję rdzenia można przesunąć na dzień, na który nie wypada, tylko gdy ani wczoraj, ani dziś jej nie było. **Uchylone 24.12.2026:** sesję rdzenia można wybrać każdego dnia (Z63–Z67). | Reguła przełączania z planu. |
 | Z20 | Seria rozgrzewkowa w planie 5–16: przed pierwszym ćwiczeniem sesji oraz pierwszym ćwiczeniem klatki, pleców i nóg. | Jak założenie 8 z 15.12.2026. |
 | Z21 | Czas wizyty to środek przedziału z planu (osobno siłownia i dom), potem średnia z własnych wizyt. Tydzień deload nie skraca tego szacunku. | Jak w planach 1–4. |
 | Z22 | W sesji C bok barków i triceps mają ten sam wariant domyślny co w sesji A (potwierdzone 23.12.2026; wznosy na wyciągu zostają jako alternatywa, dipy z asystą są wyłączone). | Tabela sesji C zaznacza „inny wariant niż w A” tylko przy brzuchu, klatce i plecach; reguła ogólna planu mówi o różnych wariantach A i C. Do decyzji właściciela. |
@@ -321,11 +321,40 @@ Odłożone: brak limitu czasu, gdyby zapis przy przywracaniu się nie skończył
 
 Rozstrzygnięcia wykonawcze, których sprawdzający nie oceniał: zachowania tylko na iPhonie (wybór pliku z Plików, arkusz udostępniania, wczytanie od nowa w aplikacji z ikony) czekają na próbę właściciela; plik kopii zawiera oceny poranne i zaznaczenia objawów i trafia tam, gdzie właściciel go zapisze (tak jest od pierwszej wersji kopii); koszt zaznaczenia objawów widać w arkuszu tego samego dnia, w którym zaznaczenie da się cofnąć, a przeciwwagą jest zdanie „zaznaczaj zawsze, gdy są”.
 
+## Ciężka sesja do wyboru każdego dnia (24.12.2026)
+
+Zgłoszenie właściciela z 24.12.2026, ze zrzutem arkusza „Plan na dziś” (czwartek, Wizyta L2): „brak możliwości wyboru »ciężkiej« wersji planu, niezależnie od dnia. Tak, chcę mieć możliwość wyboru takiej opcji również »niezgodnie« z kalendarzem; proszę o umożliwienie tego.” Dwa dopowiedzenia w trakcie pracy: o regułach przesuwania sesji z dokumentów planu „proszę je zmienić, jeśli mówią co innego”, a o regule oceny porannej dla tak wybranej sesji „nie; proszę to pominąć; nie chcę widzieć kolejnej okrojonej wersji, to ma być normalny, standardowy dzień ciężki”.
+
+**Ustalenie.** Następną ciężką sesję z kolejki (plan 1–4: A, B, w domu Dom D; plan 5–16: sesje rdzenia A, B, C) można wybrać w arkuszu „Plan na dziś” każdego dnia. Wybrana ręcznie jest pełną sesją: reguła oceny porannej jej nie zmienia, także przy zaznaczonych objawach. Plan z harmonogramu, czyli to, co aplikacja pokazuje bez wyboru, idzie regułą oceny porannej jak dotąd.
+
+Co ta decyzja zmienia we wcześniejszych ustaleniach:
+
+| Wcześniej | Teraz |
+|---|---|
+| Plan 5–16: „Dni sesji można przesuwać, jeśli między sesjami rdzenia jest co najmniej 1 dzień przerwy albo lekka wizyta L” (Z19: pozycja tylko wtedy, gdy ani wczoraj, ani dziś nie było sesji rdzenia). | Sesję rdzenia można wybrać każdego dnia, także dzień po poprzedniej. Z samego harmonogramu drugi dzień rdzenia pod rząd nadal nie wypada (Z15). |
+| Plan 1–4: ciężka sesja tylko w dniu, na który przewiduje ją harmonogram. | Następną sesję z kolejki można wybrać każdego dnia, także w dniu lekkim i w dniu wolnym z planu. |
+| „Reguła oceny porannej ma pierwszeństwo przed wyborem” (specyfikacja, punkt 15; Z1). | Ma pierwszeństwo przed planem z harmonogramu, wersją skróconą i dniem bez sesji. Ciężka sesja wybrana ręcznie jest zawsze w całości. |
+| Opis poziomu planu: opuszczony dzień ciężki zamykał komplet tygodnia. | Komplet zamyka dopiero brak dni do niedzieli; arkusz mówi, ile sesji brakuje i że brakującą można wybrać. |
+
+Dokumenty źródłowe planów są u właściciela i nie ma ich w repozytorium, więc ich treści ta zmiana nie dotyka. Zdanie do wklejenia do planów jest w pliku „Pod ręką”. Dane planów w `data/` zostają bez zmian: zmieniła się reguła wyboru, nie treść sesji.
+
+| Nr | Założenie przyjęte przy budowie | Skąd |
+|---|---|---|
+| Z63 | Pozycja z ciężką sesją jest na liście każdego dnia, w którym plan z harmonogramu nie jest sam pełną ciężką sesją: w dniu lekkim, w dniu z walking padem, w dniu wolnym z planu (ekran Dziś ma wtedy odnośnik „Inny plan na dziś”), dzień po ciężkiej sesji i w zaplanowanym dniu wolnym. | „niezależnie od dnia” |
+| Z64 | Ciężka sesja z wyboru to następna z kolejki, z seriami i RIR bieżącego poziomu albo bloku. W domu: Dom D (plan 1–4) albo warianty domowe (plan 5–16). Kolejka idzie po niej dalej jak po każdej sesji. | Kolejka jest w planie jedynym źródłem następnej sesji. |
+| Z65 | Reguła oceny porannej nie zmienia sesji wybranej ręcznie, także przy zaznaczonych objawach. Zapis wizyty ma pole `reczna: true`, a pole `korekta` nadal mówi, co tego dnia wynikało z oceny. Pasek oceny na ekranie Dziś mówi wtedy „ciężka sesja z Twojego wyboru, w całości”. | Decyzja właściciela. Dane mają pozwolić później sprawdzić, jak takie dni się kończyły. |
+| Z66 | W dniu ciężkim, w którym ocena poranna zmniejsza albo skraca plan z harmonogramu, na liście jest ta sama sesja z dopiskiem „w całości”. | „nie chcę widzieć kolejnej okrojonej wersji”, „niezależnie od dnia” |
+| Z67 | Dzień po ciężkiej sesji zrobionej dzień przed terminem: aplikacja domyślnie pokazuje to, co harmonogram miał poprzedniego dnia (wizytę lekką, walking pad albo dzień wolny), a ciężką można wybrać ręcznie. W planie 5–16 tak już było (Z15); plan 1–4 liczy to tak samo, od „wczoraj była sesja z kolejki” (`typDniaPoSesji`). Skutek uboczny: po sesji dołożonej w niedzielę poniedziałek jest domyślnie lekki. | Sesja została przesunięta, nie dołożona; drugi ciężki dzień pod rząd jest tylko z wyboru. Jedna zasada w obu planach. |
+| Z68 | Sesja wybrana ręcznie liczy się do awansu poziomu i do progu tygodnia jak każda sesja z kolejki. Reguły awansu się nie zmieniły. | — |
+| Z69 | Opis poziomu planu rozróżnia sesje, które wypadają z harmonogramu, i dni, w które ciężką sesję można jeszcze wybrać. Doszedł stan „komplet możliwy tylko z sesją z własnego wyboru”; „kompletu już nie będzie” jest dopiero wtedy, gdy zabraknie dni do niedzieli. | Wcześniejsze zdanie byłoby nieprawdą. |
+| Z70 | Tydzień „osiągalny” (zdanie w arkuszu dni wolnych) liczy każdy otwarty dzień jako możliwy dzień ciężkiej sesji, w obu planach. | To samo co Z69. |
+| Z71 | Limit wersji skróconej, pozycja „Dzień bez sesji” i jedna wizyta dziennie zostają bez zmian. Wizyty lekkiej do wyboru w dniu ciężkim nie ma. | Poza zakresem zgłoszenia. |
+
 ## Pytania, które wyszły w budowie
 
 Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
 
-Stan na 24.12.2026 po wydaniu 2B.6: osiem założeń z opcjami i pytanie o zamiennik tricepsa są rozstrzygnięte (dział „Odpowiedzi właściciela na osiem pytań”). W pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają cztery decyzje; pozostałe założenia z listy Z1–Z28 są tam do wglądu.
+Stan na 24.12.2026 po wydaniu 2B.7: osiem założeń z opcjami i pytanie o zamiennik tricepsa są rozstrzygnięte (dział „Odpowiedzi właściciela na osiem pytań”). W pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają cztery decyzje; pozostałe założenia z listy Z1–Z28 są tam do wglądu.
 
 | Pytanie | Rekomendacja | Bez odpowiedzi |
 |---|---|---|

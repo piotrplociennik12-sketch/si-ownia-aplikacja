@@ -29,6 +29,21 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 
 Krok B1 (2B.4), planowany dzień wolny (2B.5) oraz reszta kroku B2 i krok C2 (2B.6) są wydane. Następne: odbiór punktu 2B na telefonie właściciela, potem krok C1 (niedzielny check-in i wykresy) i C3 (recenzja i odbiór).
 
+## Wersja 2B.7 (24.12.2026): ciężka sesja do wyboru każdego dnia
+
+Decyzja właściciela z 24.12.2026 (dział w `docs/DECYZJE.md`, plan w `docs/etap-2/PLAN-CIEZKA-KAZDEGO-DNIA.md`).
+
+| Co | Gdzie | Uwagi |
+|---|---|---|
+| Pozycja `ciezka` w planie dnia | `planWizyty`, `dzien14`, `dzien516` w `app/js/logika/sesja.js` | Następna sesja z kolejki w każdym dniu, w całości. Wynik ma `reczna` (wybór coś zmienia), `bezKorekty` (ocena poranna zmieniłaby sesję) i `poCiezkiej`. Zastępuje pozycję `rdzen` planu 5–16 (`rdzenMozliwy` zniknęło; stary zapis wyboru czyta `wyborDnia`). |
+| Dzień po sesji przed terminem (plan 1–4) | `typDniaPoSesji`, `ciezkaWDniu`, `dzienWPlanie` w `app/js/logika/harmonogram.js` | Dzień ciężki po dniu z sesją z kolejki bierze typ poprzedniego dnia harmonogramu. Z tej funkcji korzystają też `kodBezZapisu`, `dzienPlanowy` i `opisPoziomu`. |
+| Lista i skutki wyboru | `opcjeDnia`, `skutekPlanu` w `app/js/logika/wybor.js` | Pozycja jest wszędzie tam, gdzie plan z harmonogramu nie jest sam pełną ciężką sesją, także w dniu wolnym z planu. `skutek(co, gdzie)` dopisuje zdanie o jutrze: plan jutra liczony tym samym silnikiem z udawanym zapisem dzisiejszej sesji. |
+| Poziom planu | `opisPoziomu` w `app/js/logika/poziom.js`, `komponenty/arkusz-poziom.js` | Pola `brakuje` i `doWyboru`, stan `z-wyboru`; `brak-sesji` dopiero, gdy zabraknie dni do niedzieli. |
+| Tydzień osiągalny | `tydzienOsiagalny` w `app/js/logika/regularnosc.js` | Każdy otwarty dzień jest możliwym dniem ciężkiej sesji, w obu planach. |
+| Ekrany | `komponenty/arkusz-planu.js`, `ekrany/dzis.js` | Pozycja „Sesja A” albo „Sesja A w całości”; pasek oceny mówi o wyborze; karta dnia wolnego ma odnośnik „Inny plan na dziś”; wizyta lekka dzień po sesji mówi, skąd się wzięła. |
+| Zapis wizyty | `zacznij` w `app/js/wizyta.js` | Pole `reczna: true`; `korekta` zostaje taka, jak wynikało z oceny. |
+| Testy | `test/logika/ciezka.test.mjs`, `test/logika/{wybor,poziom,wolne}.test.mjs`, `test/e2e/{wybor,poziom}.test.mjs` | Starsze testy, które pilnowały poprzedniej reguły, są przepisane na nową. |
+
 ## Wersja 2B.6 (24.12.2026): poziom planu na ekranach i przywracanie kopii
 
 | Co | Gdzie | Uwagi |

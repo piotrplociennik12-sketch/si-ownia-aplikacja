@@ -94,6 +94,8 @@ test('ocena poranna nie zmienia ciężkiej sesji wybranej ręcznie, także przy 
   // Plan podstawowy przy bazie + 3: z harmonogramu walking pad albo odpoczynek, z wyboru pełna sesja na siłowni.
   const pod = opcjeDnia(plan, podstawowy, zOcena(CZW, 5), CZW);
   assert.deepEqual([pod.plan('plan', 'silownia').tryb, pod.plan('ciezka', 'silownia').tryb, pod.plan('ciezka', 'silownia').miejsce, pod.plan('ciezka', 'silownia').sesjaId], ['bieznia', 'pelna', 'silownia', 'PODST_A']);
+  const podDom = pod.plan('ciezka', 'dom');
+  assert.deepEqual([podDom.sesjaId, podDom.zamiast, podDom.tryb, podDom.miejsce, podDom.kolejka, podDom.zReguly], ['DOM_D', 'Sesja A', 'pelna', 'dom', 0, false]);
 });
 
 test('dzień ciężki: bez korekty nie ma drugiej pozycji, z korektą jest ta sama sesja w całości', () => {
@@ -140,7 +142,7 @@ test('dzień po ciężkiej sesji zrobionej dzień przed terminem: z harmonogramu
   // Ciężka nadal jest do wyboru: następna z kolejki.
   const o = opcjeDnia(plan, codzienny, dane, PT), c = o.plan('ciezka', 'silownia');
   assert.deepEqual(idCo(o), ['plan', 'ciezka', 'skrot']);
-  assert.deepEqual([c.nazwa, c.kolejka, c.reczna, c.tryb], ['Sesja B', 1, true, 'pelna']);
+  assert.deepEqual([c.nazwa, c.kolejka, c.reczna, c.tryb, c.poCiezkiej], ['Sesja B', 1, true, 'pelna', false]);
   // Sobota i kolejny poniedziałek wracają do harmonogramu.
   assert.deepEqual([planWizyty(plan, codzienny, dane, SOB, {}).nazwa, planWizyty(plan, codzienny, dane, '2026-12-28', {}).nazwa], ['Wizyta L1', 'Sesja B']);
   // Zwykły dzień (bez ciężkiej sesji wczoraj) nie ma tego znacznika.
@@ -229,7 +231,7 @@ test('plan 5–16: sesję rdzenia da się wybrać każdego dnia, także dzień p
   const sr = dodajDni(START, 2), poWtorku = { ...puste(), wizyty: [wizyta516(wt, 'A', 0, { przesuniety: true })] };
   const s = opcjeDnia(plan, u516('codzienny'), poWtorku, sr, p5);
   assert.deepEqual(idCo(s), ['plan', 'ciezka', 'skrot', 'wolne']);
-  assert.deepEqual([s.plan('plan', 'silownia').nazwa, s.plan('plan', 'silownia').poCiezkiej, s.plan('ciezka', 'silownia').nazwa], ['Wizyta L1', true, 'Sesja B']);
+  assert.deepEqual([s.plan('plan', 'silownia').nazwa, s.plan('plan', 'silownia').poCiezkiej, s.plan('ciezka', 'silownia').nazwa, s.plan('ciezka', 'silownia').poCiezkiej], ['Wizyta L1', true, 'Sesja B', false]);
   // Stary zapis wyboru „rdzen” nie jest już pozycją logiki (zamienia go wizyta.js przy odczycie).
   assert.equal(planWizyty(plan, u516('3x'), puste(), wt, { ...p5, wybor: { co: 'rdzen', gdzie: 'silownia' } }).typ, 'chod-lub-wolne');
 });
