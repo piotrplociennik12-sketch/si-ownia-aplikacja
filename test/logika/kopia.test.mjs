@@ -55,6 +55,12 @@ test('uszkodzona kopia: brak magazynu, rekord bez klucza, zła data, powtórzony
   assert.equal(zle({ ...przyklad(), maszyny: [{ ustawienie: '4' }] }).szczegol, 'wpis bez identyfikatora na liście „maszyny”');
   assert.equal(zle(przyklad(), { zdjecia: 'tak' }).szczegol, 'zły zapis zdjęć');
   assert.equal(zle(przyklad(), { zdjecia: [{ klucz: 'T01:maszyna', dane: 'http://przyklad' }] }).szczegol, 'zły zapis zdjęć');
+  // Zdjęcie, którego nie da się odczytać, odrzuca plik od razu, a nie dopiero w połowie przywracania.
+  assert.equal(zle(przyklad(), { zdjecia: [{ klucz: 'T01:maszyna', dane: 'data:image/jpeg;base64,!!!' }] }).szczegol, 'zły zapis zdjęć');
+  // Wizyta w toku bez listy ćwiczeń (plik zmieniony ręcznie) zatrzymałaby aplikację przy starcie.
+  assert.equal(zle({ ...przyklad(), wizyty: [{ id: 'x', dzien: '2026-12-23', stan: 'w-toku' }] }).szczegol, 'niepełny zapis wizyty w toku');
+  const wToku = { id: 'x', dzien: '2026-12-23', stan: 'w-toku', pozycje: [], kolej: [], roboczy: { faza: 'cw', i: 0 } };
+  assert.equal(zle({ ...przyklad(), wizyty: [wToku] }).ok, true, 'wizyta w toku z kompletem pól przechodzi');
   assert.equal(zle(null).szczegol, 'brak danych');
   // Tydzień check-inu jest liczbą: to poprawny klucz.
   assert.equal(zle({ ...przyklad(), checkiny: [{ tydzien: 1, masa: null }] }).ok, true);
@@ -70,23 +76,26 @@ test('podsumowanie mówi, ile jest wizyt i serii i kiedy był ostatni wpis', () 
 
 test('porównanie z telefonem: pusty telefon nie ma czego stracić, nowsze dane wymagają zgody', () => {
   const kopia = odczytajKopie(plik(), 1).kopia;
-  const NIC = { wizyty: 0, serie: 0, inne: 0 };
-  assert.deepEqual(porownaj(kopia, puste()), { wKopii: podsumowanie(przyklad()), wTelefonie: podsumowanie(puste()), telefonPusty: true, telefonMaNowsze: false, doStraty: NIC });
+  const NIC = { wizyty: 0, wsteczne: 0, serie: 0, oceny: 0, maszyny: 0, checkiny: 0, zdjecia: 0 };
+  assert.deepEqual(porownaj(kopia, puste()), { wKopii: podsumowanie(przyklad()), wTelefonie: podsumowanie(puste()), telefonPusty: true, telefonMaNowsze: false, doStraty: NIC, ustawienia: [] });
   // Telefon z tymi samymi danymi co kopia: nic nie ginie.
   const taSama = porownaj(kopia, przyklad());
   assert.deepEqual([taSama.telefonPusty, taSama.telefonMaNowsze, taSama.doStraty], [false, false, NIC]);
   // Wizyta, której w kopii nie ma.
   const pozniej = { ...przyklad(), wizyty: [...przyklad().wizyty, ciezka('2026-12-25', 1, { id: 'c' })] };
-  assert.deepEqual([porownaj(kopia, pozniej).telefonMaNowsze, porownaj(kopia, pozniej).doStraty], [true, { wizyty: 1, serie: 0, inne: 0 }]);
+  assert.deepEqual([porownaj(kopia, pozniej).telefonMaNowsze, porownaj(kopia, pozniej).doStraty], [true, { ...NIC, wizyty: 1 }]);
   // Ten sam ostatni dzień, ale w telefonie jest więcej serii (kopia zrobiona przed wieczorną wizytą).
   const wiecejSerii = { ...przyklad(), serie: [...przyklad().serie, seria('s4', '2026-12-22')] };
-  assert.deepEqual(porownaj(kopia, wiecejSerii).doStraty, { wizyty: 0, serie: 1, inne: 0 });
+  assert.deepEqual(porownaj(kopia, wiecejSerii).doStraty, { ...NIC, serie: 1 });
   // Nowsza ocena poranna i zmienione ustawienie maszyny też są danymi do stracenia.
   const ocenaPozniej = { ...przyklad(), oceny: [...przyklad().oceny, ocena('2026-12-24', 2)], maszyny: [{ klucz: 'T01:maszyna', ustawienie: '5', uwagi: '', zdjecie: true, czas: 2 }] };
-  assert.deepEqual([porownaj(kopia, ocenaPozniej).telefonMaNowsze, porownaj(kopia, ocenaPozniej).doStraty], [true, { wizyty: 0, serie: 0, inne: 2 }]);
+  assert.deepEqual([porownaj(kopia, ocenaPozniej).telefonMaNowsze, porownaj(kopia, ocenaPozniej).doStraty], [true, { ...NIC, oceny: 1, maszyny: 1 }]);
+  // Wpis wsteczny, którego w kopii nie ma, liczy się osobno od wizyt.
+  const dopisany = { ...przyklad(), wizyty: [...przyklad().wizyty, wst('2026-12-19', 'dom')] };
+  assert.deepEqual(porownaj(kopia, dopisany).doStraty, { ...NIC, wsteczne: 1 });
   // Wizyta o tym samym identyfikatorze, ale dokończona po zrobieniu kopii, też się liczy.
   const dokonczona = { ...przyklad(), wizyty: przyklad().wizyty.map((w) => (w.id === 'b' ? { ...w, zr: 5, ws: 5 } : w)) };
-  assert.deepEqual(porownaj(kopia, dokonczona).doStraty, { wizyty: 1, serie: 0, inne: 0 });
+  assert.deepEqual(porownaj(kopia, dokonczona).doStraty, { ...NIC, wizyty: 1 });
   // Telefon ze starszymi danymi niż kopia: nic nie ginie.
   const starszy = { ...puste(), wizyty: [ciezka('2026-12-21', 0, { id: 'a' })], serie: [seria('s1', '2026-12-21')] };
   assert.deepEqual([porownaj(kopia, starszy).telefonPusty, porownaj(kopia, starszy).telefonMaNowsze], [false, false]);
@@ -111,4 +120,32 @@ test('każdy powód odrzucenia ma zwykłe zdanie, które mówi, że dane zostaj�
   assert.match(opisPowodu('uszkodzona', 'brak listy „serie”'), /brak listy „serie”/);
   assert.match(opisPowodu('nowsza-wersja'), /nowszej wersji aplikacji/);
   assert.match(opisPowodu('cos-innego'), /Dane w telefonie zostają bez zmian\.$/);
+});
+
+test('porównanie liczy też ustawienia, które niosą dane właściciela, i zdjęcia maszyn', () => {
+  const kopia = odczytajKopie(plik(), 1).kopia;
+  // Po zrobieniu kopii doszły dni wolne, zmieniło się zdanie celu i jest wybór planu na dzień.
+  const tel = { ...przyklad(), ustawienia: { ...przyklad().ustawienia, dniWolne: ['2026-12-25', '2026-12-26'], cel: 'Inny cel', 'wybor:2026-12-24': { co: 'skrot', gdzie: null } } };
+  const p = porownaj(kopia, tel);
+  assert.deepEqual([p.telefonMaNowsze, p.ustawienia], [true, ['cel', 'dniWolne', 'wybor:2026-12-24']]);
+  // Ustawienia ulotne (data ostatniej kopii, schowane informacje, ekran powrotu, lista do torby) nie są danymi do stracenia.
+  const ulotne = { ...przyklad(), ustawienia: { ...przyklad().ustawienia, ostatniaKopia: 5, 'nowosci:regularnosc': { ukryte: true }, 'powrot:2026-12-24': true, 'pre:2026-12-24': { torba: true } } };
+  assert.deepEqual([porownaj(kopia, ulotne).telefonMaNowsze, porownaj(kopia, ulotne).ustawienia], [false, []]);
+  // Ustawienie, które jest w kopii, a w telefonie go nie ma, niczego telefonowi nie zabiera.
+  const mniej = { ...przyklad(), ustawienia: { wariant: 'codzienny', dataStartu: '2026-12-21', skonfigurowano: true, pierwszyDzien: '2026-12-21' } };
+  assert.deepEqual(porownaj(kopia, mniej).ustawienia, []);
+  // Telefon skonfigurowany, ale bez wpisów, nie jest „pusty”: jego ustawienia też znikną.
+  const sameUstawienia = { ...puste(), ustawienia: { wariant: 'podstawowy', dataStartu: '2026-12-28', skonfigurowano: true } };
+  const q = porownaj(kopia, sameUstawienia);
+  assert.deepEqual([q.telefonPusty, q.telefonMaNowsze, q.ustawienia], [false, true, ['dataStartu', 'wariant']]);
+  // Świeża instalacja przed pierwszym „Gotowe” ma najwyżej ustawienia ulotne: jest pusta.
+  assert.equal(porownaj(kopia, { ...puste(), ustawienia: { 'nowosci:regularnosc': { ukryte: true } } }).telefonPusty, true);
+  // Zdjęcie maszyny, które jest w telefonie, a w kopii ze zdjęciami go nie ma, zniknie.
+  const zeZdjeciami = odczytajKopie(plik({ zdjecia: [] }), 1).kopia;
+  assert.equal(porownaj(zeZdjeciami, przyklad()).doStraty.zdjecia, 1);
+  assert.equal(porownaj(zeZdjeciami, przyklad()).telefonMaNowsze, true);
+  const zTymZdjeciem = odczytajKopie(plik({ zdjecia: [{ klucz: 'T01:maszyna', dane: 'data:image/jpeg;base64,AAEC' }] }), 1).kopia;
+  assert.equal(porownaj(zTymZdjeciem, przyklad()).doStraty.zdjecia, 0);
+  // Kopia bez zdjęć zostawia zdjęcia w telefonie, więc nic nie ginie.
+  assert.equal(porownaj(kopia, przyklad()).doStraty.zdjecia, 0);
 });

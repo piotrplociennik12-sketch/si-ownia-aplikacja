@@ -29,21 +29,25 @@ export function arkuszPoziomu() {
   const o = W.opisPoziomuNa();
   if (!o) return html`${glowaArkusza('Poziom planu')}<p class="t-sub">Ten etap planu nie ma poziomów.</p><button class="btn btn-primary" @click=${zamknijArkusz}>Gotowe</button>`;
   const b = o.biezacy, nast = o.poziom + 1, zostaje = 'więc poziom ' + o.poziom + ' zostaje na kolejny tydzień.';
-  const zdanie = b.stan === 'najwyzszy' ? 'To najwyższy poziom tego planu.'
+  const zdanie = b.stan === 'ostatni' ? 'To ostatni tydzień tego planu: od poniedziałku zaczyna się plan na tygodnie 5–16, który nie ma poziomów.'
+    : b.stan === 'najwyzszy' ? 'To najwyższy poziom tego planu.'
     : b.stan === 'flaga' ? 'W tym tygodniu zaznaczone są ' + OBJAWY + ', ' + zostaje
     : b.stan === 'komplet' ? 'Komplet. Od poniedziałku poziom ' + nast + ', chyba że w tym tygodniu pojawią się ' + OBJAWY + ': wtedy plan powtarza poziom.'
-    : b.stan === 'mozliwy' ? 'Do zrobienia: ' + dni(b.pozostale) + '. Po komplecie od poniedziałku poziom ' + nast + '.'
+    : b.stan === 'mozliwy' ? 'Do zrobienia: ' + dni(b.pozostale) + '. Komplet to warunek awansu na poziom ' + nast + '.'
     : 'Kompletu w tym tygodniu już nie będzie, ' + zostaje;
   // Szczegóły dni pokazują się tam, gdzie zdanie ich nie wymienia: gdy kompletu nie będzie albo gdy awans zamykają objawy.
-  const minely = b.zamkniete.filter((z) => z.powod === 'minal').map((z) => z.dzien), wolne = b.zamkniete.filter((z) => z.powod === 'wolny').map((z) => z.dzien);
+  const zPowodem = (powod) => b.zamkniete.filter((z) => z.powod === powod).map((z) => z.dzien);
+  const minely = zPowodem('minal'), wolne = zPowodem('wolny'), sprzed = zPowodem('sprzed');
   const szczegoly = b.stan === 'brak-sesji' || b.stan === 'flaga' ? [
     b.pozostale.length ? 'Do zrobienia: ' + dni(b.pozostale) + '.' : null,
+    zPowodem('regula').length ? 'Dziś wersja skrócona z reguły oceny porannej: ciężka sesja wraca do kolejki.' : null,
     minely.length ? 'Bez pełnej ciężkiej sesji: ' + dni(minely) + '.' : null,
+    sprzed.length ? 'Przed instalacją aplikacji: ' + dni(sprzed) + '.' : null,
     wolne.length ? 'Dzień wolny: ' + dni(wolne) + '. Sesja zrobiona mimo to liczy się normalnie.' : null,
   ].filter(Boolean) : [];
   const historia = [...o.historia].reverse().slice(0, 8);
   return html`${glowaArkusza('Poziom planu', 'Tydzień ' + o.tydzien + ' planu, poziom ' + o.poziom + ' z ' + o.maks + '.')}
-    <p class="t-sub">Poziom ustala liczbę serii i zapas powtórzeń (RIR) w ćwiczeniach. Rośnie co tydzień, jeśli w poprzednim tygodniu zrobisz w całości wszystkie ciężkie sesje i nie zaznaczysz objawów pogorszenia po wysiłku. Inaczej plan powtarza poziom.</p>
+    <p class="t-sub">Poziom ustala liczbę serii i zapas powtórzeń (RIR) w ćwiczeniach. Rośnie co tydzień, jeśli poprzedni tydzień miał komplet ciężkich sesji zrobionych w całości i był bez objawów pogorszenia po wysiłku. Inaczej plan powtarza poziom.</p>
     <section class="stack" style="gap:6px"><h3 class="t-h3">Ten tydzień</h3>
       <p class="poz-zdanie">Ciężkie sesje w tym tygodniu: <b>${b.ciezkieZrobione} z ${b.ciezkiePlan}</b>. ${zdanie}</p>
       ${szczegoly.length ? html`<ul class="poz-lista">${szczegoly.map((s) => html`<li>${s}</li>`)}</ul>` : nothing}

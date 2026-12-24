@@ -38,7 +38,9 @@ test('nagłówek ekranu Dziś otwiera arkusz poziomu i nie zabiera miejsca; tydz
   const a = await arkuszPoziomu(strona), t = (await a.innerText()).replace(/\s+/g, ' ');
   assert.match(t, /Poziom planu Tydzień 1 planu, poziom 1 z 4\./);
   assert.match(t, /Poziom ustala liczbę serii i zapas powtórzeń \(RIR\) w ćwiczeniach\./);
-  assert.match(t, /Ciężkie sesje w tym tygodniu: 0 z 3\. Do zrobienia: poniedziałek, środa, piątek\. Po komplecie od poniedziałku poziom 2\./);
+  assert.match(t, /Ciężkie sesje w tym tygodniu: 0 z 3\. Do zrobienia: poniedziałek, środa, piątek\. Komplet to warunek awansu na poziom 2\./);
+  assert.match(t, /Rośnie co tydzień, jeśli poprzedni tydzień miał komplet ciężkich sesji zrobionych w całości i był bez objawów pogorszenia po wysiłku\./);
+  assert.doesNotMatch(t, /nie zaznaczysz/, 'warunkiem awansu jest brak objawów, a nie ich niezaznaczenie');
   assert.doesNotMatch(t, /Poprzednie tygodnie/);
   assert.match(t, /Liczą się ciężkie sesje zrobione w całości i zapisane w aplikacji; sesja przerwana i wpis wsteczny nie\./);
   assert.match(t, /Objawy zaznaczaj zawsze, gdy są/);
@@ -154,4 +156,30 @@ test('błąd w liczeniu poziomu nie odcina ekranu Dziś', async () => {
   assert.equal(await strona.locator('[data-poziom]').count(), 0, 'bez opisu poziomu nagłówek jest zwykłym tekstem');
   assert.match(await tekst(strona), /Tydzień 1 planu/);
   await kontekst.close();
+});
+
+test('sesja przerwana dziś nie zamyka awansu; ostatni tydzień przed planem 5–16 nie obiecuje poziomu', async () => {
+  // Poniedziałek: ciężka sesja zakończona za wcześnie. Da się do niej wrócić, więc arkusz i wiersz nie mówią „poziom zostaje”.
+  const a = await otworz();
+  await wpiszDoBazy(a.strona, { ustawienia: ust('2026-12-21'), wizyty: [gotowaWizyta('2026-12-21', { sesja: 'CODZ_A', kolejka: 0, stan: 'niepelna', zr: 6, ws: 12 })] });
+  await naEkran(a.strona, 'dzis');
+  await karta(a.strona, 'Regularność');
+  assert.match((await a.strona.locator('[data-poziom-wiersz]').innerText()).replace(/\s+/g, ' '), /Poziom planu 1 z 4 ciężkie sesje w tym tygodniu: 0 z 3$/);
+  await a.strona.locator('[data-poziom-wiersz]').click();
+  const t = (await a.strona.locator('.sheet[data-typ="poziom"]').innerText()).replace(/\s+/g, ' ');
+  assert.match(t, /Do zrobienia: poniedziałek, środa, piątek\./);
+  assert.doesNotMatch(t, /Kompletu w tym tygodniu już nie będzie/);
+  bezBledow(a.bledy); await a.kontekst.close();
+  // Plan 5–16 zaczyna się w najbliższy poniedziałek: komplet nie zapowiada poziomu 2.
+  const pt = '2026-12-25';
+  const b = await otworz({ czas: pt + 'T21:15:00+01:00' });
+  await wpiszDoBazy(b.strona, { ustawienia: ust(pt, { plan516Start: '2026-12-28', plan516Tryb: '3x' }), wizyty: [A('2026-12-21'), lekka('2026-12-22'), B('2026-12-23'), lekka('2026-12-24', 'CODZ_L2')] });
+  await naEkran(b.strona, 'dzis');
+  const tb = (await (await arkuszPoziomu(b.strona)).innerText()).replace(/\s+/g, ' ');
+  assert.match(tb, /To ostatni tydzień tego planu: od poniedziałku zaczyna się plan na tygodnie 5–16, który nie ma poziomów\./);
+  assert.doesNotMatch(tb, /poziom 2/);
+  await zamknij(b.strona);
+  await calaWizyta(b.strona);
+  assert.doesNotMatch(await tekst(b.strona), /Komplet ciężkich sesji/);
+  bezBledow(b.bledy); await b.kontekst.close();
 });

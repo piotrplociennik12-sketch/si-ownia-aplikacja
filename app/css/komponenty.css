@@ -313,10 +313,10 @@
 .view-powrot { justify-content: center; gap: 24px; }
 /* Nagłówek ekranu Dziś jako przycisk do arkusza „Poziom planu”: ta sama wysokość co zwykły nagłówek, znak › zamiast linii. */
 .headbtn { appearance: none; background: none; border: 0; padding: 0; margin: 0; min-height: 44px; text-align: left; color: inherit; font: inherit; cursor: pointer; align-items: flex-start; justify-content: flex-end; border-radius: 10px; }
-.headbtn .t-h3::after { content: ' ›'; color: var(--accent-text); }
+.headbtn .t-h3::after { content: ' ›'; content: ' ›' / ''; color: var(--accent-text); }
 /* Wiersz „Poziom planu” w karcie Regularność: wygląda jak dowód postępu, ale otwiera arkusz. */
 .proof-btn { appearance: none; width: 100%; background: none; border: 0; border-bottom: 1.5px solid var(--line); text-align: left; color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
-.proof-btn > span:first-child::after { content: ' ›'; color: var(--accent-text); }
+.proof-btn > span:first-child::after { content: ' ›'; content: ' ›' / ''; color: var(--accent-text); }
 .poz-zdanie { margin: 0; font-size: 16px; line-height: 1.45; }
 .poz-lista { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--text2); font-size: 15px; line-height: 1.4; }
 /* Przywracanie kopii: dwie strony porównania (kopia i telefon), komunikat o złym pliku, przypomnienie po wizycie. */
@@ -324,6 +324,7 @@
 .kop-strona { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: var(--r-ctl); background: var(--surface2); box-shadow: inset 0 0 0 1.5px var(--edge); font-size: 15px; line-height: 1.4; }
 .kop-strona b { font-size: 16px; }
 .kop-blad { margin: 0; }
+.sheet[data-typ="przywroc"] .sheet-head .t-sub { overflow-wrap: anywhere; }
 .kop-przyp { align-items: center; }
 .kop-przyp svg { color: var(--text2); margin-top: 0; }
 /* Arkusz dni wolnych: tygodnie z licznikiem limitu, w każdym dni z przełącznikiem. */

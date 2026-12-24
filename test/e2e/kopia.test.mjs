@@ -86,7 +86,7 @@ test('kopia z używanego telefonu wczytana na czystej instalacji odtwarza wszyst
   assert.deepEqual(await zBazy(strona), przed, 'każdy magazyn i każde ustawienie takie jak przed kopią');
   await doUstawien(strona);
   assert.match(await tekst(strona), /Ostatnia kopia: 23 grudnia, 18:00/);
-  assert.match(await tekst(strona), /Na tym telefonie: 3 wizyty, 3 serie/);
+  assert.match(await tekst(strona), /Na tym telefonie: 2 wizyty, 1 wpis wsteczny, 3 serie/);
   bezBledow(bledy); await kontekst.close();
 });
 
@@ -158,7 +158,8 @@ test('zły plik niczego nie zmienia; starsza kopia wymaga osobnej zgody', async 
   await arkusz(strona).waitFor();
   const t = (await arkusz(strona).innerText()).replace(/\s+/g, ' ');
   assert.match(t, /W telefonie teraz 3 wizyty, 4 serie, ostatnia wizyta 23 grudnia, 1 wpis wsteczny/);
-  assert.match(t, /W telefonie są wpisy, których nie ma w tej kopii: 1 wizyta, 1 seria\. Po przywróceniu znikną\./);
+  assert.match(t, /W telefonie są wpisy, których nie ma w tej kopii albo które zmieniły się od jej zrobienia: 1 wizyta, 1 seria\. Po przywróceniu telefon będzie miał to, co jest w kopii\./);
+  assert.doesNotMatch(t, /Różnią się też ustawienia/);
   const zastap = arkusz(strona).getByRole('button', { name: 'Zastąp dane w telefonie' });
   assert.equal(await zastap.isDisabled(), true, 'bez zgody przycisk jest wyłączony');
   await dobryUklad(strona, 'arkusz przywracania z ostrzeżeniem');
@@ -222,17 +223,28 @@ test('arkusz przywracania na małym ekranie w trybie jasnym', async () => {
   await naEkran(strona, 'dzis'); await doUstawien(strona);
   await wybierzPlik(strona, plik);
   await arkusz(strona).waitFor();
-  assert.match((await arkusz(strona).innerText()).replace(/\s+/g, ' '), /których nie ma w tej kopii: 1 wizyta\./);
+  assert.match((await arkusz(strona).innerText()).replace(/\s+/g, ' '), /zmieniły się od jej zrobienia: 1 wizyta\. Różnią się też ustawienia: /);
   await dobryUklad(strona, 'arkusz przywracania 375 px');
   bezBledow(bledy); await kontekst.close();
 });
 
 test('nieudany zapis przy przywracaniu niczego nie zmienia, a aplikacja mówi o tym wprost', async () => {
-  const LINIA = 'magazyny.forEach((m) => t.objectStore(m).clear());                 // zastapWszystko: czyszczenie przed zapisem';
+  // Awaria w połowie układania zapisu: magazyny są już wyczyszczone w transakcji, a pierwszy zapis rzuca wyjątek.
+  // Bez przerwania transakcji przeglądarka zatwierdziłaby wyczyszczone magazyny.
+  const LINIA = "Object.entries(ustawienia).forEach(([klucz, wartosc]) => t.objectStore('ustawienia').put({ klucz, wartosc }));";
   const { strona, kontekst } = await otworz({ czas: '2026-12-23T18:00:00+01:00', podmien: { 'js/baza/magazyn.js': (z) => z.replace(LINIA, 'throw new Error("test: awaria zapisu");') } });
   await wpiszDoBazy(strona, PELNE());
   await naEkran(strona, 'dzis'); await doUstawien(strona);
   const przed = await zBazy(strona);
+  // Najpierw sama funkcja zapisu: po błędzie pamięć ma dotychczasowe dane (dysk przed pamięcią), a baza jest nietknięta.
+  const wPamieci = await strona.evaluate(async () => {
+    const m = await import('./js/baza/magazyn.js');
+    let blad = null;
+    try { await m.zastapWszystko({ ustawienia: { wariant: 'podstawowy' }, wizyty: [] }, null); } catch (e) { blad = String((e && e.message) || e); }
+    return { blad, wizyty: m.dane.wizyty.length, wariant: m.dane.ustawienia.wariant };
+  });
+  assert.deepEqual(wPamieci, { blad: 'test: awaria zapisu', wizyty: 3, wariant: 'codzienny' });
+  assert.deepEqual(await zBazy(strona), przed, 'przerwana transakcja niczego nie wyczyściła');
   const inna = { format: 'silownia-kopia', wersjaSchematu: 1, utworzono: '2026-12-20T10:00:00.000Z', aplikacja: 'test',
     dane: { ustawienia: { wariant: 'podstawowy', skonfigurowano: true }, wizyty: [], serie: [], oceny: [], checkiny: [], maszyny: [], dziennik: [] }, zdjecia: null };
   await wybierzPlik(strona, { name: 'inna.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(inna)) });
@@ -245,4 +257,61 @@ test('nieudany zapis przy przywracaniu niczego nie zmienia, a aplikacja mówi o 
   assert.equal(po.dziennik.filter((d) => d.typ === 'blad' && d.rodzaj === 'przywracanie kopii').length, 1, 'błąd trafił do dziennika po ponownym wczytaniu');
   assert.match(await tekst(strona), /Tydzień 1 planu/, 'ekran Dziś liczy się z dotychczasowych danych');
   await kontekst.close();
+});
+
+test('ustawienia zmienione po zrobieniu kopii też wymagają zgody: dni wolne nie znikają po cichu', async () => {
+  const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-23T18:00:00+01:00' });
+  await wpiszDoBazy(strona, PELNE());
+  await naEkran(strona, 'dzis'); await doUstawien(strona);
+  const plik = await zrobKopie(strona);
+  await strona.locator('.toast', { hasText: 'Kopia pobrana jako plik' }).waitFor();
+  // Po kopii właściciel planuje dwa dni wolne i zmienia zdanie celu. Wizyt nie przybywa.
+  await wpiszDoBazy(strona, { ustawienia: { dniWolne: ['2026-12-25', '2026-12-26', '2026-12-27'], cel: 'Nowe zdanie celu' } });
+  await naEkran(strona, 'ustawienia');
+  await wybierzPlik(strona, plik);
+  await arkusz(strona).waitFor();
+  const t = (await arkusz(strona).innerText()).replace(/\s+/g, ' ');
+  assert.doesNotMatch(t, /Wszystko, co jest teraz w telefonie, jest też w tej kopii/);
+  assert.match(t, /Ustawienia w telefonie różnią się od tych w kopii: zaplanowane dni wolne, zdanie celu\. Po przywróceniu telefon będzie miał to, co jest w kopii\./);
+  assert.equal(await arkusz(strona).getByRole('button', { name: 'Zastąp dane w telefonie' }).isDisabled(), true);
+  await dobryUklad(strona, 'arkusz przywracania z różnicą w ustawieniach');
+  await arkusz(strona).getByRole('button', { name: 'Anuluj' }).click();
+  assert.deepEqual((await zBazy(strona)).ustawienia.find((x) => x.klucz === 'dniWolne').wartosc, ['2026-12-25', '2026-12-26', '2026-12-27']);
+  bezBledow(bledy); await kontekst.close();
+
+  // Telefon skonfigurowany od nowa, bez wizyt: to nie jest „brak danych”, bo jego ustawienia też zostaną zastąpione.
+  const b = await otworz({ czas: '2026-12-29T18:00:00+01:00', wariant: 'podstawowy' });
+  await b.strona.getByRole('button', { name: 'Ustawienia' }).click(); await naEkran(b.strona, 'ustawienia');
+  await wybierzPlik(b.strona, plik);
+  await arkusz(b.strona).waitFor();
+  const tb = (await arkusz(b.strona).innerText()).replace(/\s+/g, ' ');
+  assert.match(tb, /W telefonie teraz same ustawienia, bez wizyt/);
+  assert.match(tb, /Ustawienia w telefonie różnią się od tych w kopii: /);
+  assert.match(tb, /ustawienia planu/);
+  assert.equal(await arkusz(b.strona).getByRole('button', { name: 'Zastąp dane w telefonie' }).isDisabled(), true);
+  bezBledow(b.bledy); await b.kontekst.close();
+});
+
+test('bez zapisu danych przywracanie jest wyłączone i mówi dlaczego; komunikat o złym pliku nie zostaje po zmianie ekranu', async () => {
+  // Tryb „bez zapisu” (po kłopocie z bazą): przywrócenie niczego by nie zapisało, więc nie może udawać sukcesu.
+  const a = await otworz({ skonfiguruj: false });
+  await a.strona.evaluate(() => sessionStorage.setItem('silownia-bez-zapisu', '1'));
+  await a.strona.reload(); await a.strona.locator('.scr').waitFor();
+  assert.equal(await a.strona.locator('[data-plik-kopii]').count(), 0);
+  assert.equal(await a.strona.getByRole('button', { name: 'Mam kopię danych: przywróć' }).isDisabled(), true);
+  assert.match(await tekst(a.strona), /Aplikacja działa teraz bez zapisu danych, więc przywracanie jest wyłączone\./);
+  await a.kontekst.close();
+  // Komunikat o odrzuconym pliku znika po wyjściu z Ustawień.
+  const { strona, kontekst, bledy } = await otworz();
+  await doUstawien(strona);
+  await wybierzPlik(strona, { name: 'notatki.txt', mimeType: 'text/plain', buffer: Buffer.from('to nie jest kopia') });
+  await strona.locator('[data-blad-kopii]').waitFor();
+  await strona.evaluate(() => { location.hash = '#/dzis'; }); await naEkran(strona, 'dzis');
+  await doUstawien(strona);
+  assert.equal(await strona.locator('[data-blad-kopii]').count(), 0);
+  // Etykieta wyboru pliku działa też z klawiatury.
+  const etykieta = strona.locator('label.plik-l', { hasText: 'Przywróć dane z kopii' });
+  const [wybor] = await Promise.all([strona.waitForEvent('filechooser'), etykieta.press('Enter')]);
+  assert.equal(wybor.isMultiple(), false);
+  bezBledow(bledy); await kontekst.close();
 });

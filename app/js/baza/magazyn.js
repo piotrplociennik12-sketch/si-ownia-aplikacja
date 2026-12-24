@@ -35,6 +35,8 @@ export const stanBazy = {
 };
 
 let db = null, zdjeciaWPamieci = new Map(), naprawa = null, ostatniaProbaNaprawy = 0;
+/** Trwa zastępowanie wszystkich danych (przywracanie kopii): naprawa zapisu w tym czasie nie rusza. */
+let zastepowanie = false;
 /** Zdjęcia, których zapis albo usunięcie nie dotarły jeszcze na dysk: klucz → rekord albo null (usunięcie). */
 const zdjeciaDoZapisu = new Map();
 /** @type {(blad?: unknown) => void} */
@@ -116,6 +118,8 @@ function zapiszMigawke() {
  *  starcie, i każdą późniejszą zmianę. Zwraca true, gdy dysk znów zgadza się z pamięcią. `odRazu` pomija odstęp między próbami. */
 export function napraw({ odRazu = false } = {}) {
   if (!stanBazy.trwale || !stanBazy.wczytano) return Promise.resolve(false);
+  // W trakcie zastępowania danych (przywracanie kopii) naprawa czeka: zapisałaby do bazy starą migawkę z pamięci.
+  if (zastepowanie) return Promise.resolve(false);
   if (naprawa) return naprawa;
   if (!odRazu && Date.now() - ostatniaProbaNaprawy < ODSTEP_NAPRAW_MS) return Promise.resolve(false);
   ostatniaProbaNaprawy = Date.now();
@@ -244,17 +248,34 @@ export function noweId() {
  *  dotychczasowe dane, zgodne z bazą. Nieudane przywracanie kopii niczego więc nie zmienia. */
 export async function zastapWszystko(nowe, zdjecia) {
   const ustawienia = { ...(nowe.ustawienia || {}) }, listy = Object.fromEntries(LISTY.map((m) => [m, Array.isArray(nowe[m]) ? nowe[m].slice() : []]));
-  if (db) {
-    // Bajty zdjęć trzeba przygotować przed otwarciem transakcji: transakcja IndexedDB zamyka się, gdy kod na coś czeka.
-    const rekordyZdjec = zdjecia ? await Promise.all(zdjecia.map(async (z) => ({ klucz: z.klucz, typ: z.blob.type || 'image/jpeg', bufor: await z.blob.arrayBuffer(), czas: Date.now() }))) : null;
-    await new Promise((ok, zle) => {
-      const magazyny = Object.keys(SCHEMAT).filter((m) => rekordyZdjec || m !== 'zdjecia'), t = db.transaction(magazyny, 'readwrite', TRWALE);
-      magazyny.forEach((m) => t.objectStore(m).clear());                 // zastapWszystko: czyszczenie przed zapisem
-      Object.entries(ustawienia).forEach(([klucz, wartosc]) => t.objectStore('ustawienia').put({ klucz, wartosc }));
-      LISTY.forEach((m) => listy[m].forEach((r) => t.objectStore(m).put(r)));
-      if (rekordyZdjec) rekordyZdjec.forEach((r) => t.objectStore('zdjecia').put(r));
-      t.oncomplete = () => ok(); t.onerror = t.onabort = () => zle(t.error || new Error('Zapis danych został przerwany'));
-    });
+  if (stanBazy.trwale) {
+    // Trwający zapis naprawczy kończy się przed zastąpieniem, a nowy nie ruszy, dopóki ono trwa.
+    if (naprawa) await naprawa;
+    // Bez połączenia z bazą nie wolno udawać, że dane się zapisały: zostałyby tylko w pamięci, do pierwszego zamknięcia aplikacji.
+    if (!db) throw new Error('Brak połączenia z bazą danych');
+    zastepowanie = true;
+    try {
+      // Bajty zdjęć trzeba przygotować przed otwarciem transakcji: transakcja IndexedDB zamyka się, gdy kod na coś czeka.
+      const rekordyZdjec = zdjecia ? await Promise.all(zdjecia.map(async (z) => ({ klucz: z.klucz, typ: z.blob.type || 'image/jpeg', bufor: await z.blob.arrayBuffer(), czas: Date.now() }))) : null;
+      await new Promise((ok, zle) => {
+        const magazyny = Object.keys(SCHEMAT).filter((m) => rekordyZdjec || m !== 'zdjecia'), t = db.transaction(magazyny, 'readwrite', TRWALE);
+        t.oncomplete = () => ok(); t.onerror = t.onabort = () => zle(t.error || new Error('Zapis danych został przerwany'));
+        try {
+          magazyny.forEach((m) => t.objectStore(m).clear());
+          Object.entries(ustawienia).forEach(([klucz, wartosc]) => t.objectStore('ustawienia').put({ klucz, wartosc }));
+          LISTY.forEach((m) => listy[m].forEach((r) => t.objectStore(m).put(r)));
+          if (rekordyZdjec) rekordyZdjec.forEach((r) => t.objectStore('zdjecia').put(r));
+        } catch (e) {
+          // Wyjątek w trakcie układania zapisu: bez przerwania transakcja zatwierdziłaby to, co już w niej jest,
+          // czyli wyczyszczone magazyny. Przerwana nie zmienia niczego.
+          try { t.abort(); } catch (x) { /* transakcja już nie przyjmuje poleceń */ }
+          zle(e);
+        }
+      });
+      // Dysk ma teraz dokładnie nowe dane: nie ma zaległości do dopisania ani zdjęć czekających na zapis.
+      stanBazy.zalegle = false; stanBazy.blad = null;
+      if (zdjecia) zdjeciaDoZapisu.clear();
+    } finally { zastepowanie = false; }
   }
   dane.ustawienia = ustawienia;
   LISTY.forEach((m) => { dane[m] = listy[m]; });

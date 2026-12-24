@@ -20,14 +20,28 @@ import { ikona } from './ikony.js';
 const WYNIK = 'silownia:przywracanie';
 /** Kopia ze zdjęciami maszyn ma kilka megabajtów; plik wielokrotnie większy na pewno nią nie jest. */
 const LIMIT_PLIKU = 60 * 1024 * 1024;
-const WPIS = ['inny wpis', 'inne wpisy', 'innych wpisów'], WSTECZNY = ['wpis wsteczny', 'wpisy wsteczne', 'wpisów wstecznych'];
+const WSTECZNY = ['wpis wsteczny', 'wpisy wsteczne', 'wpisów wstecznych'];
+/** Nazwy tego, co liczy `porownaj` w polu doStraty, w kolejności, w jakiej stoją w zdaniu. */
+const WPISY = [['wizyty', WIZYTA], ['wsteczne', WSTECZNY], ['serie', SERIA], ['oceny', ['ocena poranna', 'oceny poranne', 'ocen porannych']],
+  ['maszyny', ['ustawienie maszyny', 'ustawienia maszyn', 'ustawień maszyn']], ['checkiny', ['check-in', 'check-iny', 'check-inów']],
+  ['zdjecia', ['zdjęcie maszyny', 'zdjęcia maszyn', 'zdjęć maszyn']]];
+/** Zwykłe nazwy grup ustawień, w kolejności od najważniejszych. Ustawienie spoza listy trafia do „inne ustawienia”.
+ *  @type {[RegExp, string][]} */
+const GRUPY = [[/^dniWolne$/, 'zaplanowane dni wolne'], [/^(wariant|dataStartu|pierwszaCiezka|plan516Start|plan516Tryb|plan516Tryby|historiaPlanu|dniBezSesji)$/, 'ustawienia planu'],
+  [/^pierwszyDzien$/, 'dzień, od którego aplikacja liczy regularność'], [/^(godzinaWyjscia|czasDojscia)$/, 'godzina wyjścia'], [/^cel$/, 'zdanie celu'],
+  [/^(wybor|skrot):/, 'wybór planu na dany dzień'], [/^film:/, 'Twoje odnośniki do filmów'], [/^w516:/, 'zapamiętane warianty ćwiczeń']];
+function grupyUstawien(klucze) {
+  const nazwy = GRUPY.filter(([wzor]) => klucze.some((k) => wzor.test(k))).map(([, nazwa]) => nazwa);
+  return klucze.some((k) => !GRUPY.some(([wzor]) => wzor.test(k))) ? [...nazwy, 'inne ustawienia'] : nazwy;
+}
 const dwa = (n) => String(n).padStart(2, '0');
 const chwila = (ms) => { const d = new Date(ms); return d.getDate() + ' ' + MIESIACE_D[d.getMonth()] + ', ' + d.getHours() + ':' + dwa(d.getMinutes()); };
 const dzienMiesiaca = (dzien) => { const c = czesci(dzien); return c.dzien + ' ' + MIESIACE_D[c.miesiac - 1]; };
 
-/** „2 wizyty, 3 serie, ostatnia wizyta 22 grudnia, 1 wpis wsteczny” albo „brak danych”. */
+/** „2 wizyty, 3 serie, ostatnia wizyta 22 grudnia, 1 wpis wsteczny”, „same ustawienia, bez wizyt” albo „brak danych”. */
 function ileCzego(p, pusto) {
   if (pusto) return 'brak danych';
+  if (!p.wizyty && !p.wsteczne && !p.serie) return 'same ustawienia, bez wizyt';
   return [ile(p.wizyty, WIZYTA), ile(p.serie, SERIA), p.ostatniaWizyta ? 'ostatnia wizyta ' + dzienMiesiaca(p.ostatniaWizyta) : null, p.wsteczne ? ile(p.wsteczne, WSTECZNY) : null].filter(Boolean).join(', ');
 }
 
@@ -48,10 +62,15 @@ async function wybrano(e) {
 export function wejsciePrzywracania({ cichy = false } = {}) {
   const zajete = !!W.aktywna(), nazwa = cichy ? 'Mam kopię danych: przywróć' : 'Przywróć dane z kopii';
   const srodek = cichy ? html`<u>${nazwa}</u>` : html`${ikona('undo', 20)}${nazwa}`, klasa = cichy ? 'btn-quiet' : 'btn btn-second';
-  return html`${stan.podglad || zajete
+  // Bez trwałego zapisu (tryb „bez zapisu” po kłopocie z bazą) przywrócenie zostałoby tylko w pamięci i zniknęło po zamknięciu.
+  const dlaczegoNie = stan.podglad ? 'W podglądzie przywracanie jest wyłączone.' : !stanBazy.trwale ? 'Aplikacja działa teraz bez zapisu danych, więc przywracanie jest wyłączone.'
+    : zajete ? 'Przywracanie jest dostępne po zakończeniu wizyty.' : null;
+  // Etykieta z rolą przycisku ma działać także z klawiatury: Enter i spacja otwierają wybór pliku.
+  const klawisz = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.querySelector('input').click(); } };
+  return html`${dlaczegoNie
     ? html`<button class=${klasa} disabled>${srodek}</button>`
-    : html`<label class="${klasa} plik-l" role="button" tabindex="0">${srodek}<input class="plik" type="file" data-plik-kopii accept=".json,application/json,text/plain" tabindex="-1" @change=${wybrano}></label>`}
-    ${zajete ? html`<p class="t-cap">Przywracanie jest dostępne po zakończeniu wizyty.</p>` : nothing}
+    : html`<label class="${klasa} plik-l" role="button" tabindex="0" @keydown=${klawisz}>${srodek}<input class="plik" type="file" data-plik-kopii accept=".json,application/json,text/plain" tabindex="-1" @change=${wybrano}></label>`}
+    ${dlaczegoNie ? html`<p class="t-cap">${dlaczegoNie}</p>` : nothing}
     ${stan.ui.kopiaBlad ? html`<p class="baner kop-blad" role="alert" data-blad-kopii>${stan.ui.kopiaBlad}</p>` : nothing}`;
 }
 
@@ -78,7 +97,10 @@ export function komunikatPoPrzywroceniu() {
 
 export function arkuszPrzywroc(a) {
   const p = porownaj(a.kopia, dane), d = p.doStraty, wToku = !!stan.ui.przywracanie;
-  const znikna = [d.wizyty ? ile(d.wizyty, WIZYTA) : null, d.serie ? ile(d.serie, SERIA) : null, d.inne ? ile(d.inne, WPIS) : null].filter(Boolean).join(', ');
+  const wpisy = WPISY.filter(([pole]) => d[pole]).map(([pole, formy]) => ile(d[pole], formy)).join(', '), ust = grupyUstawien(p.ustawienia).join(', ');
+  const potem = ' Po przywróceniu telefon będzie miał to, co jest w kopii.';
+  const ostrzezenie = wpisy ? 'W telefonie są wpisy, których nie ma w tej kopii albo które zmieniły się od jej zrobienia: ' + wpisy + '.' + (ust ? ' Różnią się też ustawienia: ' + ust + '.' : '') + potem
+    : 'Ustawienia w telefonie różnią się od tych w kopii: ' + ust + '.' + potem;
   const zdjeciaWTelefonie = dane.maszyny.some((m) => m.zdjecie);
   const zgoda = () => { stan.arkusz = { ...stan.arkusz, zgoda: !a.zgoda }; zmiana(); };
   return html`${glowaArkusza('Przywróć dane z kopii', 'Plik: ' + a.nazwa)}
@@ -88,10 +110,11 @@ export function arkuszPrzywroc(a) {
       <div class="kop-strona"><h3 class="t-h3">W telefonie teraz</h3><span>${ileCzego(p.wTelefonie, p.telefonPusty)}</span></div>
     </div>
     <p class="t-sub">Przywrócenie zastępuje wszystko, co jest w telefonie, zawartością tej kopii. Aplikacja wczyta się potem od nowa.</p>
+    ${stan.wPrzegladarce ? html`<p class="baner info">${ikona('info')}<span>Aplikacja jest teraz otwarta w Safari, a nie z ikony na ekranie głównym. Dane przywrócone tutaj nie trafią do aplikacji z ikony: tam trzeba je przywrócić osobno.</span></p>` : nothing}
     ${!a.kopia.zdjecia && zdjeciaWTelefonie ? html`<p class="t-cap">Ta kopia nie zawiera zdjęć maszyn. Zdjęcia, które są teraz w telefonie, zostają.</p>` : nothing}
     ${p.telefonMaNowsze ? html`<div class="baner" role="alert">${ikona('warn')}<span class="grow stack" style="gap:10px">
-        <span>W telefonie są wpisy, których nie ma w tej kopii: ${znikna}. Po przywróceniu znikną.</span>
-        <button class="toggle zwykly" aria-pressed=${a.zgoda ? 'true' : 'false'} @click=${zgoda}><span>Usuń te wpisy z telefonu</span><i class="sw"></i></button>
+        <span>${ostrzezenie}</span>
+        <button class="toggle zwykly" aria-pressed=${a.zgoda ? 'true' : 'false'} @click=${zgoda}><span>${wpisy ? 'Usuń te wpisy z telefonu' : 'Zastąp ustawienia tymi z kopii'}</span><i class="sw"></i></button>
         <span class="t-cap">Jeśli nie masz pewności, zamknij ten arkusz i zrób najpierw kopię obecnych danych.</span></span></div>`
       : p.telefonPusty ? nothing : html`<p class="t-cap">Wszystko, co jest teraz w telefonie, jest też w tej kopii.</p>`}
     <button class="btn btn-primary" ?disabled=${wToku || (p.telefonMaNowsze && !a.zgoda)} @click=${() => przywroc(a)}>${wToku ? 'Przywracam…' : 'Zastąp dane w telefonie'}</button>

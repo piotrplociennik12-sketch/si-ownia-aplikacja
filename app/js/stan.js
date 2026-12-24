@@ -58,5 +58,6 @@ export function idz(sciezka, { zastap = false } = {}) {
 export function zAdresu() {
   const cz = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   stan.ekran = cz[0] || 'dzis'; stan.parametr = cz[1] ? decodeURIComponent(cz[1]) : null; stan.arkusz = null;
+  if (stan.ui.kopiaBlad) stan.ui = { ...stan.ui, kopiaBlad: null };       // komunikat o odrzuconym pliku kopii dotyczy ekranu, na którym powstał
   zmiana();
 }

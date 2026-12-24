@@ -69,7 +69,7 @@ const DNI_DO_KOPII = 7;
  *  jest w ręku, a ekran Dziś ma zostać bez dodatków. */
 function przypomnienieOKopii() {
   if (stan.podglad) return nothing;
-  const ost = ustawienie('ostatniaKopia', null), dni = ost == null ? null : Math.floor((teraz() - ost) / 86400000);
+  const ost = ustawienie('ostatniaKopia', null), dni = typeof ost === 'number' && Number.isFinite(ost) ? Math.floor((teraz() - ost) / 86400000) : null;
   if (dni != null && dni < DNI_DO_KOPII) return nothing;
   return html`<div class="hint kop-przyp" data-przypomnienie-kopii>${ikona('share', 20)}<span class="grow">${dni == null ? 'Kopii danych jeszcze nie było.' : 'Ostatnia kopia danych: ' + ile(dni, DZIEN) + ' temu.'} Dane są tylko w tym telefonie.</span>
     <button class="chip" ?disabled=${!!stan.ui.kopiaWToku} @click=${() => zrobKopie(false)}>Zrób kopię</button></div>`;

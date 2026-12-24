@@ -6,7 +6,7 @@
 // Uruchomienie: node tools/build-app.mjs && node tools/zrzuty-pod-reka.mjs
 // Po zmianie wyglądu ekranów zrób zrzuty od nowa, a potem zbuduj plik: node tools/build-pod-reka.mjs <katalog>.
 
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { otworz, zamknijSrodowisko, wpiszDoBazy, minelo, zrobione, pomin, naEkran, gotowaWizyta, dokonczSerie } from '../test/e2e/pomoc.mjs';
@@ -161,5 +161,41 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
   await zrzut(strona, 'arkusz-dni-wolne', 956 - gora, gora);
   await kontekst.close();
+}
+// 6. Poziom planu i przywracanie kopii: arkusz „Poziom planu” w tygodniu po tygodniu bez kompletu oraz arkusz
+//    przywracania, gdy telefon ma wpisy, których w kopii nie ma.
+{
+  const lekka = (d) => gotowaWizyta(d, { sesja: 'CODZ_L1', nazwa: 'Wizyta L1', rodzaj: 'lekka', kolejka: null, zr: 4, ws: 4 });
+  const A = (d) => gotowaWizyta(d, { sesja: 'CODZ_A', kolejka: 0 }), B = (d) => gotowaWizyta(d, { sesja: 'CODZ_B', nazwa: 'Sesja B', kolejka: 1 });
+  const seria = (id, dzien) => ({ id, wizytaId: 'x', dzien, cwiczenie: 'T01', wariant: 'maszyna', nr: 1, kg: 40, powt: 10, rir: 3 });
+  const serie = (ile, dzien, p) => Array.from({ length: ile }, (_, i) => seria(p + i, dzien));
+  const schowane = { pierwszyDzien: '2026-12-21', 'nowosci:regularnosc': { ukryte: true } };
+  // Poziom: tydzień 2 po tygodniu z dwiema ciężkimi sesjami; w tym tygodniu piątek jest dniem wolnym.
+  const a = await otworzCiemny('2026-12-30T18:00:00+01:00');
+  await wpiszDoBazy(a.strona, { ustawienia: { ...schowane, 'powrot:2026-12-30': true, dniWolne: ['2027-01-01'] }, wizyty: [A('2026-12-21'), lekka('2026-12-22'), B('2026-12-23'), A('2026-12-28'), lekka('2026-12-29')] });
+  await naEkran(a.strona, 'dzis');
+  await a.strona.locator('[data-poziom]').click();
+  const poziom = a.strona.locator('.sheet[data-typ="poziom"]'); await poziom.waitFor();
+  let gora = Math.max(0, Math.floor((await poziom.boundingBox()).y) - 150);
+  await zrzut(a.strona, 'arkusz-poziom', 956 - gora, gora);
+  await a.kontekst.close();
+  // Kopia z telefonu po trzech wizytach.
+  const b = await otworzCiemny('2026-12-23T23:10:00+01:00');
+  const dane = { ustawienia: schowane, wizyty: [A('2026-12-21'), lekka('2026-12-22'), B('2026-12-23')], serie: [...serie(17, '2026-12-21', 'a'), ...serie(4, '2026-12-22', 'b'), ...serie(17, '2026-12-23', 'c')] };
+  await wpiszDoBazy(b.strona, dane); await naEkran(b.strona, 'dzis');
+  await b.strona.getByRole('button', { name: 'Ustawienia' }).click(); await naEkran(b.strona, 'ustawienia');
+  const [pobranie] = await Promise.all([b.strona.waitForEvent('download'), b.strona.getByRole('button', { name: 'Zrób kopię danych' }).click()]);
+  const plik = { name: pobranie.suggestedFilename(), mimeType: 'application/json', buffer: readFileSync(await pobranie.path()) };
+  await b.kontekst.close();
+  // Ten sam telefon cztery dni później: doszły dwie wizyty, a właściciel wybiera starą kopię.
+  const c = await otworzCiemny('2026-12-27T10:00:00+01:00');
+  await wpiszDoBazy(c.strona, { ustawienia: { ...schowane, 'powrot:2026-12-27': true }, wizyty: [...dane.wizyty, lekka('2026-12-24'), A('2026-12-25')], serie: [...dane.serie, ...serie(4, '2026-12-24', 'd'), ...serie(17, '2026-12-25', 'e')] });
+  await naEkran(c.strona, 'dzis');
+  await c.strona.getByRole('button', { name: 'Ustawienia' }).click(); await naEkran(c.strona, 'ustawienia');
+  await c.strona.locator('[data-plik-kopii]').setInputFiles(plik);
+  const przywroc = c.strona.locator('.sheet[data-typ="przywroc"]'); await przywroc.waitFor();
+  gora = Math.max(0, Math.floor((await przywroc.boundingBox()).y) - 12);
+  await zrzut(c.strona, 'arkusz-przywracanie', 956 - gora, gora);
+  await c.kontekst.close();
 }
 await zamknijSrodowisko();

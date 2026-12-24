@@ -19,8 +19,11 @@ export const POZIOM_MAKS = 4;
  *      gdzie sprzedAplikacji to 'caly', 'czesc' albo null.
  *    biezacy: { ciezkieZrobione, ciezkiePlan, flaga, pozostale, zamkniete, stan }
  *      pozostale: dni ciężkich sesji, które są jeszcze przed nami (także dzisiejszy, dopóki wizyta się nie skończyła);
- *      zamkniete: dni ciężkich sesji, których w całości już nie będzie: { dzien, powod: 'wolny' | 'minal' };
- *      stan: 'najwyzszy' (poziom 4), 'flaga' (objawy w tym tygodniu), 'komplet' (wszystkie ciężkie sesje zrobione),
+ *      zamkniete: dni ciężkich sesji, których w całości już nie będzie: { dzien, powod }, gdzie powod to 'minal' (dzień
+ *        minął albo wizyta skończyła się inaczej), 'sprzed' (dzień sprzed instalacji aplikacji), 'wolny' (zaplanowany dzień
+ *        wolny) albo 'regula' (dziś reguła oceny porannej skraca wizytę: `opcje.dzisBezPelnej`);
+ *      stan: 'ostatni' (od poniedziałku działa plan 5–16, który nie ma poziomów), 'najwyzszy' (poziom 4),
+ *            'flaga' (objawy w tym tygodniu), 'komplet' (wszystkie ciężkie sesje zrobione),
  *            'mozliwy' (komplet jest jeszcze osiągalny), 'brak-sesji' (kompletu już nie będzie). */
 export function opisPoziomu(plan, ustawienia, dane, dzis, opcje = {}) {
   if (opcje.p516 && aktywny516(ustawienia, dzis)) return null;
@@ -40,12 +43,19 @@ export function opisPoziomu(plan, ustawienia, dane, dzis, opcje = {}) {
     if (typDnia(plan, ustawienia.wariant, d) !== 'ciezka') continue;
     const wizyty = dane.wizyty.filter((w) => w.dzien === d);
     if (wizyty.some(ciezkaZrobiona)) continue;                       // ta sesja jest już w liczbie zrobionych
-    // Dzień, który minął, i dzień dzisiejszy z wizytą skończoną inaczej niż pełną ciężką sesją: tej sesji już nie będzie.
-    if (d < dzis || wizyty.some((w) => w.stan !== 'w-toku' && (w.wsteczny || cosZrobiono(w)))) zamkniete.push({ dzien: d, powod: 'minal' });
+    // Dzień, który minął: tej sesji już nie będzie. Dzień sprzed instalacji aplikacji ma własny powód.
+    if (d < dzis) zamkniete.push({ dzien: d, powod: pierwszy && d < pierwszy ? 'sprzed' : 'minal' });
+    // Dziś wizyta skończona inaczej niż pełną ciężką sesją. Sesję z kolejki przerwaną przed końcem da się jeszcze dziś
+    // dokończyć („Wróć do wizyty” na ekranie po wizycie), więc ona dnia nie zamyka.
+    else if (wizyty.some((w) => w.stan !== 'w-toku' && (w.wsteczny || cosZrobiono(w)) && !(w.kolejka != null && w.stan === 'niepelna'))) zamkniete.push({ dzien: d, powod: 'minal' });
+    // Dziś reguła oceny porannej skraca wizytę: pełnej ciężkiej sesji nie będzie, a „do zrobienia” zachęcałoby do zaniżania oceny.
+    else if (d === dzis && opcje.dzisBezPelnej) zamkniete.push({ dzien: d, powod: 'regula' });
     else if (dzienWolny(ustawienia, d)) zamkniete.push({ dzien: d, powod: 'wolny' });
     else pozostale.push(d);
   }
-  const stan = poziom >= POZIOM_MAKS ? 'najwyzszy' : b.flaga ? 'flaga' : b.ciezkieZrobione >= b.ciezkiePlan ? 'komplet'
+  // Od poniedziałku po tym tygodniu działa plan 5–16: awansu poziomu już nie będzie, cokolwiek się w tym tygodniu stanie.
+  const ostatni = !!opcje.p516 && aktywny516(ustawienia, dodajDni(b.do, 1));
+  const stan = ostatni ? 'ostatni' : poziom >= POZIOM_MAKS ? 'najwyzszy' : b.flaga ? 'flaga' : b.ciezkieZrobione >= b.ciezkiePlan ? 'komplet'
     : b.ciezkieZrobione + pozostale.length >= b.ciezkiePlan ? 'mozliwy' : 'brak-sesji';
   return { tydzien, poziom, maks: POZIOM_MAKS, historia, biezacy: { ciezkieZrobione: b.ciezkieZrobione, ciezkiePlan: b.ciezkiePlan, flaga: b.flaga, pozostale, zamkniete, stan } };
 }

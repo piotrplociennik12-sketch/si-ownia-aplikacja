@@ -10,6 +10,10 @@ const LISTY = { wizyty: 'id', serie: 'id', oceny: 'dzien', checkiny: 'tydzien', 
 /** Listy, których wpisy mają dzień w zapisie RRRR-MM-DD. */
 const Z_DNIEM = ['wizyty', 'serie', 'oceny'];
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
+/** Zdjęcie w kopii: adres data: z zawartością w base64. */
+const ADRES_DANYCH = /^data:([^;,]*);base64,([A-Za-z0-9+/]*={0,2})$/;
+/** Ustawienia, które nie są danymi właściciela: zmieniają się same i ich utrata niczego nie kosztuje. */
+const ULOTNE = /^(ostatniaKopia|skonfigurowano|nowosci:.*|powrot:.*|pre:.*)$/;
 const obiekt = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const dobryKlucz = (k) => (typeof k === 'string' && k !== '') || (typeof k === 'number' && Number.isFinite(k));
 
@@ -33,6 +37,8 @@ export function odczytajKopie(tekst, wersjaSchematu) {
     for (const w of wpisy) {
       if (!obiekt(w) || !dobryKlucz(w[klucz])) return zle('uszkodzona', 'wpis bez identyfikatora' + nazwa);
       if (Z_DNIEM.includes(lista) && !(typeof w.dzien === 'string' && DATA.test(w.dzien))) return zle('uszkodzona', 'zła data' + nazwa);
+      // Wizyta w toku jest domykana przy starcie aplikacji: bez listy ćwiczeń zatrzymałaby ją przy każdym uruchomieniu.
+      if (lista === 'wizyty' && w.stan === 'w-toku' && !(Array.isArray(w.pozycje) && Array.isArray(w.kolej) && obiekt(w.roboczy))) return zle('uszkodzona', 'niepełny zapis wizyty w toku');
       if (widziane.has(w[klucz])) return zle('uszkodzona', 'powtórzony wpis' + nazwa);
       widziane.add(w[klucz]);
     }
@@ -40,7 +46,7 @@ export function odczytajKopie(tekst, wersjaSchematu) {
   }
   let zdjecia = null;
   if (k.zdjecia != null) {
-    if (!Array.isArray(k.zdjecia) || !k.zdjecia.every((z) => obiekt(z) && dobryKlucz(z.klucz) && typeof z.dane === 'string' && z.dane.startsWith('data:'))) return zle('uszkodzona', 'zły zapis zdjęć');
+    if (!Array.isArray(k.zdjecia) || !k.zdjecia.every((z) => obiekt(z) && dobryKlucz(z.klucz) && typeof z.dane === 'string' && ADRES_DANYCH.test(z.dane))) return zle('uszkodzona', 'zły zapis zdjęć');
     zdjecia = k.zdjecia.map((z) => ({ klucz: z.klucz, dane: z.dane }));
   }
   const kiedy = typeof k.utworzono === 'string' ? Date.parse(k.utworzono) : NaN;
@@ -59,27 +65,37 @@ export function podsumowanie(dane) {
     ostatniDzien: najpozniejszy([...wizyty, ...lista(dane, 'serie'), ...lista(dane, 'oceny')].map((x) => x.dzien)) };
 }
 
-/** Porównanie kopii z danymi w telefonie. `doStraty` liczy wpisy z telefonu, których w kopii nie ma albo które różnią się
- *  od zapisanych w kopii: dokładnie tyle zniknie po przywróceniu. Ustawienia się nie liczą (różnią się zawsze, choćby
- *  datą ostatniej kopii). */
+/** Porównanie kopii z danymi w telefonie: co zniknie albo zmieni się po przywróceniu.
+ *  `doStraty` liczy wpisy z telefonu, których w kopii nie ma albo które różnią się od zapisanych w kopii, oraz zdjęcia
+ *  maszyn, których nie ma w kopii ze zdjęciami. `ustawienia` to nazwy ustawień z telefonu, których kopia nie ma albo ma
+ *  inaczej (dni wolne, plan, zdanie celu…); pomijane są tylko ustawienia ulotne, które zmieniają się same.
+ *  `telefonPusty`: w telefonie nie ma ani wpisów, ani ustawień właściciela (świeża instalacja przed pierwszym „Gotowe”). */
 export function porownaj(kopia, daneTelefonu) {
-  const doStraty = { wizyty: 0, serie: 0, inne: 0 };
+  const doStraty = { wizyty: 0, wsteczne: 0, serie: 0, oceny: 0, maszyny: 0, checkiny: 0, zdjecia: 0 };
   let wszystkich = 0;
   for (const [nazwa, klucz] of Object.entries(LISTY)) {
     if (nazwa === 'dziennik') continue;                                  // dziennik zdarzeń jest pomocniczy
     const wKopii = new Map(lista(kopia.dane, nazwa).map((w) => [w[klucz], JSON.stringify(w)]));
     for (const w of lista(daneTelefonu, nazwa)) {
       wszystkich++;
-      if (wKopii.get(w[klucz]) !== JSON.stringify(w)) doStraty[nazwa === 'wizyty' || nazwa === 'serie' ? nazwa : 'inne']++;
+      if (wKopii.get(w[klucz]) !== JSON.stringify(w)) doStraty[nazwa === 'wizyty' && w.wsteczny ? 'wsteczne' : nazwa]++;
     }
   }
-  return { wKopii: podsumowanie(kopia.dane), wTelefonie: podsumowanie(daneTelefonu), telefonPusty: wszystkich === 0,
-    telefonMaNowsze: doStraty.wizyty + doStraty.serie + doStraty.inne > 0, doStraty };
+  // Kopia ze zdjęciami zastępuje zdjęcia w telefonie: zdjęcie, którego w niej nie ma, zniknie. Kopia bez zdjęć ich nie rusza.
+  if (kopia.zdjecia) {
+    const wKopii = new Set(kopia.zdjecia.map((z) => z.klucz));
+    doStraty.zdjecia = lista(daneTelefonu, 'maszyny').filter((m) => m.zdjecie && !wKopii.has(m.klucz)).length;
+  }
+  const uTelefonu = (daneTelefonu && daneTelefonu.ustawienia) || {}, uKopii = kopia.dane.ustawienia || {};
+  const wlasne = Object.keys(uTelefonu).filter((k) => !ULOTNE.test(k));
+  const ustawienia = wlasne.filter((k) => JSON.stringify(uTelefonu[k]) !== JSON.stringify(uKopii[k])).sort();
+  return { wKopii: podsumowanie(kopia.dane), wTelefonie: podsumowanie(daneTelefonu), telefonPusty: wszystkich === 0 && wlasne.length === 0,
+    telefonMaNowsze: Object.values(doStraty).some((n) => n > 0) || ustawienia.length > 0, doStraty, ustawienia };
 }
 
 /** Zdjęcie z kopii (adres data: z base64) jako rodzaj pliku i bajty. Zepsuty zapis daje null. */
 export function bajtyZDataUrl(url) {
-  const m = typeof url === 'string' ? /^data:([^;,]*);base64,([A-Za-z0-9+/]*={0,2})$/.exec(url) : null;
+  const m = typeof url === 'string' ? ADRES_DANYCH.exec(url) : null;
   if (!m) return null;
   try {
     const znaki = atob(m[2]), bajty = new Uint8Array(znaki.length);

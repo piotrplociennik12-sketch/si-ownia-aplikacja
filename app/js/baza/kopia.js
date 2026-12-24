@@ -1,7 +1,7 @@
 // Kopia zapasowa: wszystkie dane aplikacji w jednym pliku JSON i ich przywracanie z takiego pliku.
 // Plik sprawdza logika/kopia.js (czyste funkcje); tu jest to, co dotyka bazy i telefonu.
 
-import { dane, stanBazy, wszystkieZdjecia, zapiszUstawienie, zastapWszystko } from './magazyn.js';
+import { dane, stanBazy, wszystkieZdjecia, zapiszUstawienie, zastapWszystko, sprawdzPolaczenie } from './magazyn.js';
 import { FORMAT_KOPII, bajtyZDataUrl } from '../logika/kopia.js';
 
 export const FORMAT = FORMAT_KOPII;
@@ -64,6 +64,10 @@ export async function oddajKopie(opcje = {}) {
  *  traci znacznik zdjęcia, żeby karta ćwiczenia nie pokazywała pustej ramki. „Ostatnia kopia” dostaje datę tej kopii.
  *  Gdy zapis się nie uda, funkcja zgłasza błąd, a dane w telefonie i w pamięci zostają takie jak były. */
 export async function przywrocKopie(kopia) {
+  // Przywracanie ma sens tylko wtedy, gdy telefon naprawdę zapisuje dane: sprawdzamy połączenie z bazą, a zaległy zapis
+  // (naprawa w toku) odkłada przywracanie, zamiast się z nim ścigać.
+  if (!stanBazy.trwale) throw new Error('Aplikacja działa bez zapisu danych');
+  if (!(await sprawdzPolaczenie()) || stanBazy.zalegle) throw new Error('Zapis danych w telefonie teraz nie działa');
   let zdjecia = null;
   if (kopia.zdjecia) {
     zdjecia = kopia.zdjecia.map((z) => {

@@ -72,6 +72,20 @@ test('bieżący tydzień: co jeszcze przed nami, co już zamknięte i dlaczego',
   // Dziś ciężki dzień, a wizyta skończyła się jako wersja skrócona: tej sesji w całości już dziś nie będzie.
   const skrot = { ...puste(), wizyty: [lekka(START, 'CODZ_A', { stan: 'skrocona', zr: 2, ws: 2 })] };
   assert.deepEqual(opisPoziomu(plan, codzienny, skrot, START).biezacy.zamkniete, [{ dzien: START, powod: 'minal' }]);
+  // Dziś ciężka sesja przerwana przed końcem: da się do niej wrócić („Wróć do wizyty”), więc jest jeszcze przed nami.
+  const przerwanaDzis = { ...puste(), wizyty: [ciezka(START, 0, { stan: 'niepelna', zr: 8, ws: 12 })] };
+  const pd = opisPoziomu(plan, codzienny, przerwanaDzis, START).biezacy;
+  assert.deepEqual([pd.pozostale, pd.zamkniete, pd.stan], [[dzienT(1, 0), dzienT(1, 2), dzienT(1, 4)], [], 'mozliwy']);
+  // Ta sama sesja przerwana wczoraj jest już zamknięta.
+  assert.deepEqual(opisPoziomu(plan, codzienny, przerwanaDzis, dzienT(1, 1)).biezacy.zamkniete, [{ dzien: START, powod: 'minal' }]);
+  // Dziś reguła oceny porannej skraca wizytę: pełnej ciężkiej sesji dziś nie będzie, cokolwiek zrobisz.
+  const zReguly = opisPoziomu(plan, codzienny, puste(), START, { dzisBezPelnej: true }).biezacy;
+  assert.deepEqual([zReguly.pozostale, zReguly.zamkniete, zReguly.stan], [[dzienT(1, 2), dzienT(1, 4)], [{ dzien: START, powod: 'regula' }], 'brak-sesji']);
+  // W dniu lekkim ta informacja niczego nie zmienia.
+  assert.deepEqual(opisPoziomu(plan, codzienny, puste(), dzienT(1, 1), { dzisBezPelnej: true }).biezacy.zamkniete, [{ dzien: START, powod: 'minal' }]);
+  // Bieżący tydzień częściowo sprzed instalacji aplikacji: dni sprzed niej mają własny powód.
+  const poInstalacji = opisPoziomu(plan, codzienny, puste(), dzienT(1, 3), { pierwszyDzien: dzienT(1, 2) }).biezacy;
+  assert.deepEqual(poInstalacji.zamkniete, [{ dzien: START, powod: 'sprzed' }, { dzien: dzienT(1, 2), powod: 'minal' }]);
   // Wizyta zaczęta i zamknięta bez niczego nie zamyka dnia.
   const pusta = { ...puste(), wizyty: [ciezka(START, 0, { stan: 'niepelna', zr: 0 })] };
   assert.deepEqual(opisPoziomu(plan, codzienny, pusta, START).biezacy.zamkniete, []);
@@ -118,4 +132,16 @@ test('opis zawsze zgadza się z silnikiem planu (próba losowa)', () => {
       assert.equal(o.historia.length, t - 1);
     }
   }
+});
+
+test('ostatni tydzień przed planem 5–16 nie obiecuje poziomu, którego nie będzie', () => {
+  // Plan 5–16 zaczyna się w poniedziałek tygodnia 3; w tygodniu 2 komplet ciężkich sesji nie daje już awansu.
+  const u = { ...codzienny, plan516Start: dzienT(3, 0), plan516Tryb: '3x' }, o = { p516: plan516 };
+  const zKompletem = { ...puste(), wizyty: [...komplet(1), ...komplet(2)] };
+  assert.deepEqual([opisPoziomu(plan, u, zKompletem, dzienT(2, 4), o).poziom, opisPoziomu(plan, u, zKompletem, dzienT(2, 4), o).biezacy.stan], [2, 'ostatni']);
+  assert.equal(opisPoziomu(plan, u, puste(), dzienT(2, 0), o).biezacy.stan, 'ostatni');
+  // Tydzień wcześniej wszystko jest jak zwykle.
+  assert.equal(opisPoziomu(plan, u, { ...puste(), wizyty: komplet(1) }, dzienT(1, 4), o).biezacy.stan, 'komplet');
+  // Bez danych planu 5–16 (plan wyłączony) stan liczy się jak zawsze.
+  assert.equal(opisPoziomu(plan, codzienny, zKompletem, dzienT(2, 4)).biezacy.stan, 'komplet');
 });

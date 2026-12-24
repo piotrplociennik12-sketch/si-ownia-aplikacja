@@ -182,7 +182,10 @@ export function dzisWolny() {
  *  ekranu Dziś przy każdym rysowaniu, więc błąd w liczeniu nie może go odciąć: zostaje zapisany, a opisu po prostu nie ma. */
 export function opisPoziomuNa(dzien = dzis()) {
   try {
-    return opisPoziomu(stan.plan, ustawieniaPlanu(), dane, dzien, { p516: stan.plan516, pierwszyDzien: pierwszyDzien() });
+    // Dziś reguła oceny porannej może skracać wizytę: wtedy pełnej ciężkiej sesji dziś nie będzie.
+    let dzisBezPelnej = false;
+    if (dzien === dzis()) { const p = planNaDzis(); dzisBezPelnej = !!p.zReguly && (p.tryb === 'skrot' || p.tryb === 'bieznia'); }
+    return opisPoziomu(stan.plan, ustawieniaPlanu(), dane, dzien, { p516: stan.plan516, pierwszyDzien: pierwszyDzien(), dzisBezPelnej });
   } catch (e) {
     if (!bladPoziomu) { bladPoziomu = true; zapiszBlad('poziom planu', e); }
     return null;
