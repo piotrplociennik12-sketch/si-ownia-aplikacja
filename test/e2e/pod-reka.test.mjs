@@ -38,7 +38,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   const odpowiedz = () => strona.locator('#gotowa-odpowiedz').inputValue();
   const ile = () => strona.locator('.pasek [data-ile]').innerText();
   assert.equal(await strona.locator('h1').innerText(), 'Pod ręką');
-  // Wydanie 9 z 24.12.2026: 4 decyzje i 2 wymagane informacje z telefonu.
+  // Wydanie 10 z 24.12.2026: 4 decyzje i 2 wymagane informacje z telefonu.
   assert.equal(await ile(), '0 z 6');
   assert.match(await odpowiedz(), /^Odpowiedź do pliku „Pod ręką”, wydanie \d\d\.\d\d\.\d{4}( \(\d\))?\nBez odpowiedzi: D1, D2, D3, D4, I1, I2$/);
 

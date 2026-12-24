@@ -158,7 +158,8 @@ function dzien516(plan, p516, u, dane, dzien, co, wDomu, pamiec, kor) {
   };
 }
 
-/** Plan wizyty na dzień, po wyborze właściciela i po korektach z oceny porannej (reguła oceny ma pierwszeństwo przed wyborem).
+/** Plan wizyty na dzień, po wyborze właściciela i po korektach z oceny porannej. Reguła oceny ma pierwszeństwo przed
+ *  planem z harmonogramu, wersją skróconą i dniem bez sesji; ciężkiej sesji wybranej ręcznie nie zmienia.
  *  tryb: 'pelna', 'mniej' (o serię mniej), 'skrot' (bieżnia 15–20 min i 1 seria), 'bieznia' (sama bieżnia albo walking pad
  *        15–20 min, z możliwością odpoczynku), 'chod' (walking pad według planu), 'wolne'.
  *  opcje.wybor: { co, gdzie }. `gdzie`: 'silownia' (domyślnie) albo 'dom'. `co`: 'plan' (domyślnie), 'skrot' (wersja skrócona

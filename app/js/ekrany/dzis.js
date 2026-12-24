@@ -149,7 +149,8 @@ export function opisPlanu(p, u) {
   if (p.tryb === 'bieznia') return 'Zamiast ' + zamiast + ': 15–20 min w spokojnym tempie. Możesz też odpocząć, dzień będzie zaliczony.';
   if (p.tryb === 'chod') {
     return zakres(p.rozgrzewka.minuty) + ' min, tempo swobodnej rozmowy.' + (p.opcjonalna ? ' Dziś możesz też mieć wolne.' : '')
-      + (p.poCiezkiej ? ' Wczoraj była ' + wczorajsza + ', więc dziś jest od niej dzień przerwy.' : '');
+      // Dzień bez sesji (walking pad do wyboru) jest dniem przerwy; walking pad z planu, który przeszedł z wczoraj, nie.
+      + (!p.poCiezkiej ? '' : p.opcjonalna ? ' Wczoraj była ' + wczorajsza + ', więc dziś jest od niej dzień przerwy.' : ' Wczoraj była ' + wczorajsza + ', więc dziś wypada wczorajszy walking pad.');
   }
   const ileCzego = ile(p.pozycje.length, CWICZENIE) + ', ' + ile(sumaSerii(p.pozycje), SERIA) + (p.tryb === 'mniej' ? ' (o 1 mniej w każdym)' : '');
   const liczby = ileCzego + ', ok. ' + p.czasMin + ' min', nowy = p.generacja === '5-16', zdania = [];

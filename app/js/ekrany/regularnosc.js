@@ -104,7 +104,7 @@ function wierszPoziomu() {
   if (!o) return nothing;
   const b = o.biezacy, pod = b.stan === 'ostatni' ? 'ostatni tydzień tego planu' : b.stan === 'najwyzszy' ? 'najwyższy poziom planu'
     : b.stan === 'komplet' ? 'komplet ciężkich sesji w tym tygodniu'
-    : b.stan === 'mozliwy' || b.stan === 'z-wyboru' ? 'ciężkie sesje w tym tygodniu: ' + b.ciezkieZrobione + ' z ' + b.ciezkiePlan : 'poziom zostaje na kolejny tydzień';
+    : b.stan === 'mozliwy' || b.stan === 'z-wyboru' || b.stan === 'z-wolnymi' ? 'ciężkie sesje w tym tygodniu: ' + b.ciezkieZrobione + ' z ' + b.ciezkiePlan : 'poziom zostaje na kolejny tydzień';
   return html`<button class="proof proof-btn" data-poziom-wiersz @click=${() => otworzArkusz({ typ: 'poziom' })}><span>Poziom planu</span><span class="v num">${o.poziom} z ${o.maks}</span><small>${pod}</small></button>`;
 }
 

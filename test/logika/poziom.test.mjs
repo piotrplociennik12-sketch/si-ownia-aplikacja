@@ -18,7 +18,7 @@ test('tydzień 1 bez historii: poziom 1, do awansu trzy ciężkie sesje', () => 
   assert.equal(POZIOM_MAKS, 4);
   assert.deepEqual({ tydzien: o.tydzien, poziom: o.poziom, maks: o.maks, historia: o.historia }, { tydzien: 1, poziom: 1, maks: 4, historia: [] });
   const caly = [0, 1, 2, 3, 4, 5, 6].map((n) => dzienT(1, n));
-  assert.deepEqual(o.biezacy, { ciezkieZrobione: 0, ciezkiePlan: 3, brakuje: 3, flaga: false, pozostale: [dzienT(1, 0), dzienT(1, 2), dzienT(1, 4)], doWyboru: caly, zamkniete: [], stan: 'mozliwy' });
+  assert.deepEqual(o.biezacy, { ciezkieZrobione: 0, ciezkiePlan: 3, brakuje: 3, flaga: false, pozostale: [dzienT(1, 0), dzienT(1, 2), dzienT(1, 4)], doWyboru: caly, wolneDoWyboru: [], zamkniete: [], stan: 'mozliwy' });
 });
 
 test('komplet ciężkich sesji bez objawów daje awans od następnego tygodnia', () => {
@@ -59,17 +59,31 @@ test('bieżący tydzień: co jeszcze przed nami, co już zamknięte i dlaczego',
   const tylkoPon = { ...puste(), wizyty: [ciezka(dzienT(1, 0), 0)] };
   const czw = opisPoziomu(plan, codzienny, tylkoPon, dzienT(1, 3));
   assert.deepEqual(czw.biezacy, { ciezkieZrobione: 1, ciezkiePlan: 3, brakuje: 2, flaga: false, pozostale: [dzienT(1, 4)],
-    doWyboru: [dzienT(1, 3), dzienT(1, 4), dzienT(1, 5), dzienT(1, 6)], zamkniete: [{ dzien: dzienT(1, 2), powod: 'minal' }], stan: 'z-wyboru' });
+    doWyboru: [dzienT(1, 3), dzienT(1, 4), dzienT(1, 5), dzienT(1, 6)], wolneDoWyboru: [], zamkniete: [{ dzien: dzienT(1, 2), powod: 'minal' }], stan: 'z-wyboru' });
   // Środa: poniedziałek zrobiony, czwartek, piątek i sobota zaplanowane jako dni wolne. Zostają środa i niedziela:
   // dwie brakujące sesje jeszcze się mieszczą, ale tylko z wyborem w niedzielę.
   const zWolnym = { ...codzienny, dniWolne: [dzienT(1, 3), dzienT(1, 4), dzienT(1, 5)] };
   const sr = opisPoziomu(plan, zWolnym, tylkoPon, dzienT(1, 2));
   assert.deepEqual(sr.biezacy.pozostale, [dzienT(1, 2)]);
   assert.deepEqual(sr.biezacy.zamkniete, [{ dzien: dzienT(1, 4), powod: 'wolny' }]);
-  assert.deepEqual([sr.biezacy.doWyboru, sr.biezacy.stan], [[dzienT(1, 2), dzienT(1, 6)], 'z-wyboru']);
-  // Z niedzielą też wolną (cztery dni to więcej niż limit, ale opis ma znosić każdą listę) zostaje jeden dzień: kompletu nie będzie.
-  const bezNiedzieli = opisPoziomu(plan, { ...codzienny, dniWolne: [dzienT(1, 3), dzienT(1, 4), dzienT(1, 5), dzienT(1, 6)] }, tylkoPon, dzienT(1, 2));
-  assert.deepEqual([bezNiedzieli.biezacy.doWyboru, bezNiedzieli.biezacy.stan], [[dzienT(1, 2)], 'brak-sesji']);
+  assert.deepEqual([sr.biezacy.doWyboru, sr.biezacy.wolneDoWyboru, sr.biezacy.stan], [[dzienT(1, 2), dzienT(1, 6)], [dzienT(1, 3), dzienT(1, 4), dzienT(1, 5)], 'z-wyboru']);
+  // Czwartek (dzień wolny), środa minęła bez sesji: poza dniami wolnymi zostaje sama niedziela, a brakuje dwóch sesji.
+  // Wizyta w dniu wolnym liczy się normalnie i ciężką sesję da się w nim wybrać, więc komplet nie jest stracony:
+  // jest możliwy tylko z treningiem w dniu zaplanowanym jako wolny (ustalenie z przeglądu kodu 24.12.2026).
+  const czwWolny = opisPoziomu(plan, zWolnym, tylkoPon, dzienT(1, 3)).biezacy;
+  assert.deepEqual([czwWolny.brakuje, czwWolny.doWyboru, czwWolny.wolneDoWyboru, czwWolny.stan], [2, [dzienT(1, 6)], [dzienT(1, 3), dzienT(1, 4), dzienT(1, 5)], 'z-wolnymi']);
+  // Po czwartkowej sesji zrobionej mimo dnia wolnego brakuje jednej, a niedziela wystarcza.
+  const poCzwartku = opisPoziomu(plan, zWolnym, { ...puste(), wizyty: [ciezka(dzienT(1, 0), 0), ciezka(dzienT(1, 3), 1, { reczna: true })] }, dzienT(1, 3)).biezacy;
+  assert.deepEqual([poCzwartku.brakuje, poCzwartku.doWyboru, poCzwartku.wolneDoWyboru, poCzwartku.stan], [1, [dzienT(1, 6)], [dzienT(1, 4), dzienT(1, 5)], 'z-wyboru']);
+  // Kompletu naprawdę nie będzie dopiero wtedy, gdy dni nie starcza nawet razem z dniami wolnymi: sobota, brakują dwie
+  // sesje, niedziela jest zaplanowana jako wolna, a sobotnia wizyta już się skończyła.
+  const poSobocie = { ...puste(), wizyty: [ciezka(dzienT(1, 0), 0), lekka(dzienT(1, 5))] };
+  const bezDni = opisPoziomu(plan, { ...codzienny, dniWolne: [dzienT(1, 6)] }, poSobocie, dzienT(1, 5)).biezacy;
+  assert.deepEqual([bezDni.brakuje, bezDni.doWyboru, bezDni.wolneDoWyboru, bezDni.stan], [2, [], [dzienT(1, 6)], 'brak-sesji']);
+  // „Odpoczywam dziś” zamyka dzisiejszy dzień tak samo jak skończona wizyta: jedna wizyta dziennie.
+  const odpoczynek = { ...puste(), wizyty: [ciezka(dzienT(1, 0), 0), ciezka(dzienT(1, 2), 1), { id: 'odp', dzien: dzienT(1, 6), rodzaj: 'odpoczynek', stan: 'odpoczynek', kolejka: null, zr: 0, ws: 0, rozgrzewka: null }] };
+  const poOdpoczynku = opisPoziomu(plan, codzienny, odpoczynek, dzienT(1, 6)).biezacy;
+  assert.deepEqual([poOdpoczynku.brakuje, poOdpoczynku.doWyboru, poOdpoczynku.stan], [1, [], 'brak-sesji']);
   // Sesja zrobiona mimo dnia wolnego liczy się jak każda inna.
   const mimoWolnego = { ...puste(), wizyty: komplet(1) };
   assert.equal(opisPoziomu(plan, zWolnym, mimoWolnego, dzienT(1, 4)).biezacy.stan, 'komplet');

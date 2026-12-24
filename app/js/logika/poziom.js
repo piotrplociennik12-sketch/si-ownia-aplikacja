@@ -20,13 +20,15 @@ export const POZIOM_MAKS = 4;
  *  Wynik: { tydzien, poziom, maks, historia, biezacy }.
  *    historia: tygodnie 1..tydzien-1, każdy { tydzien, poziom, ciezkieZrobione, ciezkiePlan, flaga, awans, sprzedAplikacji },
  *      gdzie sprzedAplikacji to 'caly', 'czesc' albo null.
- *    biezacy: { ciezkieZrobione, ciezkiePlan, brakuje, flaga, pozostale, doWyboru, zamkniete, stan }
+ *    biezacy: { ciezkieZrobione, ciezkiePlan, brakuje, flaga, pozostale, doWyboru, wolneDoWyboru, zamkniete, stan }
  *      brakuje: ile ciężkich sesji brakuje do kompletu;
  *      pozostale: dni, w które ciężka sesja wypada jeszcze z harmonogramu (także dzisiejszy, dopóki wizyta się nie
  *        skończyła). Dzień ciężkiej sesji zrobionej dzień wcześniej do nich nie należy: z harmonogramu wypada w nim
  *        wczorajsza wizyta;
  *      doWyboru: dni od dziś do niedzieli, w które ciężką sesję da się jeszcze zrobić, także z własnego wyboru: bez dnia
- *        ze skończoną wizytą (jedna wizyta dziennie) i bez zaplanowanych dni wolnych;
+ *        ze skończoną wizytą albo odpoczynkiem (jedna wizyta dziennie) i bez zaplanowanych dni wolnych;
+ *      wolneDoWyboru: to samo dla zaplanowanych dni wolnych. Wizyta w takim dniu liczy się normalnie i ciężką sesję
+ *        da się w nim wybrać, więc dzień wolny nie zamyka kompletu ostatecznie;
  *      zamkniete: dni ciężkich sesji z harmonogramu, w które pełnej sesji z harmonogramu już nie będzie: { dzien, powod },
  *        gdzie powod to 'minal' (dzień minął albo wizyta skończyła się inaczej), 'sprzed' (dzień sprzed instalacji
  *        aplikacji), 'wolny' (zaplanowany dzień wolny) albo 'regula' (dziś reguła oceny porannej skraca plan
@@ -34,7 +36,8 @@ export const POZIOM_MAKS = 4;
  *      stan: 'ostatni' (od poniedziałku działa plan 5–16, który nie ma poziomów), 'najwyzszy' (poziom 4),
  *            'flaga' (objawy w tym tygodniu), 'komplet' (wszystkie ciężkie sesje zrobione),
  *            'mozliwy' (komplet wyjdzie z samego harmonogramu), 'z-wyboru' (komplet jest możliwy tylko z ciężką sesją
- *            wybraną samemu), 'brak-sesji' (do niedzieli nie zostało dość dni). */
+ *            wybraną samemu), 'z-wolnymi' (komplet jest możliwy tylko z treningiem w dniu zaplanowanym jako wolny),
+ *            'brak-sesji' (do niedzieli nie zostało dość dni, nawet razem z dniami wolnymi). */
 export function opisPoziomu(plan, ustawienia, dane, dzis, opcje = {}) {
   if (opcje.p516 && aktywny516(ustawienia, dzis)) return null;
   const tydzien = tydzienPlanu(dzis, ustawienia.dataStartu);
@@ -47,14 +50,15 @@ export function opisPoziomu(plan, ustawienia, dane, dzis, opcje = {}) {
       sprzedAplikacji: !pierwszy ? null : p.do < pierwszy ? 'caly' : p.od < pierwszy ? 'czesc' : null });
     if (awans) poziom++;
   }
-  const b = przegladTygodnia(plan, ustawienia, dane, tydzien), pozostale = [], zamkniete = [], doWyboru = [];
+  const b = przegladTygodnia(plan, ustawienia, dane, tydzien), pozostale = [], zamkniete = [], doWyboru = [], wolneDoWyboru = [];
   for (let i = 0; i < 7; i++) {
     const d = dodajDni(b.od, i), wizyty = dane.wizyty.filter((w) => w.dzien === d);
     const zrobiona = wizyty.some(ciezkaZrobiona), wolny = dzienWolny(ustawienia, d);
-    // Dziś wizyta skończona inaczej niż pełną ciężką sesją (jedna wizyta dziennie). Sesję z kolejki przerwaną przed
-    // końcem da się jeszcze dziś dokończyć („Wróć do wizyty” na ekranie po wizycie), więc ona dnia nie zamyka.
-    const dzisSkonczona = d === dzis && wizyty.some((w) => w.stan !== 'w-toku' && (w.wsteczny || cosZrobiono(w)) && !(w.kolejka != null && w.stan === 'niepelna'));
-    if (d >= dzis && !dzisSkonczona && !wolny) doWyboru.push(d);
+    // Dziś wizyta skończona inaczej niż pełną ciężką sesją albo odpoczynek z reguły (jedna wizyta dziennie). Sesję
+    // z kolejki przerwaną przed końcem da się jeszcze dziś dokończyć („Wróć do wizyty” na ekranie po wizycie), więc ona
+    // dnia nie zamyka.
+    const dzisSkonczona = d === dzis && wizyty.some((w) => w.stan !== 'w-toku' && (w.wsteczny || cosZrobiono(w) || w.stan === 'odpoczynek') && !(w.kolejka != null && w.stan === 'niepelna'));
+    if (d >= dzis && !dzisSkonczona) (wolny ? wolneDoWyboru : doWyboru).push(d);
     // Dalej tylko dni, w które ciężka sesja wypada z harmonogramu (po uwzględnieniu sesji zrobionej dzień wcześniej).
     if (typDniaPoSesji(plan, ustawienia.wariant, dane, d).typ !== 'ciezka') continue;
     if (zrobiona) continue;                                          // ta sesja jest już w liczbie zrobionych
@@ -69,6 +73,7 @@ export function opisPoziomu(plan, ustawienia, dane, dzis, opcje = {}) {
   // Od poniedziałku po tym tygodniu działa plan 5–16: awansu poziomu już nie będzie, cokolwiek się w tym tygodniu stanie.
   const ostatni = !!opcje.p516 && aktywny516(ustawienia, dodajDni(b.do, 1)), brakuje = Math.max(0, b.ciezkiePlan - b.ciezkieZrobione);
   const stan = ostatni ? 'ostatni' : poziom >= POZIOM_MAKS ? 'najwyzszy' : b.flaga ? 'flaga' : brakuje === 0 ? 'komplet'
-    : pozostale.length >= brakuje ? 'mozliwy' : doWyboru.length >= brakuje ? 'z-wyboru' : 'brak-sesji';
-  return { tydzien, poziom, maks: POZIOM_MAKS, historia, biezacy: { ciezkieZrobione: b.ciezkieZrobione, ciezkiePlan: b.ciezkiePlan, brakuje, flaga: b.flaga, pozostale, doWyboru, zamkniete, stan } };
+    : pozostale.length >= brakuje ? 'mozliwy' : doWyboru.length >= brakuje ? 'z-wyboru'
+    : doWyboru.length + wolneDoWyboru.length >= brakuje ? 'z-wolnymi' : 'brak-sesji';
+  return { tydzien, poziom, maks: POZIOM_MAKS, historia, biezacy: { ciezkieZrobione: b.ciezkieZrobione, ciezkiePlan: b.ciezkiePlan, brakuje, flaga: b.flaga, pozostale, doWyboru, wolneDoWyboru, zamkniete, stan } };
 }

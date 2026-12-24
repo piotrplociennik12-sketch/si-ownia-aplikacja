@@ -10,6 +10,10 @@
 
 **Spec:** `docs/SPEC.md` i `docs/DECYZJE.md`; rozstrzygnięcie właściciela z 24.12.2026 poniżej jest nadrzędne wobec wcześniejszych ustaleń.
 
+## Stan: wykonany 24.12.2026, wydany jako wersje 2B.7 i 2B.8
+
+Wersja 2B.7 wyszła o 21:17, przed końcem niezależnego przeglądu (właściciel wychodził na trening o 21:50). Przegląd nie znalazł nic krytycznego; dwa ustalenia ważne i kilka zdań tego samego rodzaju poprawiłem w 2B.8. Odstępstwa od planu: skrypty zadań zastąpił ręcznie prowadzony dziennik; doszedł stan `z-wolnymi` i pole `wolneDoWyboru` w opisie poziomu (Z72). Rozstrzygnięcia, ustalenia przeglądu i rzeczy odłożone są w `docs/DECYZJE.md`, dział „Ciężka sesja do wyboru każdego dnia”.
+
 ## Decyzja właściciela (24.12.2026)
 
 Zgłoszenie ze zrzutem arkusza „Plan na dziś” (czwartek, Wizyta L2): „brak możliwości wyboru »ciężkiej« wersji planu, niezależnie od dnia. Tak, chcę mieć możliwość wyboru takiej opcji również »niezgodnie« z kalendarzem; proszę o umożliwienie tego.”

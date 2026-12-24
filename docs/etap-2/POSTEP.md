@@ -27,7 +27,7 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | Niezależny przegląd kodu 2B.6 | zrobione 24.12.2026 | Opis w `../DECYZJE.md`, dział „Poziom planu na ekranach i przywracanie kopii”. |
 | C3. Recenzja i odbiór | nie zaczęty | |
 
-Krok B1 (2B.4), planowany dzień wolny (2B.5), reszta kroku B2 i krok C2 (2B.6) oraz ciężka sesja do wyboru każdego dnia (2B.7, zgłoszenie właściciela z 24.12.2026; wydana przed końcem niezależnego przeglądu, który dokańcza się osobno) są wydane. Następne: odbiór punktu 2B na telefonie właściciela, potem krok C1 (niedzielny check-in i wykresy) i C3 (recenzja i odbiór).
+Krok B1 (2B.4), planowany dzień wolny (2B.5), reszta kroku B2 i krok C2 (2B.6) oraz ciężka sesja do wyboru każdego dnia (2B.7, zgłoszenie właściciela z 24.12.2026; poprawki po niezależnym przeglądzie w 2B.8) są wydane. Następne: odbiór punktu 2B na telefonie właściciela, potem krok C1 (niedzielny check-in i wykresy) i C3 (recenzja i odbiór).
 
 ## Wersja 2B.7 (24.12.2026): ciężka sesja do wyboru każdego dnia
 
@@ -43,6 +43,7 @@ Decyzja właściciela z 24.12.2026 (dział w `docs/DECYZJE.md`, plan w `docs/eta
 | Ekrany | `komponenty/arkusz-planu.js`, `ekrany/dzis.js` | Pozycja „Sesja A” albo „Sesja A w całości”; pasek oceny mówi o wyborze; karta dnia wolnego ma odnośnik „Inny plan na dziś”; wizyta lekka dzień po sesji mówi, skąd się wzięła. |
 | Zapis wizyty | `zacznij` w `app/js/wizyta.js` | Pole `reczna: true`; `korekta` zostaje taka, jak wynikało z oceny. |
 | Testy | `test/logika/ciezka.test.mjs`, `test/logika/{wybor,poziom,wolne}.test.mjs`, `test/e2e/{wybor,poziom}.test.mjs` | Starsze testy, które pilnowały poprzedniej reguły, są przepisane na nową. |
+| Poprawki po przeglądzie (2B.8) | `tydzienOsiagalny`, `opisPoziomu` (pole `wolneDoWyboru`, stan `z-wolnymi`, odpoczynek zamyka dzień), `wZdaniu` w `logika/wybor.js`, teksty w `arkusz-poziom.js`, `arkusz-planu.js`, `ekrany/dzis.js` | Opis ustaleń i rzeczy odłożonych: `../DECYZJE.md`, dział „Ciężka sesja do wyboru każdego dnia”. |
 
 ## Wersja 2B.6 (24.12.2026): poziom planu na ekranach i przywracanie kopii
 

@@ -762,6 +762,7 @@ test('dzień lekki: ciężka sesja z kolejki z arkusza jest zwykłą sesją, a n
   await dobryUklad(strona, 'Dziś dzień po ciężkiej sesji z wyboru');
   arkusz = await otworzWybor(strona);
   assert.deepEqual(await opcje(arkusz), ['Wizyta L2', 'Sesja B', 'Wersja skrócona']);
+  assert.match(await arkusz.locator('.opt[data-co="plan"]').innerText(), /Po wczorajszej ciężkiej sesji\./, 'kalendarz ma tu ciężką sesję, więc pozycja nie mówi „z harmonogramu”');
   await arkusz.locator('.opt[data-co="ciezka"]').click();
   assert.doesNotMatch(await arkusz.innerText(), /Jutro/, 'sobota i tak jest dniem lekkim');
   await gotowe(strona, arkusz);
@@ -817,4 +818,35 @@ test('baza + 2 w dniu ciężkim: plan z harmonogramu ma o serię mniej, a na li�
   await naDzis(strona);
   assert.match(await tekst(strona, '.hero'), /6 ćwiczeń, 12 serii/);
   bezBledow(bledy); await kontekst.close();
+});
+
+test('plan podstawowy: dzień po ciężkiej sesji z wyboru ma walking pad albo dzień wolny z poprzedniego dnia i mówi dlaczego', async () => {
+  const ciezkaP = (dzien) => gotowaWizyta(dzien, { sesja: 'PODST_A', kolejka: 0, plan: '1-4', miejsce: 'silownia', zr: 12, ws: 12 });
+  // Sobota po ciężkiej sesji zrobionej w piątek (dzień walking padu): sobota bierze piątkowy walking pad. To zwykły dzień
+  // planu, nie dzień przerwy, więc zdanie nie obiecuje wolnego.
+  const a = await otworz({ czas: '2026-12-26T18:00:00+01:00', wariant: 'podstawowy' });
+  await wpiszDoBazy(a.strona, { ustawienia: { pierwszyDzien: '2026-12-21', 'powrot:2026-12-26': true }, wizyty: [ciezkaP('2026-12-25')] });
+  await naDzis(a.strona);
+  assert.equal(await h1(a.strona), 'Walking pad');
+  assert.match(await tekst(a.strona, '.hero'), /20–40 min, tempo swobodnej rozmowy\. Wczoraj była ciężka sesja, więc dziś wypada wczorajszy walking pad\./);
+  assert.doesNotMatch(await tekst(a.strona, '.hero'), /dzień przerwy|możesz też mieć wolne/);
+  const lista = await otworzWybor(a.strona);
+  assert.deepEqual(await opcje(lista), ['Walking pad', 'Sesja B']);
+  assert.match(await lista.locator('.opt[data-co="plan"]').innerText(), /Po wczorajszej ciężkiej sesji\./);
+  await gotowe(a.strona, lista);
+  bezBledow(a.bledy); await a.kontekst.close();
+  // Czwartek po ciężkiej sesji zrobionej w środę (dzień wolny z planu): czwartek bierze środowy dzień wolny.
+  const b = await otworz({ czas: '2026-12-24T18:00:00+01:00', wariant: 'podstawowy' });
+  await wpiszDoBazy(b.strona, { ustawienia: { pierwszyDzien: '2026-12-21', 'powrot:2026-12-24': true }, wizyty: [ciezkaP('2026-12-23')] });
+  await naDzis(b.strona);
+  assert.equal(await h1(b.strona), 'Dziś wolne');
+  assert.match(await tekst(b.strona, '.hero'), /Wczoraj była ciężka sesja, więc dziś wypada wczorajszy dzień wolny\./);
+  const wolny = await otworzWybor(b.strona);
+  assert.deepEqual(await opcje(wolny), ['Dziś wolne', 'Sesja B']);
+  await gotowe(b.strona, wolny);
+  // Dzień, który po przesunięciu stał się wolny, nie jest potem w siatce dniem opuszczonym.
+  await ustawCzas(b.strona, '2026-12-25T18:00:00+01:00'); await przezPowrot(b.strona);
+  await karta(b.strona, 'Regularność');
+  assert.match(await kratkaDnia(b.strona, 3), /s-R/);
+  bezBledow(b.bledy); await b.kontekst.close();
 });

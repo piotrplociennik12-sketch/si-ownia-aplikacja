@@ -38,7 +38,9 @@ export function arkuszPlanu() {
   const ciezka = jest('ciezka') ? o.plan('ciezka', 'silownia') : null, taSama = !!ciezka && ciezka.zaplanowana === ciezka.sesjaId;
   const tytul = { plan: tytulPlanu(zPlanu), skrot: 'Wersja skrócona', chod: 'Walking pad', ciezka: ciezka ? ciezka.nazwa + (taSama ? ' w całości' : '') : '', wolne: 'Dzień bez sesji' };
   const pod = {
-    plan: regulaSkraca ? 'Z harmonogramu, po korekcie z oceny porannej.' : zPlanu.zReguly && zPlanu.tryb === 'mniej' ? 'Z harmonogramu, o serię mniej po ocenie porannej.' : 'Z harmonogramu.',
+    plan: regulaSkraca ? 'Z harmonogramu, po korekcie z oceny porannej.' : zPlanu.zReguly && zPlanu.tryb === 'mniej' ? 'Z harmonogramu, o serię mniej po ocenie porannej.'
+      // Dzień po ciężkiej sesji zrobionej dzień przed terminem: kalendarz ma tu ciężką sesję, więc „z harmonogramu” myliłoby.
+      : zPlanu.poCiezkiej ? 'Po wczorajszej ' + (zPlanu.generacja === '5-16' ? 'sesji rdzenia' : 'ciężkiej sesji') + '.' : 'Z harmonogramu.',
     skrot: 'Bieżnia albo walking pad 15–20 min i 1 seria. Dzień zaliczony.',
     chod: jest('chod') ? zakres(o.plan('chod', 'dom').rozgrzewka.minuty) + ' min zamiast Dom D.' : '',
     ciezka: taSama ? 'Wszystkie serie z planu, bez korekty z oceny porannej.' : 'Następna ciężka sesja z kolejki, w całości.',

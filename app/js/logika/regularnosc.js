@@ -254,7 +254,9 @@ export function tydzienOsiagalny(plan, ustawienia, dane, tydzien, dzis, pierwszy
   for (let i = 0; i < 7; i++) {
     const d = dodajDni(od, i), kod = kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje);
     if (ZALICZONE.has(kod)) zaliczone++;
-    else if (kod === 'U' ? !!opcje.gdybyBezWolnych : kod === '') otwarte.push(d);
+    // Otwarty jest dzień przed nami bez zapisu, także dzień wolny z planu (kratka „R” od dziś w przód): ciężką sesję
+    // da się w nim wybrać. Zaplanowany dzień wolny liczy się tylko w wariancie „gdyby bez wolnych”.
+    else if (kod === 'U' ? !!opcje.gdybyBezWolnych : (kod === '' || (kod === 'R' && d >= dzis))) otwarte.push(d);
   }
   if (ciezkie + otwarte.length < 2) return false;
   if (nowy || u.wariant !== 'codzienny') return true;

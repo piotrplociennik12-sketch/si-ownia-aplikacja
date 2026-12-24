@@ -77,7 +77,7 @@ test('tydzień po brakującej sesji i tydzień po objawach: arkusz mówi, dlacze
   bezBledow(c.bledy); await c.kontekst.close();
 });
 
-test('dni wolne w dniach ciężkich sesji: komplet zostaje możliwy z sesją z wyboru, a zamyka go dopiero brak dni; karta Regularność otwiera ten sam arkusz', async () => {
+test('dni wolne w dniach ciężkich sesji: komplet zostaje możliwy z sesją z wyboru, także w dniu wolnym; karta Regularność otwiera ten sam arkusz', async () => {
   // Środa: poniedziałek zrobiony, czwartek, piątek i sobota zaplanowane jako wolne. Zostają środa (z harmonogramu)
   // i niedziela (z własnego wyboru: ciężką sesję da się wybrać każdego dnia, decyzja właściciela z 24.12.2026).
   const sr = '2026-12-23';
@@ -96,17 +96,48 @@ test('dni wolne w dniach ciężkich sesji: komplet zostaje możliwy z sesją z w
   await wiersz.click();
   await strona.locator('.sheet[data-typ="poziom"]').waitFor();
   await zamknij(strona);
-  // Czwartek (dzień wolny), środa minęła bez sesji: do niedzieli zostaje jeden dzień na dwie brakujące sesje.
+  // Czwartek (dzień wolny), środa minęła bez sesji: poza dniami wolnymi zostaje sama niedziela, a brakuje dwóch sesji.
+  // Arkusz nie mówi, że komplet jest stracony: w dniu wolnym ciężką sesję da się wybrać, a wizyta liczy się normalnie.
   await ustawCzas(strona, '2026-12-24T18:00:00+01:00');
   await karta(strona, 'Dziś');
+  assert.match(await tekst(strona), /Dziś zaplanowany dzień wolny/);
   const czw = (await (await arkuszPoziomu(strona)).innerText()).replace(/\s+/g, ' ');
-  assert.match(czw, /Ciężkie sesje w tym tygodniu: 1 z 3\. Kompletu w tym tygodniu już nie będzie, więc poziom 1 zostaje na kolejny tydzień\./);
-  assert.match(czw, /Bez pełnej ciężkiej sesji: środa\./);
-  assert.match(czw, /Dzień wolny: piątek\. Sesja zrobiona mimo to liczy się normalnie\./);
+  assert.match(czw, /Ciężkie sesje w tym tygodniu: 1 z 3\. Do kompletu brakuje 2 ciężkich sesji, a poza zaplanowanymi dniami wolnymi zostaje na to za mało dni\. Wizyta w dniu wolnym liczy się normalnie, więc komplet jest jeszcze możliwy, jeśli w takim dniu wybierzesz ciężką sesję\. Komplet to warunek awansu na poziom 2\./);
+  assert.match(czw, /Zaplanowane dni wolne: czwartek, piątek, sobota\./);
+  assert.doesNotMatch(czw, /Kompletu w tym tygodniu już nie będzie/);
+  await dobryUklad(strona, 'arkusz poziomu: komplet tylko z treningiem w dniu wolnym');
   await zamknij(strona);
+  // To samo mówi lista „Plan na dziś”: w dniu wolnym jest na niej ciężka sesja z kolejki.
+  await strona.getByRole('button', { name: 'Inny plan na dziś' }).click();
+  const planDnia = strona.locator('.sheet[data-typ="plan"]'); await planDnia.waitFor();
+  assert.deepEqual(await planDnia.locator('.opt b').allInnerTexts(), ['Wizyta L2', 'Sesja B', 'Wersja skrócona']);
+  await planDnia.getByRole('button', { name: 'Gotowe' }).click(); await planDnia.waitFor({ state: 'detached' });
   await karta(strona, 'Regularność');
-  assert.match((await wiersz.innerText()).replace(/\s+/g, ' '), /Poziom planu 1 z 4 poziom zostaje na kolejny tydzień/);
+  assert.match((await wiersz.innerText()).replace(/\s+/g, ' '), /Poziom planu 1 z 4 ciężkie sesje w tym tygodniu: 1 z 3/);
   bezBledow(bledy); await kontekst.close();
+});
+
+test('do kompletu brakuje jednej sesji: zdanie w liczbie pojedynczej, także gdy dzisiejszą sesję skróciła ocena poranna', async () => {
+  // Sobota: poniedziałek i środa zrobione, piątek minął bez sesji. Harmonogram tygodnia już jej nie przewiduje.
+  const sob = '2026-12-26';
+  const { strona, kontekst, bledy } = await otworz({ czas: sob + 'T18:00:00+01:00' });
+  await wpiszDoBazy(strona, { ustawienia: ust(sob), wizyty: [A('2026-12-21'), lekka('2026-12-22'), B('2026-12-23'), lekka('2026-12-24', 'CODZ_L2')] });
+  await naEkran(strona, 'dzis');
+  const t = (await (await arkuszPoziomu(strona)).innerText()).replace(/\s+/g, ' ');
+  assert.match(t, /Ciężkie sesje w tym tygodniu: 2 z 3\. Do kompletu brakuje 1 ciężkiej sesji, a harmonogram tego tygodnia już jej nie przewiduje\. Możesz ją wybrać w „Inny plan na dziś”, do niedzieli\. Komplet to warunek awansu na poziom 2\./);
+  await zamknij(strona);
+  await kontekst.close();
+  // Piątek, ocena o 3 wyższa niż baza: plan z harmonogramu jest skrócony. Arkusz nie twierdzi, że harmonogram sesji
+  // nie przewiduje, i nie wskazuje dzisiejszego dnia: mówi tylko, że sesję da się wybrać.
+  const pt = '2026-12-25', b = await otworz({ czas: pt + 'T18:00:00+01:00' });
+  const oceny = ['2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'].map((dzien) => ({ dzien, ocena: 2, flaga: false, masa: null })).concat([{ dzien: pt, ocena: 5, flaga: false, masa: null }]);
+  await wpiszDoBazy(b.strona, { ustawienia: ust(pt), oceny, wizyty: [A('2026-12-21'), lekka('2026-12-22'), B('2026-12-23'), lekka('2026-12-24', 'CODZ_L2')] });
+  await naEkran(b.strona, 'dzis');
+  assert.equal(await b.strona.locator('.hero h1').innerText(), 'Wersja skrócona');
+  const u = (await (await arkuszPoziomu(b.strona)).innerText()).replace(/\s+/g, ' ');
+  assert.match(u, /Ciężkie sesje w tym tygodniu: 2 z 3\. Do kompletu brakuje 1 ciężkiej sesji\. Możesz ją wybrać w „Inny plan na dziś”, do niedzieli\. Komplet to warunek awansu na poziom 2\./);
+  assert.doesNotMatch(u, /harmonogram tego tygodnia już jej nie przewiduje|dziś możesz/i);
+  bezBledow(bledy); bezBledow(b.bledy); await b.kontekst.close();
 });
 
 test('komplet po trzeciej ciężkiej sesji: zdanie po wizycie, wiersz w karcie Regularność i arkusz', async () => {

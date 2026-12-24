@@ -51,9 +51,12 @@ export function skutekPlanu(p, rezerwa, jutro = null) {
   return zdania.length ? zdania.join('. ') + '.' : '';
 }
 
-/** Jak nazwać plan dnia w środku zdania: „Wizyta L2”, „Sesja D”, „walking pad”, „dzień bez sesji”, „dzień wolny”. */
+/** Jak nazwać plan dnia w środku zdania: „Wizyta L2”, „Sesja D”, „walking pad”, „dzień bez sesji”, „dzień wolny”,
+ *  a gdy reguła oceny porannej go skraca (okno po objawach): „wersja skrócona”, „sama bieżnia”. */
 function wZdaniu(p) {
   if (p.tryb === 'wolne') return 'dzień wolny';
+  if (p.tryb === 'skrot') return 'wersja skrócona';
+  if (p.tryb === 'bieznia') return p.rozgrzewka && p.rozgrzewka.co === 'Walking pad' ? 'sam walking pad' : 'sama bieżnia';
   if (p.opcjonalna) return 'dzień bez sesji';
   return /^(Sesja|Wizyta|Dom) /.test(p.nazwa) ? p.nazwa : p.nazwa.charAt(0).toLowerCase() + p.nazwa.slice(1);
 }
@@ -62,7 +65,7 @@ function wZdaniu(p) {
  *  `opcje`: { p516, pamiec, wybor } jak w planWizyty; `wybor` to zapis właściciela na ten dzień (albo brak).
  *  Wynik:
  *    co        lista planów na dziś: [{ id: 'plan' | 'ciezka' | 'skrot' | 'chod' | 'wolne', dostepna, powod }]; pozycja niedostępna ma powód;
- *    miejsca   miejsca, między którymi dziś jest jakikolwiek wybór (pusta lista w dniu wolnym);
+ *    miejsca   miejsca, między którymi dziś jest jakikolwiek wybór (w dniu wolnym z planu ma je tylko ciężka sesja);
  *    miejscaDla(co)  miejsca dla jednej pozycji listy (walking pad jest tylko w domu, sesję można zrobić tu i tu);
  *    wybrane   { co, gdzie }: zapis właściciela sprowadzony do tego, co dziś jest dostępne (domyślnie plan z harmonogramu);
  *    zmieniony czy wybrane różni się od planu z harmonogramu (do napisu „plan zmieniony na dziś”);
@@ -90,6 +93,7 @@ export function opcjeDnia(plan, u, dane, dzien, opcje = {}) {
   // Następna ciężka sesja z kolejki, w całości (decyzja właściciela z 24.12.2026): jest na liście każdego dnia, w którym
   // plan z harmonogramu sam nie jest pełną ciężką sesją, także w dniu wolnym i przy korekcie z oceny porannej.
   const ciezka = zrob('ciezka', 'silownia').reczna === true;
+  // Zabezpieczenie: dzień wolny bez kolejki ciężkich sesji (dziś nie występuje, bo każdy wariant planu ma kolejkę).
   if (zPlanu.tryb === 'wolne' && !ciezka) return { co: [], miejsca: [], miejscaDla: () => [], wybrane: { co: 'plan', gdzie: null }, zmieniony: false, rezerwa, plan: zrob, skutek };
 
   // Reguła oceny porannej już skróciła dzień: nie ma czego skracać na żądanie.

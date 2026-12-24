@@ -9,6 +9,8 @@ import { planWizyty, sumaSerii } from '../../app/js/logika/sesja.js';
 import { opcjeDnia, skutekPlanu } from '../../app/js/logika/wybor.js';
 import { dzienWPlanie, typDniaPoSesji, ciezkaWDniu, przegladTygodnia } from '../../app/js/logika/harmonogram.js';
 import { kodDnia, dzienPlanowy, tydzienOsiagalny, tydzienUkonczony, licznikTygodnia, tydzienSiatki } from '../../app/js/logika/regularnosc.js';
+import { wolneZamykajaTydzien } from '../../app/js/logika/wolne.js';
+import { opisPoziomu } from '../../app/js/logika/poziom.js';
 import { idSesji516 } from '../../app/js/logika/plan516.js';
 
 const idCo = (o) => o.co.filter((x) => x.dostepna).map((x) => x.id);
@@ -41,8 +43,9 @@ test('dzień lekki: ciężką sesję z kolejki da się wybrać i jest to zwykła
   const zapis = opcjeDnia(plan, codzienny, dane, CZW, { wybor: { co: 'ciezka', gdzie: 'silownia' } });
   assert.deepEqual([zapis.wybrane, zapis.zmieniony], [{ co: 'ciezka', gdzie: 'silownia' }, true]);
   assert.equal(planWizyty(plan, codzienny, dane, CZW, { wybor: { co: 'ciezka', gdzie: 'silownia' } }).nazwa, 'Sesja A');
-  // Wybór dotyczy jednego dnia: plan następnego dnia jest funkcją zapisanych wizyt, nie wyboru.
-  assert.equal(planWizyty(plan, codzienny, dane, PT, {}).nazwa, 'Sesja A');
+  // Ustawienie „najbliższa ciężka sesja” (zanim aplikacja zapisze pierwszą) działa też dla sesji z wyboru.
+  const odB = planWizyty(plan, { ...codzienny, pierwszaCiezka: 1 }, puste(), WT, { wybor: { co: 'ciezka', gdzie: 'silownia' } });
+  assert.deepEqual([odB.nazwa, odB.sesjaId, odB.kolejka], ['Sesja B', 'CODZ_B', 1]);
 });
 
 test('ciężka sesja jest do wyboru w każdym dniu tygodnia obu wariantów planu 1–4', () => {
@@ -123,8 +126,10 @@ test('dzień ciężki: bez korekty nie ma drugiej pozycji, z korektą jest ta sa
 });
 
 test('kolejka: sesja z wyboru przesuwa ją jak każda inna i liczy się do kompletu tygodnia', () => {
-  // Czwartek: sesja A z wyboru (zapis wizyty ma miejsce w kolejce). Następna ciężka sesja to B.
-  const dane = { ...puste(), wizyty: [ciezka(PON, 0), ciezka(SR, 1), ciezka(CZW, 0, { reczna: true })] };
+  // Czwartek: sesja z wyboru. Zapis wizyty bierze sesję i miejsce w kolejce z planu dnia, tak jak robi to aplikacja.
+  const p = planWizyty(plan, codzienny, poDwoch(), CZW, { wybor: { co: 'ciezka', gdzie: 'silownia' } });
+  assert.deepEqual([p.sesjaId, p.kolejka], ['CODZ_A', 0]);
+  const dane = { ...puste(), wizyty: [ciezka(PON, 0), ciezka(SR, 1), ciezka(CZW, p.kolejka, { sesja: p.sesjaId, reczna: p.reczna })] };
   assert.equal(planWizyty(plan, codzienny, dane, '2026-12-28', {}).nazwa, 'Sesja B');
   assert.deepEqual([przegladTygodnia(plan, codzienny, dane, 1).ciezkieZrobione, przegladTygodnia(plan, codzienny, dane, 1).awans], [3, true]);
   assert.equal(tydzienUkonczony(plan, codzienny, { ...dane, wizyty: [...dane.wizyty, lekka(WT), lekka(PT, 'CODZ_L2')] }, 1, SOB, null), true);
@@ -203,6 +208,35 @@ test('tydzień osiągalny: ciężką sesję można zrobić w każdym otwartym dn
   // Plan podstawowy (próg: dwie ciężkie sesje), niedziela bez żadnej sesji: jednego dnia nie wystarczy; w sobotę wystarczy.
   assert.equal(tydzienOsiagalny(plan, podstawowy, puste(), 1, ND, null), false);
   assert.equal(tydzienOsiagalny(plan, podstawowy, puste(), 1, SOB, null), true);
+  // Dzień wolny z planu też jest dniem, w który da się wybrać ciężką sesję. Plan podstawowy, środa (wolna z planu), bez
+  // żadnej sesji, czwartek, piątek i sobota zaplanowane jako wolne: zostają środa i niedziela, czyli dwie sesje.
+  const swieta = { ...podstawowy, dniWolne: [CZW, PT, SOB] };
+  assert.equal(tydzienOsiagalny(plan, swieta, puste(), 1, SR, null), true);
+  assert.equal(wolneZamykajaTydzien(plan, swieta, puste(), SR, SR, null), false, 'arkusz dni wolnych nie mówi, że tydzień jest stracony');
+  // W czwartek środa już minęła: zostaje sama niedziela i wtedy to dni wolne zamykają tydzień.
+  assert.equal(tydzienOsiagalny(plan, swieta, puste(), 1, CZW, null), false);
+  assert.equal(wolneZamykajaTydzien(plan, swieta, puste(), CZW, CZW, null), true);
+});
+
+test('przełom tygodni i rozruch: po sesji z wyboru w niedzielę poniedziałek jest lekki, a poziom, kolejka i siatka są spójne', () => {
+  // Rozruch: niedziela 20.12 (tydzień 0), sesja A z wyboru. Poniedziałek tygodnia 1 bierze niedzielną wizytę L2.
+  const NIEDZ0 = '2026-12-20', rozruch = { ...puste(), wizyty: [ciezka(NIEDZ0, 0, { reczna: true })] };
+  const w0 = planWizyty(plan, codzienny, puste(), NIEDZ0, { wybor: { co: 'ciezka', gdzie: 'silownia' } });
+  assert.deepEqual([w0.tydzien, w0.poziom, w0.nazwa, w0.kolejka, w0.reczna], [0, 1, 'Sesja A', 0, true]);
+  const pon1 = planWizyty(plan, codzienny, rozruch, PON, {});
+  assert.deepEqual([pon1.tydzien, pon1.poziom, pon1.nazwa, pon1.poCiezkiej], [1, 1, 'Wizyta L2', true]);
+  assert.equal(planWizyty(plan, codzienny, rozruch, SR, {}).nazwa, 'Sesja B', 'kolejka poszła dalej');
+  const o1 = opisPoziomu(plan, codzienny, rozruch, PON).biezacy;
+  assert.deepEqual([o1.ciezkieZrobione, o1.brakuje, o1.pozostale, o1.stan], [0, 3, [SR, PT], 'z-wyboru'], 'sesja z rozruchu nie liczy się do tygodnia 1');
+  assert.equal(kodDnia(plan, codzienny, rozruch, NIEDZ0, WT, null), 'F');
+  assert.equal(kodDnia(plan, codzienny, rozruch, PON, WT, null), 'M', 'niezrobiona wizyta lekka to zwykły dzień opuszczony');
+  // Niedziela tygodnia 1 po komplecie: czwarta sesja nie zmienia awansu, a poniedziałek tygodnia 2 jest lekki na poziomie 2.
+  const tydz1 = { ...puste(), wizyty: [ciezka(PON, 0), ciezka(SR, 1), ciezka(PT, 0), ciezka(ND, 1, { reczna: true })] };
+  const pon2 = planWizyty(plan, codzienny, tydz1, '2026-12-28', {});
+  assert.deepEqual([pon2.tydzien, pon2.poziom, pon2.nazwa, pon2.poCiezkiej], [2, 2, 'Wizyta L2', true]);
+  const o2 = opisPoziomu(plan, codzienny, tydz1, '2026-12-28');
+  assert.deepEqual([o2.poziom, o2.historia[0].ciezkieZrobione, o2.historia[0].awans, o2.biezacy.pozostale, o2.biezacy.stan], [2, 4, true, ['2026-12-30', '2027-01-01'], 'z-wyboru']);
+  assert.equal(opcjeDnia(plan, codzienny, tydz1, '2026-12-28').plan('ciezka', 'silownia').nazwa, 'Sesja A');
 });
 
 // ---------- plan 5–16 ----------
@@ -271,6 +305,12 @@ test('skutek wyboru: co ciężka sesja z wyboru zmienia jutro i co z oceną pora
   // Ocena poranna, która zmieniłaby sesję: jedno rzeczowe zdanie.
   const slabo = opcjeDnia(plan, codzienny, { ...poDwoch(), oceny: zOcena(SOB, 5).oceny }, SOB);
   assert.equal(slabo.skutek('ciezka', 'silownia'), 'Sesja jest w całości: ocena poranna jej nie zmienia.');
+  // Objawy zaznaczone dziś: jutrzejsza wizyta lekka wypada w oknie po objawach, więc będzie wersją skróconą.
+  // Zdanie o jutrze ma nazwać to, co aplikacja jutro naprawdę pokaże.
+  const zFlaga = opcjeDnia(plan, codzienny, { ...poDwoch(), oceny: zOcena(CZW, 'flaga').oceny }, CZW);
+  assert.equal(zFlaga.skutek('ciezka', 'silownia'), 'Sesja jest w całości: ocena poranna jej nie zmienia. Jutro będzie wersja skrócona zamiast ciężkiej sesji; ciężką możesz wtedy znów wybrać sam.');
+  const jutroPoFladze = planWizyty(plan, codzienny, { ...poDwoch(), wizyty: [...poDwoch().wizyty, ciezka(CZW, 0)], oceny: zOcena(CZW, 'flaga').oceny }, PT, {});
+  assert.deepEqual([jutroPoFladze.tryb, jutroPoFladze.zReguly], ['skrot', true], 'to samo mówi silnik planu następnego dnia');
   // Plan podstawowy: piątek przed sobotnią sesją (jutro walking pad), środa przed czwartkową (jutro dzień wolny).
   assert.match(opcjeDnia(plan, podstawowy, puste(), PT).skutek('ciezka', 'silownia'), /^Jutro będzie walking pad zamiast ciężkiej sesji/);
   assert.match(opcjeDnia(plan, podstawowy, puste(), SR).skutek('ciezka', 'silownia'), /^Jutro będzie dzień wolny zamiast ciężkiej sesji/);

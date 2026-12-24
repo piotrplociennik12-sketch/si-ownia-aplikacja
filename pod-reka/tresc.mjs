@@ -115,9 +115,10 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     ['Z66', 'W dniu ciężkim, w którym ocena poranna zmniejsza albo skraca plan z kalendarza, na liście jest ta sama sesja z dopiskiem „w całości”.', 'Twoje „nie chcę widzieć kolejnej okrojonej wersji”'],
     ['Z67', 'Dzień po ciężkiej sesji zrobionej dzień przed terminem aplikacja domyślnie pokazuje to, co kalendarz miał poprzedniego dnia (wizytę lekką, walking pad albo dzień wolny). Ciężką możesz wtedy wybrać tak samo. Skutek uboczny: po sesji dołożonej w niedzielę poniedziałek jest domyślnie lekki.', 'sesja została przesunięta, nie dołożona; dwa ciężkie dni pod rząd są tylko z Twojego wyboru; tak już działał plan 5–16'],
     ['Z68', 'Sesja z wyboru liczy się do awansu poziomu i do tygodnia ukończonego jak każda ciężka sesja. Reguły awansu się nie zmieniły.', 'bez zmian w regułach, o które nie prosiłeś'],
-    ['Z69', 'Arkusz „Poziom planu” rozróżnia sesje, które wypadają z kalendarza, i dni, w które ciężką sesję możesz jeszcze wybrać. „Kompletu już nie będzie” pojawia się dopiero, gdy do niedzieli zabraknie dni.', 'wcześniejsze zdanie byłoby teraz nieprawdą'],
+    ['Z69', 'Arkusz „Poziom planu” rozróżnia sesje, które wypadają z kalendarza, i dni, w które ciężką sesję możesz jeszcze wybrać. „Kompletu już nie będzie” pojawia się dopiero, gdy do niedzieli zabraknie dni, licząc także dni zaplanowane jako wolne.', 'wcześniejsze zdanie byłoby teraz nieprawdą'],
     ['Z70', 'Zdanie w arkuszu dni wolnych o tym, że tydzień nie będzie ukończony, liczy każdy otwarty dzień jako możliwy dzień ciężkiej sesji.', 'to samo co Z69'],
     ['Z71', 'Bez zmian zostały: limit wersji skróconej (2 w tygodniu), pozycja „Dzień bez sesji” i jedna wizyta dziennie. W dniu ciężkim nie ma na liście wizyty lekkiej.', 'poza zakresem Twojego zgłoszenia; napisz, jeśli ma dojść'],
+    ['Z72', 'Dzień zaplanowany jako wolny nie zamyka kompletu tygodnia ostatecznie. Gdy komplet jest możliwy tylko z treningiem w takim dniu, arkusz „Poziom planu” mówi to wprost i wymienia zaplanowane dni wolne.', 'wizyta w dniu wolnym liczy się normalnie; poprawka po przeglądzie kodu'],
   ];
 
   return {
@@ -126,12 +127,12 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     nadtytul: 'Siłownia',
     tytul: 'Pod ręką',
     wydanie: '24.12.2026',
-    stanNa: 'Dziewiąte wydanie, z 24 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
+    stanNa: 'Dziesiąte wydanie, z 24 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
     skrot: [
       '<b>Ciężką sesję możesz teraz wybrać każdego dnia.</b> Pod „Zaczynam wizytę” dotknij „Inny plan na dziś”: na liście „Co robisz” jest następna ciężka sesja z kolejki (Sesja A albo B), także w dniu lekkim i w dniu wolnym.',
       '<b>To jest zwykła, pełna sesja:</b> te same ćwiczenia, serie i zapas powtórzeń co w dniu ciężkim z kalendarza. Ocena poranna jej nie skraca. Plan z kalendarza, czyli to, co aplikacja pokazuje bez Twojego wyboru, działa jak dotąd.',
       '<b>Dzień po takiej sesji</b> aplikacja domyślnie pokazuje wizytę lekką z poprzedniego dnia, więc dwa ciężkie dni pod rząd są tylko z Twojego wyboru. Ciężką wybierasz wtedy tak samo.',
-      '<b>Na telefonie:</b> otwórz aplikację i dotknij paska „Jest nowa wersja aplikacji”. Kroki z poprzednich wydań (kopia danych, uzupełnienie dni, dni wolne) są nadal aktualne.',
+      '<b>Na telefonie:</b> otwórz aplikację i dotknij paska „Jest nowa wersja aplikacji”. Pasek pojawi się jeszcze raz: druga aktualizacja z tego wieczoru to poprawki po niezależnym przeglądzie kodu (kilka zdań w arkuszu „Poziom planu” i w arkuszu dni wolnych). Kroki z poprzednich wydań są nadal aktualne.',
       '<b>Czekają cztery pytania i dwie informacje z telefonu.</b> Żadne nie blokuje treningu.',
     ],
 
@@ -278,7 +279,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li><b>Plan z kalendarza się nie zmienił.</b> Kto nie dotknie „Inny plan na dziś”, dostaje to samo co dotąd, razem z korektą z oceny porannej.</li>
           <li><b>Dzień po:</b> jeśli sesję zrobisz dzień przed jej terminem, w dniu terminu aplikacja pokaże wizytę lekką z poprzedniego dnia i napisze dlaczego. Ciężką wybierzesz wtedy tak samo.</li>
           <li><b>W domu:</b> „Dom” w części „Gdzie” daje Dom D, który liczy się jak sesja z kolejki.</li>
-          <li><b>Poziom planu:</b> sesja z wyboru liczy się do kompletu tygodnia. Opuszczony dzień ciężki nie zamyka już awansu, dopóki do niedzieli zostają dni; arkusz „Poziom planu” mówi, ile sesji brakuje.</li>
+          <li><b>Poziom planu:</b> sesja z wyboru liczy się do kompletu tygodnia. Opuszczony dzień ciężki nie zamyka już awansu, dopóki do niedzieli zostają dni; arkusz „Poziom planu” mówi, ile sesji brakuje. Dzień zaznaczony jako wolny też go nie zamyka: arkusz pisze wtedy, że komplet jest możliwy, jeśli w takim dniu wybierzesz ciężką sesję.</li>
           <li><b>Bez zmian:</b> jedna wizyta dziennie, limit wersji skróconej, reguły awansu.</li>
         </ul>
         <p><b>Zmieniona zasada planu.</b> Napisałeś, żeby zmienić zasady z dokumentów planu, jeśli mówią co innego. Mówiły: plan 5–16 pozwalał przesuwać sesję rdzenia tylko wtedy, gdy między sesjami jest dzień przerwy albo wizyta lekka, a plan 1–4 nie przewidywał ciężkiej sesji poza poniedziałkiem, środą i piątkiem. W aplikacji i w jej dokumentach obowiązuje teraz nowa zasada. Twoich plików z planami nie mam jak zmienić (są u Ciebie), więc jeśli chcesz mieć w nich to samo, wklej to zdanie:</p>
@@ -404,7 +405,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
         <details class="zwin"><summary>Biblioteka ćwiczeń T01–T31</summary><div class="srodek">${biblioteka}</div></details>` },
 
       { id: 'zalozenia', tytul: 'Moje wybory', html: `
-        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Pozycje Z31–Z42 dotyczą regularności, Z43–Z52 planowanych dni wolnych, Z53–Z62 poziomu planu i kopii danych, a Z63–Z71 ciężkiej sesji do wyboru każdego dnia. Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
+        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Pozycje Z31–Z42 dotyczą regularności, Z43–Z52 planowanych dni wolnych, Z53–Z62 poziomu planu i kopii danych, a Z63–Z72 ciężkiej sesji do wyboru każdego dnia. Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
         ${tab(['Nr', 'Co wybrałem', 'Skąd'], ZALOZENIA.map((z) => [z[0], e(z[1]), e(z[2])]))}` },
 
       { id: 'stan', tytul: 'Stan projektu', html: `
@@ -458,6 +459,12 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>Przywracanie przy zerwanym połączeniu z bazą danych i przy zaległym zapisie jest zabezpieczone w kodzie, ale nie ma własnego testu w przeglądarce.</li>
           <li>Kopia zrobiona w trakcie wizyty i przywrócona później nie ma własnego testu (wizyta w toku z kopii jest domykana jak każda inna).</li>
           <li>Arkusz przywracania nie porównuje numeru wersji aplikacji z kopii z wersją w telefonie; liczy się tylko wersja zapisu danych.</li>
+          <li>Po dołożonej ciężkiej sesji arkusz „Poziom planu” pisze „4 z 3”. Liczba jest prawdziwa, tylko wygląda dziwnie.</li>
+          <li>W planie podstawowym zdanie „Do zrobienia” w arkuszu poziomu może wymienić więcej dni, niż brakuje sesji.</li>
+          <li>Arkusz „Poziom planu” nie widzi ciężkiej sesji wybranej na dziś, dopóki jej nie zrobisz: przez ten czas wymienia jeszcze następny dzień z kalendarza.</li>
+          <li>Jeśli w ostatnią niedzielę planu na tygodnie 1–4 wybierzesz ciężką sesję, pierwszy poniedziałek planu 5–16 pokaże mimo to sesję A.</li>
+          <li>W dniu, w którym zmienisz wariant planu (codzienny na podstawowy albo odwrotnie), „dzień po ciężkiej sesji” może zostać policzony według nowego wariantu.</li>
+          <li>W dniu wolnym z planu, po wyborze ciężkiej sesji, karta pisze „plan z harmonogramu: Dziś wolne”. Zgrabniej byłoby „dzień wolny”.</li>
         </ol>
         <h3>Jak to sprawdziłem</h3>
         <ul>
@@ -532,6 +539,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
       <p>Gdy pojawi się coś do logowania albo token (możliwe przy powiadomieniach w etapie 3), trafi do tego działu z opisem: do czego służy, gdzie go wkleić i jak go wymienić. Tokenów nie zapisuję w repozytorium, bo jest publiczne; ten plik jest prywatny.</p>`,
 
     wydania: [
+      { kiedy: '24.12.2026, wydanie 10', co: 'Poprawki po niezależnym przeglądzie kodu ciężkiej sesji z wyboru: arkusz „Poziom planu” nie pisze już, że kompletu nie będzie, gdy zamykają go tylko dni zaplanowane jako wolne; arkusz dni wolnych liczy dzień wolny z planu jako dzień, w który da się wybrać ciężką sesję; zdanie o jutrze zgadza się z tym, co aplikacja pokaże po zaznaczeniu objawów. Sześć drobiazgów odłożonych.' },
       { kiedy: '24.12.2026, wydanie 9', co: 'Twoje zgłoszenie ze zrzutem arkusza „Plan na dziś”: ciężką sesję z kolejki da się wybrać każdego dnia, także niezgodnie z kalendarzem, i jest wtedy zawsze w całości, niezależnie od oceny porannej. Zmieniona zasada przesuwania sesji z planu 5–16. Lista moich wyborów Z63–Z71.' },
       { kiedy: '24.12.2026, wydanie 8', co: 'Twoje „Poziom i kopia”: arkusz „Poziom planu” z wejściem z nagłówka ekranu Dziś i z karty Regularność, przywracanie danych z pliku kopii, przypomnienie o kopii po wizycie. Nowe pytanie o trening bez telefonu a awans; razem cztery.' },
       { kiedy: '23.12.2026, wydanie 7', co: 'Twoje „Zostaw próg tygodnia”: dzień wolny nie obniża progu tygodnia ukończonego, więc tydzień z trzema dniami wolnymi nie wchodzi do celu „10 z 12”. Pytanie zamknięte; zostały trzy.' },
@@ -548,9 +556,9 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
 
 /** Zdania o tym, jak wersja została sprawdzona. Liczby uzupełnia się przy wydaniu, po ostatnim przebiegu `npm run sprawdz`. */
 const SPRAWDZENIA = {
-  testy: 'Komplet testów przechodzi: 164 testy reguł planu, 320 sprawdzeń kolorów i 113 scenariuszy w przeglądarce. Ciężkiej sesji z wyboru pilnuje 14 testów reguł i 4 nowe scenariusze. Testy sprawdziłem też 26 celowymi usterkami w kodzie: każdą wykrywają.',
+  testy: 'Komplet testów przechodzi: 165 testów reguł planu, 320 sprawdzeń kolorów i 115 scenariuszy w przeglądarce. Ciężkiej sesji z wyboru pilnuje 15 testów reguł i 6 nowych scenariuszy. Testy sprawdziłem też 33 celowymi usterkami w kodzie: każdą wykrywają.',
   kryteria: 'Cztery kryteria akceptacji z dokumentu planu 5–16 są testami: zmiana trybu nie zmienia tygodnia ani sesji rdzenia, sesja w domu ma te same serie i RIR, tygodnie 8, 12 i 16 to deload, objętość tygodniowa zgadza się z tabelami.',
-  przeglad: 'Tę zmianę wydałem przed końcem niezależnego przeglądu kodu, bo zgłosiłeś ją wieczorem przed treningiem. Przegląd trwa; jeśli coś znajdzie, poprawki wydam osobno i opiszę je tutaj. Poprzednie wersje przeszły taki przegląd przed wydaniem.',
+  przeglad: 'Niezależny sprawdzający przejrzał tę zmianę. Raport dotarł już po wydaniu, bo wersję z ciężką sesją wydałem przed Twoim wyjściem na trening. Nie znalazł nic krytycznego. Dwie rzeczy ważne i kilka zdań tego samego rodzaju poprawiłem w drugiej aktualizacji tego wieczoru, każdą z testem, który najpierw nie przechodził: arkusz „Poziom planu” pisał, że kompletu nie będzie, gdy zamykały go tylko dni zaplanowane jako wolne; arkusz dni wolnych w planie podstawowym nie liczył dnia wolnego z planu jako dnia na ciężką sesję; zdanie o jutrze nie uwzględniało skrócenia po zaznaczonych objawach. Sprawdzający potwierdził też na 75 tysiącach symulowanych dni, że to, co arkusz zapowiada na jutro, zgadza się z tym, co aplikacja jutro pokazuje.',
   // Uzupełnia się po publikacji, wynikiem `tools/sprawdz-publikacje.mjs` i `tools/przejdz-strone.mjs`; puste zdanie nie trafia do pliku.
-  strona: 'Strona projektu podaje wersję 2B.7: wszystkie 76 plików aplikacji zgadza się z wykazem, a przebieg pod prawdziwym adresem (pierwsze uruchomienie, praca bez sieci, sprawdzenie wersji, instrukcja instalacji) przeszedł 20 z 20 sprawdzeń.',
+  strona: '',
 };
