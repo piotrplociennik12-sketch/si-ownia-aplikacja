@@ -21,12 +21,24 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | B1. Regularność | zrobione 23.12.2026, wersja 2B.4 | Stos 12 tygodni, passa, tygodnie ukończone, ekran powrotu, podsumowanie po przerwie, wpis wsteczny, historia ustawień planu. Plan `PLAN-B1.md`, opis niżej, założenia Z31–Z42 w `../DECYZJE.md`. |
 | Niezależny przegląd kodu B1 | zrobione 23.12.2026 | Bez ustaleń krytycznych; 3 ważne i 7 mniejszych poprawionych przed wydaniem, 7 drobnych odłożonych. Opis w `../DECYZJE.md`. |
 | Planowany dzień wolny | zrobione 23.12.2026, wersja 2B.5 | Decyzja właściciela z 23.12. Plan `PLAN-DNI-WOLNE.md`, opis niżej, założenia Z43–Z52 i wynik przeglądu w `../DECYZJE.md`. |
-| B2. Reguły | częściowo | Zrobione: wersja skrócona na żądanie z rezerwą 2 dni, dom do wyboru (2B.1), wpis wsteczny (2B.4). Zostało: flaga i powtórka tygodnia na ekranach. |
+| B2. Reguły | zrobione 24.12.2026, wersja 2B.6 | Wersja skrócona na żądanie z rezerwą 2 dni, dom do wyboru (2B.1), wpis wsteczny (2B.4), blokada awansu i powtórka poziomu na ekranach (2B.6). |
 | C1. Check-in i postęp | nie zaczęty | |
-| C2. Kopia w obie strony | nie zaczęty | Eksport działa; `zastapWszystko` w magazynie czeka na import. |
+| C2. Kopia w obie strony | zrobione 24.12.2026, wersja 2B.6 | Za zgodą właściciela przed C1. Przywracanie z pliku, test odtworzenia na czystej instalacji (kryterium 10), przypomnienie po wizycie, instrukcja w pliku „Pod ręką”. Na iPhonie niesprawdzone. |
+| Niezależny przegląd kodu 2B.6 | zrobione 24.12.2026 | Opis w `../DECYZJE.md`, dział „Poziom planu na ekranach i przywracanie kopii”. |
 | C3. Recenzja i odbiór | nie zaczęty | |
 
-Krok B1 (2B.4) i planowany dzień wolny (2B.5) są wydane 23.12.2026. Następne: reszta kroku B2 (flaga i powtórka tygodnia na ekranach), potem odbiór punktu 2B na telefonie.
+Krok B1 (2B.4), planowany dzień wolny (2B.5) oraz reszta kroku B2 i krok C2 (2B.6) są wydane. Następne: odbiór punktu 2B na telefonie właściciela, potem krok C1 (niedzielny check-in i wykresy) i C3 (recenzja i odbiór).
+
+## Wersja 2B.6 (24.12.2026): poziom planu na ekranach i przywracanie kopii
+
+| Co | Gdzie | Uwagi |
+|---|---|---|
+| Opis poziomu | `opisPoziomu` w `app/js/logika/poziom.js` | Z tych samych faktów co silnik (`przegladTygodnia`): historia tygodni i stan bieżącego (`ostatni`, `najwyzszy`, `flaga`, `komplet`, `mozliwy`, `brak-sesji`); powody zamknięcia dnia: `minal`, `sprzed`, `wolny`, `regula`. `null` w rozruchu i w planie 5–16. Test z próbą losową pilnuje zgodności z `poziomTygodnia`. |
+| Ekrany poziomu | `komponenty/arkusz-poziom.js`, `naglowekDnia` w `ekrany/dzis.js`, `wierszPoziomu` w `ekrany/regularnosc.js`, `kratka` w `ekrany/po.js` | Ekrany pytają przez `W.opisPoziomuNa()` (z zabezpieczeniem jak `W.pokazPowrot()`). Nagłówek Dziś jest przyciskiem tylko wtedy, gdy opis istnieje. |
+| Sprawdzenie pliku kopii | `app/js/logika/kopia.js` | `odczytajKopie`, `podsumowanie`, `porownaj` (pola `doStraty` i `ustawienia`; ustawienia ulotne pomija wzorzec `ULOTNE`), `bajtyZDataUrl`, `opisPowodu`. Lista magazynów i ich kluczy (`LISTY`) musi zgadzać się ze `SCHEMAT` w `baza/magazyn.js`. |
+| Zapis kopii do bazy | `przywrocKopie` w `app/js/baza/kopia.js`, `zastapWszystko` w `baza/magazyn.js` | Jedna transakcja, najpierw dysk, potem pamięć; wyjątek w trakcie układania zapisu przerywa transakcję; bez połączenia z bazą i w trybie bez zapisu jest błąd, nie cichy sukces; naprawa zapisu (`napraw`) czeka, dopóki trwa zastępowanie. Po zapisie `location.reload()`; wynik czeka w pamięci sesji (`silownia:przywracanie`) i po wczytaniu staje się komunikatem. |
+| Ekrany kopii | `komponenty/arkusz-przywroc.js` (`wejsciePrzywracania`, `arkuszPrzywroc`, `komunikatPoPrzywroceniu`), `ekrany/ustawienia.js`, `ekrany/start.js`, `przypomnienieOKopii` w `ekrany/po.js` | Wybór pliku to pole w etykiecie, jak przy zdjęciu maszyny. `zrobKopie` jest eksportem z `ekrany/ustawienia.js`. |
+| Testy | `test/logika/poziom.test.mjs`, `test/logika/kopia.test.mjs`, `test/e2e/poziom.test.mjs`, `test/e2e/kopia.test.mjs` | Test odtworzenia porównuje wszystkie magazyny przed kopią i po przywróceniu na czystej instalacji. |
 
 ## Wersja 2B.5 (23.12.2026): planowany dzień wolny
 
@@ -159,7 +171,7 @@ npm run sprawdz
 
 Architektura:
 
-- Kod aplikacji jest w `app/js` jako moduły ES i nie wymaga kompilacji. `tools/build-app.mjs` kopiuje dane planu do `app/dane/`, liczy skrót plików (`app/wersja.json`) i generuje `app/sw.js`. Tych trzech miejsc nie edytuje się ręcznie. Etykietę wersji (`WERSJA` w skrypcie, teraz `2B.5`) podbija się przy każdej publikacji dla właściciela.
+- Kod aplikacji jest w `app/js` jako moduły ES i nie wymaga kompilacji. `tools/build-app.mjs` kopiuje dane planu do `app/dane/`, liczy skrót plików (`app/wersja.json`) i generuje `app/sw.js`. Tych trzech miejsc nie edytuje się ręcznie. Etykietę wersji (`WERSJA` w skrypcie, teraz `2B.6`) podbija się przy każdej publikacji dla właściciela.
 - `app/js/logika/` to czyste funkcje planu bez ekranu i bez bazy; testy w `test/logika/`. `app/js/wizyta.js` steruje wizytą i jest jedynym miejscem, które zmienia rekord wizyty. `app/js/baza/magazyn.js` trzyma migawkę danych w pamięci (`dane`) i zapisuje każdą zmianę do IndexedDB.
 - Ekran rysuje `main.js` przez lit-html po każdym `zmiana()`. Stan interfejsu jest w `stan.js`, adres ekranu w części po `#`. `straznik()` w `main.js` pilnuje pierwszego uruchomienia i ekranów, których nie ma do czego pokazać.
 - Typy sprawdza TypeScript na plikach JS (`npm run typy`); opisy typów lit-html leżą obok plików w `app/vendor/lit-html/` i nie trafiają do telefonu.
@@ -208,7 +220,7 @@ Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osad
 Wszystko, na co czekamy, jest w pliku „Pod ręką” (treść w `pod-reka/tresc.mjs`); tu tylko skrót dla kolejnej sesji.
 
 1. Rzeczy otwarte w samym planie 5–16: data startu tygodnia 5 i tryb (ustawia w aplikacji), filmy do pięciu nowych kart.
-2. Decyzje: start wizyty z ekranu powrotu bez oceny porannej, godzina końca przy późniejszym wyjściu, gałąź główna. (Próg tygodnia przy dniach wolnych: rozstrzygnięty 23.12.2026, zostaje bez zmian.)
+2. Decyzje: wpis wsteczny a awans poziomu, start wizyty z ekranu powrotu bez oceny porannej, godzina końca przy późniejszym wyjściu, gałąź główna. (Próg tygodnia przy dniach wolnych: rozstrzygnięty 23.12.2026, zostaje bez zmian.)
 3. Informacje z telefonu: wersja iOS i linia „Ekran” z Ustawień aplikacji.
 4. Raport z telefonu, opcjonalny.
 

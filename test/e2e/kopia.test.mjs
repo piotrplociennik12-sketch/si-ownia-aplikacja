@@ -77,6 +77,7 @@ test('kopia z używanego telefonu wczytana na czystej instalacji odtwarza wszyst
   assert.match(t, /W kopii z 23 grudnia, 18:00 2 wizyty, 3 serie, ostatnia wizyta 22 grudnia, 1 wpis wsteczny bez zdjęć maszyn/);
   assert.match(t, /W telefonie teraz brak danych/);
   assert.doesNotMatch(t, /których nie ma w tej kopii/);
+  assert.doesNotMatch(t, /jest też w tej kopii/, 'na pustym telefonie nie ma czego porównywać');
   await dobryUklad(strona, 'arkusz przywracania');
   await arkusz(strona).getByRole('button', { name: 'Zastąp dane w telefonie' }).click();
   // Aplikacja wczytuje się od nowa, już skonfigurowana, i mówi, co zrobiła.

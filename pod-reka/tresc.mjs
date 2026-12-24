@@ -99,6 +99,16 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     ['Z50', 'Dzień wolny, który minął, da się uzupełnić wizytą, ale nie pozycją „Nie było”: dzień wolny mówi to samo, a taki wpis robiłby z niego dzień opuszczony.', 'zaznaczenie nie może blokować prawdziwego zapisu; ustalenie z przeglądu kodu'],
     ['Z51', 'Limit liczy się osobno w każdym tygodniu, więc na przełomie dwóch tygodni da się zaznaczyć do sześciu dni z rzędu (3 + 3).', 'wynika z zasady „najwyżej 3 w tygodniu”'],
     ['Z52', 'Ramka z nowościami stoi w karcie Regularność, a nie na ekranie Dziś, żeby nie spychać głównego przycisku ani filmu pierwszego ćwiczenia.', 'film jednym dotknięciem to jedno z głównych założeń aplikacji'],
+    ['Z53', 'Do arkusza „Poziom planu” prowadzą: data i tydzień na górze ekranu Dziś oraz wiersz w karcie Regularność. Na ekranie Dziś nie ma nowego baneru.', 'ekran Dziś ma zostać bez dodatków, które spychają film pierwszego ćwiczenia'],
+    ['Z54', 'Wyjaśnienie poziomu dotyczy planu na tygodnie 1–4. Plan 5–16 ma bloki, nie poziomy, więc tam nagłówek zostaje zwykłym tekstem.', 'dokument planu 5–16'],
+    ['Z55', 'Do awansu liczą się ciężkie sesje zrobione w całości i zapisane w aplikacji. Sesja przerwana i wpis wsteczny się nie liczą. To reguła sprzed tej wersji; teraz jest wypisana w arkuszu.', 'pytam o to w pierwszym pytaniu'],
+    ['Z56', 'Zdanie po wizycie mówi „komplet ciężkich sesji to warunek awansu”, a nie obiecuje awansu. Awans zależy jeszcze od objawów po wysiłku, a aplikacja nie powinna zachęcać do ich pomijania.', 'ton: bez obietnic bez pokrycia; reguła bezpieczeństwa z planu'],
+    ['Z57', 'Przywrócenie zastępuje wszystkie dane w telefonie zawartością pliku. Kopii i telefonu nie da się połączyć.', 'dwie różne historie wizyt nie mają jednoznacznego wyniku łączenia'],
+    ['Z58', 'Arkusz liczy dokładnie te wpisy z telefonu, których w kopii nie ma albo które się od niej różnią, wymienia też zmienione ustawienia (dni wolne, plan, zdanie celu) i wymaga osobnej zgody, zanim to zniknie.', 'najgroźniejsza pomyłka to wczytanie starego pliku; ustawienia doszły po przeglądzie kodu'],
+    ['Z59', 'Zdjęcia maszyn wracają, gdy kopia je zawiera. Gdy nie zawiera, zdjęcia w telefonie zostają, a karta maszyny bez zdjęcia nie udaje, że je ma.', 'pusta ramka zamiast zdjęcia wprowadzałaby w błąd'],
+    ['Z60', 'Po przywróceniu aplikacja wczytuje się od nowa, a „Ostatnia kopia” pokazuje datę wczytanego pliku.', 'każdy ekran liczy się wtedy z tego, co naprawdę jest w telefonie'],
+    ['Z61', 'Przywracanie jest wyłączone w trakcie wizyty i w podglądzie w aplikacji Claude.', 'wizyta w toku zapisuje serie'],
+    ['Z62', 'Przypomnienie o kopii stoi tylko na ekranie po wizycie i pojawia się po 7 dniach bez kopii.', 'po wizycie telefon jest w ręku; ekran Dziś zostaje czysty'],
   ];
 
   return {
@@ -106,20 +116,28 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     opisDoWyszukiwania: 'Plik zbiorczy właściciela aplikacji treningowej Siłownia. W jednym miejscu są: stan projektu, decyzje do podjęcia z odpowiedzią do skopiowania, kroki do wykonania, adresy i dostępy. Jedna kolumna tekstu z kartami decyzji, zrzutami ekranu i przyciskami wyboru, w kolorach aplikacji.',
     nadtytul: 'Siłownia',
     tytul: 'Pod ręką',
-    wydanie: '23.12.2026 (5)',
-    stanNa: 'Siódme wydanie, z 23 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
+    wydanie: '24.12.2026',
+    stanNa: 'Ósme wydanie, z 24 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
     skrot: [
-      '<b>Planowany dzień wolny jest dodany.</b> W karcie Regularność jest przycisk „Zaplanuj dzień wolny”. Zaznaczony dzień ma w siatce własną kratkę, nie przerywa passy i nie wywołuje ekranu powrotu. Najwyżej 3 w tygodniu, tylko dziś i dni przyszłe.',
-      '<b>Dzień wolny chroni passę, ale nie jest dniem zaliczonym.</b> Z trzema dniami wolnymi tydzień świąteczny nie będzie „ukończony”; arkusz mówi to od razu przy zaznaczaniu. Tak zostaje: 23 grudnia zdecydowałeś, że dzień wolny nie obniża progu tygodnia.',
-      '<b>Na telefonie masz trzy krótkie kroki</b>, opisane niżej: włączyć nową wersję, uzupełnić dni sprzed aplikacji i zaznaczyć dni wolne na święta. Nie mogę zrobić ich za Ciebie, bo dane aplikacji są tylko na Twoim iPhonie.',
-      '<b>Aplikacja sama Cię przez nie poprowadzi.</b> Po aktualizacji przy karcie Regularność w dolnym pasku pojawi się kropka, a na górze tej karty ramka z dwoma przyciskami: „Uzupełnij dni” i „Zaplanuj dni wolne”.',
-      '<b>Czekają trzy pytania i dwie informacje z telefonu.</b> Żadne nie blokuje treningu.',
+      '<b>Aplikacja mówi teraz, od czego zależy poziom planu.</b> Dotknij daty i tygodnia na górze ekranu Dziś: arkusz „Poziom planu” pokazuje, dlaczego poziom został i czego trzeba do awansu. Ten sam arkusz otwiera wiersz „Poziom planu” w karcie Regularność.',
+      '<b>Kopię danych da się wczytać z powrotem.</b> W Ustawieniach jest „Przywróć dane z kopii”, a na ekranie pierwszego uruchomienia „Mam kopię danych”. Zanim cokolwiek się zmieni, widzisz porównanie kopii z telefonem.',
+      '<b>Po wizycie aplikacja przypomina o kopii</b>, gdy nie było jej od tygodnia. Pierwszą zrób po włączeniu nowej wersji: dane są tylko w telefonie, a kopia jest jedynym zabezpieczeniem.',
+      '<b>Na telefonie:</b> włącz nową wersję, zrób kopię danych i raz wypróbuj przywracanie na próbę (krok jest opisany niżej i niczego nie zmienia). Kroki z poprzedniego wydania, czyli uzupełnienie dni i dni wolne, są nadal aktualne.',
+      '<b>Czekają cztery pytania i dwie informacje z telefonu.</b> Żadne nie blokuje treningu.',
     ],
 
     odpowiedz: {
       wstep: 'Zaznacz odpowiedzi i dotknij „Kopiuj odpowiedź” (jest też w pasku na dole ekranu), a potem wklej tekst w rozmowie. Przycisk „Zaznacz rekomendacje” zaznacza to, co sam bym wybrał. Możesz też odpowiedzieć własnymi słowami.',
       grupy: [
-        { tytul: 'Trzy pytania', wstep: 'Oba pytania o dni wolne są zamknięte: funkcja jest dodana, a próg tygodnia zostaje bez zmian. Te trzy czekają od wcześniejszych wydań.', pozycje: [
+        { tytul: 'Cztery pytania', wstep: 'Pierwsze jest nowe i dotyczy awansu poziomu planu. Trzy pozostałe czekają od wcześniejszych wydań.', pozycje: [
+          { id: 'wpis-wsteczny-a-awans', rodzaj: 'decyzja', tytul: 'Trening bez telefonu a awans poziomu planu', skrot: 'trening bez telefonu a awans',
+            opis: '<p>Poziom planu rośnie po tygodniu, w którym aplikacja ma zapisany komplet ciężkich sesji, każdą zrobioną w całości. Jeśli jedną z nich zrobisz bez telefonu i potem dopiszesz ją przez „Uzupełnij wcześniejsze dni”, kratka w siatce się zapali, ale do awansu ta sesja się nie liczy. Tak było od początku; teraz arkusz „Poziom planu” mówi to wprost.</p><p>Skutek: tydzień, w którym jedną ciężką sesję zrobiłeś bez telefonu, powtarza poziom, czyli następny tydzień ma tyle samo serii co ten.</p>',
+            opcje: [
+              { k: 'A', rekomendacja: true, nazwa: 'Zostaw jak jest', opis: 'Do awansu liczą się tylko ciężkie sesje poprowadzone w aplikacji, seria po serii.' },
+              { k: 'B', nazwa: 'Wpis wsteczny też się liczy', opis: 'Pełna wizyta (albo wizyta w domu) dopisana wstecznie w dniu ciężkiej sesji liczy się do awansu tak jak sesja z aplikacji.' },
+            ],
+            dlaczego: 'Wyższy poziom to więcej serii, a plan podnosi go ostrożnie. Wpis wsteczny to jedno dotknięcie: aplikacja nie wie z niego, którą sesję zrobiłeś ani ile serii. Wolę, żeby awans opierał się na tym, co zostało zapisane w trakcie wizyty. Koszt jest mały: jeden powtórzony tydzień. Opcja B ma sens, jeśli często trenujesz bez telefonu.',
+            bezOdpowiedzi: 'Zostaje jak jest: wpis wsteczny zapala kratkę, ale nie liczy się do awansu.' },
           { id: 'powrot-start-bez-oceny', rodzaj: 'decyzja', tytul: 'Wieczorny przycisk na ekranie powrotu a ocena poranna', skrot: 'wieczorny przycisk powrotu',
             opis: '<p>Ustaliliśmy, że wieczorem przycisk na ekranie powrotu od razu zaczyna wizytę. Tak działa: od godziny, o której zwykle jesteś na siłowni (wyjście plus dojście), jedno dotknięcie uruchamia wizytę. Skutek uboczny: przycisk nie pyta o ocenę poranną. Jeśli jej tego dnia nie wpisałeś, trening nie zostanie zmniejszony, nawet gdyby ocena tego wymagała. Ocenę wpisuje się na ekranie Dziś, a wieczorem go omijasz.</p>',
             opcje: [
@@ -159,10 +177,12 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           { id: 'uwagi', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Poprawki własnymi słowami', skrot: 'poprawki', podpowiedz: 'Co zmienić w aplikacji albo w liście moich wyborów',
             opis: '<p>Pole nieobowiązkowe. Wszystko, czego nie ma w pytaniach wyżej: inna kolejność, inne nazwy, błąd w liczbach, numer z działu „Moje wybory”.</p>' },
         ] },
-        { tytul: 'Raport z telefonu, opcjonalny', zwinieta: true, licznik: '<span data-ile-spr>0 z 25</span>',
-          wstep: 'Raport nie blokuje dalszej pracy. Najbardziej przydadzą mi się cztery pierwsze punkty, bo są nowe. Zaznacz tylko to, co sprawdziłeś.',
+        { tytul: 'Raport z telefonu, opcjonalny', zwinieta: true, licznik: '<span data-ile-spr>0 z 27</span>',
+          wstep: 'Raport nie blokuje dalszej pracy. Najbardziej przydadzą mi się dwa pierwsze punkty, bo są nowe, i cztery kolejne z poprzedniego wydania. Zaznacz tylko to, co sprawdziłeś.',
           przyciski: '<div class="rzad"><button class="btn maly" type="button" data-wszystko-dziala>Zaznacz „działa” w pozostałych</button></div>',
           pozycje: [
+            ['odbior-poziom', 'Poziom planu', 'Dotknięcie daty i tygodnia na górze ekranu Dziś otwiera arkusz „Poziom planu”. Ekran Dziś wygląda poza tym jak wcześniej: przycisk „Zaczynam wizytę” i film pierwszego ćwiczenia są tam, gdzie były.'],
+            ['odbior-przywracanie', 'Przywracanie kopii na próbę', 'Ustawienia, „Przywróć dane z kopii”: otwiera się wybór pliku, po wybraniu świeżej kopii arkusz pisze „Wszystko, co jest teraz w telefonie, jest też w tej kopii”, a po „Zastąp dane w telefonie” aplikacja wczytuje się od nowa z tymi samymi danymi.'],
             ['odbior-regularnosc-siatka', 'Karta Regularność', 'Widać dwa kafle (tydzień i passa), pasek bieżącego tygodnia i siatkę z 13 wierszami. Bieżący tydzień ma znacznik z prawej strony.'],
             ['odbior-uzupelnianie-dni', 'Uzupełnianie wcześniejszych dni', 'Przycisk „Uzupełnij wcześniejsze dni” otwiera arkusz. Cztery przyciski mieszczą się w jednym wierszu, a kratka w siatce zmienia się zaraz po wyborze.'],
             ['odbior-dni-wolne', 'Planowanie dni wolnych', 'Przycisk „Zaplanuj dzień wolny” otwiera arkusz z przełącznikami. Zaznaczony dzień dostaje w siatce kratkę ze znakiem pauzy, a licznik przy tygodniu rośnie.'],
@@ -216,16 +236,39 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
         { tytul: 'Sprawdź wersję iOS', kiedy: 'W dowolnej chwili.',
           kroki: ['Na iPhonie: Ustawienia, Ogólne, To urządzenie, wiersz „Wersja iOS”.', 'Wpisz ją w polu I1.', 'Jeśli jest niższa niż 26.1, rozważ aktualizację: Ustawienia, Ogólne, Uaktualnienia.'],
           poCo: 'Apple podaje w informacjach o wydaniu Safari 26.1 poprawkę: <a href="https://developer.apple.com/documentation/safari-release-notes/safari-26_1-release-notes">„Fixed a bottom gap appearing on layouts with viewport-sized fixed containers on iOS”</a>. Aplikacja ma taki układ, a pusty pas na Twoim zrzucie ma wysokość wcięcia pod zegar. To dopasowanie objawu do opisu, a nie pomiar na Twoim telefonie. Aktualizacja systemu jest Twoją decyzją; aplikacja działa także bez niej.' },
-        { tytul: 'Zrób kopię danych', kiedy: 'Raz w tygodniu, na przykład w niedzielę.',
-          kroki: ['W aplikacji: ikona ustawień, „Zrób kopię danych”.', 'W arkuszu udostępniania wybierz „Zachowaj w Plikach”.', 'Sprawdź w aplikacji Pliki, czy jest plik silownia-kopia-…json.'],
-          poCo: 'Przywracanie z pliku dojdzie w punkcie 2C. Do tego czasu usunięcie ikony aplikacji kasuje zapisane wizyty, a kopia jest jedynym zabezpieczeniem.' },
+        { tytul: 'Zrób kopię danych', kiedy: 'Teraz, po włączeniu nowej wersji. Potem raz w tygodniu; po wizycie aplikacja sama o tym przypomni.',
+          kroki: ['W aplikacji: ikona ustawień, „Zrób kopię danych”. Po wizycie wystarczy przycisk „Zrób kopię” na dole podsumowania.', 'W arkuszu udostępniania wybierz „Zachowaj w Plikach”.', 'Sprawdź w aplikacji Pliki, czy jest plik silownia-kopia-…json.'],
+          poCo: 'Dane są tylko w telefonie. Usunięcie ikony aplikacji kasuje zapisane wizyty, a kopia jest jedynym zabezpieczeniem. Od tej wersji kopię da się wczytać z powrotem.' },
+        { tytul: 'Wypróbuj przywracanie na próbę', kiedy: 'Raz, zaraz po zrobieniu świeżej kopii. Niczego to nie zmienia, a pokaże, czy wybór pliku działa na Twoim iPhonie.',
+          kroki: ['Zrób kopię danych (krok wyżej).', 'W Ustawieniach dotknij „Przywróć dane z kopii” i wybierz w Plikach plik, który przed chwilą zapisałeś.', 'Arkusz pokaże porównanie. Przy świeżej kopii pisze: „Wszystko, co jest teraz w telefonie, jest też w tej kopii”.', 'Dotknij „Zastąp dane w telefonie”. Aplikacja wczyta się od nowa i pokaże to samo co przed chwilą.', 'Jeśli na którymś kroku coś pójdzie inaczej, dotknij „Anuluj” i napisz mi, co widzisz.'],
+          poCo: 'Przywracanie sprawdziłem tylko w przeglądarce na komputerze. Wybór pliku na iPhonie to jedyne miejsce, którego nie mogłem zobaczyć, a lepiej wiedzieć o kłopocie teraz niż w dniu, w którym kopia będzie potrzebna.' },
+        { tytul: 'Przywróć dane po utracie albo na nowym telefonie', kiedy: 'Tylko wtedy, gdy dane zniknęły albo instalujesz aplikację od nowa.',
+          kroki: ['Zainstaluj aplikację z adresu z działu „Adresy”. Na ekranie „Pierwsze uruchomienie” dotknij „Mam kopię danych: przywróć” pod głównym przyciskiem.', 'Wybierz w Plikach najnowszy plik silownia-kopia-…json.', 'Arkusz pokaże, co jest w kopii: datę, liczbę wizyt i serii. Dotknij „Zastąp dane w telefonie”.', 'Aplikacja wczyta się od nowa z wizytami, ustawieniami i siatką z kopii.'],
+          poCo: 'Wraca wszystko, co było w telefonie w chwili robienia kopii: wizyty, serie, oceny poranne, ustawienia maszyn, dni wolne i ustawienia planu. Zdjęcia maszyn wracają, jeśli kopia była zrobiona przyciskiem „Kopia razem ze zdjęciami maszyn”.' },
       ],
     },
 
     sekcje: [
       { id: 'co-nowego', tytul: 'Co nowego', html: `
-        <p>Najpierw to, co doszło teraz. Potem karta Regularność z poprzedniego wydania, a po rozwinięciu to, co weszło wcześniej. Zrzuty pochodzą z aplikacji uruchomionej na komputerze, w szerokości Twojego telefonu, z danymi przykładowymi.</p>
-        <h3>Teraz: planowany dzień wolny</h3>
+        <p>Najpierw to, co doszło teraz. Potem dni wolne i karta Regularność z poprzednich wydań, a po rozwinięciu to, co weszło wcześniej. Zrzuty pochodzą z aplikacji uruchomionej na komputerze, w szerokości Twojego telefonu, z danymi przykładowymi.</p>
+        <h3>Teraz: poziom planu i przywracanie kopii</h3>
+        <div class="zrzuty">
+          ${obraz('arkusz-poziom.jpg', 'Arkusz Poziom planu: tydzień 2 planu, poziom 1 z 4, ciężkie sesje w tym tygodniu 1 z 3, do zrobienia środa, dzień wolny piątek, w poprzednim tygodniu 2 z 3 ciężkich sesji', 'Arkusz „Poziom planu” w tygodniu, w którym kompletu już nie będzie.')}
+          ${obraz('arkusz-przywracanie.jpg', 'Arkusz Przywróć dane z kopii: w kopii 3 wizyty i 38 serii, w telefonie 5 wizyt i 59 serii, ostrzeżenie o wpisach, których nie ma w kopii, przełącznik zgody i wyłączony przycisk Zastąp dane w telefonie', 'Przywracanie: starsza kopia wymaga osobnej zgody.')}
+        </div>
+        <ul>
+          <li><b>Poziom planu pod ręką.</b> Data i tydzień na górze ekranu Dziś są przyciskiem (znak › obok). Ekran nie dostał ani jednej linii więcej.</li>
+          <li><b>Arkusz „Poziom planu”</b> mówi, co ustala poziom (liczbę serii i zapas powtórzeń), ile ciężkich sesji jest w tym tygodniu i czy awans jest jeszcze możliwy. Wymienia też tygodnie, po których poziom został, razem z powodem.</li>
+          <li><b>Dzień wolny w dniu ciężkiej sesji</b> zamyka awans w tym tygodniu i arkusz mówi to wprost. Sesja zrobiona mimo dnia wolnego liczy się normalnie.</li>
+          <li><b>Objawy po wysiłku</b> nadal powtarzają poziom. Arkusz nazywa to zabezpieczeniem z planu, a nie karą, i prosi, żeby zaznaczać je zawsze, gdy są.</li>
+          <li><b>Po wizycie</b>, która domyka komplet ciężkich sesji tygodnia, podsumowanie mówi, że to warunek awansu.</li>
+          <li><b>Reguły awansu się nie zmieniły.</b> Zmieniło się tylko to, że aplikacja je tłumaczy.</li>
+          <li><b>Przywracanie kopii:</b> „Przywróć dane z kopii” w Ustawieniach i „Mam kopię danych” na ekranie pierwszego uruchomienia.</li>
+          <li><b>Najpierw porównanie.</b> Arkusz pokazuje, co jest w kopii, a co w telefonie. Jeśli telefon ma wpisy albo ustawienia, których w kopii nie ma (na przykład dni wolne zaplanowane po jej zrobieniu), wymienia je i wymaga osobnego przełącznika.</li>
+          <li><b>Zły plik niczego nie zmienia.</b> Aplikacja odrzuca plik, który nie jest jej kopią, jest uszkodzony albo pochodzi z nowszej wersji, i mówi dlaczego.</li>
+          <li><b>Przypomnienie o kopii</b> stoi na dole podsumowania wizyty, gdy kopii nie było od 7 dni albo nigdy. Na ekranie Dziś go nie ma.</li>
+        </ul>
+        <h3>Z poprzedniego wydania: planowany dzień wolny</h3>
         <div class="zrzuty">
           ${obraz('regularnosc-nowosci.jpg', 'Karta Regularność po aktualizacji: na górze ramka Nowe w tej karcie z przyciskami Uzupełnij dni, Zaplanuj dni wolne i Ukryj, w dolnym pasku kropka przy karcie Regularność', 'Po aktualizacji: ramka na górze karty i kropka w dolnym pasku.')}
           ${obraz('arkusz-dni-wolne.jpg', 'Arkusz Zaplanuj dzień wolny: tydzień z licznikiem dni wolne 3 z 3, zaznaczone przełączniki przy 24, 25 i 26 grudnia, dzień dzisiejszy i niedziela niedostępne z powodu limitu', 'Arkusz „Zaplanuj dzień wolny” z zaznaczonymi świętami.')}
@@ -242,7 +285,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li><b>Przycisku nie ma na ekranie Dziś</b> celowo: odpuszczenie treningu nie powinno być o jedno dotknięcie od „Zaczynam wizytę”.</li>
           <li><b>Ramka „Nowe w tej karcie”</b> i kropka przy karcie znikają, gdy otworzysz oba arkusze albo dotkniesz „Ukryj”.</li>
         </ul>
-        <h3>Z poprzedniego wydania: regularność, passa i powrót po przerwie</h3>
+        <h3>Wcześniej: regularność, passa i powrót po przerwie</h3>
         <div class="zrzuty">
           ${obraz('regularnosc-stos.jpg', 'Karta Regularność po siedmiu tygodniach: kafel tygodnia, kafel passy, pasek bieżącego tygodnia i siatka 12 tygodni z kratkami o różnych kształtach', 'Karta Regularność po siedmiu tygodniach (dane przykładowe).')}
           ${obraz('ekran-powrotu.jpg', 'Ekran powrotu: zdanie Cel się nie zmienił, informacja, że ostatnia wizyta była 3 dni temu, dwa opuszczone dni i przycisk Wracam do najbliższej wizyty', 'Ekran powrotu po dwóch opuszczonych dniach.')}
@@ -329,7 +372,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
         <details class="zwin"><summary>Biblioteka ćwiczeń T01–T31</summary><div class="srodek">${biblioteka}</div></details>` },
 
       { id: 'zalozenia', tytul: 'Moje wybory', html: `
-        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Pozycje Z31–Z42 dotyczą regularności, a Z43–Z52 planowanych dni wolnych. Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
+        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Pozycje Z31–Z42 dotyczą regularności, Z43–Z52 planowanych dni wolnych, a Z53–Z62 poziomu planu i kopii danych. Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
         ${tab(['Nr', 'Co wybrałem', 'Skąd'], ZALOZENIA.map((z) => [z[0], e(z[1]), e(z[2])]))}` },
 
       { id: 'stan', tytul: 'Stan projektu', html: `
@@ -340,12 +383,13 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li><b>Wersja 2B.1 z 22.12</b>: wybór planu na dziś (siłownia albo dom, wersja skrócona z rezerwą), plan 5–16 z trybami, blokami i wariantami, 9 nowych kart ćwiczeń.</li>
           <li><b>Poprawki z 23.12</b>: dzień bez sesji na życzenie, bez dipów z asystą, hantel jako zamiennik przy zajętym wyciągu do tricepsa.</li>
           <li><b>Regularność z 23.12</b>: karta z siatką 12 tygodni, passa, tygodnie ukończone, ekran powrotu po przerwie, uzupełnianie dni sprzed aplikacji.</li>
-          <li><b>Wersja ${e(wersja.wersja)} z 23.12</b>: planowany dzień wolny i ramka z nowościami w karcie Regularność.</li>
+          <li><b>Dni wolne z 23.12</b>: planowany dzień wolny i ramka z nowościami w karcie Regularność.</li>
+          <li><b>Wersja ${e(wersja.wersja)} z 24.12</b>: wyjaśnienie poziomu planu, przywracanie danych z kopii i przypomnienie o kopii po wizycie.</li>
         </ul>
         <h3>Następne</h3>
         <ul>
-          <li><b>Reszta punktu 2B</b>: oznaczenie pogorszenia po wysiłku i powtórka tygodnia na ekranach. Potem Twoje sprawdzenie na telefonie.</li>
-          <li><b>Punkt 2C</b>: niedzielny check-in, wykresy postępu, przywracanie danych z kopii, instrukcja.</li>
+          <li><b>Twoje sprawdzenie na telefonie</b> tego, co doszło od 22 grudnia: wybór planu, regularność, dni wolne, poziom planu, kopia.</li>
+          <li><b>Niedzielny check-in i wykresy postępu</b>, a po nich przegląd całości i odbiór.</li>
           <li><b>Etap 3</b>: powiadomienia.</li>
         </ul>
         <h3>Znane ograniczenia</h3>
@@ -378,6 +422,10 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>Ekran powrotu podaje sam dzień tygodnia także wtedy, gdy opuszczone dni były ponad tydzień temu (możliwe, gdy po nich były dni wolne). Czytelniejsza byłaby data.</li>
           <li>Arkusz dni wolnych nie ma testu w przeglądarce dla planu na tygodnie 5–16; jego reguły dla tego planu są sprawdzone testami reguł.</li>
           <li>Odmowa zapisu „Nie było” w dniu wolnym nie ma własnego testu po stronie zapisu. Tej pozycji nie ma w arkuszu, a siatka i tak zostawia taki dzień wolnym.</li>
+          <li>Gdyby zapis przy przywracaniu nigdy się nie skończył, arkusz zostałby na „Przywracam…” do ponownego otwarcia aplikacji. Nie ma limitu czasu.</li>
+          <li>Przywracanie przy zerwanym połączeniu z bazą danych i przy zaległym zapisie jest zabezpieczone w kodzie, ale nie ma własnego testu w przeglądarce.</li>
+          <li>Kopia zrobiona w trakcie wizyty i przywrócona później nie ma własnego testu (wizyta w toku z kopii jest domykana jak każda inna).</li>
+          <li>Arkusz przywracania nie porównuje numeru wersji aplikacji z kopii z wersją w telefonie; liczy się tylko wersja zapisu danych.</li>
         </ol>
         <h3>Jak to sprawdziłem</h3>
         <ul>
@@ -402,6 +450,11 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li><b>Ostrzeżenie „Zapis na telefonie się nie udaje”.</b> Dotknij „Ponów teraz”. Jeśli nie znika, dotknij „Zrób kopię danych” i napisz mi o tym.</li>
           <li><b>Ramka „Aplikacja zapisała błąd” w Ustawieniach.</b> Dotknij „Kopiuj opis” i wklej go w rozmowie. Opis zawiera tylko tekst błędu.</li>
           <li><b>Siatka pokazuje dzień jako opuszczony, a trenowałeś.</b> Karta Regularność, „Uzupełnij wcześniejsze dni”, przy tym dniu dotknij właściwego stanu. Dotyczy dni, których aplikacja sama nie zapisała.</li>
+          <li><b>Przycisk „Przywróć dane z kopii” jest wyłączony.</b> Pod nim stoi powód: trwa wizyta (dokończ ją albo usuń jej zapis) albo aplikacja działa bez zapisu danych po kłopocie z bazą (zamknij ją i otwórz ponownie).</li>
+          <li><b>Aplikacja odrzuca plik kopii.</b> Pod przyciskiem stoi powód. „To nie jest plik kopii z tej aplikacji” znaczy, że wybrałeś inny plik: szukaj nazwy silownia-kopia-…json. „Kopia pochodzi z nowszej wersji” znaczy, że najpierw trzeba włączyć nową wersję aplikacji. Odrzucony plik niczego nie zmienia.</li>
+          <li><b>Po „Przywróć dane z kopii” nie otwiera się wybór pliku.</b> Napisz mi, co się dzieje po dotknięciu. Tego miejsca nie mogłem sprawdzić na iPhonie.</li>
+          <li><b>Przywróciłeś nie tę kopię.</b> Jeśli przed przywróceniem zrobiłeś kopię obecnych danych, przywróć ją tak samo. Bez niej wpisów, o których ostrzegał arkusz, nie da się odzyskać.</li>
+          <li><b>Poziom planu wydaje się za niski.</b> Dotknij daty i tygodnia na górze ekranu Dziś: arkusz wymienia tygodnie, po których poziom został, i powód każdego.</li>
           <li><b>Dnia nie da się zaznaczyć jako wolnego.</b> Pod datą stoi powód: limit 3 dni w tym tygodniu, dzień wolny z planu albo dzień, który ma już zapis. Dnia, który minął, nie ma na liście.</li>
           <li><b>Zaznaczyłeś dzień wolny przez pomyłkę.</b> Ten sam przełącznik go zdejmuje, dopóki dzień nie minął.</li>
           <li><b>Ekran powrotu pojawił się, choć nie było przerwy.</b> Dotknij przycisku: ekran zniknie do następnego dnia. Potem uzupełnij dni, w których trenowałeś bez telefonu, a przerwa zniknie z siatki.</li>
@@ -447,6 +500,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
       <p>Gdy pojawi się coś do logowania albo token (możliwe przy powiadomieniach w etapie 3), trafi do tego działu z opisem: do czego służy, gdzie go wkleić i jak go wymienić. Tokenów nie zapisuję w repozytorium, bo jest publiczne; ten plik jest prywatny.</p>`,
 
     wydania: [
+      { kiedy: '24.12.2026, wydanie 8', co: 'Twoje „Poziom i kopia”: arkusz „Poziom planu” z wejściem z nagłówka ekranu Dziś i z karty Regularność, przywracanie danych z pliku kopii, przypomnienie o kopii po wizycie. Nowe pytanie o trening bez telefonu a awans; razem cztery.' },
       { kiedy: '23.12.2026, wydanie 7', co: 'Twoje „Zostaw próg tygodnia”: dzień wolny nie obniża progu tygodnia ukończonego, więc tydzień z trzema dniami wolnymi nie wchodzi do celu „10 z 12”. Pytanie zamknięte; zostały trzy.' },
       { kiedy: '23.12.2026, wydanie 6', co: 'Twoje „możesz dodać planowany dzień wolny”: przycisk i arkusz w karcie Regularność, własna kratka w siatce, limit 3 dni w tygodniu. Ramka z nowościami prowadzi przez uzupełnienie dni i zaznaczenie świąt. Pytanie o dni wolne zamknięte; zostały trzy.' },
       { kiedy: '23.12.2026, wydanie 5', co: 'Karta Regularność z siatką 12 tygodni, passa odporna na jedno potknięcie, tygodnie ukończone, ekran powrotu po dwóch opuszczonych dniach, uzupełnianie dni sprzed aplikacji. Dwa nowe pytania (święta i planowane dni wolne, wieczorny przycisk powrotu) i lista moich wyborów Z31–Z42.' },
@@ -461,9 +515,9 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
 
 /** Zdania o tym, jak wersja została sprawdzona. Liczby uzupełnia się przy wydaniu, po ostatnim przebiegu `npm run sprawdz`. */
 const SPRAWDZENIA = {
-  testy: "Komplet testów przechodzi: 132 testy reguł planu, 320 sprawdzeń kolorów i 93 scenariusze w przeglądarce. Samych dni wolnych pilnuje 13 testów reguł i 7 scenariuszy.",
+  testy: "Komplet testów przechodzi: 149 testów reguł planu, 320 sprawdzeń kolorów i 109 scenariuszy w przeglądarce. Poziomu planu pilnuje 9 testów reguł i 7 scenariuszy, a kopii danych 8 testów reguł i 9 scenariuszy.",
   kryteria: 'Cztery kryteria akceptacji z dokumentu planu 5–16 są testami: zmiana trybu nie zmienia tygodnia ani sesji rdzenia, sesja w domu ma te same serie i RIR, tygodnie 8, 12 i 16 to deload, objętość tygodniowa zgadza się z tabelami.',
-  przeglad: "Tę część przejrzał przed wydaniem niezależny sprawdzający. Błędów krytycznych nie znalazł. Znalazł trzy ważne rzeczy i wszystkie poprawiłem przed wydaniem: wpis „Nie było” w dniu wolnym robił z niego dzień opuszczony, zdanie „nic nie przepada” nie było prawdą, a błąd w liczeniu kratek mógł zablokować ekran Dziś. Poprawiłem też cztery mniejsze, między innymi sposób na czwarty dzień wolny w tygodniu. Każda poprawka ma test, który najpierw nie przechodził. Osobno cofałem poprawki jedna po drugiej, żeby sprawdzić same testy: wyłapały 25 z 25 takich cofnięć. Sprawdzający puścił też losową symulację (96 tysięcy kroków w obu planach) bez ani jednego naruszenia reguł.",
+  przeglad: "Tę część przejrzał przed wydaniem niezależny sprawdzający. Znalazł jedną rzecz krytyczną i trzy ważne; wszystkie poprawiłem przed wydaniem, każdą z testem, który najpierw nie przechodził. Krytyczna: arkusz przywracania nie liczył zmienionych ustawień, więc starsza kopia mogła po cichu skasować na przykład dni wolne zaplanowane po jej zrobieniu, a arkusz pisał, że nic nie zginie. Ważne: przy błędzie w połowie zapisu baza mogła zostać wyczyszczona; przywracanie mogło ogłosić sukces, choć niczego nie zapisało; arkusz „Poziom planu” mylił się w trzech sytuacjach (sesja przerwana dziś, ostatni tydzień przed planem na tygodnie 5–16, dzień skrócony przez ocenę poranną). Poprawiłem też jedenaście mniejszych rzeczy. Osobno psułem kod w 48 miejscach, żeby sprawdzić same testy: 46 usterek wyłapały od razu, a do dwóch pozostałych dopisałem sprawdzenia. Sprawdzający porównał opis poziomu z silnikiem planu na 400 losowych historiach treningów i nie znalazł żadnej różnicy.",
   // Uzupełnia się po publikacji, wynikiem `tools/sprawdz-publikacje.mjs` i `tools/przejdz-strone.mjs`; puste zdanie nie trafia do pliku.
-  strona: 'Strona projektu podaje wersję 2B.5: wszystkie 72 pliki aplikacji zgadzają się z wykazem, a przebieg pod prawdziwym adresem (pierwsze uruchomienie, praca bez sieci, sprawdzenie wersji, instrukcja instalacji) przeszedł 20 z 20 sprawdzeń.',
+  strona: '',
 };

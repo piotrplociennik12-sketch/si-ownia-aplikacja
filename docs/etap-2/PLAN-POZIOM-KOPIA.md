@@ -10,6 +10,23 @@
 
 **Spec:** zgoda właściciela z 24.12.2026 („Poziom i kopia”) na propozycję: „Wyjaśnienie poziomu planu: aplikacja mówi, dlaczego poziom został (zabrakło ciężkiej sesji albo zaznaczyłeś objawy) i czego trzeba do awansu” oraz „Przywracanie kopii z pliku: w Ustawieniach obok kopii dochodzi »Przywróć z kopii«, przypomnienie o kopii i krótka instrukcja”. W planie etapu 2 (`PLAN.md`) to reszta kroku B2 („blokada awansu i powtórka tygodnia”) i krok C2 („Import kopii i test odtworzenia na czystej instalacji. Przypomnienie o kopii. Instrukcja”). Kryteria akceptacji ze `SPEC.md`: 5 (flaga blokuje awans) i 10 (eksport i import na czystej instalacji odtwarzają wszystkie dane).
 
+## Stan: wykonany 24.12.2026, wydany jako wersja 2B.6
+
+Wykonanie w jednej sesji, z testami pisanymi przed kodem, z jednym niezależnym przeglądem całości i jedną rundą poprawek. Wynik przeglądu i odłożone drobiazgi są w `../DECYZJE.md` (dział „Poziom planu na ekranach i przywracanie kopii”), założenia w ostatecznym brzmieniu tamże jako Z53–Z62.
+
+Odstępstwa od tego planu i rozstrzygnięcia podjęte w trakcie:
+
+- **P2:** zdanie po wizycie mówi „komplet … to warunek awansu”, nie obiecuje awansu; arkusz i wiersz w karcie Regularność też niczego nie obiecują („Komplet to warunek awansu”). Powód: awans zależy jeszcze od objawów po wysiłku, a obietnica zachęcałaby do ich niezaznaczania.
+- **P3:** stan bieżącego tygodnia ma sześć wartości zamiast pięciu: doszedł `ostatni` (od poniedziałku działa plan 5–16), a dzień może być zamknięty także z powodów `sprzed` (przed instalacją aplikacji) i `regula` (wizyta skrócona regułą oceny porannej). Sesja przerwana dziś zostaje „do zrobienia”, bo da się do niej wrócić.
+- **K4:** zamiast dat i liczb `porownaj` liczy dokładnie wpisy, których w kopii nie ma albo które się od niej różnią, zdjęcia maszyn i ustawienia właściciela (bez ulotnych). W arkuszu nie ma przycisku „zrób najpierw kopię”, jest zdanie, żeby zamknąć arkusz i ją zrobić (dwa modalne okna naraz).
+- **K5:** plik jest odrzucany także wtedy, gdy zdjęcia nie da się odczytać albo wizyta w toku nie ma listy ćwiczeń.
+- **K8:** przywracanie jest wyłączone także w trybie bez zapisu danych (po kłopocie z bazą), z wyjaśnieniem.
+- `zastapWszystko` w `baza/magazyn.js` zapisuje najpierw na dysk, potem do pamięci, przerywa transakcję po wyjątku, wymaga połączenia z bazą w trybie trwałym i nie dopuszcza naprawy zapisu w trakcie zastępowania.
+- Błąd przywracania trafia do dziennika dopiero po ponownym wczytaniu aplikacji (przez pamięć sesji).
+- Wybór pliku to pole w etykiecie, jak przy zdjęciu maszyny; etykieta działa też z klawiatury.
+- `oddajKopie` daje plikowi i „Ostatniej kopii” tę samą chwilę.
+- Ekrany pytają o opis poziomu przez `W.opisPoziomuNa()` z zabezpieczeniem; etykieta tygodnia na ekranie Dziś zostaje bez zmian, a o tym, że jest przyciskiem, mówi znak ›.
+
 ## Global Constraints
 
 - Reguły awansu się nie zmieniają: awans po tygodniu ze wszystkimi ciężkimi sesjami zrobionymi w całości i bez zaznaczonych objawów pogorszenia po wysiłku; inaczej poziom się powtarza; po poziomie 4 zostaje 4. `data/*.json` bez zmian.

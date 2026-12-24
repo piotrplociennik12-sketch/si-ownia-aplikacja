@@ -298,14 +298,38 @@ Przegląd kodu (23.12.2026, niezależny sprawdzający, zakres od wydania 2B.4): 
 
 Rozstrzygnięcia wykonawcze, których sprawdzający nie oceniał: sześć dni wolnych z rzędu na przełomie tygodni jest możliwe (limit liczy się w tygodniu); dzisiejszy dzień da się zaznaczyć o każdej porze; w dniu wolnym zostaje odliczanie do wyjścia; „N dni bez wizyty” liczy dni kalendarzowe razem z wolnymi. Próg tygodnia przy dniach wolnych rozstrzygnął właściciel 23.12.2026: zostaje bez zmian.
 
+## Poziom planu na ekranach i przywracanie kopii (24.12.2026)
+
+Zgoda właściciela z 24.12.2026 („Poziom i kopia”) na propozycję, żeby po dniach wolnych zbudować razem resztę kroku B2 (wyjaśnienie poziomu planu: blokada awansu i powtórka tygodnia na ekranach) i krok C2 z punktu 2C (przywracanie kopii z pliku, przypomnienie o kopii, instrukcja), przed check-inem i wykresami. Powód kolejności: wyjaśnienie poziomu jest potrzebne zaraz po świętach, a dane rosną z każdym dniem i są tylko w telefonie. Plan wdrożenia: `etap-2/PLAN-POZIOM-KOPIA.md`. Wydane jako wersja 2B.6. Reguły awansu się nie zmieniły.
+
+| Nr | Założenie przyjęte przy budowie | Skąd |
+|---|---|---|
+| Z53 | Do arkusza „Poziom planu” prowadzą nagłówek ekranu Dziś (data i tydzień są przyciskiem, bez dodatkowej wysokości) i wiersz w karcie Regularność. | Zasada: ekran Dziś bez dodatków, które spychają główny przycisk albo film. |
+| Z54 | Wyjaśnienie dotyczy planu 1–4; w planie 5–16 i w rozruchu nagłówek jest zwykłym tekstem (`opisPoziomu` zwraca `null`). | Plan 5–16 ma bloki, nie poziomy. |
+| Z55 | Do awansu liczą się ciężkie sesje zrobione w całości i zapisane w aplikacji; sesja przerwana i wpis wsteczny nie (reguła `ciezkaZrobiona` sprzed tej wersji). Arkusz mówi to wprost. | Zmiana tej reguły zmienia dawkę treningu: pytanie do właściciela w pliku „Pod ręką”. |
+| Z56 | Zdanie po wizycie mówi „komplet ciężkich sesji … to warunek awansu”, bez obietnicy awansu; arkusz nazywa powtórkę poziomu po objawach zabezpieczeniem i prosi o zaznaczanie objawów zawsze, gdy są. | Awans nie może wyglądać jak nagroda za niezaznaczenie objawów. |
+| Z57 | Przywrócenie zastępuje wszystkie dane zawartością pliku, bez łączenia. | Łączenie dwóch historii nie ma jednoznacznego wyniku. |
+| Z58 | Arkusz liczy wpisy z telefonu, których w kopii nie ma albo które się od niej różnią, zdjęcia maszyn i ustawienia właściciela bez ulotnych (`porownaj`: pola `doStraty` i `ustawienia`), i wymaga osobnego przełącznika. Telefon z samymi ustawieniami nie jest „pusty”. | Najgroźniejsza pomyłka to wczytanie starego pliku; ustawienia doszły po przeglądzie kodu. |
+| Z59 | Zdjęcia maszyn wracają z kopii, która je zawiera; bez nich zdjęcia w telefonie zostają, a rekord maszyny bez zdjęcia traci znacznik. | Znacznik bez zdjęcia pokazywałby pustą ramkę. |
+| Z60 | Zapis to jedna transakcja, najpierw dysk, potem pamięć (`zastapWszystko`); po zapisie aplikacja wczytuje się od nowa, a „Ostatnia kopia” dostaje datę pliku. Nieudany zapis niczego nie zmienia. | Kryterium 10 ze specyfikacji i zasada „nic nie ginie”. |
+| Z61 | Przywracanie jest wyłączone w trakcie wizyty i w podglądzie. | Wizyta w toku zapisuje serie do bazy. |
+| Z62 | Przypomnienie o kopii: jedna cicha linia na ekranie po wizycie po 7 dniach bez kopii albo gdy kopii nie było. | Ekran Dziś zostaje czysty; po wizycie telefon jest w ręku. |
+
+Przegląd kodu (24.12.2026, niezależny sprawdzający, zakres od wydania 2B.5). Jedno ustalenie krytyczne, poprawione przed wydaniem: (C1) `porownaj` pomijało ustawienia, więc starsza kopia po cichu nadpisywała dni wolne, plan i zdanie celu, a arkusz pisał „wszystko jest w tej kopii”. Trzy ważne, poprawione: (I1) `zastapWszystko` nie przerywało transakcji po wyjątku w trakcie układania zapisu; (I2) przywracanie zgłaszało sukces bez zapisu (tryb bez zapisu, zerwane połączenie) i mogło ścigać się z naprawą; (I3) stan poziomu był błędny dla sesji przerwanej dziś, w ostatnim tygodniu przed planem 5–16 i w dniu skróconym regułą oceny porannej. Z mniejszych poprawione: teksty o awansie i objawach (M1), komunikat o złym pliku po zmianie ekranu (M2), sprawdzanie zdjęć i wizyty w toku w pliku (M3, M4), liczenie zdjęć (M6), zdanie o kopii bez zdjęć (M7), nazwane rodzaje wpisów i ta sama liczba wizyt w Ustawieniach (M8), klawiatura i nazwy dla czytnika (M9), dni sprzed instalacji w bieżącym tygodniu (M10), uwaga w Safari (M11), drobiazgi (M12). Każda poprawka ma test, który najpierw nie przechodził. Sprawdzenie testów celowymi usterkami: 46 z 48 wyłapanych od razu, do dwóch dopisane sprawdzenia.
+
+Odłożone: brak limitu czasu, gdyby zapis przy przywracaniu się nie skończył; brak testu w przeglądarce dla zerwanego połączenia z bazą i zaległego zapisu; brak własnego testu dla kopii zrobionej w trakcie wizyty; pole `aplikacja` z kopii nie jest porównywane.
+
+Rozstrzygnięcia wykonawcze, których sprawdzający nie oceniał: zachowania tylko na iPhonie (wybór pliku z Plików, arkusz udostępniania, wczytanie od nowa w aplikacji z ikony) czekają na próbę właściciela; plik kopii zawiera oceny poranne i zaznaczenia objawów i trafia tam, gdzie właściciel go zapisze (tak jest od pierwszej wersji kopii); koszt zaznaczenia objawów widać w arkuszu tego samego dnia, w którym zaznaczenie da się cofnąć, a przeciwwagą jest zdanie „zaznaczaj zawsze, gdy są”.
+
 ## Pytania, które wyszły w budowie
 
 Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
 
-Stan na 23.12.2026 po wydaniu 2B.5: osiem założeń z opcjami i pytanie o zamiennik tricepsa są rozstrzygnięte (dział „Odpowiedzi właściciela na osiem pytań”). W pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają trzy decyzje; pozostałe założenia z listy Z1–Z28 są tam do wglądu.
+Stan na 24.12.2026 po wydaniu 2B.6: osiem założeń z opcjami i pytanie o zamiennik tricepsa są rozstrzygnięte (dział „Odpowiedzi właściciela na osiem pytań”). W pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają cztery decyzje; pozostałe założenia z listy Z1–Z28 są tam do wglądu.
 
 | Pytanie | Rekomendacja | Bez odpowiedzi |
 |---|---|---|
+| Pełna wizyta wpisana wstecznie w dniu ciężkiej sesji a awans poziomu | Zostawić: do awansu liczą się sesje poprowadzone w aplikacji | Zostaje jak jest |
 | Start wizyty z ekranu powrotu wieczorem bez oceny porannej | Zostaje jedno dotknięcie (19A) | Zostaje jedno dotknięcie |
 | Godzina końca wizyty po planowej godzinie wyjścia | Liczyć od bieżącej chwili | Zostają planowe godziny |
 | Przesunięcie gałęzi głównej na aktualny stan | Zgoda | Gałąź główna bez zmian |
