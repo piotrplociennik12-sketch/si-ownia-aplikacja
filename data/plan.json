@@ -206,6 +206,27 @@
         {"rano": "pogorszenie po wysiłku w ciągu 72 h po sesji", "sesjaAB": "kolejny tydzień powtarza poprzedni", "wizytaL": "wizyty L w wersji skróconej przez 4 dni (decyzja właściciela; plan podaje 3–4 dni)", "podstawowy": "kolejny tydzień powtarza poprzedni"}
       ]
     },
+    "przeglad": {
+      "opis": "Decyzje po 2 i 4 tygodniach z dokumentów planów. Aplikacja pokazuje te reguły obok liczb z okresu i niczego w planie sama nie zmienia. Pole „warunek” mają reguły, których warunek da się sprawdzić z samych liczb (objawy po wysiłku, liczba wizyt albo sesji).",
+      "poTygodniach": [2, 4],
+      "codzienny": [
+        {"obserwacja": "Wizyty zrobione, ocena stabilna, ciężary lub powtórzenia rosną", "dzialanie": "Nic. Od tygodnia 5 więcej serii w partiach priorytetowych i wolne ciężary jako zamienniki"},
+        {"obserwacja": "Pogorszenie po wysiłku co najmniej raz", "dzialanie": "Wizyty L w wersji skróconej przez tydzień; przy powtórce powrót do planu podstawowego (3 wizyty)", "warunek": "flaga"},
+        {"obserwacja": "Zrobione mniej niż 5 z 7 wizyt przez 2 tygodnie", "dzialanie": "Szukamy przeszkody (pora, dojazd, długość wizyty L); rozważamy plan podstawowy", "warunek": "wizyty", "prog": 5, "tygodni": 2},
+        {"obserwacja": "Obciążenia w T09 i T10 rosną, talia stabilna lub spada", "dzialanie": "Brzuch idzie we właściwym kierunku; nic nie zmieniamy"},
+        {"obserwacja": "Talia rośnie szybciej niż 1 cm w miesiąc", "dzialanie": "Korekta jedzenia przed zwiększaniem objętości (decyzja o nadwyżce kalorycznej po rozmowie z lekarzem)"},
+        {"obserwacja": "Masa spada", "dzialanie": "Rozmowa z lekarzem i korekta jedzenia"},
+        {"obserwacja": "Jedno ćwiczenie stoi, reszta rośnie", "dzialanie": "Sprawdzamy technikę i przerwy albo zamieniamy je na odpowiednik z modułu"}
+      ],
+      "podstawowy": [
+        {"obserwacja": "Sesje zrobione, ocena stabilna, ciężary lub powtórzenia rosną", "dzialanie": "Nic. Od tygodnia 5 więcej serii w partiach priorytetowych i wolne ciężary jako zamienniki"},
+        {"obserwacja": "Pogorszenie po wysiłku co najmniej raz", "dzialanie": "Powtarzamy ostatni tydzień bez pogorszenia; ewentualnie 2 sesje zamiast 3", "warunek": "flaga"},
+        {"obserwacja": "Zrobione mniej niż 2 z 3 sesji przez 2 tygodnie", "dzialanie": "Szukamy przeszkody (pora, dojazd, długość sesji), a nie „więcej motywacji”. Upraszczamy plan", "warunek": "ciezkie", "prog": 2, "tygodni": 2},
+        {"obserwacja": "Masa spada", "dzialanie": "Rozmowa z lekarzem i korekta jedzenia przed zwiększeniem objętości"},
+        {"obserwacja": "Masa stabilna, ciężary rosną", "dzialanie": "Decyzja o lekkiej nadwyżce kalorycznej (po rozmowie z lekarzem)"},
+        {"obserwacja": "Jedno ćwiczenie stoi, reszta rośnie", "dzialanie": "Sprawdzamy technikę i przerwy albo zamieniamy je na odpowiednik z modułu"}
+      ]
+    },
     "decyzjeUzytkownika": {
       "granicaDoby": "04:00",
       "powtorkaTygodniaPoFladze": "kalendarzowo: flaga w tygodniu N oznacza, że tydzień N+1 powtarza poziom N",

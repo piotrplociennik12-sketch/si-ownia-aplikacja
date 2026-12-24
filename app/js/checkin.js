@@ -5,6 +5,8 @@ import { stan, zmiana, toast, teraz, otworzArkusz, zamknijArkusz } from './stan.
 import { dane, zapisz, usun } from './baza/magazyn.js';
 import * as W from './wizyta.js';
 import { stanCheckinu, liczbyTygodnia, pomiaryTygodnia, czytajPomiar, tekstCheckinu, checkinTygodnia, pomiarZ, POLA_POMIAROW, UWAGI_MAKS } from './logika/checkin.js';
+import { przegladOkresu, przegladWypada, tekstPrzegladu, tydzienOdniesienia } from './logika/przeglad.js';
+import { tydzienPlanu } from './logika/czas.js';
 
 const opcje = () => ({ p516: stan.plan516 });
 
@@ -61,3 +63,20 @@ export async function skopiuj(tresc, { udalo = 'Skopiowano', tytul = 'Tekst do s
   }
 }
 export function kopiuj(tydzien) { return skopiuj(tekst(tydzien), { udalo: 'Check-in skopiowany', tytul: 'Check-in do skopiowania' }); }
+
+// ---------- przegląd po 2 i 4 tygodniach ----------
+/** Przegląd ostatnich `ile` tygodni planu (2 albo 4) albo { brak } (za wcześnie, plan 5–16). */
+export function przeglad(ile) { return przegladOkresu(stan.plan, W.ustawieniaPlanu(), dane, ile, W.dzis(), W.pierwszyDzien(), opcje()); }
+/** 2 albo 4, gdy dzisiejszy check-in kończy tydzień 2 albo 4 planu na tygodnie 1–4; inaczej null. */
+export function przegladDzis() { return przegladWypada(stan.plan, W.ustawieniaPlanu(), W.dzis(), opcje()); }
+/** Czy przegląd da się już otworzyć (jest co najmniej jeden zakończony tydzień planu na tygodnie 1–4). */
+export function przegladDostepny() { return !przeglad(2).brak; }
+/** Otwiera arkusz przeglądu; bez podanej długości bierze tę, która wypada dziś, a poza tym 4 od końca tygodnia 4 i 2 wcześniej. */
+export function otworzPrzeglad(ile = null) {
+  const domyslnie = przegladDzis() || (tydzienPlanu(tydzienOdniesienia(W.dzis()), W.ustawieniaPlanu().dataStartu) >= 4 ? 4 : 2);
+  otworzArkusz({ typ: 'przeglad', ile: ile || domyslnie });
+}
+export function kopiujPrzeglad(ile) {
+  const p = przeglad(ile);
+  return p.brak ? Promise.resolve() : skopiuj(tekstPrzegladu(p), { udalo: 'Przegląd skopiowany', tytul: 'Przegląd do skopiowania' });
+}

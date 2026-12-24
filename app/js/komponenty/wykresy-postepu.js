@@ -5,8 +5,7 @@
 import { html, nothing } from '../../vendor/lit-html/lit-html.js';
 import { ile, liczba, mala, zakres as zakresTxt, WIZYTA, MIESIACE_D } from '../logika/tekst.js';
 import { czesci } from '../logika/czas.js';
-import { seriaOcen, masaTygodniowo, pomiary, skala } from '../logika/wykresy.js';
-import { wynikSerii } from '../logika/checkin.js';
+import { seriaOcen, masaTygodniowo, pomiary, skala, wynikSesji } from '../logika/wykresy.js';
 import { karta, kartaBezWykresu, pole, osDni, wybrany, dzienPelny } from './wykres.js';
 import { dataSlownie } from '../ekrany/dzis.js';
 
@@ -81,8 +80,7 @@ export function wykresTalii(dane, z) {
     tekst: zaMalo(m.length, wszystkie, (m.length ? '' : 'Talię wpisujesz w niedzielnym check-inie. ') + 'Wykres pojawi się po drugim pomiarze.') });
 }
 
-/** Wynik jednej wizyty: „40 kg × 12, 11”, „nr 5 × 10”, „30, 35 s”. */
-export function wynikSesji(h, s) { return wynikSerii({ obciazenie: s.obciazenie, jednostka: h.jednostka, powtorzenia: s.powtorzenia }) + (s.sekundy ? ' s' : ''); }
+export { wynikSesji };
 
 /** Ćwiczenie sesja po sesji: dwa pola o wspólnej osi czasu (ciężar albo numer otworu; powtórzenia albo sekundy średnio na
  *  serię z pasmem zakresu z planu). `h` to wynik historiaCwiczenia z co najmniej dwiema wizytami. */

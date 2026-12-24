@@ -16,6 +16,7 @@ import { zakresDni, historiaCwiczenia, serieNaPartie, KLUCZOWE, ZAKRESY_WYKRESOW
 import { listaCheckinow, opisPomiarow, zakresTygodnia } from '../logika/checkin.js';
 import { miary, kartaBezWykresu } from '../komponenty/wykres.js';
 import { wykresOcen, wykresMasy, wykresTalii, wykresPomiaru, punktyPomiaru, wykresCwiczenia, wynikSesji, dzienSlownie, tydzienOd } from '../komponenty/wykresy-postepu.js';
+import { ikona } from '../komponenty/ikony.js';
 import { dataSlownie } from './dzis.js';
 import { przypomnienieOKopii } from './po.js';
 
@@ -27,6 +28,13 @@ const tytulTygodnia = (numer) => (numer >= 1 ? 'Tydzień ' + numer : 'Rozruch');
 const zakresWykresow = () => (ZAKRESY_WYKRESOW.includes(stan.ui.zakres) ? stan.ui.zakres : '12');
 
 // ---------- check-in ----------
+/** Przypomnienie o przeglądzie: stoi w karcie check-inu, gdy ten check-in kończy tydzień 2 albo 4 planu. */
+function przypomnieniePrzegladu() {
+  const ile = C.przegladDzis();
+  if (!ile) return nothing;
+  return html`<div class="hint kop-przyp" data-przeglad-karta>${ikona('chart', 20)}<span class="grow">Koniec tygodnia ${ile}: czas na przegląd po ${ile} tygodniach.</span>
+    <button class="chip" @click=${() => C.otworzPrzeglad(ile)}>Otwórz przegląd</button></div>`;
+}
 /** Karta na górze: check-in czeka (niedziela i trzy dni zapasu) albo jest już zapisany. Poza tym oknem karty nie ma. */
 function kartaCheckinu() {
   const s = C.stanDzis();
@@ -35,13 +43,13 @@ function kartaCheckinu() {
   if (s.zapisany) {
     return html`<section class="card ci-karta" data-checkin-karta><div class="stack" style="gap:4px"><h2 class="t-h3">${tytul} zapisany</h2><p class="t-sub">${opisPomiarow(C.zapisany(s.tydzien))}</p></div>
       <div class="chips"><button class="chip" @click=${() => C.kopiuj(s.tydzien)}>Kopiuj do rozmowy</button><button class="chip" @click=${() => C.otworz(s.tydzien)}>Zmień</button></div>
-      ${przypomnienieOKopii()}</section>`;
+      ${przypomnieniePrzegladu()}${przypomnienieOKopii()}</section>`;
   }
   const p = C.pomiary(s.tydzien), obwody = p.ramie.teraz || p.klatka.teraz;
   const opis = s.zalegly ? 'Za miniony tydzień jeszcze go nie ma. Liczby tygodnia są policzone, zostaje talia i uwagi.'
     : (p.talia.teraz ? 'Talia, uwagi i liczby tygodnia w jednym miejscu.' : 'Uwagi i liczby tygodnia w jednym miejscu.') + (obwody ? ' W tym tygodniu także ramię i klatka.' : '');
   return html`<section class="card ci-karta" data-checkin-karta><div class="stack" style="gap:4px"><h2 class="t-h3">${tytul}</h2><p class="t-sub">${opis}</p></div>
-    <button class="btn btn-primary" @click=${() => C.otworz(s.tydzien)}>Zrób check-in</button></section>`;
+    <button class="btn btn-primary" @click=${() => C.otworz(s.tydzien)}>Zrób check-in</button>${przypomnieniePrzegladu()}</section>`;
 }
 /** Lista tygodni od bieżącego wstecz: każdy otwiera swój check-in (do zrobienia, do zmiany albo do uzupełnienia). */
 function listaCheckinowTygodni() {
@@ -58,7 +66,8 @@ function listaCheckinowTygodni() {
   };
   return html`<section class="stack" style="gap:4px" data-checkiny><h2 class="t-h3">Check-iny</h2>
     <div class="proofs">${tygodnie.map((t) => html`<button class="proof proof-btn ci-wiersz" @click=${() => C.otworz(t)}>
-      <span>${tytulTygodnia(tydzienPlanu(t, u.dataStartu))}</span><span class="t-cap">${zakresTygodnia(t, dodajDni(t, 6))}</span><small>${stanTygodnia(t)}</small></button>`)}</div></section>`;
+      <span>${tytulTygodnia(tydzienPlanu(t, u.dataStartu))}</span><span class="t-cap">${zakresTygodnia(t, dodajDni(t, 6))}</span><small>${stanTygodnia(t)}</small></button>`)}</div>
+    ${C.przegladDostepny() ? html`<button class="btn btn-second" style="margin-top:10px" data-przeglad-wejscie @click=${() => C.otworzPrzeglad()}>Przegląd po 2 i 4 tygodniach</button>` : nothing}</section>`;
 }
 
 // ---------- ćwiczenia ----------

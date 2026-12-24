@@ -142,7 +142,8 @@ test('drugi check-in: ramię i klatka dopiero za trzy tygodnie, wykres talii z d
   await wpiszDoBazy(strona, tydzien1(nd, { checkiny: [{ tydzien: '2026-12-21', talia: 80.5, ramie: 31, klatka: 96, uwagi: '', zdjecia: true, zapisano: 1 }] }));
   await karta(strona, 'Postęp');
   const k = strona.locator('[data-checkin-karta]');
-  assert.match(norm(await k.innerText()), /^Check-in tygodnia 2 Talia, uwagi i liczby tygodnia w jednym miejscu\. Zrób check-in$/);
+  // To niedziela tygodnia 2, więc w karcie stoi też przypomnienie o przeglądzie po 2 tygodniach.
+  assert.match(norm(await k.innerText()), /^Check-in tygodnia 2 Talia, uwagi i liczby tygodnia w jednym miejscu\. Zrób check-in Koniec tygodnia 2: czas na przegląd po 2 tygodniach\. Otwórz przegląd$/);
   await k.getByRole('button', { name: 'Zrób check-in' }).click();
   const a = arkusz(strona); await a.waitFor();
   assert.equal(await a.locator('input[name="ramie"]').count(), 0, 'ramię i klatka nie wypadają w tym tygodniu');

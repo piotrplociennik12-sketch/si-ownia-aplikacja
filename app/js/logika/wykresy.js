@@ -10,7 +10,7 @@ import { pozycjeSesji, sesjaPoId } from './sesja.js';
 import { aktywny516, objetoscTygodnia, trybDnia, tydzien516 } from './plan516.js';
 import { nazwa, nazwaWariantu } from './nazwy.js';
 import { wielka } from './tekst.js';
-import { listaCheckinow, pomiarZ } from './checkin.js';
+import { listaCheckinow, pomiarZ, wynikSerii } from './checkin.js';
 
 /** Ćwiczenia, których trend jest celem w aplikacji (decyzja 8 z 15.12.2026). */
 export const KLUCZOWE = ['T01', 'T03', 'T04', 'T09'];
@@ -185,3 +185,6 @@ export function osCzasu(od, do_, maks = 5) {
   const co = Math.ceil(pon.length / maks);
   return pon.filter((_, i) => (pon.length - 1 - i) % co === 0).map((dzien) => ({ dzien, x: pozycjaX(dzien, od, do_) }));
 }
+
+/** Wynik jednej wizyty z historii ćwiczenia: „40 kg × 12, 11”, „nr 5 × 10”, „30, 35 s”. */
+export function wynikSesji(h, s) { return wynikSerii({ obciazenie: s.obciazenie, jednostka: h.jednostka, powtorzenia: s.powtorzenia }) + (s.sekundy ? ' s' : ''); }
