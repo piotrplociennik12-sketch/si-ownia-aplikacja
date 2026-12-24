@@ -224,10 +224,19 @@ function banery(p, u) {
   return b;
 }
 
+/** Data i tydzień planu. W planie 1–4 to przycisk do arkusza „Poziom planu”: wyjaśnienie poziomu jest pod ręką, a ekran
+ *  nie dostaje ani jednej linii więcej (główny przycisk i film pierwszego ćwiczenia zostają tam, gdzie były). */
+function naglowekDnia(p) {
+  const data = dataSlownie(p.dzien), tydzien = etykietaTygodnia(p);
+  const srodek = html`<span class="t-sub">${data}</span><span class="t-h3">${tydzien}</span>`;
+  if (!W.opisPoziomuNa(p.dzien)) return html`<div class="stack">${srodek}</div>`;
+  return html`<button class="stack headbtn" data-poziom aria-label=${data + ', ' + tydzien + '. Pokaż, od czego zależy poziom planu'} @click=${() => otworzArkusz({ typ: 'poziom' })}>${srodek}</button>`;
+}
+
 export function ekranDzis() {
   const u = W.ustawieniaPlanu(), o = W.opcjeNaDzis(), p = o.plan(o.wybrane.co, o.wybrane.gdzie), w = W.aktywna() || W.wizytaDnia();
   return html`<section class="view view-dzis">
-    <header class="pagehead"><div class="stack"><span class="t-sub">${dataSlownie(p.dzien)}</span><span class="t-h3">${etykietaTygodnia(p)}</span></div>
+    <header class="pagehead">${naglowekDnia(p)}
       <button class="icon-btn" aria-label="Ustawienia" @click=${() => idz('ustawienia')}>${ikona('gear')}</button></header>
     ${banery(p, u)}
     ${ocena(p)}

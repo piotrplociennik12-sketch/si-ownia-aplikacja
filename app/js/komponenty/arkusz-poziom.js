@@ -1,0 +1,55 @@
+// Arkusz „Poziom planu”: dlaczego poziom jest taki, jaki jest, i czego trzeba do awansu. Reguł nie zmienia ani nie
+// liczy: bierze opis z logika/poziom.js, czyli z tych samych faktów co silnik planu. Otwiera się z nagłówka ekranu Dziś
+// i z karty Regularność.
+//
+// Ton: plan powtarza poziom po tygodniu bez kompletu ciężkich sesji albo z objawami pogorszenia po wysiłku. To reguła
+// planu i zabezpieczenie, więc arkusz mówi o niej rzeczowo i zachęca do zaznaczania objawów, a nie do ich pomijania.
+import { html, nothing } from '../../vendor/lit-html/lit-html.js';
+import { zamknijArkusz } from '../stan.js';
+import * as W from '../wizyta.js';
+import { DNI_PELNE } from '../logika/tekst.js';
+import { dzienTygodnia } from '../logika/czas.js';
+import { glowaArkusza } from './wspolne.js';
+
+const OBJAWY = 'objawy pogorszenia po wysiłku';
+const dni = (lista) => lista.map((d) => DNI_PELNE[dzienTygodnia(d)].toLowerCase()).join(', ');
+
+/** Jedno zdanie o tygodniu, który już minął. */
+function oTygodniu(h, maks) {
+  const kto = 'Tydzień ' + h.tydzien + ': ', zostal = ' Poziom ' + h.poziom + ' został.';
+  if (h.awans) return kto + 'komplet, awans na poziom ' + (h.poziom + 1) + '.';
+  if (h.poziom >= maks) return kto + 'poziom ' + maks + ', najwyższy.';
+  if (h.sprzedAplikacji === 'caly') return kto + 'przed instalacją aplikacji, bez zapisanych sesji.' + zostal;
+  const brak = h.ciezkieZrobione < h.ciezkiePlan, sesje = h.ciezkieZrobione + ' z ' + h.ciezkiePlan + ' ciężkich sesji';
+  const powod = brak && h.flaga ? sesje + ' i ' + OBJAWY : h.flaga ? OBJAWY : sesje;
+  return kto + powod + '.' + zostal + (h.sprzedAplikacji === 'czesc' ? ' Część tego tygodnia wypadła przed instalacją aplikacji.' : '');
+}
+
+export function arkuszPoziomu() {
+  const o = W.opisPoziomuNa();
+  if (!o) return html`${glowaArkusza('Poziom planu')}<p class="t-sub">Ten etap planu nie ma poziomów.</p><button class="btn btn-primary" @click=${zamknijArkusz}>Gotowe</button>`;
+  const b = o.biezacy, nast = o.poziom + 1, zostaje = 'więc poziom ' + o.poziom + ' zostaje na kolejny tydzień.';
+  const zdanie = b.stan === 'najwyzszy' ? 'To najwyższy poziom tego planu.'
+    : b.stan === 'flaga' ? 'W tym tygodniu zaznaczone są ' + OBJAWY + ', ' + zostaje
+    : b.stan === 'komplet' ? 'Komplet. Od poniedziałku poziom ' + nast + ', chyba że w tym tygodniu pojawią się ' + OBJAWY + ': wtedy plan powtarza poziom.'
+    : b.stan === 'mozliwy' ? 'Do zrobienia: ' + dni(b.pozostale) + '. Po komplecie od poniedziałku poziom ' + nast + '.'
+    : 'Kompletu w tym tygodniu już nie będzie, ' + zostaje;
+  // Szczegóły dni pokazują się tam, gdzie zdanie ich nie wymienia: gdy kompletu nie będzie albo gdy awans zamykają objawy.
+  const minely = b.zamkniete.filter((z) => z.powod === 'minal').map((z) => z.dzien), wolne = b.zamkniete.filter((z) => z.powod === 'wolny').map((z) => z.dzien);
+  const szczegoly = b.stan === 'brak-sesji' || b.stan === 'flaga' ? [
+    b.pozostale.length ? 'Do zrobienia: ' + dni(b.pozostale) + '.' : null,
+    minely.length ? 'Bez pełnej ciężkiej sesji: ' + dni(minely) + '.' : null,
+    wolne.length ? 'Dzień wolny: ' + dni(wolne) + '. Sesja zrobiona mimo to liczy się normalnie.' : null,
+  ].filter(Boolean) : [];
+  const historia = [...o.historia].reverse().slice(0, 8);
+  return html`${glowaArkusza('Poziom planu', 'Tydzień ' + o.tydzien + ' planu, poziom ' + o.poziom + ' z ' + o.maks + '.')}
+    <p class="t-sub">Poziom ustala liczbę serii i zapas powtórzeń (RIR) w ćwiczeniach. Rośnie co tydzień, jeśli w poprzednim tygodniu zrobisz w całości wszystkie ciężkie sesje i nie zaznaczysz objawów pogorszenia po wysiłku. Inaczej plan powtarza poziom.</p>
+    <section class="stack" style="gap:6px"><h3 class="t-h3">Ten tydzień</h3>
+      <p class="poz-zdanie">Ciężkie sesje w tym tygodniu: <b>${b.ciezkieZrobione} z ${b.ciezkiePlan}</b>. ${zdanie}</p>
+      ${szczegoly.length ? html`<ul class="poz-lista">${szczegoly.map((s) => html`<li>${s}</li>`)}</ul>` : nothing}
+    </section>
+    ${historia.length ? html`<section class="stack" style="gap:6px"><h3 class="t-h3">Poprzednie tygodnie</h3>
+      <ul class="poz-lista">${historia.map((h) => html`<li>${oTygodniu(h, o.maks)}</li>`)}</ul></section>` : nothing}
+    <p class="t-cap">Liczą się ciężkie sesje zrobione w całości i zapisane w aplikacji; sesja przerwana i wpis wsteczny nie. Objawy zaznaczaj zawsze, gdy są: powtórka poziomu to zabezpieczenie z planu, nie kara.</p>
+    <button class="btn btn-primary" @click=${zamknijArkusz}>Gotowe</button>`;
+}

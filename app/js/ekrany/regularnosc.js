@@ -98,6 +98,15 @@ function dowody(uk, tydzien, zaliczone) {
   return html`<div class="proofs">${wiersze.map((d) => html`<div class="proof"><span>${d.t}</span><span class="v num">${d.v}</span><small>${d.d}</small></div>`)}</div>`;
 }
 
+/** Wiersz „Poziom planu” (tylko plan 1–4): poziom, jedno zdanie o bieżącym tygodniu i wejście do arkusza z wyjaśnieniem. */
+function wierszPoziomu() {
+  const o = W.opisPoziomuNa();
+  if (!o) return nothing;
+  const b = o.biezacy, pod = b.stan === 'najwyzszy' ? 'najwyższy poziom planu' : b.stan === 'komplet' ? 'komplet ciężkich sesji w tym tygodniu'
+    : b.stan === 'mozliwy' ? 'ciężkie sesje w tym tygodniu: ' + b.ciezkieZrobione + ' z ' + b.ciezkiePlan + '; komplet daje awans' : 'poziom zostaje na kolejny tydzień';
+  return html`<button class="proof proof-btn" data-poziom-wiersz @click=${() => otworzArkusz({ typ: 'poziom' })}><span>Poziom planu</span><span class="v num">${o.poziom} z ${o.maks}</span><small>${pod}</small></button>`;
+}
+
 function wierszWizyty(w) {
   if (w.wsteczny) return html`<div class="proof"><span>${WSTECZNY[w.stan]}, wpis wsteczny</span><span class="v num"></span><small>${dataSlownie(w.dzien)}</small></div>`;
   const min = Math.max(1, Math.round((w.koniec - w.start) / 60000));
@@ -139,7 +148,7 @@ export function ekranRegularnosc() {
         ${doUzupelnienia ? html`<button class="btn btn-second" @click=${() => otworzZKarty('wsteczny')}>Uzupełnij wcześniejsze dni</button>` : nothing}
       </div>
     </section>
-    <section class="stack" style="gap:4px"><h2 class="t-h3">Dowody postępu</h2>${dowody(uk, tydzien, zaliczone)}</section>
+    <section class="stack" style="gap:4px"><h2 class="t-h3">Dowody postępu</h2>${wierszPoziomu()}${dowody(uk, tydzien, zaliczone)}</section>
     <section class="stack" style="gap:4px"><h2 class="t-h3">Zapisane wizyty</h2>
       ${wizyty.length ? html`<div class="proofs">${wizyty.slice(0, 30).map(wierszWizyty)}</div>` : html`<p class="empty">Tu pojawi się lista wizyt z liczbą serii i czasem.</p>`}
     </section>

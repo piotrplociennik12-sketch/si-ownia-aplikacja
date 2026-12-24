@@ -23,6 +23,7 @@ import { dane, zapisz, zmien, usun, usunWizyte, znajdz, noweId, ustawienie, zapi
 import { stan, teraz, zmiana, toast, idz, ustaw } from './stan.js';
 import { dzienPlanu, minutyDnia, minutyDniaPlanu } from './logika/czas.js';
 import { pierwszyDzienZ, przerwaPrzed, wizytaDniaDoSiatki, STAN_WSTECZNY, kodDnia, kodBezZapisu } from './logika/regularnosc.js';
+import { opisPoziomu } from './logika/poziom.js';
 import { poPrzelaczeniu } from './logika/wolne.js';
 import { historiaPoZmianie } from './logika/historia.js';
 import { zapiszBlad } from './platforma/bledy.js';
@@ -177,6 +178,17 @@ export function dzisWolny() {
     return false;
   }
 }
+/** Opis poziomu planu dla podanego dnia (logika/poziom.js) albo null, gdy plan nie ma poziomów. Pyta o niego nagłówek
+ *  ekranu Dziś przy każdym rysowaniu, więc błąd w liczeniu nie może go odciąć: zostaje zapisany, a opisu po prostu nie ma. */
+export function opisPoziomuNa(dzien = dzis()) {
+  try {
+    return opisPoziomu(stan.plan, ustawieniaPlanu(), dane, dzien, { p516: stan.plan516, pierwszyDzien: pierwszyDzien() });
+  } catch (e) {
+    if (!bladPoziomu) { bladPoziomu = true; zapiszBlad('poziom planu', e); }
+    return null;
+  }
+}
+let bladPoziomu = false;
 /** Zaznacza albo zdejmuje planowany dzień wolny. Reguły (tylko dziś i dni przyszłe, limit tygodnia, dzień bez zapisu)
  *  są w logika/wolne.js; niedozwolona zmiana niczego nie zapisuje. */
 export function przelaczDzienWolny(dzien) {

@@ -12,6 +12,7 @@ import { cel, opisPozycji, film, adresYouTube, przyciskFilmu, maszyna, zdjecieUr
 import { arkuszPlanu } from './arkusz-planu.js';
 import { arkuszWsteczny } from './arkusz-wsteczny.js';
 import { arkuszWolne } from './arkusz-wolne.js';
+import { arkuszPoziomu } from './arkusz-poziom.js';
 import { wariantySlotu, pozycjaWariantu } from '../logika/plan516.js';
 import { ustawienie } from '../baza/magazyn.js';
 
@@ -198,6 +199,7 @@ export function arkusz() {
   else if (a.typ === 'plan') tresc = arkuszPlanu();
   else if (a.typ === 'wsteczny') tresc = arkuszWsteczny();
   else if (a.typ === 'wolne') tresc = arkuszWolne();
+  else if (a.typ === 'poziom') tresc = arkuszPoziomu();
   else if (w && w.roboczy.faza === 'cw') tresc = a.typ === 'zamien' ? arkuszZamiany(w) : a.typ === 'lista' ? arkuszListy(w) : a.typ === 'korekta' ? arkuszCiezaru(w, a) : null;
   if (!tresc) { queueMicrotask(zamknijArkusz); return nothing; }
   return html`<div class="sheet-wrap wchodzi"><div class="scrim" @click=${zamknijArkusz}></div>

@@ -8,7 +8,7 @@ import { nazwa } from '../logika/nazwy.js';
 import { dowodPostepu, maHistorie } from '../logika/progresja.js';
 import { kodWizyty, tydzienSiatki, ZALICZONE, cosZrobiono, dniOdOstatniejWizyty } from '../logika/regularnosc.js';
 import { LIMIT_SKROTU } from '../logika/wybor.js';
-import { nastepnyDzienCiezki } from '../logika/harmonogram.js';
+import { nastepnyDzienCiezki, ciezkaZrobiona } from '../logika/harmonogram.js';
 import { RDZEN, nastepnyDzienRdzenia, aktywny516, sesja516ZId, nazwaSesji } from '../logika/plan516.js';
 import { dzienTygodnia, poniedzialek, dodajDni } from '../logika/czas.js';
 import { ikona } from '../komponenty/ikony.js';
@@ -18,8 +18,12 @@ function kratka(w, kod, przerwa, pierwsza) {
   const powrot = przerwa.length > 0;
   const u = W.ustawieniaPlanu(), tydz = tydzienSiatki(stan.plan, u, dane, w.dzien, W.pierwszyDzien(), { p516: stan.plan516 }), zal = tydz.filter((d) => ZALICZONE.has(d.kod)).length;
   const gdzie = pierwsza ? 'To pierwsza kratka w siatce.' : 'To ' + zal + '. zaliczony dzień w tym tygodniu.';
+  // Ostatnia ciężka sesja tygodnia: komplet jest warunkiem awansu poziomu. Zdanie mówi tylko tyle; czy awans będzie,
+  // zależy jeszcze od objawów po wysiłku, a tego nie wolno przedstawiać jako ceny za ich zaznaczenie.
+  const poz = ciezkaZrobiona(w) ? W.opisPoziomuNa(w.dzien) : null;
+  const komplet = poz && poz.biezacy.stan === 'komplet' ? ' Komplet ciężkich sesji w tym tygodniu: to warunek awansu na poziom ' + (poz.poziom + 1) + '.' : '';
   return html`<div class="lit"><i class="cell s-${kod} ${powrot ? 'ret' : ''} pop" aria-hidden="true"></i><div class="stack" style="gap:4px"><span class="t-h3">${kod === 'P' ? 'Kratka zapalona w połowie' : 'Kratka zapalona'}</span>
-    <span class="t-sub">${gdzie}${kod === 'P' ? ' Niepełna wizyta też się liczy.' : ''}${przerwa.length === 1 ? ' Kratka ma znacznik powrotu po jednym opuszczonym dniu.' : ''}</span></div></div>`;
+    <span class="t-sub">${gdzie}${komplet}${kod === 'P' ? ' Niepełna wizyta też się liczy.' : ''}${przerwa.length === 1 ? ' Kratka ma znacznik powrotu po jednym opuszczonym dniu.' : ''}</span></div></div>`;
 }
 /** Rezerwa wersji skróconej na żądanie po tej wizycie: ile dni zostało w tygodniu wizyty. */
 function rezerwaPo(w) {
