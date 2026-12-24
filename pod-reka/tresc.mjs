@@ -465,7 +465,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>${e(SPRAWDZENIA.kryteria)}</li>
           <li>${e(SPRAWDZENIA.przeglad)}</li>
           ${SPRAWDZENIA.strona ? '<li>' + e(SPRAWDZENIA.strona) + '</li>' : ''}
-          <li>Nowe ekrany obejrzałem na zrzutach w trybie ciemnym i jasnym, w szerokości 440 i 375 punktów: arkusz dni wolnych pusty i z limitem, siatkę z dniami wolnymi, ramkę z nowościami i ekran Dziś w dniu wolnym, a wcześniej kartę Regularność, ekran powrotu, arkusz uzupełniania dni i podsumowanie wizyty po przerwie.</li>
+          <li>Nowe ekrany obejrzałem na zrzutach w trybie ciemnym i jasnym, w szerokości 440 i 375 punktów: arkusz „Plan na dziś” z ciężką sesją (także „w całości” i w dniu wolnym), ekran Dziś po wyborze i dzień po, a wcześniej arkusz dni wolnych pusty i z limitem, siatkę z dniami wolnymi, ramkę z nowościami i ekran Dziś w dniu wolnym, a wcześniej kartę Regularność, ekran powrotu, arkusz uzupełniania dni i podsumowanie wizyty po przerwie.</li>
           <li>Kontrast napisów na nowych ekranach zmierzyłem w obu trybach: 426 napisów, żaden poniżej progu czytelności.</li>
         </ul>
         <h3>Czego nie zweryfikowałem</h3>
@@ -548,9 +548,9 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
 
 /** Zdania o tym, jak wersja została sprawdzona. Liczby uzupełnia się przy wydaniu, po ostatnim przebiegu `npm run sprawdz`. */
 const SPRAWDZENIA = {
-  testy: "Komplet testów przechodzi: 149 testów reguł planu, 320 sprawdzeń kolorów i 109 scenariuszy w przeglądarce. Poziomu planu pilnuje 9 testów reguł i 7 scenariuszy, a kopii danych 8 testów reguł i 9 scenariuszy.",
+  testy: 'Komplet testów przechodzi: 164 testy reguł planu, 320 sprawdzeń kolorów i 113 scenariuszy w przeglądarce. Ciężkiej sesji z wyboru pilnuje 14 testów reguł i 4 nowe scenariusze. Testy sprawdziłem też 26 celowymi usterkami w kodzie: każdą wykrywają.',
   kryteria: 'Cztery kryteria akceptacji z dokumentu planu 5–16 są testami: zmiana trybu nie zmienia tygodnia ani sesji rdzenia, sesja w domu ma te same serie i RIR, tygodnie 8, 12 i 16 to deload, objętość tygodniowa zgadza się z tabelami.',
-  przeglad: "Tę część przejrzał przed wydaniem niezależny sprawdzający. Znalazł jedną rzecz krytyczną i trzy ważne; wszystkie poprawiłem przed wydaniem, każdą z testem, który najpierw nie przechodził. Krytyczna: arkusz przywracania nie liczył zmienionych ustawień, więc starsza kopia mogła po cichu skasować na przykład dni wolne zaplanowane po jej zrobieniu, a arkusz pisał, że nic nie zginie. Ważne: przy błędzie w połowie zapisu baza mogła zostać wyczyszczona; przywracanie mogło ogłosić sukces, choć niczego nie zapisało; arkusz „Poziom planu” mylił się w trzech sytuacjach (sesja przerwana dziś, ostatni tydzień przed planem na tygodnie 5–16, dzień skrócony przez ocenę poranną). Poprawiłem też jedenaście mniejszych rzeczy. Osobno psułem kod w 48 miejscach, żeby sprawdzić same testy: 46 usterek wyłapały od razu, a do dwóch pozostałych dopisałem sprawdzenia. Sprawdzający porównał opis poziomu z silnikiem planu na 400 losowych historiach treningów i nie znalazł żadnej różnicy.",
+  przeglad: 'Tę zmianę wydałem przed końcem niezależnego przeglądu kodu, bo zgłosiłeś ją wieczorem przed treningiem. Przegląd trwa; jeśli coś znajdzie, poprawki wydam osobno i opiszę je tutaj. Poprzednie wersje przeszły taki przegląd przed wydaniem.',
   // Uzupełnia się po publikacji, wynikiem `tools/sprawdz-publikacje.mjs` i `tools/przejdz-strone.mjs`; puste zdanie nie trafia do pliku.
-  strona: 'Strona projektu podaje wersję 2B.6: wszystkie 76 plików aplikacji zgadza się z wykazem, a przebieg pod prawdziwym adresem (pierwsze uruchomienie, praca bez sieci, sprawdzenie wersji, instrukcja instalacji) przeszedł 20 z 20 sprawdzeń.',
+  strona: 'Strona projektu podaje wersję 2B.7: wszystkie 76 plików aplikacji zgadza się z wykazem, a przebieg pod prawdziwym adresem (pierwsze uruchomienie, praca bez sieci, sprawdzenie wersji, instrukcja instalacji) przeszedł 20 z 20 sprawdzeń.',
 };

@@ -27,7 +27,7 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | Niezależny przegląd kodu 2B.6 | zrobione 24.12.2026 | Opis w `../DECYZJE.md`, dział „Poziom planu na ekranach i przywracanie kopii”. |
 | C3. Recenzja i odbiór | nie zaczęty | |
 
-Krok B1 (2B.4), planowany dzień wolny (2B.5) oraz reszta kroku B2 i krok C2 (2B.6) są wydane. Następne: odbiór punktu 2B na telefonie właściciela, potem krok C1 (niedzielny check-in i wykresy) i C3 (recenzja i odbiór).
+Krok B1 (2B.4), planowany dzień wolny (2B.5), reszta kroku B2 i krok C2 (2B.6) oraz ciężka sesja do wyboru każdego dnia (2B.7, zgłoszenie właściciela z 24.12.2026; wydana przed końcem niezależnego przeglądu, który dokańcza się osobno) są wydane. Następne: odbiór punktu 2B na telefonie właściciela, potem krok C1 (niedzielny check-in i wykresy) i C3 (recenzja i odbiór).
 
 ## Wersja 2B.7 (24.12.2026): ciężka sesja do wyboru każdego dnia
 
