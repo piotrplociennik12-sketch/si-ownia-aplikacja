@@ -4,7 +4,7 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { otworz, zamknijSrodowisko, calaWizyta, zBazy, uklad, naEkran, wpiszDoBazy, gotowaWizyta } from './pomoc.mjs';
+import { otworz, zamknijSrodowisko, calaWizyta, zBazy, uklad, naEkran, wpiszDoBazy, gotowaWizyta, karta } from './pomoc.mjs';
 
 after(zamknijSrodowisko);
 
@@ -22,7 +22,7 @@ const PELNE = () => ({
   wizyty: [gotowaWizyta('2026-12-21', { sesja: 'CODZ_A', kolejka: 0 }), gotowaWizyta('2026-12-22', { sesja: 'CODZ_L1', nazwa: 'Wizyta L1', rodzaj: 'lekka', kolejka: null, zr: 4, ws: 4 }), wst('2026-12-20', 'pelna')],
   serie: [seria('s1', '2026-12-21'), seria('s2', '2026-12-21'), seria('s3', '2026-12-21')],
   oceny: [{ dzien: '2026-12-22', ocena: 4, flaga: false, masa: null }, { dzien: '2026-12-23', ocena: 3, flaga: true, masa: null }],
-  checkiny: [{ tydzien: 1, uwagi: 'przykład' }],
+  checkiny: [{ tydzien: '2026-12-14', talia: 80.5, ramie: 31, klatka: null, uwagi: 'przykład', zdjecia: true, zapisano: 1 }],
   maszyny: [{ klucz: 'T01:maszyna', ustawienie: '4', uwagi: 'siedzisko nisko', zdjecie: false, czas: 1 }],
   dziennik: [{ id: 'd1', dzien: '2026-12-21', typ: 'test' }],
 });
@@ -88,6 +88,13 @@ test('kopia z używanego telefonu wczytana na czystej instalacji odtwarza wszyst
   await doUstawien(strona);
   assert.match(await tekst(strona), /Ostatnia kopia: 23 grudnia, 18:00/);
   assert.match(await tekst(strona), /Na tym telefonie: 2 wizyty, 1 wpis wsteczny, 3 serie/);
+  // Check-in wraca razem z resztą: widać go na liście tygodni i jako pomiar talii w karcie Postęp.
+  await strona.getByRole('button', { name: 'Wróć do ekranu Dziś' }).click();
+  await naEkran(strona, 'dzis');
+  await karta(strona, 'Postęp');
+  const postep = (await tekst(strona)).replace(/\s+/g, ' ');
+  assert.match(postep, /Rozruch 14–20\.12\.2026 zapisany, talia 80,5 cm, ramię 31 cm/);
+  assert.match(postep, /Talia 80,5 cm tydzień od 14 grudnia/);
   bezBledow(bledy); await kontekst.close();
 });
 

@@ -7,12 +7,13 @@
 // Średnia masy, wizyty, najwyższa ocena i wynik spięć brzucha nie są zapisywane: liczą się z danych przy każdym otwarciu
 // (założenie 10 z 15.12.2026), więc zawsze zgadzają się z kartą Regularność.
 
-import { dodajDni, dzienTygodnia, poniedzialek, tydzienPlanu, roznicaDni, czesci } from './czas.js';
+import { dodajDni, dzienTygodnia, poniedzialek, tydzienPlanu, roznicaDni, czesci, czyDzien } from './czas.js';
 import { kodDnia, dzienPlanowy, licznikTygodnia } from './regularnosc.js';
 import { przegladTygodnia, ciezkaZrobiona } from './harmonogram.js';
 import { bazaOceny } from './korekty.js';
 import { aktywny516, trybDnia, RDZEN } from './plan516.js';
 import { nazwa, nazwaWariantu } from './nazwy.js';
+import { ustawieniaDnia } from './historia.js';
 import { ile, liczba } from './tekst.js';
 
 /** Dopuszczalne wartości pomiarów w centymetrach: szerokie, mają tylko wyłapać pomyłkę przy wpisywaniu. */
@@ -27,8 +28,20 @@ export const UWAGI_MAKS = 500;
 const DNI_ZAPASU = 3;
 const POMIAR = ['pomiar', 'pomiary', 'pomiarów'];
 
-const checkiny = (dane) => (dane && Array.isArray(dane.checkiny) ? dane.checkiny : []);
+/** Zapisane check-iny. Wpis bez poprawnej daty poniedziałku (stara kopia, ręcznie zmieniony plik) jest pomijany. */
+export function listaCheckinow(dane) {
+  return dane && Array.isArray(dane.checkiny) ? dane.checkiny.filter((c) => !!c && typeof c === 'object' && czyDzien(c.tydzien)) : [];
+}
+const checkiny = listaCheckinow;
+/** Pomiar z rekordu check-inu: liczba albo null (także wtedy, gdy w polu jest coś, co liczbą nie jest). */
+export function pomiarZ(c, pole) { return c && typeof c[pole] === 'number' && Number.isFinite(c[pole]) ? c[pole] : null; }
 export function checkinTygodnia(dane, tydzien) { return checkiny(dane).find((c) => c.tydzien === tydzien) || null; }
+const NAZWY_POMIAROW = { talia: 'talia', ramie: 'ramię', klatka: 'klatka' };
+/** Zapisane pomiary jednym zdaniem: „talia 80,5 cm, ramię 31 cm” albo „bez pomiarów”. */
+export function opisPomiarow(c) {
+  const czesciOpisu = POLA_POMIAROW.filter((p) => pomiarZ(c, p) != null).map((p) => NAZWY_POMIAROW[p] + ' ' + liczba(pomiarZ(c, p)) + ' cm');
+  return czesciOpisu.length ? czesciOpisu.join(', ') : 'bez pomiarów';
+}
 
 /** Poniedziałek tygodnia, którego check-in jest dziś do zrobienia: w niedzielę bieżący, od poniedziałku do środy miniony
  *  (zapas na pomiar rano), od czwartku do soboty żaden. */
@@ -52,13 +65,14 @@ export function stanCheckinu(ustawienia, dane, dzis, pierwszyDzien) {
 
 /** Które pomiary wypadają w danym tygodniu: { talia: { teraz, za }, ramie: { teraz, za }, klatka: { teraz, za } }.
  *  `teraz`: pomiaru nie było nigdy albo od ostatniego (sprzed tego tygodnia) minęło tyle tygodni, ile przewiduje plan;
- *  `za`: ile tygodni zostało do następnego. Pola da się wypełnić także poza kolejnością; to tylko podpowiedź. */
+ *  `za`: ile tygodni zostało do następnego. Pola da się wypełnić także poza kolejnością; to tylko podpowiedź.
+ *  Częstość talii bierze się z wariantu planu, który obowiązywał w tym tygodniu. */
 export function pomiaryTygodnia(ustawienia, dane, tydzien) {
-  const wynik = {};
+  const wynik = {}, wariant = ustawieniaDnia(ustawienia, dodajDni(tydzien, 6)).wariant;
   for (const pole of POLA_POMIAROW) {
-    const co = typeof CO_ILE[pole] === 'number' ? CO_ILE[pole] : (CO_ILE[pole][ustawienia.wariant] || 1);
+    const co = typeof CO_ILE[pole] === 'number' ? CO_ILE[pole] : (CO_ILE[pole][wariant] || 1);
     let ostatni = null;
-    for (const c of checkiny(dane)) if (c.tydzien < tydzien && c[pole] != null && (!ostatni || c.tydzien > ostatni)) ostatni = c.tydzien;
+    for (const c of checkiny(dane)) if (c.tydzien < tydzien && pomiarZ(c, pole) != null && (!ostatni || c.tydzien > ostatni)) ostatni = c.tydzien;
     const minelo = ostatni ? Math.round(roznicaDni(ostatni, tydzien) / 7) : null;
     const za = minelo == null ? 0 : Math.max(0, co - minelo);
     wynik[pole] = { teraz: za === 0, za };
@@ -92,13 +106,15 @@ export function liczbyTygodnia(plan, ustawienia, dane, tydzien, dzis, pierwszyDz
     const d = dodajDni(tydzien, i);
     return { dzien: d, kod: kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje), planowy: dzienPlanowy(plan, ustawienia, dane, d, opcje) };
   });
+  // Plan tygodnia bierze się z ustawień, które obowiązywały na jego koniec (w bieżącym tygodniu: dziś).
+  const u = ustawieniaDnia(ustawienia, do_ < dzis ? do_ : dzis);
   let ciezkie;
-  if (opcje.p516 && aktywny516(ustawienia, od)) {
+  if (opcje.p516 && aktywny516(u, od)) {
     // Plan 5–16: sesje rdzenia zrobione w całości i tyle sesji rdzenia, ile tryb tygodnia ma w harmonogramie.
-    const wPlanie = Object.values(opcje.p516.modes[trybDnia(ustawienia, do_)].dni).filter((s) => RDZEN.includes(s)).length;
+    const wPlanie = Object.values(opcje.p516.modes[trybDnia(u, do_)].dni).filter((s) => RDZEN.includes(s)).length;
     ciezkie = { zrobione: (dane.wizyty || []).filter((w) => w.plan === '5-16' && w.dzien >= od && w.dzien <= do_ && ciezkaZrobiona(w)).length, plan: wPlanie };
   } else {
-    const p = przegladTygodnia(plan, ustawienia, dane, numer);
+    const p = przegladTygodnia(plan, u, dane, numer);
     ciezkie = { zrobione: p.ciezkieZrobione, plan: p.ciezkiePlan };
   }
   return {
@@ -140,16 +156,16 @@ export function wynikSerii(t) {
 /** Tekst check-inu do wklejenia w rozmowę, we wzorze z dokumentu planu. `liczby` to wynik `liczbyTygodnia`,
  *  `checkin` to zapisany rekord (albo null, gdy check-inu jeszcze nie ma). */
 export function tekstCheckinu(liczby, checkin) {
-  const c = checkin || {}, l = liczby, o = l.ocena;
+  const c = checkin || {}, l = liczby, o = l.ocena, talia = pomiarZ(c, 'talia'), ramie = pomiarZ(c, 'ramie'), klatka = pomiarZ(c, 'klatka');
   const ocena = o.najwyzsza == null ? 'brak ocen' : o.najwyzsza + ' (' + (o.baza == null ? 'baza jeszcze nie powstała' : 'baza ' + o.baza) + ')';
-  const obwody = [c.ramie != null ? 'ramię: ' + liczba(c.ramie) + ' cm' : null, c.klatka != null ? 'klatka: ' + liczba(c.klatka) + ' cm' : null].filter(Boolean).join('; ');
+  const obwody = [ramie != null ? 'ramię: ' + liczba(ramie) + ' cm' : null, klatka != null ? 'klatka: ' + liczba(klatka) + ' cm' : null].filter(Boolean).join('; ');
   const uwagi = String(c.uwagi ?? '').trim();
   return [
     'Check-in, ' + nazwaTygodnia(l.numer) + ' (' + zakresTygodnia(l.od, l.do) + ')',
     '1. Średnia masa ciała: ' + (l.masa.srednia == null ? 'brak pomiarów' : liczba(l.masa.srednia) + ' kg (' + ile(l.masa.pomiary, POMIAR) + ')'),
     '2. Wizyty: ' + l.wizyty.zaliczone + ' z ' + l.wizyty.planowe + '; ciężkie sesje: ' + l.ciezkie.zrobione + ' z ' + l.ciezkie.plan,
     '3. Najwyższa ocena poranna: ' + ocena + '; dni z objawami: ' + o.flagi,
-    'Talia: ' + (c.talia != null ? liczba(c.talia) + ' cm' : 'brak pomiaru'),
+    'Talia: ' + (talia != null ? liczba(talia) + ' cm' : 'brak pomiaru'),
     obwody ? obwody.charAt(0).toUpperCase() + obwody.slice(1) : null,
     l.t09 ? l.t09.nazwa + (l.t09.sprzet ? ' (' + l.t09.sprzet + ')' : '') + ': ' + wynikSerii(l.t09) : null,
     'Zdjęcia: ' + (c.zdjecia ? 'zrobione' : 'niezrobione'),

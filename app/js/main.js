@@ -15,6 +15,7 @@ import { ekranPo } from './ekrany/po.js';
 import { ekranRegularnosc, nowosci } from './ekrany/regularnosc.js';
 import { komunikatPoPrzywroceniu } from './komponenty/arkusz-przywroc.js';
 import { ekranPostep } from './ekrany/postep.js';
+import { czeka as checkinCzeka } from './checkin.js';
 import { ekranCwiczenia } from './ekrany/cwiczenia.js';
 import { ekranUstawienia } from './ekrany/ustawienia.js';
 import { ekranStart } from './ekrany/start.js';
@@ -136,7 +137,7 @@ function narysuj() {
   render(html`
     <div class="pasek-stanu"></div>
     <main class="scr ${blysk ? 'flash' : ''}" data-screen=${stan.ekran} ?inert=${otwarty}>${banerZapisu()}${keyed(stan.ekran + '/' + (stan.parametr || ''), EKRANY[stan.ekran]())}</main>
-    ${Z_PASKIEM.has(stan.ekran) ? html`<nav class="tabbar" aria-label="Główne" ?inert=${otwarty}>${KARTY.map(([id, ik, etykieta]) => html`<a class="tab" href=${'#/' + id} aria-current=${stan.ekran === id ? 'page' : nothing}><span class="tab-ic">${ikona(ik)}${id === 'regularnosc' && nowosci() ? html`<i class="nowe" aria-hidden="true"></i>` : nothing}</span>${etykieta}</a>`)}</nav>` : html`<div class="nav-none"></div>`}
+    ${Z_PASKIEM.has(stan.ekran) ? html`<nav class="tabbar" aria-label="Główne" ?inert=${otwarty}>${KARTY.map(([id, ik, etykieta]) => { const kropka = id === 'regularnosc' ? !!nowosci() : id === 'postep' && checkinCzeka(); return html`<a class="tab" href=${'#/' + id} aria-current=${stan.ekran === id ? 'page' : nothing} aria-description=${id === 'postep' && kropka ? 'check-in tygodnia czeka' : nothing}><span class="tab-ic">${ikona(ik)}${kropka ? html`<i class="nowe" aria-hidden="true"></i>` : nothing}</span>${etykieta}</a>`; })}</nav>` : html`<div class="nav-none"></div>`}
     ${arkusz()}
     ${stan.toast ? html`<div class="toast wchodzi" role="status">${stan.toast.tekst}</div>` : nothing}`, korzen);
   poRysowaniu();

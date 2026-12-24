@@ -14,6 +14,7 @@ import { arkuszWsteczny } from './arkusz-wsteczny.js';
 import { arkuszWolne } from './arkusz-wolne.js';
 import { arkuszPoziomu } from './arkusz-poziom.js';
 import { arkuszPrzywroc } from './arkusz-przywroc.js';
+import { arkuszCheckinu, arkuszHistorii, arkuszTekstu } from './arkusz-checkin.js';
 import { wariantySlotu, pozycjaWariantu } from '../logika/plan516.js';
 import { ustawienie } from '../baza/magazyn.js';
 
@@ -202,6 +203,9 @@ export function arkusz() {
   else if (a.typ === 'wolne') tresc = arkuszWolne();
   else if (a.typ === 'poziom') tresc = arkuszPoziomu();
   else if (a.typ === 'przywroc') tresc = arkuszPrzywroc(a);
+  else if (a.typ === 'checkin') tresc = arkuszCheckinu(a);
+  else if (a.typ === 'historia') tresc = arkuszHistorii(a);
+  else if (a.typ === 'tekst') tresc = arkuszTekstu(a);
   else if (w && w.roboczy.faza === 'cw') tresc = a.typ === 'zamien' ? arkuszZamiany(w) : a.typ === 'lista' ? arkuszListy(w) : a.typ === 'korekta' ? arkuszCiezaru(w, a) : null;
   if (!tresc) { queueMicrotask(zamknijArkusz); return nothing; }
   return html`<div class="sheet-wrap wchodzi"><div class="scrim" @click=${zamknijArkusz}></div>

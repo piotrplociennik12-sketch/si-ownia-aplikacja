@@ -6,6 +6,7 @@ import { stan, teraz, idz, ustawUi, otworzArkusz } from '../stan.js';
 import { wlaczNowaWersje } from '../platforma/aktualizacja.js';
 import { dane, stanBazy, ustawienie, zapiszUstawienie } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
+import * as C from '../checkin.js';
 import { DNI_KLUCZ, czesci, dzienTygodnia, minutyDnia, minutyDniaPlanu } from '../logika/czas.js';
 import { DNI_PELNE, MIESIACE_D, ile, SERIA, CWICZENIE, MINUTA, mala, godzina, minutyZ, zakres, liczba } from '../logika/tekst.js';
 import { nazwa } from '../logika/nazwy.js';
@@ -47,7 +48,8 @@ function ocenaBlok(wpis) {
     <div class="score-ends"><span class="t-cap">0 świetnie</span><span class="t-cap">10 nie da się funkcjonować</span></div>
     ${przelacznikObjawow(wpis)}
     <label class="pole"><span>Masa rano w kg (opcjonalnie)</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="np. 72,4" .value=${wpis && wpis.masa != null ? liczba(wpis.masa) : ''} @change=${masa}></label>
-    ${wpis && (wpis.ocena != null || wpis.flaga) ? html`<button class="btn-quiet" @click=${() => ustawUi({ ocenaEdycja: false, ocenaZamknieta: W.dzis() })}><u>Gotowe</u></button>` : nothing}
+    ${wpis && (wpis.ocena != null || wpis.flaga) ? html`<div class="score-koniec"><button class="btn-quiet" @click=${() => ustawUi({ ocenaEdycja: false, ocenaZamknieta: W.dzis() })}><u>Gotowe</u></button>
+      ${C.czeka() ? html`<button class="btn-quiet" @click=${() => C.otworz(C.stanDzis().tydzien)}><u>Check-in tygodnia</u></button>` : nothing}</div>` : nothing}
   </section>`;
 }
 function ocenaStatus(p, wpis) {

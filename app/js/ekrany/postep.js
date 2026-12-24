@@ -1,11 +1,111 @@
-// Postęp w punkcie kontrolnym 2A: ostatni wynik każdego ćwiczenia. Wykresy i check-in dochodzą w kroku C1.
-import { html } from '../../vendor/lit-html/lit-html.js';
+// Karta Postęp: niedzielny check-in i wykresy ze specyfikacji (sekcja 5). Kolejność od tego, co jest celem w aplikacji
+// (trend w czterech głównych ćwiczeniach), przez serie na partię i ocenę poranną, po masę i obwody, które są tylko
+// wykresami (decyzja 8 z 15.12.2026). Reguły i liczby są w logika/checkin.js i logika/wykresy.js.
+import { html, nothing } from '../../vendor/lit-html/lit-html.js';
+import { stan, ustawUi, otworzArkusz } from '../stan.js';
 import { dane } from '../baza/magazyn.js';
+import * as W from '../wizyta.js';
+import * as C from '../checkin.js';
 import { liczba } from '../logika/tekst.js';
-import { nazwa } from '../logika/nazwy.js';
+import { nazwa, NAZWY } from '../logika/nazwy.js';
 import { ostatnieSerie } from '../logika/progresja.js';
+import { dodajDni, poniedzialek, tydzienPlanu, dzienTygodnia } from '../logika/czas.js';
+import { ustawieniaDnia } from '../logika/historia.js';
+import { aktywny516, tydzien516 } from '../logika/plan516.js';
+import { zakresDni, historiaCwiczenia, serieNaPartie, KLUCZOWE, ZAKRESY_WYKRESOW } from '../logika/wykresy.js';
+import { listaCheckinow, opisPomiarow, zakresTygodnia } from '../logika/checkin.js';
+import { miary, kartaBezWykresu } from '../komponenty/wykres.js';
+import { wykresOcen, wykresMasy, wykresTalii, wykresPomiaru, punktyPomiaru, wykresCwiczenia, wynikSesji, dzienSlownie, tydzienOd } from '../komponenty/wykresy-postepu.js';
 import { dataSlownie } from './dzis.js';
+import { przypomnienieOKopii } from './po.js';
 
+const ETYKIETY_ZAKRESU = { 4: '4 tygodnie', 12: '12 tygodni', all: 'Całość' };
+const OD_POCZATKU = '0000-01-01';
+/** Ile tygodni wstecz pokazuje lista check-inów. */
+const TYGODNI_NA_LISCIE = 16;
+const tytulTygodnia = (numer) => (numer >= 1 ? 'Tydzień ' + numer : 'Rozruch');
+const zakresWykresow = () => (ZAKRESY_WYKRESOW.includes(stan.ui.zakres) ? stan.ui.zakres : '12');
+
+// ---------- check-in ----------
+/** Karta na górze: check-in czeka (niedziela i trzy dni zapasu) albo jest już zapisany. Poza tym oknem karty nie ma. */
+function kartaCheckinu() {
+  const s = C.stanDzis();
+  if (!s.tydzien || (!s.doZrobienia && !s.zapisany)) return nothing;
+  const tytul = s.numer >= 1 ? 'Check-in tygodnia ' + s.numer : 'Check-in z rozruchu';
+  if (s.zapisany) {
+    return html`<section class="card ci-karta" data-checkin-karta><div class="stack" style="gap:4px"><h2 class="t-h3">${tytul} zapisany</h2><p class="t-sub">${opisPomiarow(C.zapisany(s.tydzien))}</p></div>
+      <div class="chips"><button class="chip" @click=${() => C.kopiuj(s.tydzien)}>Kopiuj do rozmowy</button><button class="chip" @click=${() => C.otworz(s.tydzien)}>Zmień</button></div>
+      ${przypomnienieOKopii()}</section>`;
+  }
+  const p = C.pomiary(s.tydzien), obwody = p.ramie.teraz || p.klatka.teraz;
+  const opis = s.zalegly ? 'Za miniony tydzień jeszcze go nie ma. Liczby tygodnia są policzone, zostaje talia i uwagi.'
+    : (p.talia.teraz ? 'Talia, uwagi i liczby tygodnia w jednym miejscu.' : 'Uwagi i liczby tygodnia w jednym miejscu.') + (obwody ? ' W tym tygodniu także ramię i klatka.' : '');
+  return html`<section class="card ci-karta" data-checkin-karta><div class="stack" style="gap:4px"><h2 class="t-h3">${tytul}</h2><p class="t-sub">${opis}</p></div>
+    <button class="btn btn-primary" @click=${() => C.otworz(s.tydzien)}>Zrób check-in</button></section>`;
+}
+/** Lista tygodni od bieżącego wstecz: każdy otwiera swój check-in (do zrobienia, do zmiany albo do uzupełnienia). */
+function listaCheckinowTygodni() {
+  const d = W.dzis(), u = W.ustawieniaPlanu(), biezacy = poniedzialek(d), s = C.stanDzis();
+  let od = poniedzialek(W.pierwszyDzien() || d);
+  for (const c of listaCheckinow(dane)) if (c.tydzien < od) od = c.tydzien;
+  const tygodnie = [];
+  for (let t = biezacy; t >= od && tygodnie.length < TYGODNI_NA_LISCIE; t = dodajDni(t, -7)) tygodnie.push(t);
+  const stanTygodnia = (t) => {
+    const c = C.zapisany(t);
+    if (c) return 'zapisany, ' + opisPomiarow(c);
+    if (t === biezacy) return dzienTygodnia(d) === 6 ? 'do zrobienia dziś' : 'trwa, check-in w niedzielę';
+    return s.tydzien === t && s.doZrobienia ? 'brak, do zrobienia do środy' : 'brak';
+  };
+  return html`<section class="stack" style="gap:4px" data-checkiny><h2 class="t-h3">Check-iny</h2>
+    <div class="proofs">${tygodnie.map((t) => html`<button class="proof proof-btn ci-wiersz" @click=${() => C.otworz(t)}>
+      <span>${tytulTygodnia(tydzienPlanu(t, u.dataStartu))}</span><span class="t-cap">${zakresTygodnia(t, dodajDni(t, 6))}</span><small>${stanTygodnia(t)}</small></button>`)}</div></section>`;
+}
+
+// ---------- ćwiczenia ----------
+function sekcjaCwiczen(z) {
+  const lista = KLUCZOWE.map((id) => ({ id, h: historiaCwiczenia(stan.plan, dane, id, z.od, z.do), jest: !!historiaCwiczenia(stan.plan, dane, id, OD_POCZATKU, z.do) }));
+  if (lista.every((x) => !x.jest)) {
+    return html`<section class="stack" style="gap:10px" data-sekcja="cwiczenia"><h2 class="t-h3">Cztery główne ćwiczenia</h2>
+      <p class="empty">Wykres ciężaru i powtórzeń pojawia się po drugiej wizycie z danym ćwiczeniem: ${KLUCZOWE.map((id) => NAZWY[id]).join(', ')}.</p></section>`;
+  }
+  const zWykresem = lista.filter((x) => x.h && x.h.sesje.length >= 2), reszta = lista.filter((x) => !zWykresem.includes(x));
+  const stanBez = (x) => (!x.jest ? 'brak zapisanych serii' : !x.h || !x.h.sesje.length ? 'brak wizyt w tym zakresie'
+    : 'jedna wizyta: ' + wynikSesji(x.h, x.h.sesje[0]) + ', ' + dzienSlownie(x.h.sesje[0].dzien) + '. Wykres po drugiej.');
+  return html`<section class="stack" style="gap:10px" data-sekcja="cwiczenia"><h2 class="t-h3">Cztery główne ćwiczenia</h2>
+    ${zWykresem.map((x) => wykresCwiczenia(x.h, 'cw-' + x.id))}
+    ${reszta.length ? html`<div class="proofs">${reszta.map((x) => html`<div class="proof"><span>${x.h ? x.h.nazwa : NAZWY[x.id]}</span><span class="v num"></span><small>${stanBez(x)}</small></div>`)}</div>` : nothing}
+  </section>`;
+}
+
+// ---------- serie na partię ----------
+function sekcjaPartii() {
+  const d = W.dzis(), u = W.ustawieniaPlanu(), poprzedni = stan.ui.partie === 'poprzedni', tydz = dodajDni(poniedzialek(d), poprzedni ? -7 : 0);
+  const wiersze = serieNaPartie(stan.plan, u, dane, tydz, { p516: stan.plan516 }), uTygodnia = ustawieniaDnia(u, dodajDni(tydz, 6));
+  const nowy = !!stan.plan516 && aktywny516(uTygodnia, tydz), numer = nowy ? tydzien516(tydz, uTygodnia.plan516Start).tydzien : tydzienPlanu(tydz, u.dataStartu);
+  const skad = nowy ? 'objętość z planu na tygodnie 5–16' : uTygodnia.wariant === 'codzienny' ? 'ciężkie sesje i wizyty lekkie z harmonogramu' : 'ciężkie sesje z harmonogramu';
+  const wybor = (klucz, etykieta) => html`<button aria-pressed=${poprzedni === (klucz === 'poprzedni')} @click=${() => ustawUi({ partie: klucz })}>${etykieta}</button>`;
+  return html`<section class="wykres" data-wykres="partie">
+    <div class="wyk-glowa"><h3 class="t-h3">Serie na partię</h3></div>
+    <div class="seg" role="group" aria-label="Tydzień">${wybor('ten', 'Ten tydzień')}${wybor('poprzedni', 'Poprzedni')}</div>
+    ${wiersze.length ? miary(wiersze) : html`<p class="t-sub">Na ten tydzień plan nie ma serii.</p>`}
+    <p class="t-cap">${numer >= 1 ? 'Plan tygodnia ' + numer : 'Plan rozruchu'}: ${skad}.</p>
+  </section>`;
+}
+
+// ---------- ramię i klatka ----------
+function sekcjaObwodow(z) {
+  const pola = [['ramie', 'Ramię'], ['klatka', 'Klatka']].map(([klucz, tytul]) => ({ klucz, tytul, ...punktyPomiaru(dane, z, klucz) }));
+  const wykresy = pola.filter((p) => p.m.length >= 2), kafle = pola.filter((p) => p.m.length < 2);
+  const kafel = (p) => html`<div class="wyk-kafel"><span class="t-label">${p.tytul}</span>
+    ${p.m.length ? html`<b class="num">${liczba(p.m[0].wartosc)} cm</b><small>${tydzienOd(p.m[0].tydzien)}</small>` : html`<small>${p.wszystkie ? 'brak pomiaru w tym zakresie' : 'brak pomiaru'}</small>`}</div>`;
+  return html`${wykresy.map((p) => wykresPomiaru(p.m, p.klucz, p.tytul))}
+    ${!kafle.length ? nothing : kafle.length === 2 && kafle.every((p) => !p.wszystkie)
+      ? kartaBezWykresu({ id: 'obwody', tytul: 'Ramię i klatka', tekst: 'Wpisujesz je w check-inie co 4 tygodnie. Wykres pojawi się po drugim pomiarze.' })
+      : html`<section class="wykres" data-wykres="obwody"><div class="wyk-glowa"><h3 class="t-h3">${kafle.length === 2 ? 'Ramię i klatka' : kafle[0].tytul}</h3></div>
+        <div class="wyk-kafle">${kafle.map(kafel)}</div><p class="t-cap">Co 4 tygodnie, w check-inie. Wykres pojawi się po drugim pomiarze.</p></section>`}`;
+}
+
+// ---------- ostatnie wyniki ----------
 function ostatnieWyniki() {
   const klucze = [...new Set(dane.serie.map((s) => s.cwiczenie + ':' + s.wariant))];
   return klucze.map((k) => { const [id, wariant] = k.split(':'); return { id, wariant, o: ostatnieSerie(dane, id, wariant, null) }; })
@@ -13,18 +113,29 @@ function ostatnieWyniki() {
 }
 function wynik(o) {
   const s0 = o.serie[0], ile = o.serie.map((s) => (s.sekundy != null ? s.sekundy + ' s' : s.powtorzenia)).join(', ');
-  if (s0.jednostka === 'brak') return { v: ile, pod: '' };
+  if (s0.jednostka === 'brak' || s0.obciazenie == null) return { v: ile, pod: '' };
   return { v: (s0.jednostka === 'otwor' ? 'nr ' + liczba(s0.obciazenie) : liczba(s0.obciazenie) + ' kg'), pod: ', powtórzenia: ' + ile };
 }
 
 export function ekranPostep() {
-  const wyniki = ostatnieWyniki();
-  return html`<section class="view">
+  const wyniki = ostatnieWyniki(), zakres = zakresWykresow(), z = zakresDni(dane, W.dzis(), zakres);
+  // Przełącznik zakresu pojawia się razem z pierwszymi danymi: wcześniej nie ma czego zawężać.
+  const saDane = dane.oceny.length + dane.serie.length + listaCheckinow(dane).length > 0;
+  return html`<section class="view view-postep">
     <header class="pagehead"><h1 class="t-title">Postęp</h1></header>
-    <section class="stack" style="gap:4px"><h2 class="t-h3">Ostatni wynik w każdym ćwiczeniu</h2>
-      ${wyniki.length ? html`<div class="proofs">${wyniki.map((x) => { const w = wynik(x.o); return html`<div class="proof"><span>${nazwa(x)}</span><span class="v num">${w.v}</span><small>${dataSlownie(x.o.dzien)}${w.pod}</small></div>`; })}</div>`
+    ${kartaCheckinu()}
+    ${saDane ? html`<div class="seg" data-zakres role="group" aria-label="Zakres wykresów">${ZAKRESY_WYKRESOW.map((k) => html`<button aria-pressed=${zakres === k} @click=${() => ustawUi({ zakres: k, wyk: {} })}>${ETYKIETY_ZAKRESU[k]}</button>`)}</div>` : nothing}
+    ${sekcjaCwiczen(z)}
+    ${sekcjaPartii()}
+    ${wykresOcen(stan.plan, dane, z)}
+    ${wykresMasy(dane, z)}
+    ${wykresTalii(dane, z)}
+    ${sekcjaObwodow(z)}
+    ${listaCheckinowTygodni()}
+    <section class="stack" style="gap:4px" data-wyniki><h2 class="t-h3">Ostatni wynik w każdym ćwiczeniu</h2>
+      ${wyniki.length ? html`<div class="proofs">${wyniki.map((x) => { const w = wynik(x.o); return html`<button class="proof proof-btn" @click=${() => otworzArkusz({ typ: 'historia', id: x.id, wariant: x.wariant })}><span>${nazwa(x)}</span><span class="v num">${w.v}</span><small>${dataSlownie(x.o.dzien)}${w.pod}</small></button>`; })}</div>
+        <p class="t-cap">Dotknij ćwiczenia, żeby zobaczyć jego historię.</p>`
         : html`<p class="empty">Wyniki pojawią się po pierwszej wizycie z zapisanymi seriami. Od drugiej wizyty aplikacja podpowiada te same ciężary.</p>`}
     </section>
-    <p class="empty">Wykresy dojdą w kolejnej wersji aplikacji: ocena poranna z linią bazy, masa ciała, obwód talii oraz ciężar i powtórzenia w czterech głównych ćwiczeniach. Dane do nich zbierają się już teraz.</p>
   </section>`;
 }

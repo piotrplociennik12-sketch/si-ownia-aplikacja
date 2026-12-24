@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { plan, plan516, codzienny, podstawowy, puste, ciezka, lekka, ocena, serie } from './pomoc.mjs';
 import { dodajDni } from '../../app/js/logika/czas.js';
-import { tydzienCheckinu, stanCheckinu, pomiaryTygodnia, liczbyTygodnia, czytajPomiar, tekstCheckinu, ZAKRESY, UWAGI_MAKS } from '../../app/js/logika/checkin.js';
+import { tydzienCheckinu, stanCheckinu, pomiaryTygodnia, liczbyTygodnia, czytajPomiar, tekstCheckinu, checkinTygodnia, listaCheckinow, opisPomiarow, ZAKRESY, UWAGI_MAKS } from '../../app/js/logika/checkin.js';
 import { licznikTygodnia, tydzienSiatki } from '../../app/js/logika/regularnosc.js';
 import { idSesji516 } from '../../app/js/logika/plan516.js';
 
@@ -156,4 +156,36 @@ test('tekst check-inu do skopiowania: wzór z planu, liczby z tygodnia, braki na
   // Tydzień w obrębie jednego miesiąca, ale innego roku niż start; rozruch ma własną nazwę.
   assert.match(tekstCheckinu({ ...braki, numer: 3, od: T3, do: '2027-01-10' }, null), /^Check-in, tydzień 3 \(4–10\.01\.2027\)/);
   assert.match(tekstCheckinu({ ...braki, numer: 0, od: '2026-12-14', do: '2026-12-20' }, null), /^Check-in, rozruch \(14–20\.12\.2026\)/);
+});
+
+test('tydzień sprzed zmiany wariantu planu czyta się planem, który wtedy obowiązywał', () => {
+  // Do 27.12 plan podstawowy, od 28.12 codzienny.
+  const wpis = (od, wariant) => ({ od, wariant, plan516Start: null, plan516Tryb: null, plan516Tryby: [] });
+  const u = { ...codzienny, historiaPlanu: [wpis('0000-00-00', 'podstawowy'), wpis(T2, 'codzienny')] };
+  // Talia w tygodniu 1 (plan podstawowy: co 2 tygodnie) po pomiarze tydzień wcześniej jeszcze nie wypada.
+  assert.deepEqual(pomiaryTygodnia(u, zCheckinami([{ tydzien: '2026-12-14', talia: 80 }]), T1).talia, { teraz: false, za: 1 });
+  // W tygodniu 2 obowiązuje już plan codzienny: talia co tydzień.
+  assert.deepEqual(pomiaryTygodnia(u, zCheckinami([{ tydzien: T1, talia: 80 }]), T2).talia, { teraz: true, za: 0 });
+  // Dni planowe tygodnia 1 liczą się planem podstawowym: trzy ciężkie sesje i dwa dni walking padu (środa wolna).
+  const l = liczbyTygodnia(plan, u, puste(), T1, '2026-12-30', T1);
+  assert.deepEqual([l.wizyty.planowe, l.ciezkie.plan], [5, 3]);
+  assert.deepEqual(liczbyTygodnia(plan, u, puste(), T2, ND2, T1).wizyty.planowe, 7, 'tydzień 2 jest już codzienny');
+});
+
+test('zapis o złym kształcie (stara kopia, ręcznie zmieniony plik) nie psuje check-inu', () => {
+  const zle = zCheckinami([{ tydzien: 1, uwagi: 'przykład' }, null, 'tekst', { tydzien: '2026-12-21', talia: '80', ramie: NaN, klatka: 96 }, { tydzien: '2026-13-45', talia: 80 }]);
+  assert.deepEqual(listaCheckinow(zle).map((c) => c.tydzien), ['2026-12-21'], 'liczą się tylko wpisy z poprawną datą poniedziałku');
+  assert.equal(checkinTygodnia(zle, 1), null);
+  assert.equal(stanCheckinu(codzienny, zle, ND1, T1).zapisany, true);
+  // Talia wpisana jako tekst i ramię „nie liczba” nie są pomiarami; klatka jest.
+  assert.deepEqual(pomiaryTygodnia(codzienny, zle, T2), { talia: { teraz: true, za: 0 }, ramie: { teraz: true, za: 0 }, klatka: { teraz: false, za: 3 } });
+  const liczby = liczbyTygodnia(plan, codzienny, puste(), T1, ND1, T1);
+  assert.match(tekstCheckinu(liczby, checkinTygodnia(zle, T1)), /\nTalia: brak pomiaru\nKlatka: 96 cm\n/);
+});
+
+test('opis zapisanych pomiarów jednym zdaniem', () => {
+  assert.equal(opisPomiarow({ talia: 80.5, ramie: 31, klatka: 96 }), 'talia 80,5 cm, ramię 31 cm, klatka 96 cm');
+  assert.equal(opisPomiarow({ talia: 80, ramie: null, klatka: null }), 'talia 80 cm');
+  assert.equal(opisPomiarow({ talia: null, ramie: null, klatka: null }), 'bez pomiarów');
+  assert.equal(opisPomiarow(null), 'bez pomiarów');
 });

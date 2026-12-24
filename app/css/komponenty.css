@@ -408,3 +408,74 @@
 /* ostrzeżenie o nieudanym zapisie: nad treścią każdego ekranu */
 .baner-zapis { margin-bottom: 14px; }
 .baner-zapis .chip { background: var(--surface2); }
+
+/* ---------- check-in ---------- */
+.ci-karta { display: flex; flex-direction: column; gap: 14px; }
+.ci-karta .kop-przyp { background: var(--surface2); }
+.dwa-pola { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+.pole .pole-blad { color: var(--warn); font-weight: 600; }
+.pole input[aria-invalid="true"] { box-shadow: inset 0 0 0 2.5px var(--warn); }
+.ci-obwody { justify-content: flex-start; padding: 0; text-align: left; font-weight: 400; }
+.ci-zdjecia b { color: var(--text); font-weight: 600; font-size: 16px; }
+.ci-zdjecia small { font-size: 13px; color: var(--text2); }
+.proof .v.slownie { font-size: 17px; font-weight: 600; line-height: 1.25; }
+/* lista wierszy-przycisków: jedna linia między wierszami, nie dwie */
+.proofs > .proof-btn { border-bottom: 0; }
+.ci-wiersz .t-cap { font-variant-numeric: tabular-nums; }
+.score-koniec { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
+.tekst-kopia { min-height: 220px; font-size: 15px; }
+
+/* ---------- wykresy (karta Postęp) ---------- */
+/* Jedna seria w kolorze --fill; podpisy w kolorach tekstu; linie odniesienia przerywane z podpisem po prawej. */
+.wykres { margin: 0; padding: 16px; border-radius: var(--r-card); background: var(--surface); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.wyk-glowa { display: flex; flex-direction: column; gap: 2px; }
+.wyk-odczyt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 32px; }
+.wyk-odczyt b { font-size: calc(28px * var(--num-k)); line-height: 1; }
+.wyk-odczyt small { font-size: 14px; color: var(--text2); }
+.wykres.w-arkuszu { padding: 0; background: none; border-radius: 0; }
+.wyk-miara { margin-bottom: 0; }
+.wyk-uklad { display: grid; grid-template-columns: 34px minmax(0, 1fr) 0; grid-template-rows: var(--h); }
+.wyk-uklad.z-prawym { grid-template-columns: 34px minmax(0, 1fr) 50px; }
+.wyk-osy, .wyk-prawe, .wyk-osx { position: relative; }
+.wyk-osy span, .wyk-prawe span, .wyk-osx span { position: absolute; font-size: 12px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wyk-osy span { right: 8px; transform: translateY(-50%); color: var(--text3); }
+.wyk-prawe span { left: 8px; transform: translateY(-50%); color: var(--text2); }
+.wyk-osx { grid-column: 2; height: 24px; }
+.wyk-osx span { top: 9px; transform: translateX(-50%); color: var(--text3); }
+.wyk-pole { position: relative; touch-action: pan-y; cursor: crosshair; border-radius: 6px; }
+.wyk-pole svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wyk-pole svg * { vector-effect: non-scaling-stroke; }
+.wyk-siatka { stroke: var(--line); stroke-width: 1; }
+.wyk-linia { fill: none; stroke: var(--fill); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.wyk-odn { stroke: var(--text2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.wyk-pasmo { fill: var(--text3); opacity: .14; stroke: none; }
+.wyk-kursor { stroke: var(--text2); stroke-width: 1; }
+/* punkt: stały rozmiar, pierścień w kolorze karty oddziela go od linii i od sąsiada */
+.wyk-pt { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--fill); box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }
+.wyk-pt.wybrany { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); z-index: 1; }
+/* dzień z objawami: inny kształt (romb) i kolor ostrzeżenia, do tego legenda pod wykresem */
+.wyk-pt.flaga, .wyk-znak { width: 10px; height: 10px; border-radius: 2px; background: var(--warn); transform: rotate(45deg); }
+/* pas znaczników pod polem wykresu; podpisy osi czasu schodzą wtedy niżej */
+.wyk-pt.flaga { top: 100%; margin: 8px 0 0 -5px; box-shadow: none; }
+.wyk-uklad.z-pasem .wyk-osx { height: 42px; }
+.wyk-uklad.z-pasem .wyk-osx span { top: 27px; }
+.wyk-legenda { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text2); }
+.wyk-znak { display: inline-block; flex: none; margin-left: 3px; }
+.wyk-tabela summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; font-size: 15px; font-weight: 600; color: var(--text2); cursor: pointer; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; list-style: none; }
+.wyk-tabela summary::-webkit-details-marker { display: none; }
+.wyk-tabela[open] summary { color: var(--text); }
+.wyk-tabela table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.wyk-tabela th { text-align: left; font-size: 13px; font-weight: 600; color: var(--text3); padding: 6px 8px 6px 0; }
+.wyk-tabela td { padding: 7px 8px 7px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.wyk-kafle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wyk-kafel { display: flex; flex-direction: column; gap: 4px; padding-top: 10px; border-top: 1.5px solid var(--line); }
+.wyk-kafel b { font-size: calc(28px * var(--num-k)); line-height: 1; }
+.wyk-kafel small { font-size: 14px; color: var(--text2); }
+/* lista miar: wartość na tle własnego planu; tor ma obrys, bo sam kolor tła nie odcina się od karty */
+.miary { display: flex; flex-direction: column; gap: 14px; }
+.miara { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: baseline; }
+.miara-n { font-size: 15px; }
+.miara-v { font-size: calc(20px * var(--num-k)); line-height: 1; }
+.miara-v small { font-size: .7em; color: var(--text2); font-weight: 600; letter-spacing: 0; }
+.miara-tor { grid-column: 1 / -1; position: relative; display: block; height: 10px; border-radius: 5px; background: var(--cell); box-shadow: inset 0 0 0 1px var(--edge); overflow: hidden; }
+.miara-tor i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px 4px 4px 5px; background: var(--fill); }

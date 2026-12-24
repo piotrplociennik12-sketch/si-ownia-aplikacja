@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { plan, plan516, codzienny, podstawowy, puste, ciezka, lekka, ocena, serie } from './pomoc.mjs';
 import { dodajDni } from '../../app/js/logika/czas.js';
-import { zakresDni, seriaOcen, masaTygodniowo, pomiary, historiaCwiczenia, serieNaPartie, skala, KLUCZOWE } from '../../app/js/logika/wykresy.js';
+import { zakresDni, seriaOcen, masaTygodniowo, pomiary, historiaCwiczenia, serieNaPartie, skala, osCzasu, pozycjaX, KLUCZOWE } from '../../app/js/logika/wykresy.js';
 import { planWizyty } from '../../app/js/logika/sesja.js';
 import { idSesji516, objetoscTygodnia } from '../../app/js/logika/plan516.js';
 
@@ -148,4 +148,45 @@ test('skala osi: czyste liczby, zapas wokół danych, jeden punkt i same równe 
     assert.ok(s.min <= Math.min(...dane) && s.max >= Math.max(...dane), JSON.stringify(s));
     assert.deepEqual([s.znaczniki[0], s.znaczniki[s.znaczniki.length - 1]], [s.min, s.max]);
   }
+});
+
+test('skala z minimalną rozpiętością: mała zmiana nie wypełnia całej wysokości wykresu', () => {
+  assert.deepEqual(skala([72.4, 71.9], { minRozpietosc: 4 }), { min: 70, max: 74, znaczniki: [70, 71, 72, 73, 74] });
+  assert.deepEqual(skala([80], { minRozpietosc: 4 }), { min: 78, max: 82, znaczniki: [78, 79, 80, 81, 82] });
+  // Dane szersze niż minimum zostają w całości na osi.
+  const s = skala([70.4, 74.3], { minRozpietosc: 4 });
+  assert.ok(s.min <= 70.4 && s.max >= 74.3 && s.znaczniki.length <= 6, JSON.stringify(s));
+  assert.deepEqual(skala([72.4, 66.1], { minRozpietosc: 4 }), skala([72.4, 66.1]), 'przy większej rozpiętości nic się nie zmienia');
+  // Z osią od zera minimum nie schodzi poniżej zera.
+  assert.deepEqual(skala([1], { od0: true, calkowite: true, minRozpietosc: 4 }), { min: 0, max: 4, znaczniki: [0, 1, 2, 3, 4] });
+});
+
+test('oś czasu: poniedziałki z zakresu, najwyżej pięć znaczników; w krótkim zakresie pierwszy i ostatni dzień', () => {
+  assert.deepEqual(osCzasu('2026-12-21', '2027-01-10'), [{ dzien: '2026-12-21', x: 0 }, { dzien: '2026-12-28', x: 0.35 }, { dzien: '2027-01-04', x: 0.7 }]);
+  assert.deepEqual(osCzasu('2026-12-22', '2026-12-26'), [{ dzien: '2026-12-22', x: 0 }, { dzien: '2026-12-26', x: 1 }], 'bez dwóch poniedziałków w zakresie');
+  assert.deepEqual(osCzasu('2026-12-22', '2026-12-29'), [{ dzien: '2026-12-22', x: 0 }, { dzien: '2026-12-29', x: 1 }], 'jeden poniedziałek to za mało');
+  // Dwanaście tygodni: co trzeci poniedziałek, ostatni zawsze opisany.
+  assert.deepEqual(osCzasu('2026-10-19', '2027-01-10').map((z) => z.dzien), ['2026-11-02', '2026-11-23', '2026-12-14', '2027-01-04']);
+  assert.ok(osCzasu('2025-01-06', '2027-01-10').length <= 5);
+  assert.deepEqual(osCzasu('2026-12-21', '2026-12-21'), [{ dzien: '2026-12-21', x: 0.5 }], 'jeden dzień stoi na środku');
+  assert.deepEqual([pozycjaX('2026-12-21', '2026-12-21', '2026-12-31'), pozycjaX('2026-12-26', '2026-12-21', '2026-12-31'), pozycjaX('2026-12-31', '2026-12-21', '2026-12-31'), pozycjaX('2026-12-21', '2026-12-21', '2026-12-21')], [0, 0.5, 1, 0.5]);
+});
+
+test('serie na partię w tygodniu sprzed zmiany wariantu liczą się planem, który wtedy obowiązywał', () => {
+  const wpis = (od, wariant) => ({ od, wariant, plan516Start: null, plan516Tryb: null, plan516Tryby: [] });
+  const u = { ...codzienny, historiaPlanu: [wpis('0000-00-00', 'podstawowy'), wpis(T2, 'codzienny')] };
+  assert.deepEqual(serieNaPartie(plan, u, puste(), T1), serieNaPartie(plan, podstawowy, puste(), T1));
+  assert.deepEqual(serieNaPartie(plan, u, puste(), T2), serieNaPartie(plan, codzienny, puste(), T2));
+});
+
+test('historia ćwiczenia we wskazanym wariancie sprzętu; check-iny o złym kształcie nie trafiają na wykres', () => {
+  const w1 = wizytaZPlanu(T1), l1 = wizytaZPlanu('2026-12-22');
+  const dane = { ...puste(), wizyty: [w1, l1], serie: [...seriePozycji(w1, 'T09', [[30, 14]]), ...seriePozycji({ ...w1, id: 'w2', dzien: '2026-12-25' }, 'T09', [[30, 15]]), ...seriePozycji(l1, 'T09', [[20, 12]])] };
+  assert.equal(historiaCwiczenia(plan, dane, 'T09', T1, ND1).wariant, 'maszyna');
+  const wyciag = historiaCwiczenia(plan, dane, 'T09', T1, ND1, 'wyciag-kleczac');
+  assert.deepEqual([wyciag.wariant, wyciag.nazwa, wyciag.sesje.length], ['wyciag-kleczac', 'Spięcia brzucha na wyciągu', 1]);
+  assert.equal(historiaCwiczenia(plan, dane, 'T09', T1, ND1, 'nie-ma-takiego'), null);
+  const zle = { ...puste(), checkiny: [{ tydzien: 1, talia: 80 }, null, { tydzien: '2026-12-21', talia: '80' }, { tydzien: '2026-12-28', talia: 79 }] };
+  assert.deepEqual(pomiary(zle, 'talia', '2026-12-01', '2027-01-31'), [{ tydzien: '2026-12-28', wartosc: 79 }]);
+  assert.deepEqual(zakresDni(zle, '2027-01-10', 'all'), { od: '2026-12-21', do: '2027-01-10' });
 });

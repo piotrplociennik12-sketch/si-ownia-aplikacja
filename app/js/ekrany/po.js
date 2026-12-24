@@ -14,6 +14,7 @@ import { dzienTygodnia, poniedzialek, dodajDni } from '../logika/czas.js';
 import { ikona } from '../komponenty/ikony.js';
 import { dataSlownie, tytulSkonczonej } from './dzis.js';
 import { zrobKopie } from './ustawienia.js';
+import * as C from '../checkin.js';
 
 function kratka(w, kod, przerwa, pierwsza) {
   const powrot = przerwa.length > 0;
@@ -67,12 +68,20 @@ function dowod(w, kod, przerwa) {
 const DNI_DO_KOPII = 7;
 /** Przypomnienie o kopii danych: cicha linia, gdy kopii nie było od tygodnia albo nigdy. Stoi tu, bo po wizycie telefon
  *  jest w ręku, a ekran Dziś ma zostać bez dodatków. */
-function przypomnienieOKopii() {
+export function przypomnienieOKopii() {
   if (stan.podglad) return nothing;
   const ost = ustawienie('ostatniaKopia', null), dni = typeof ost === 'number' && Number.isFinite(ost) ? Math.floor((teraz() - ost) / 86400000) : null;
   if (dni != null && dni < DNI_DO_KOPII) return nothing;
   return html`<div class="hint kop-przyp" data-przypomnienie-kopii>${ikona('share', 20)}<span class="grow">${dni == null ? 'Kopii danych jeszcze nie było.' : 'Ostatnia kopia danych: ' + ile(dni, DZIEN) + ' temu.'} Dane są tylko w tym telefonie.</span>
     <button class="chip" ?disabled=${!!stan.ui.kopiaWToku} @click=${() => zrobKopie(false)}>Zrób kopię</button></div>`;
+}
+
+/** Check-in tygodnia, gdy czeka (niedziela i trzy dni zapasu): cicha linia z przyciskiem. Po wizycie telefon jest w ręku. */
+function liniaCheckinu() {
+  const s = C.stanDzis();
+  if (!s.doZrobienia) return nothing;
+  return html`<div class="hint kop-przyp" data-checkin-po>${ikona('chart', 20)}<span class="grow">${s.zalegly ? 'Check-in' : 'Niedziela: check-in'} tygodnia ${s.numer} jeszcze przed Tobą.</span>
+    <button class="chip" @click=${() => C.otworz(s.tydzien)}>Zrób check-in</button></div>`;
 }
 
 export function ekranPo() {
@@ -100,6 +109,7 @@ export function ekranPo() {
     <div class="stack" style="gap:6px"><button class="btn btn-primary" @click=${() => idz('regularnosc')}>Zobacz regularność</button>
       ${kod === 'P' ? html`<button class="btn btn-second" @click=${() => W.wznow()}>Wróć do wizyty</button>` : nothing}
       <button class="btn-quiet" @click=${() => idz('dzis')}><u>Wróć do ekranu Dziś</u></button></div>
+    ${liniaCheckinu()}
     ${przypomnienieOKopii()}
   </section>`;
 }

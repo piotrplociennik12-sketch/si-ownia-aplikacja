@@ -2,13 +2,15 @@
 // obwody z check-inów, historia ćwiczenia sesja po sesji, serie na partię względem planu oraz skala osi.
 // Czyste funkcje: same liczby, bez rysowania. Rysuje komponenty/wykres.js.
 
-import { dodajDni, poniedzialek, tydzienPlanu } from './czas.js';
+import { dodajDni, poniedzialek, tydzienPlanu, roznicaDni } from './czas.js';
+import { ustawieniaDnia } from './historia.js';
 import { bazaOceny } from './korekty.js';
 import { typDnia, pozycjaWKolejce, kolejka, poziomTygodnia } from './harmonogram.js';
 import { pozycjeSesji, sesjaPoId } from './sesja.js';
 import { aktywny516, objetoscTygodnia, trybDnia, tydzien516 } from './plan516.js';
 import { nazwa, nazwaWariantu } from './nazwy.js';
 import { wielka } from './tekst.js';
+import { listaCheckinow, pomiarZ } from './checkin.js';
 
 /** Ćwiczenia, których trend jest celem w aplikacji (decyzja 8 z 15.12.2026). */
 export const KLUCZOWE = ['T01', 'T03', 'T04', 'T09'];
@@ -24,7 +26,7 @@ export function zakresDni(dane, dzis, zakres) {
     let od = dzis;
     for (const o of lista(dane, 'oceny')) if (o.dzien < od) od = o.dzien;
     for (const w of lista(dane, 'wizyty')) if (w.dzien < od) od = w.dzien;
-    for (const c of lista(dane, 'checkiny')) if (c.tydzien < od) od = c.tydzien;
+    for (const c of listaCheckinow(dane)) if (c.tydzien < od) od = c.tydzien;
     return { od, do: dzis };
   }
   return { od: dodajDni(dzis, -((zakres === '4' ? 4 : 12) * 7 - 1)), do: dzis };
@@ -55,17 +57,17 @@ export function masaTygodniowo(dane, od, do_) {
 /** Pomiary z check-inów (talia, ramie albo klatka): [{ tydzien, wartosc }], tylko tygodnie z wpisaną wartością. */
 export function pomiary(dane, pole, od, do_) {
   const start = poniedzialek(od);
-  return lista(dane, 'checkiny').filter((c) => c[pole] != null && c.tydzien >= start && c.tydzien <= do_)
-    .sort((a, b) => (a.tydzien < b.tydzien ? -1 : 1)).map((c) => ({ tydzien: c.tydzien, wartosc: c[pole] }));
+  return listaCheckinow(dane).filter((c) => pomiarZ(c, pole) != null && c.tydzien >= start && c.tydzien <= do_)
+    .sort((a, b) => (a.tydzien < b.tydzien ? -1 : 1)).map((c) => ({ tydzien: c.tydzien, wartosc: pomiarZ(c, pole) }));
 }
 
-/** Historia ćwiczenia sesja po sesji, w wariancie sprzętu, który ma najwięcej wizyt (przy remisie ostatnio używany):
+/** Historia ćwiczenia sesja po sesji, w podanym wariancie sprzętu albo w tym, który ma najwięcej wizyt (przy remisie ostatnio używany):
  *  { id, wariant, nazwa, sprzet, jednostka, pominiete, sesje: [{ dzien, obciazenie, powtorzenia, srednio, sekundy, zakres }] }.
  *  `obciazenie` to największe obciążenie w sesji (null bez obciążenia), `srednio` to powtórzenia albo sekundy średnio na
  *  serię, `zakres` to zakres z planu tamtej wizyty. Sesje w innej jednostce niż ostatnia (numer otworu zamiast kilogramów)
  *  nie dają się porównać na jednej osi: są pomijane i policzone w `pominiete`. Bez zapisanych serii: null. */
-export function historiaCwiczenia(plan, dane, id, od, do_) {
-  const wszystkie = lista(dane, 'serie').filter((s) => s.cwiczenie === id);
+export function historiaCwiczenia(plan, dane, id, od, do_, wybrany = null) {
+  const wszystkie = lista(dane, 'serie').filter((s) => s.cwiczenie === id && (wybrany == null || s.wariant === wybrany));
   if (!wszystkie.length) return null;
   const warianty = new Map();
   for (const s of wszystkie) {
@@ -100,8 +102,9 @@ function modulZPlanu(plan, idCwiczenia) {
  *  Zrobione to zapisane serie z tego tygodnia, przypisane do partii pozycji z wizyty. Plan w tygodniach 1–4 to tydzień
  *  z harmonogramu na jego poziomie: ciężkie sesje po kolei z kolejki i wizyty lekkie (bez pozycji opcjonalnych i bez
  *  dodatkowej sesji domowej); w planie 5–16 tabela objętości z planu dla trybu tygodnia. */
-export function serieNaPartie(plan, ustawienia, dane, tydzien, opcje = {}) {
-  const do_ = dodajDni(tydzien, 6), wizyty = new Map(lista(dane, 'wizyty').map((w) => [w.id, w]));
+export function serieNaPartie(plan, ustawieniaDzis, dane, tydzien, opcje = {}) {
+  // Plan tygodnia bierze się z ustawień, które obowiązywały na jego koniec.
+  const do_ = dodajDni(tydzien, 6), ustawienia = ustawieniaDnia(ustawieniaDzis, do_), wizyty = new Map(lista(dane, 'wizyty').map((w) => [w.id, w]));
   const wTygodniu = lista(dane, 'serie').filter((s) => s.dzien >= tydzien && s.dzien <= do_), zrobione = {};
   const pozycja = (s) => { const w = wizyty.get(s.wizytaId), p = w && Array.isArray(w.pozycje) ? w.pozycje[s.pozycja] : null; return p && p.id === s.cwiczenie ? p : null; };
   if (opcje.p516 && aktywny516(ustawienia, tydzien)) {
@@ -139,12 +142,19 @@ const czysto = (x) => Math.round(x * 1e6) / 1e6;
 
 /** Skala osi wartości: { min, max, znaczniki }. Zakres obejmuje dane (i wartości `opcje.takze`, np. linie odniesienia),
  *  kończy się na czystych liczbach i ma najwyżej sześć znaczników. `od0` zaczyna oś od zera, `calkowite` nie schodzi
- *  poniżej kroku 1. Jeden punkt albo same równe wartości dostają zapas z obu stron. */
+ *  poniżej kroku 1. Jeden punkt albo same równe wartości dostają zapas z obu stron. `minRozpietosc` poszerza oś wokół
+ *  środka danych, żeby mała zmiana (np. 0,5 kg masy) nie wypełniała całej wysokości wykresu. */
 export function skala(wartosci, opcje = {}) {
   const w = [...wartosci, ...(opcje.takze || [])].filter((x) => typeof x === 'number' && Number.isFinite(x));
   if (!w.length) return { min: 0, max: 1, znaczniki: [0, 1] };
   let lo = Math.min(...w), hi = Math.max(...w);
   if (opcje.od0) lo = Math.min(0, lo);
+  const minR = opcje.minRozpietosc || 0;
+  if (minR && hi - lo < minR) {
+    const srodek = Math.round((lo + hi) / 2);
+    lo = Math.min(lo, srodek - minR / 2); hi = Math.max(hi, srodek + minR / 2);
+    if (opcje.od0 && lo < 0) { hi -= lo; lo = 0; }
+  }
   if (lo === hi) {
     let min = Math.floor(lo), max = Math.ceil(hi);
     if (min === max) { min -= 1; max += 1; }
@@ -158,4 +168,20 @@ export function skala(wartosci, opcje = {}) {
     if (ile <= 6) return { min, max, znaczniki: Array.from({ length: ile }, (_, i) => czysto(min + i * krok)) };
     krok = ladnyKrok(krok * 1.01, opcje.calkowite);
   }
+}
+
+/** Położenie dnia na osi czasu od `od` do `do_`: 0 to lewy brzeg, 1 prawy. Zakres jednego dnia stoi na środku. */
+export function pozycjaX(dzien, od, do_) {
+  const rozpietosc = roznicaDni(od, do_);
+  return rozpietosc > 0 ? roznicaDni(od, dzien) / rozpietosc : 0.5;
+}
+/** Znaczniki osi czasu: poniedziałki z zakresu, przerzedzone do najwyżej `maks` (ostatni poniedziałek jest zawsze opisany).
+ *  Gdy w zakresie nie ma dwóch poniedziałków, opisany jest pierwszy i ostatni dzień. Wynik: [{ dzien, x }]. */
+export function osCzasu(od, do_, maks = 5) {
+  if (roznicaDni(od, do_) <= 0) return [{ dzien: od, x: 0.5 }];
+  const pon = [];
+  for (let d = poniedzialek(od) === od ? od : dodajDni(poniedzialek(od), 7); d <= do_; d = dodajDni(d, 7)) pon.push(d);
+  if (pon.length < 2) return [{ dzien: od, x: 0 }, { dzien: do_, x: 1 }];
+  const co = Math.ceil(pon.length / maks);
+  return pon.filter((_, i) => (pon.length - 1 - i) % co === 0).map((dzien) => ({ dzien, x: pozycjaX(dzien, od, do_) }));
 }
