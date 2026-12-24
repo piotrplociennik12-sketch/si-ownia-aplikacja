@@ -3,7 +3,7 @@
 // Uruchomienie: node tools/build-app.mjs && node --test "test/e2e/*.test.mjs"
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { otworz, zamknijSrodowisko, calaWizyta, uklad, naEkran, karta, wpiszDoBazy, gotowaWizyta } from './pomoc.mjs';
+import { otworz, zamknijSrodowisko, calaWizyta, uklad, naEkran, karta, wpiszDoBazy, gotowaWizyta, ustawCzas } from './pomoc.mjs';
 
 after(zamknijSrodowisko);
 
@@ -42,7 +42,7 @@ test('nagłówek ekranu Dziś otwiera arkusz poziomu i nie zabiera miejsca; tydz
   assert.match(t, /Rośnie co tydzień, jeśli poprzedni tydzień miał komplet ciężkich sesji zrobionych w całości i był bez objawów pogorszenia po wysiłku\./);
   assert.doesNotMatch(t, /nie zaznaczysz/, 'warunkiem awansu jest brak objawów, a nie ich niezaznaczenie');
   assert.doesNotMatch(t, /Poprzednie tygodnie/);
-  assert.match(t, /Liczą się ciężkie sesje zrobione w całości i zapisane w aplikacji; sesja przerwana i wpis wsteczny nie\./);
+  assert.match(t, /Liczą się ciężkie sesje zrobione w całości i zapisane w aplikacji, także w innym dniu niż w harmonogramie; sesja przerwana i wpis wsteczny nie\./);
   assert.match(t, /Objawy zaznaczaj zawsze, gdy są/);
   await dobryUklad(strona, 'arkusz poziomu');
   await zamknij(strona);
@@ -77,23 +77,35 @@ test('tydzień po brakującej sesji i tydzień po objawach: arkusz mówi, dlacze
   bezBledow(c.bledy); await c.kontekst.close();
 });
 
-test('dzień wolny w dniu ciężkiej sesji zamyka awans; karta Regularność pokazuje poziom i otwiera ten sam arkusz', async () => {
+test('dni wolne w dniach ciężkich sesji: komplet zostaje możliwy z sesją z wyboru, a zamyka go dopiero brak dni; karta Regularność otwiera ten sam arkusz', async () => {
+  // Środa: poniedziałek zrobiony, czwartek, piątek i sobota zaplanowane jako wolne. Zostają środa (z harmonogramu)
+  // i niedziela (z własnego wyboru: ciężką sesję da się wybrać każdego dnia, decyzja właściciela z 24.12.2026).
   const sr = '2026-12-23';
   const { strona, kontekst, bledy } = await otworz({ czas: sr + 'T18:00:00+01:00' });
   await wpiszDoBazy(strona, { ustawienia: ust(sr, { dniWolne: ['2026-12-24', '2026-12-25', '2026-12-26'] }), wizyty: [A('2026-12-21'), lekka('2026-12-22')] });
   await naEkran(strona, 'dzis');
   const t = (await (await arkuszPoziomu(strona)).innerText()).replace(/\s+/g, ' ');
-  assert.match(t, /Ciężkie sesje w tym tygodniu: 1 z 3\. Kompletu w tym tygodniu już nie będzie, więc poziom 1 zostaje na kolejny tydzień\./);
-  assert.match(t, /Do zrobienia: środa\./);
-  assert.match(t, /Dzień wolny: piątek\. Sesja zrobiona mimo to liczy się normalnie\./);
+  assert.match(t, /Ciężkie sesje w tym tygodniu: 1 z 3\. Do kompletu brakuje 2 ciężkich sesji; w harmonogramie: środa\. Pozostałą możesz wybrać w „Inny plan na dziś”, do niedzieli\. Komplet to warunek awansu na poziom 2\./);
+  assert.doesNotMatch(t, /Kompletu w tym tygodniu już nie będzie/);
+  await dobryUklad(strona, 'arkusz poziomu: komplet tylko z sesją z wyboru');
   await zamknij(strona);
   await karta(strona, 'Regularność');
   const wiersz = strona.locator('[data-poziom-wiersz]');
-  assert.match((await wiersz.innerText()).replace(/\s+/g, ' '), /Poziom planu 1 z 4 poziom zostaje na kolejny tydzień/);
+  assert.match((await wiersz.innerText()).replace(/\s+/g, ' '), /Poziom planu 1 z 4 ciężkie sesje w tym tygodniu: 1 z 3/);
   await dobryUklad(strona, 'karta Regularność z wierszem poziomu');
   await wiersz.click();
   await strona.locator('.sheet[data-typ="poziom"]').waitFor();
   await zamknij(strona);
+  // Czwartek (dzień wolny), środa minęła bez sesji: do niedzieli zostaje jeden dzień na dwie brakujące sesje.
+  await ustawCzas(strona, '2026-12-24T18:00:00+01:00');
+  await karta(strona, 'Dziś');
+  const czw = (await (await arkuszPoziomu(strona)).innerText()).replace(/\s+/g, ' ');
+  assert.match(czw, /Ciężkie sesje w tym tygodniu: 1 z 3\. Kompletu w tym tygodniu już nie będzie, więc poziom 1 zostaje na kolejny tydzień\./);
+  assert.match(czw, /Bez pełnej ciężkiej sesji: środa\./);
+  assert.match(czw, /Dzień wolny: piątek\. Sesja zrobiona mimo to liczy się normalnie\./);
+  await zamknij(strona);
+  await karta(strona, 'Regularność');
+  assert.match((await wiersz.innerText()).replace(/\s+/g, ' '), /Poziom planu 1 z 4 poziom zostaje na kolejny tydzień/);
   bezBledow(bledy); await kontekst.close();
 });
 
@@ -182,4 +194,30 @@ test('sesja przerwana dziś nie zamyka awansu; ostatni tydzień przed planem 5�
   await calaWizyta(b.strona);
   assert.doesNotMatch(await tekst(b.strona), /Komplet ciężkich sesji/);
   bezBledow(b.bledy); await b.kontekst.close();
+});
+
+test('komplet możliwy tylko z ciężką sesją z własnego wyboru: arkusz mówi, ile brakuje i gdzie ją wybrać', async () => {
+  // Sobota tygodnia 1: zrobiona tylko poniedziałkowa sesja, środa i piątek minęły. Zostały sobota i niedziela.
+  const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-26T18:00:00+01:00' });
+  await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-21' }, wizyty: [
+    gotowaWizyta('2026-12-21', { sesja: 'CODZ_A', kolejka: 0, plan: '1-4', miejsce: 'silownia', zr: 12, ws: 12 }),
+    gotowaWizyta('2026-12-25', { sesja: 'CODZ_L2', nazwa: 'Wizyta L2', rodzaj: 'lekka', kolejka: null, plan: '1-4', miejsce: 'silownia', zr: 4, ws: 4 }),
+  ] });
+  await strona.evaluate(() => { location.hash = '#/dzis'; }); await naEkran(strona, 'dzis');
+  await strona.locator('[data-poziom]').click();
+  const arkusz = strona.locator('.sheet[data-typ="poziom"]');
+  await arkusz.waitFor();
+  const t = await arkusz.innerText();
+  assert.match(t, /Ciężkie sesje w tym tygodniu: 1 z 3\. Do kompletu brakuje 2 ciężkich sesji, a harmonogram tego tygodnia już ich nie przewiduje\. Możesz je wybrać w „Inny plan na dziś”, do niedzieli\. Komplet to warunek awansu na poziom 2\./);
+  assert.doesNotMatch(t, /Kompletu w tym tygodniu już nie będzie/);
+  assert.match(t, /także w innym dniu niż w harmonogramie/);
+  await arkusz.getByRole('button', { name: 'Gotowe' }).click();
+  // W niedzielę jeden dzień to za mało na dwie sesje.
+  await ustawCzas(strona, '2026-12-27T18:00:00+01:00');
+  await strona.evaluate(() => { location.hash = '#/dzis'; }); await naEkran(strona, 'dzis');
+  await strona.locator('[data-poziom]').click();
+  await arkusz.waitFor();
+  assert.match(await arkusz.innerText(), /Kompletu w tym tygodniu już nie będzie, więc poziom 1 zostaje na kolejny tydzień\./);
+  assert.deepEqual(bledy, []);
+  await kontekst.close();
 });

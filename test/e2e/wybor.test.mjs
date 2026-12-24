@@ -1,4 +1,4 @@
-// Testy w przeglądarce: wybór planu na dziś (siłownia albo dom, wersja skrócona, sesja rdzenia) i plan 5–16.
+// Testy w przeglądarce: wybór planu na dziś (siłownia albo dom, ciężka sesja z kolejki, wersja skrócona) i plan 5–16.
 // Uruchomienie: node tools/build-app.mjs && node --test "test/e2e/*.test.mjs"
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -123,7 +123,7 @@ test('dzień lekki: wybór domu jednym arkuszem, wizyta domowa daje kratkę „d
   assert.equal(await h1(strona), 'Wizyta L1');
   const arkusz = await otworzWybor(strona);
   assert.match(await arkusz.innerText(), /Plan na dziś/); assert.match(await arkusz.innerText(), /Wybór dotyczy tylko dzisiejszego dnia/);
-  assert.deepEqual(await opcje(arkusz), ['Wizyta L1', 'Wersja skrócona']);
+  assert.deepEqual(await opcje(arkusz), ['Wizyta L1', 'Sesja A', 'Wersja skrócona']);
   assert.equal(await wybrana(arkusz), 'Wizyta L1');
   assert.equal(await miejsce(arkusz, 'Siłownia').getAttribute('aria-pressed'), 'true');
   assert.equal(await arkusz.getByRole('button', { name: 'Jak w planie' }).count(), 0, 'nie ma czego cofać');
@@ -220,14 +220,14 @@ test('wersja skrócona na żądanie: zapis, powrót sesji do kolejki i rezerwa 2
   bezBledow(bledy); await kontekst.close();
 });
 
-test('ocena poranna ma pierwszeństwo: przy bazie + 3 arkusz pokazuje tylko to, co z niej wynika', async () => {
+test('ocena poranna przy bazie + 3: z harmonogramu zostaje to, co z niej wynika, a wersji skróconej na żądanie nie ma', async () => {
   const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-22T18:00:00+01:00' });
   await wpiszDoBazy(strona, { oceny: oceny('2026-12-22', 5), ustawienia: { 'wybor:2026-12-22': { co: 'skrot', gdzie: 'silownia' } } });
   await naDzis(strona);
   assert.equal(await h1(strona), 'Sama bieżnia');
   const arkusz = await otworzWybor(strona);
-  assert.deepEqual(await opcje(arkusz), ['Sama bieżnia']);
-  assert.match(await arkusz.innerText(), /Ocena poranna skraca dziś wizytę/);
+  assert.deepEqual(await opcje(arkusz), ['Sama bieżnia', 'Sesja A']);
+  assert.match(await arkusz.innerText(), /Ocena poranna skraca dziś plan z harmonogramu\. Ciężka sesja wybrana z listy jest w całości\./);
   await miejsce(arkusz, 'Dom').click();
   await gotowe(strona, arkusz);
   assert.equal(await h1(strona), 'Walking pad');
@@ -246,17 +246,36 @@ test('plan podstawowy: wtorek od poziomu 3 to Dom D albo walking pad, bez wyboru
   await naDzis(strona);
   assert.equal(await h1(strona), 'Dom D');
   const arkusz = await otworzWybor(strona);
-  assert.deepEqual(await opcje(arkusz), ['Dom D', 'Wersja skrócona', 'Walking pad']);
-  assert.equal(await arkusz.locator('.seg').count(), 0, 'jedno miejsce: nie ma czego wybierać');
+  assert.deepEqual(await opcje(arkusz), ['Dom D', 'Sesja B', 'Wersja skrócona', 'Walking pad']);
+  assert.equal(await arkusz.locator('.seg').count(), 0, 'Dom D ma jedno miejsce: nie ma czego wybierać');
   await arkusz.locator('.opt[data-co="chod"]').click();
   await gotowe(strona, arkusz);
   assert.equal(await h1(strona), 'Walking pad');
   assert.match(await tekst(strona), /20–40 min/);
   assert.match(await tekst(strona, '.hero'), /Twój wybór na dziś \(plan z harmonogramu: Dom D\)/);
-  // Środa wolna: nie ma odnośnika.
+  // Środa wolna z planu: dzień wolny zostaje domyślny, a odnośnik prowadzi do ciężkiej sesji z kolejki
+  // (decyzja właściciela z 24.12.2026: ciężką sesję da się wybrać każdego dnia).
   await ustawCzas(strona, '2027-01-06T18:00:00+01:00');
   assert.equal(await h1(strona), 'Dziś wolne');
-  assert.equal(await strona.getByRole('button', { name: 'Inny plan na dziś' }).count(), 0);
+  assert.match(await tekst(strona, '.hero'), /Dzień wolny jest częścią planu\. Nic nie nadrabiasz\./);
+  await dobryUklad(strona, 'Dziś w dniu wolnym z planu');
+  const wolny = await otworzWybor(strona);
+  assert.deepEqual(await opcje(wolny), ['Dziś wolne', 'Sesja B']);
+  assert.equal(await wybrana(wolny), 'Dziś wolne');
+  assert.equal(await wolny.locator('.seg').count(), 0, 'dzień wolny nie ma miejsca');
+  await wolny.locator('.opt[data-co="ciezka"]').click();
+  assert.equal(await miejsce(wolny, 'Siłownia').getAttribute('aria-pressed'), 'true');
+  assert.match(await wolny.innerText(), /Sesja B\s+\d+ ćwicze(ń|nia), \d+ serii, ok\. \d+ min\./);
+  await dobryUklad(strona, 'arkusz planu w dniu wolnym');
+  await gotowe(strona, wolny);
+  assert.equal(await h1(strona), 'Sesja B');
+  assert.match(await tekst(strona, '.hero'), /Twój wybór na dziś \(plan z harmonogramu: Dziś wolne\)/);
+  assert.equal(await strona.getByRole('button', { name: 'Zaczynam wizytę' }).count(), 1);
+  // „Jak w planie” wraca do dnia wolnego.
+  const znow = await otworzWybor(strona);
+  await znow.getByRole('button', { name: 'Jak w planie' }).click();
+  await gotowe(strona, znow);
+  assert.equal(await h1(strona), 'Dziś wolne');
   bezBledow(bledy); await kontekst.close();
 });
 
@@ -368,13 +387,14 @@ test('plan 5–16: sesja rdzenia przesunięta na dzień bez sesji, deload i koni
   assert.equal(await h1(strona), 'Walking pad');
   assert.match(await tekst(strona), /Dziś możesz też mieć wolne/);
   const arkusz = await otworzWybor(strona);
-  assert.deepEqual(await opcje(arkusz), ['Walking pad', 'Sesja A dziś']);
+  assert.deepEqual(await opcje(arkusz), ['Walking pad', 'Sesja A']);
   assert.equal(await arkusz.locator('.seg').count(), 0, 'walking pad jest tylko w domu');
-  await arkusz.locator('.opt[data-co="rdzen"]').click();
+  assert.match(await arkusz.locator('.opt[data-co="ciezka"]').innerText(), /Następna ciężka sesja z kolejki, w całości\./);
+  await arkusz.locator('.opt[data-co="ciezka"]').click();
   assert.equal(await miejsce(arkusz, 'Siłownia').getAttribute('aria-pressed'), 'true');
-  assert.match(await arkusz.innerText(), /Sesja rdzenia przesunięta na dziś: 6 ćwiczeń, 17 serii/);
+  assert.match(await arkusz.innerText(), /Sesja rdzenia przesunięta na dziś: 6 ćwiczeń, 17 serii, ok\. 68 min\./);
   assert.match(await arkusz.innerText(), /Tryb 3×: sesje rdzenia w pon\., czw\. i sob\. Następna z kolejki: Sesja A\./);
-  assert.match(await arkusz.innerText(), /ok\. 68 min\. Jutro nie wypadnie druga sesja rdzenia pod rząd\./);
+  assert.doesNotMatch(await arkusz.innerText(), /Jutro/, 'środa trybu 3× i tak nie ma sesji: o jutrze nie ma nic do powiedzenia');
   assert.doesNotMatch(await arkusz.innerText(), /\.\./);
   await dobryUklad(strona, 'arkusz planu: przesunięta sesja rdzenia');
   await gotowe(strona, arkusz);
@@ -428,7 +448,7 @@ test('plan 5–16 na siłowni: „Zajęta?” pokazuje warianty slotu, najpierw 
   assert.equal(await h1(strona), 'Wizyta L1');
   assert.match(await tekst(strona), /Dzień lekki z planu: 2 ćwiczenia, 4 serie, ok\. 53 min\. Sesje rdzenia są w pon\., śr\. i pt\./);
   const arkusz = await otworzWybor(strona);
-  assert.deepEqual(await opcje(arkusz), ['Wizyta L1', 'Wersja skrócona', 'Sesja A dziś']);
+  assert.deepEqual(await opcje(arkusz), ['Wizyta L1', 'Sesja A', 'Wersja skrócona']);
   await gotowe(strona, arkusz);
   // Uwaga z planu do tej wizyty („wariant lżejszy niż w A/C”) stoi przy pierwszej serii.
   await strona.getByRole('button', { name: 'Zaczynam wizytę' }).click(); await naEkran(strona, 'sesja');
@@ -615,7 +635,7 @@ test('dzień po sesji zrobionej dzień wcześniej: w arkuszu jest „Dzień bez 
   await naDzis(strona);
   assert.equal(await h1(strona), 'Wizyta L1');
   let arkusz = await otworzWybor(strona);
-  assert.deepEqual(await opcje(arkusz), ['Wizyta L1', 'Wersja skrócona', 'Dzień bez sesji']);
+  assert.deepEqual(await opcje(arkusz), ['Wizyta L1', 'Sesja C', 'Wersja skrócona', 'Dzień bez sesji']);
   assert.match(await arkusz.locator('.opt[data-co="wolne"]').innerText(), /Walking pad 20–40 min albo wolne, zamiast wizyty L1\./);
   await arkusz.locator('.opt[data-co="wolne"]').click();
   assert.equal(await wybrana(arkusz), 'Dzień bez sesji');
@@ -692,5 +712,109 @@ test('żadnych ćwiczeń z asystą: dipów nie ma w zamiennikach, w karcie ani w
   const znowu = strona.locator('.sheet[data-typ="zamien"]'); await znowu.waitFor();
   assert.match(await znowu.innerText(), /Wróć do planu: Prostowanie ramion na wyciągu/);
   await dobryUklad(strona, 'arkusz zamiennika z hantlem');
+  bezBledow(bledy); await kontekst.close();
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Ciężka sesja z wyboru właściciela (decyzja z 24.12.2026): każdego dnia, w całości, niezależnie od oceny porannej
+// ---------------------------------------------------------------------------------------------------------------------
+const ciezkaZrobiona = (dzien, kolejka) => gotowaWizyta(dzien, { sesja: kolejka ? 'CODZ_B' : 'CODZ_A', nazwa: kolejka ? 'Sesja B' : 'Sesja A', kolejka, plan: '1-4', miejsce: 'silownia', zr: 12, ws: 12 });
+
+test('dzień lekki: ciężka sesja z kolejki z arkusza jest zwykłą sesją, a następnego dnia wypada wczorajsza wizyta lekka', async () => {
+  // Czwartek 24.12 (Wizyta L2), poniedziałkowa sesja A i środowa B są zrobione: z kolejki wypada sesja A.
+  const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-24T18:00:00+01:00' });
+  await wpiszDoBazy(strona, { wizyty: [ciezkaZrobiona('2026-12-21', 0), ciezkaZrobiona('2026-12-23', 1)] });
+  await naDzis(strona);
+  assert.equal(await h1(strona), 'Wizyta L2');
+  let arkusz = await otworzWybor(strona);
+  assert.deepEqual(await opcje(arkusz), ['Wizyta L2', 'Sesja A', 'Wersja skrócona']);
+  assert.match(await arkusz.locator('.opt[data-co="ciezka"]').innerText(), /Następna ciężka sesja z kolejki, w całości\./);
+  await dobryUklad(strona, 'arkusz planu z ciężką sesją na liście');
+  await arkusz.locator('.opt[data-co="ciezka"]').click();
+  assert.equal(await wybrana(arkusz), 'Sesja A');
+  assert.equal(await miejsce(arkusz, 'Siłownia').getAttribute('aria-pressed'), 'true');
+  const t = await arkusz.innerText();
+  assert.match(t, /Sesja A\s+6 ćwiczeń, 12 serii, ok\. \d+ min\. Jutro będzie Wizyta L2 zamiast ciężkiej sesji; ciężką możesz wtedy znów wybrać sam\./);
+  assert.doesNotMatch(t, /\.\.|ocena poranna/i);
+  await dobryUklad(strona, 'arkusz planu po wyborze ciężkiej sesji');
+  await gotowe(strona, arkusz);
+  assert.equal(await h1(strona), 'Sesja A');
+  assert.match(await tekst(strona, '.hero'), /Twój wybór na dziś \(plan z harmonogramu: Wizyta L2\)/);
+  assert.match(await tekst(strona, '.hero'), /do wyjścia|Wyjście|wyjście z domu/, 'sesja na siłowni ma godziny wyjścia');
+  assert.equal((await strona.locator('.exlist .exrow-t b').allInnerTexts()).length, 6);
+  await dobryUklad(strona, 'Dziś z ciężką sesją z wyboru');
+  // Wizyta zapisuje się jak każda ciężka sesja z kolejki, ze znacznikiem wyboru.
+  await calaWizyta(strona);
+  const b = await zBazy(strona), w = b.wizyty.find((x) => x.dzien === '2026-12-24');
+  assert.deepEqual([w.sesja, w.nazwa, w.rodzaj, w.kolejka, w.tryb, w.stan, w.reczna, w.zaplanowana, w.zReguly, w.naZadanie, w.miejsce, w.zr, w.ws],
+    ['CODZ_A', 'Sesja A', 'ciezka', 0, 'pelna', 'pelna', true, 'CODZ_L2', false, false, 'silownia', 12, 12]);
+  assert.deepEqual(b.ustawienia.find((x) => x.klucz === 'wybor:2026-12-24').wartosc, { co: 'ciezka', gdzie: 'silownia' });
+  // Komplet ciężkich sesji tygodnia: mówi to ekran po wizycie i arkusz poziomu.
+  assert.match(await tekst(strona), /Komplet ciężkich sesji w tym tygodniu/);
+  await strona.getByRole('button', { name: 'Zobacz regularność' }).click(); await naEkran(strona, 'regularnosc');
+  assert.match(await kratkaDnia(strona, 3), /s-F/);
+  assert.match(await strona.locator('[data-poziom-wiersz]').innerText(), /komplet ciężkich sesji w tym tygodniu/);
+  // Piątek: z harmonogramu wypada czwartkowa wizyta lekka, karta mówi dlaczego, a ciężka sesja B jest do wyboru.
+  await ustawCzas(strona, '2026-12-25T18:00:00+01:00'); await naDzis(strona);
+  assert.equal(await h1(strona), 'Wizyta L2');
+  assert.match(await tekst(strona, '.hero'), /Wizyta lekka po wczorajszej ciężkiej sesji: 3 ćwiczenia, 4 serie, ok\. 55 min/);
+  assert.doesNotMatch(await tekst(strona, '.hero'), /Twój wybór na dziś|Ciężkie sesje są w/);
+  await dobryUklad(strona, 'Dziś dzień po ciężkiej sesji z wyboru');
+  arkusz = await otworzWybor(strona);
+  assert.deepEqual(await opcje(arkusz), ['Wizyta L2', 'Sesja B', 'Wersja skrócona']);
+  await arkusz.locator('.opt[data-co="ciezka"]').click();
+  assert.doesNotMatch(await arkusz.innerText(), /Jutro/, 'sobota i tak jest dniem lekkim');
+  await gotowe(strona, arkusz);
+  assert.equal(await h1(strona), 'Sesja B');
+  // Sobota bez piątkowej wizyty: zwykły dzień lekki z harmonogramu.
+  await ustawCzas(strona, '2026-12-26T18:00:00+01:00'); await naDzis(strona);
+  assert.equal(await h1(strona), 'Wizyta L1');
+  assert.doesNotMatch(await tekst(strona, '.hero'), /po wczorajszej ciężkiej sesji/);
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('gorsza ocena poranna w dniu ciężkim: sesja „w całości” z arkusza, pasek oceny mówi o wyborze', async () => {
+  // Środa 23.12, ocena o 3 wyższa niż baza: z harmonogramu wersja skrócona.
+  const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-23T18:00:00+01:00' });
+  await wpiszDoBazy(strona, { oceny: oceny('2026-12-23', 5) });
+  await naDzis(strona);
+  assert.equal(await h1(strona), 'Wersja skrócona');
+  const arkusz = await otworzWybor(strona);
+  assert.deepEqual(await opcje(arkusz), ['Wersja skrócona', 'Sesja A w całości']);
+  assert.match(await arkusz.locator('.opt[data-co="plan"]').innerText(), /Z harmonogramu, po korekcie z oceny porannej\./);
+  assert.match(await arkusz.locator('.opt[data-co="ciezka"]').innerText(), /Wszystkie serie z planu, bez korekty z oceny porannej\./);
+  assert.match(await arkusz.innerText(), /Ocena poranna skraca dziś plan z harmonogramu\. Ciężka sesja wybrana z listy jest w całości\./);
+  await arkusz.locator('.opt[data-co="ciezka"]').click();
+  assert.match(await arkusz.innerText(), /Sesja A\s+6 ćwiczeń, 12 serii, ok\. \d+ min\. Sesja jest w całości: ocena poranna jej nie zmienia\./);
+  await dobryUklad(strona, 'arkusz planu: sesja w całości mimo korekty');
+  await gotowe(strona, arkusz);
+  assert.equal(await h1(strona), 'Sesja A');
+  assert.match(await strona.locator('.status').innerText(), /Ocena poranna 5, baza 2: ciężka sesja z Twojego wyboru, w całości/);
+  assert.equal(await strona.getByRole('button', { name: 'Odpoczywam dziś' }).count(), 0);
+  await dobryUklad(strona, 'Dziś z sesją w całości mimo korekty');
+  await calaWizyta(strona);
+  const w = (await zBazy(strona)).wizyty[0];
+  assert.deepEqual([w.sesja, w.kolejka, w.tryb, w.korekta, w.zReguly, w.reczna, w.stan, w.zr, w.ws], ['CODZ_A', 0, 'pelna', 'skrot', false, true, 'pelna', 12, 12]);
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('baza + 2 w dniu ciężkim: plan z harmonogramu ma o serię mniej, a na liście jest ta sama sesja w całości', async () => {
+  const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-23T18:00:00+01:00' });
+  await wpiszDoBazy(strona, { oceny: oceny('2026-12-23', 4) });
+  await naDzis(strona);
+  assert.equal(await h1(strona), 'Sesja A');
+  assert.match(await strona.locator('.status').innerText(), /o 1 serię mniej w każdym ćwiczeniu, RIR \+1/);
+  const arkusz = await otworzWybor(strona);
+  assert.deepEqual(await opcje(arkusz), ['Sesja A', 'Sesja A w całości', 'Wersja skrócona']);
+  assert.match(await arkusz.locator('.opt[data-co="plan"]').innerText(), /Z harmonogramu, o serię mniej po ocenie porannej\./);
+  await arkusz.locator('.opt[data-co="ciezka"]').click();
+  assert.equal(await wybrana(arkusz), 'Sesja A w całości');
+  await gotowe(strona, arkusz);
+  assert.match(await tekst(strona, '.hero'), /6 ćwiczeń, 12 serii/);
+  assert.match(await strona.locator('.status').innerText(), /Ocena poranna 4, baza 2: ciężka sesja z Twojego wyboru, w całości/);
+  // Stary zapis wyboru z planu 5–16 („rdzen”) czyta się jako ciężka sesja z wyboru.
+  await wpiszDoBazy(strona, { ustawienia: { 'wybor:2026-12-23': { co: 'rdzen', gdzie: 'silownia' } } });
+  await naDzis(strona);
+  assert.match(await tekst(strona, '.hero'), /6 ćwiczeń, 12 serii/);
   bezBledow(bledy); await kontekst.close();
 });

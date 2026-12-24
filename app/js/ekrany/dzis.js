@@ -23,8 +23,10 @@ export function etykietaTygodnia(p) {
 /** „Zamiast Sesji A”, „zamiast wizyty L1”. */
 export function wDopelniaczu(n) { return n.replace(/^Sesja /, 'Sesji ').replace(/^Wizyta /, 'wizyty '); }
 /** Skutek oceny porannej jednym zdaniem. Wersja skrócona, którą właściciel wybrał sam, nie jest skutkiem oceny:
- *  pasek oceny mówi wtedy „plan bez zmian”, a o wyborze mówi karta wizyty. */
+ *  pasek oceny mówi wtedy „plan bez zmian”, a o wyborze mówi karta wizyty. Gdy ocena zmieniłaby ciężką sesję, a właściciel
+ *  wybrał ją w całości (jego decyzja z 24.12.2026), pasek mówi to wprost: „plan bez zmian” byłoby nieprawdą. */
 function skutek(p) {
+  if (p.reczna && p.bezKorekty) return 'ciężka sesja z Twojego wyboru, w całości';
   if (!p.zReguly) return 'plan bez zmian';
   if (p.tryb === 'mniej') return 'o 1 serię mniej w każdym ćwiczeniu, RIR +1';
   if (p.tryb === 'skrot') return 'wersja skrócona, dzień zaliczony';
@@ -140,24 +142,31 @@ export function tytulPlanu(p) {
  *  Ten sam tekst stoi w karcie na ekranie Dziś i w arkuszu „Plan na dziś”. */
 export function opisPlanu(p, u) {
   const zamiast = wDopelniaczu(p.zamiast || p.nazwa), pad = !!p.rozgrzewka && p.rozgrzewka.co === 'Walking pad';
-  if (p.tryb === 'wolne') return 'Dzień wolny jest częścią planu. Nic nie nadrabiasz.';
+  // Dzień po ciężkiej sesji zrobionej dzień przed terminem: z harmonogramu wypada to, co było wczoraj.
+  const wczorajsza = p.generacja === '5-16' ? 'sesja rdzenia' : 'ciężka sesja';
+  if (p.tryb === 'wolne') return p.poCiezkiej ? 'Wczoraj była ' + wczorajsza + ', więc dziś wypada wczorajszy dzień wolny.' : 'Dzień wolny jest częścią planu. Nic nie nadrabiasz.';
   if (p.tryb === 'skrot') return 'Zamiast ' + zamiast + ': ' + (pad ? 'walking pad' : 'bieżnia') + ' 15–20 min i 1 seria, ' + mala(nazwa(p.pozycje[0])) + '. Ok. ' + p.czasMin + ' min.';
   if (p.tryb === 'bieznia') return 'Zamiast ' + zamiast + ': 15–20 min w spokojnym tempie. Możesz też odpocząć, dzień będzie zaliczony.';
   if (p.tryb === 'chod') {
     return zakres(p.rozgrzewka.minuty) + ' min, tempo swobodnej rozmowy.' + (p.opcjonalna ? ' Dziś możesz też mieć wolne.' : '')
-      + (p.zamiastRdzenia ? ' Wczoraj była sesja rdzenia, więc dziś jest od niej dzień przerwy.' : '');
+      + (p.poCiezkiej ? ' Wczoraj była ' + wczorajsza + ', więc dziś jest od niej dzień przerwy.' : '');
   }
   const ileCzego = ile(p.pozycje.length, CWICZENIE) + ', ' + ile(sumaSerii(p.pozycje), SERIA) + (p.tryb === 'mniej' ? ' (o 1 mniej w każdym)' : '');
   const liczby = ileCzego + ', ok. ' + p.czasMin + ' min', nowy = p.generacja === '5-16', zdania = [];
   if (p.miejsce === 'dom' && p.zamiast) {
     // Zamiennik domowy z planu 1–4. Gdy główną częścią jest walking pad (zamiennik wizyty lekkiej), stoi on na początku zdania.
     zdania.push('W domu zamiast ' + zamiast + ': ' + (pad && p.rozgrzewka.minuty[1] >= 20 ? 'walking pad ' + zakres(p.rozgrzewka.minuty) + ' min, potem ' + ileCzego + '. Ok. ' + p.czasMin + ' min' : liczby));
-  } else if (nowy && p.przesuniety) zdania.push('Sesja rdzenia przesunięta na dziś' + (p.miejsce === 'dom' ? ', w domu' : '') + ': ' + liczby);
+  // „Przesunięta na dziś” mówi się o sesji wybranej w dniu, w którym tryb jej nie przewiduje. Sesja wybrana w dniu rdzenia
+  // (dzień po poprzedniej albo w całości mimo korekty) ma zwykły opis.
+  } else if (nowy && p.przesuniety && !RDZEN.includes(p.planowany)) zdania.push('Sesja rdzenia przesunięta na dziś' + (p.miejsce === 'dom' ? ', w domu' : '') + ': ' + liczby);
   else if (nowy && p.miejsce === 'dom') zdania.push('W domu: ' + liczby);
+  // Wizyta lekka w dniu po ciężkiej sesji zrobionej dzień przed terminem: jedno zdanie mówi, skąd się wzięła.
+  else if (p.typ === 'lekka' && p.tryb === 'pelna' && p.poCiezkiej) zdania.push('Wizyta lekka po wczorajszej ' + (nowy ? 'sesji rdzenia' : 'ciężkiej sesji') + ': ' + liczby);
   // Wizyta lekka jest krótka celowo: plan przedziela nią ciężkie sesje. Napis ma to powiedzieć, żeby krótki plan nie wyglądał na błąd.
   else if (p.typ === 'lekka' && p.tryb === 'pelna') zdania.push('Dzień lekki z planu: ' + liczby + '. ' + (nowy ? 'Sesje rdzenia są w ' + dniRdzenia(p.trybTygodnia) : 'Ciężkie sesje są w ' + dniCiezkie(u.wariant)));
   else zdania.push(liczby);
-  if (nowy && p.zamiastRdzenia) zdania.push('Wczoraj była sesja rdzenia, więc dziś wypada wczorajsza wizyta zamiast niej');
+  // Dodatek (sesja D) albo zamiennik domowy, który po ciężkiej sesji przeszedł z wczoraj: osobne zdanie.
+  if (p.poCiezkiej && !(p.typ === 'lekka' && p.tryb === 'pelna')) zdania.push('Wczoraj była ' + wczorajsza + ', więc dziś wypada wczorajsza wizyta zamiast niej');
   if (nowy && p.deload) zdania.push('Deload: mniej serii i RIR 4, ciężary bez zmian');
   if (nowy && p.poPlanie) zdania.push('Plan 5–16 jest ukończony: aplikacja powtarza jego blok 3, a następny plan jest do ustalenia');
   // Jedno zdanie zostaje bez kropki (jak dotąd w karcie); kilka zdań łączy kropka i kropka kończy całość.
@@ -168,7 +177,9 @@ function kartaWizyty(u, p, o) {
   // Wizyta w toku ma pierwszeństwo, także gdy zaczęła się przed 4:00 i należy do poprzedniego dnia planu.
   const w = W.aktywna() || W.wizytaDnia(), skonczona = w && w.stan !== 'w-toku', wToku = w && w.stan === 'w-toku';
   if (p.tryb === 'wolne' && !w) {
-    return html`<section class="card hero"><div class="hero-name"><h1 class="t-title">Dziś wolne</h1><p class="t-sub">Dzień wolny jest częścią planu. Nic nie nadrabiasz.</p></div></section>`;
+    // Dzień wolny zostaje domyślny. Odnośnik prowadzi do ciężkiej sesji z kolejki, którą da się wybrać każdego dnia.
+    return html`<section class="card hero"><div class="hero-name"><h1 class="t-title">Dziś wolne</h1><p class="t-sub">${opisPlanu(p, u)}</p></div>
+      ${o.co.length > 1 ? html`<div class="hero-actions"><button class="btn-quiet" @click=${() => otworzArkusz({ typ: 'plan' })}><u>Inny plan na dziś</u></button></div>` : nothing}</section>`;
   }
   /** @type {unknown} */
   let dodatek = nothing;

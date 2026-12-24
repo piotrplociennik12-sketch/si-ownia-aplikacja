@@ -13,6 +13,14 @@ import { glowaArkusza } from './wspolne.js';
 
 const OBJAWY = 'objawy pogorszenia po wysiłku';
 const dni = (lista) => lista.map((d) => DNI_PELNE[dzienTygodnia(d)].toLowerCase()).join(', ');
+/** „1 ciężkiej sesji”, „2 ciężkich sesji” (po „brakuje”). */
+const ileSesji = (n) => (n === 1 ? '1 ciężkiej sesji' : n + ' ciężkich sesji');
+/** Komplet możliwy tylko z ciężką sesją z własnego wyboru: ile brakuje, co zostało w harmonogramie i gdzie wybrać resztę. */
+function zWyboru(b) {
+  const reszta = b.brakuje - b.pozostale.length, gdzie = ' w „Inny plan na dziś”, do niedzieli.';
+  if (!b.pozostale.length) return 'Do kompletu brakuje ' + ileSesji(b.brakuje) + ', a harmonogram tego tygodnia już ' + (b.brakuje === 1 ? 'jej' : 'ich') + ' nie przewiduje. Możesz ' + (b.brakuje === 1 ? 'ją' : 'je') + ' wybrać' + gdzie;
+  return 'Do kompletu brakuje ' + ileSesji(b.brakuje) + '; w harmonogramie: ' + dni(b.pozostale) + '. ' + (reszta === 1 ? 'Pozostałą' : 'Pozostałe') + ' możesz wybrać' + gdzie;
+}
 
 /** Jedno zdanie o tygodniu, który już minął. */
 function oTygodniu(h, maks) {
@@ -34,13 +42,14 @@ export function arkuszPoziomu() {
     : b.stan === 'flaga' ? 'W tym tygodniu zaznaczone są ' + OBJAWY + ', ' + zostaje
     : b.stan === 'komplet' ? 'Komplet. Od poniedziałku poziom ' + nast + ', chyba że w tym tygodniu pojawią się ' + OBJAWY + ': wtedy plan powtarza poziom.'
     : b.stan === 'mozliwy' ? 'Do zrobienia: ' + dni(b.pozostale) + '. Komplet to warunek awansu na poziom ' + nast + '.'
+    : b.stan === 'z-wyboru' ? zWyboru(b) + ' Komplet to warunek awansu na poziom ' + nast + '.'
     : 'Kompletu w tym tygodniu już nie będzie, ' + zostaje;
   // Szczegóły dni pokazują się tam, gdzie zdanie ich nie wymienia: gdy kompletu nie będzie albo gdy awans zamykają objawy.
   const zPowodem = (powod) => b.zamkniete.filter((z) => z.powod === powod).map((z) => z.dzien);
   const minely = zPowodem('minal'), wolne = zPowodem('wolny'), sprzed = zPowodem('sprzed');
   const szczegoly = b.stan === 'brak-sesji' || b.stan === 'flaga' ? [
     b.pozostale.length ? 'Do zrobienia: ' + dni(b.pozostale) + '.' : null,
-    zPowodem('regula').length ? 'Dziś wersja skrócona z reguły oceny porannej: ciężka sesja wraca do kolejki.' : null,
+    zPowodem('regula').length ? 'Dziś plan z harmonogramu jest skrócony regułą oceny porannej: ciężka sesja wraca do kolejki.' : null,
     minely.length ? 'Bez pełnej ciężkiej sesji: ' + dni(minely) + '.' : null,
     sprzed.length ? 'Przed instalacją aplikacji: ' + dni(sprzed) + '.' : null,
     wolne.length ? 'Dzień wolny: ' + dni(wolne) + '. Sesja zrobiona mimo to liczy się normalnie.' : null,
@@ -54,6 +63,6 @@ export function arkuszPoziomu() {
     </section>
     ${historia.length ? html`<section class="stack" style="gap:6px"><h3 class="t-h3">Poprzednie tygodnie</h3>
       <ul class="poz-lista">${historia.map((h) => html`<li>${oTygodniu(h, o.maks)}</li>`)}</ul></section>` : nothing}
-    <p class="t-cap">Liczą się ciężkie sesje zrobione w całości i zapisane w aplikacji; sesja przerwana i wpis wsteczny nie. Objawy zaznaczaj zawsze, gdy są: powtórka poziomu to zabezpieczenie z planu, nie kara.</p>
+    <p class="t-cap">Liczą się ciężkie sesje zrobione w całości i zapisane w aplikacji, także w innym dniu niż w harmonogramie; sesja przerwana i wpis wsteczny nie. Objawy zaznaczaj zawsze, gdy są: powtórka poziomu to zabezpieczenie z planu, nie kara.</p>
     <button class="btn btn-primary" @click=${zamknijArkusz}>Gotowe</button>`;
 }
