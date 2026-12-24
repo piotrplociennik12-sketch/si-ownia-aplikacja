@@ -423,7 +423,9 @@
 .proofs > .proof-btn { border-bottom: 0; }
 .ci-wiersz .t-cap { font-variant-numeric: tabular-nums; }
 .score-koniec { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
-.tekst-kopia { min-height: 220px; font-size: 15px; }
+/* Krój pole dziedziczy z etykiety (reguła `.pole textarea`); ma zostać co najmniej 16 px, bo przy mniejszym iPhone powiększa stronę po dotknięciu pola. */
+.pole textarea.tekst-kopia { min-height: 220px; }
+.ci-szkic { background: var(--surface2); align-items: center; }
 
 /* ---------- wykresy (karta Postęp) ---------- */
 /* Jedna seria w kolorze --fill; podpisy w kolorach tekstu; linie odniesienia przerywane z podpisem po prawej. */

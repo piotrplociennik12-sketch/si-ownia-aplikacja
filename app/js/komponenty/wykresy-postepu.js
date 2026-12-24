@@ -90,14 +90,17 @@ export function wykresCwiczenia(h, id, opcje = {}) {
   const obc = h.sesje.map((q) => q.obciazenie), srednio = h.sesje.map((q) => q.srednio);
   const ob = (v) => (otwor ? 'nr ' + liczba(v) : liczba(v) + ' kg'), miaraObc = otwor ? 'Numer otworu' : 'Ciężar, kg', miaraIle = (naCzas ? 'Sekundy' : 'Powtórzenia') + ', średnio na serię';
   const stopka = [pasmo ? 'Pasmo: zakres ' + (naCzas ? 'sekund' : 'powtórzeń') + ' z planu, ' + zakresTxt(pasmo) + '.' : '',
-    h.pominiete ? 'Bez ' + (h.pominiete === 1 ? 'jednej wizyty zapisanej' : ile(h.pominiete, WIZYTA) + ' zapisanych') + ' w innej jednostce.' : ''].filter(Boolean).join(' ');
+    h.pominiete ? 'Wizyty zapisane w innej jednostce, pominięte na wykresie: ' + h.pominiete + '.' : ''].filter(Boolean).join(' ');
+  // RIR (zapas powtórzeń) jest w odczycie i w tabeli; na wykres nie trafia, bo trzecia miara zaciemniałaby dwie pierwsze.
+  const rir = (q) => [...new Set(q.rir || [])].join(', '), maRir = h.sesje.some((q) => (q.rir || []).length > 0);
   return karta({ id, tytul: h.nazwa, pod: h.sprzet, wArkuszu: opcje.wArkuszu === true,
     opis: h.nazwa + ': ' + ile(n, WIZYTA) + (zObc ? ', od ' + ob(Math.min(...obc)) + ' do ' + ob(Math.max(...obc)) : '') + '.',
-    odczyt: { v: wynikSesji(h, s), pod: dzienSlownie(s.dzien) },
+    odczyt: { v: wynikSesji(h, s), pod: dzienSlownie(s.dzien) + (rir(s) ? ', RIR ' + rir(s) : '') },
     tresc: html`${zObc ? html`<span class="wyk-miara t-cap">${miaraObc}</span>
-        ${pole({ id, punkty: h.sesje.map((q, i) => ({ fx: x.fx[i], y: q.obciazenie })), skala: skala(obc), wys: 92, os: null, prawe: !!pasmo, opis: h.nazwa + ': ' + mala(miaraObc) })}` : nothing}
+        ${pole({ id, punkty: h.sesje.map((q, i) => ({ fx: x.fx[i], y: q.obciazenie })), skala: skala(obc, { calkowite: otwor }), wys: 92, os: null, prawe: !!pasmo, opis: h.nazwa + ': ' + mala(miaraObc) })}` : nothing}
       <span class="wyk-miara t-cap">${miaraIle}</span>
       ${pole({ id, punkty: h.sesje.map((q, i) => ({ fx: x.fx[i], y: q.srednio })), skala: skala(srednio, { calkowite: true, takze: pasmo || [] }), pasmo, wys: 92, os: x.os, prawe: !!pasmo, opis: h.nazwa + ': ' + mala(miaraIle) })}`,
     stopka,
-    tabela: { naglowki: ['Dzień', ...(zObc ? [otwor ? 'Otwór' : 'Ciężar'] : []), naCzas ? 'Sekundy' : 'Powtórzenia'], wiersze: h.sesje.map((q) => [dzienPelny(q.dzien), ...(zObc ? [ob(q.obciazenie)] : []), q.powtorzenia.join(', ')]) } });
+    tabela: { naglowki: ['Dzień', ...(zObc ? [otwor ? 'Otwór' : 'Ciężar'] : []), naCzas ? 'Sekundy' : 'Powtórzenia', ...(maRir ? ['RIR'] : [])],
+      wiersze: h.sesje.map((q) => [dzienPelny(q.dzien), ...(zObc ? [ob(q.obciazenie)] : []), q.powtorzenia.join(', '), ...(maRir ? [rir(q)] : [])]) } });
 }

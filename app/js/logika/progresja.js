@@ -89,13 +89,35 @@ export function maHistorie(dane, wizyta) {
   return wizyta.kolej.some((idx) => { const c = wizyta.pozycje[idx], o = punktOdniesienia(dane, c.id, c.wariant, wizyta); return !!o && o.taSamaSesja && o.dzien <= wizyta.dzien; });
 }
 
+/** Wariant sprzętu, po którym idzie historia ćwiczenia (wykres, dowód postępu, wynik w check-inie i w przeglądzie).
+ *  Jest to wariant z ciężkich sesji, czyli wizyt z kolejki (A, B, Dom D, sesje rdzenia): to on niesie progresję, a w planie
+ *  codziennym wizyt lekkich z innym wariantem jest więcej. Wśród takich wariantów wygrywa ten z największą liczbą
+ *  ciężkich wizyt, przy remisie ostatnio używany. Ćwiczenie, którego w ciężkich sesjach nie ma, bierze wariant
+ *  z największą liczbą wizyt. Bez zapisanych serii: null. */
+export function wariantGlowny(dane, id) {
+  const ciezkie = new Set((dane.wizyty || []).filter((w) => w.kolejka != null).map((w) => w.id)), warianty = new Map();
+  for (const s of dane.serie || []) {
+    if (s.cwiczenie !== id) continue;
+    const w = warianty.get(s.wariant) || { wizyty: new Set(), ciezkie: new Set(), ostatni: '' };
+    w.wizyty.add(s.wizytaId);
+    if (ciezkie.has(s.wizytaId)) w.ciezkie.add(s.wizytaId);
+    if (s.dzien > w.ostatni) w.ostatni = s.dzien;
+    warianty.set(s.wariant, w);
+  }
+  if (!warianty.size) return null;
+  // Gdy ćwiczenie jest w ciężkich sesjach, liczą się tylko one (wariant bez nich ma zero i przegrywa); inaczej wszystkie wizyty.
+  const wszystkie = [...warianty.entries()], saCiezkie = wszystkie.some(([, w]) => w.ciezkie.size > 0);
+  const ile = (w) => (saCiezkie ? w.ciezkie.size : w.wizyty.size);
+  return wszystkie.sort((a, b) => ile(b[1]) - ile(a[1]) || (a[1].ostatni < b[1].ostatni ? 1 : -1))[0][0];
+}
+
 /** Przyrost ciężaru od pierwszej wizyty z ćwiczeniem (karta Regularność, „dowody postępu”): najwyższy ciężar w kg
- *  z pierwszego i z ostatniego dnia, w wariancie sprzętowym z ostatniej wizyty (warianty mają osobną historię).
+ *  z pierwszego i z ostatniego dnia, w wariancie głównym ćwiczenia (warianty mają osobną historię).
  *  Zwraca { wariant, od, do, roznica, wizyt } albo null, gdy nie ma dwóch dni do porównania albo nic nie urosło. */
 export function przyrostOdStartu(dane, id) {
   const kg = dane.serie.filter((s) => s.cwiczenie === id && s.jednostka === 'kg' && s.obciazenie != null);
   if (!kg.length) return null;
-  const wariant = kg.reduce((a, s) => (s.dzien > a.dzien ? s : a)).wariant, dni = new Map();
+  const wariant = wariantGlowny({ wizyty: dane.wizyty, serie: kg }, id), dni = new Map();
   for (const s of kg) if (s.wariant === wariant) dni.set(s.dzien, Math.max(dni.has(s.dzien) ? dni.get(s.dzien) : -Infinity, s.obciazenie));
   const klucze = [...dni.keys()].sort();
   if (klucze.length < 2) return null;

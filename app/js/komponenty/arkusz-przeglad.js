@@ -7,7 +7,7 @@ import { otworzArkusz, zamknijArkusz } from '../stan.js';
 import * as C from '../checkin.js';
 import { ile, wielka, TYDZIEN } from '../logika/tekst.js';
 import { zakresTygodnia } from '../logika/checkin.js';
-import { nazwaOkresu, zdanieTygodnia, zdanieCwiczenia, zdaniePomiaru } from '../logika/przeglad.js';
+import { nazwaOkresu, zdanieTygodnia, zdanieCwiczenia, zdaniePomiaru, dopiskiTygodnia } from '../logika/przeglad.js';
 import { glowaArkusza } from './wspolne.js';
 import { ikona } from './ikony.js';
 
@@ -18,8 +18,8 @@ function wybor(a) {
 }
 /** Liczby tygodnia: wizyty dużą liczbą (to one są celem numer jeden), reszta jednym zdaniem. */
 function wierszTygodnia(t) {
-  const zdanie = zdanieTygodnia(t), reszta = zdanie.slice(zdanie.indexOf(', ') + 2);
-  return html`<div class="proof"><span>Tydzień ${t.numer}</span><span class="v num">${t.wizyty.zaliczone} z ${t.wizyty.planowe}</span><small>${reszta}</small></div>`;
+  const zdanie = zdanieTygodnia(t), reszta = zdanie.slice(zdanie.indexOf(', ') + 2), dopiski = dopiskiTygodnia(t).map((d) => d + '; ').join('');
+  return html`<div class="proof"><span>Tydzień ${t.numer}</span><span class="v num">${t.wizyty.zaliczone} z ${t.wizyty.planowe}</span><small>${dopiski}${reszta}</small></div>`;
 }
 function regula(r) {
   const stan = r.stan === 'dotyczy' ? html`<b>Według liczb: dotyczy.</b> ${r.zDanych}` : r.stan === 'nie-dotyczy' ? html`Według liczb: nie dotyczy. ${r.zDanych}`
@@ -39,9 +39,9 @@ export function arkuszPrzegladu(a) {
   }
   return html`${glowaArkusza(tytul, wielka(nazwaOkresu(p)) + ', ' + zakresTygodnia(p.okres.od, p.okres.do))}
     ${wybor(a)}
-    <p class="t-sub">Liczby z okresu obok reguł z Twojego planu. Aplikacja niczego w planie nie zmienia: decyzja należy do Ciebie.${p.niepelny ? ' Okres obejmuje na razie ' + ile(p.tygodnie.length, TYDZIEN) + ' planu.' : ''}</p>
+    <p class="t-sub">Liczby z okresu obok reguł z Twojego planu. Aplikacja niczego w planie nie zmienia: decyzja należy do Ciebie.${p.poPlanie ? ' To ostatnie tygodnie planu na tygodnie 1–4; plan na tygodnie 5–16 takiego przeglądu nie ma.' : p.niepelny ? ' Okres obejmuje na razie ' + ile(p.tygodnie.length, TYDZIEN) + ' planu.' : ''}</p>
     <section class="stack" style="gap:4px"><h3 class="t-h3">Tydzień po tygodniu</h3><div class="proofs">${p.tygodnie.map(wierszTygodnia)}</div>
-      <p class="t-cap">Duża liczba to zaliczone dni na tle dni, w które plan przewidywał wizytę.</p></section>
+      <p class="t-cap">Duża liczba to zaliczone dni na tle dni, w które plan przewidywał wizytę. Ciężka sesja liczy się, gdy zrobiłeś ją co najmniej w połowie albo dopisałeś wstecznie.</p></section>
     <section class="stack" style="gap:4px"><h3 class="t-h3">Ćwiczenia: pierwsza i ostatnia wizyta w okresie</h3>
       <div class="proofs">${p.cwiczenia.map((c) => html`<div class="proof"><span>${c.nazwa}</span><span class="v num"></span><small>${zdanieCwiczenia(c)}</small></div>`)}</div></section>
     <section class="stack" style="gap:4px"><h3 class="t-h3">Masa i talia</h3><div class="proofs">

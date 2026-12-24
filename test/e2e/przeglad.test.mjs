@@ -48,7 +48,9 @@ test('niedziela tygodnia 2: karta check-inu przypomina o przeglądzie; arkusz po
   assert.equal(await a.locator('[data-przeglad-ile]').getByRole('button', { name: '2 tygodnie' }).getAttribute('aria-pressed'), 'true');
   assert.match(t, /Liczby z okresu obok reguł z Twojego planu\. Aplikacja niczego w planie nie zmienia: decyzja należy do Ciebie\./);
   assert.match(t, /Tydzień 1 5 z 7 ciężkie sesje 2 z 3, najwyższa ocena 4 \(baza 2\), dni z objawami 0, średnia masa 72,4 kg, talia 80,5 cm/);
-  assert.match(t, /Tydzień 2 6 z 7 ciężkie sesje 3 z 3, najwyższa ocena 5 \(baza 2\), dni z objawami 1, średnia masa 71,9 kg, talia brak/);
+  // Niedziela 15:00, przed zapisem dnia: wiersz bieżącego tygodnia mówi, że dzień jest jeszcze otwarty.
+  assert.match(t, /Tydzień 2 6 z 7 dzisiejszy dzień jeszcze otwarty; ciężkie sesje 3 z 3, najwyższa ocena 5 \(baza 2\), dni z objawami 1, średnia masa 71,9 kg, talia brak/);
+  assert.match(t, /Tydzień 1 5 z 7 ciężkie sesje 2 z 3, /);
   assert.match(t, /Wyciskanie na maszynie 37,5 kg × 10, 9 \(21\.12\) → 40 kg × 12, 11 \(28\.12\)/);
   assert.match(t, /Spięcia brzucha 30 kg × 14 \(21\.12\), jedna wizyta/);
   assert.match(t, /Ściąganie drążka brak wizyt/);
@@ -67,7 +69,7 @@ test('niedziela tygodnia 2: karta check-inu przypomina o przeglądzie; arkusz po
   assert.match(t, /Okres obejmuje na razie 2 tygodnie planu\./);
   await a.getByRole('button', { name: 'Kopiuj przegląd do rozmowy' }).click();
   const skopiowany = await strona.evaluate(() => navigator.clipboard.readText());
-  assert.match(skopiowany, /^Przegląd po 4 tygodniach: tygodnie 1–2 \(21\.12\.2026–3\.01\.2027\)\nTydzień 1: wizyty 5 z 7, ciężkie sesje 2 z 3, najwyższa ocena 4 \(baza 2\), dni z objawami 0, średnia masa 72,4 kg, talia 80,5 cm\n/);
+  assert.match(skopiowany, /^Przegląd po 4 tygodniach: tygodnie 1–2 \(21\.12\.2026–3\.01\.2027\)\nTydzień 1: zaliczone dni 5 z 7, ciężkie sesje 2 z 3, najwyższa ocena 4 \(baza 2\), dni z objawami 0, średnia masa 72,4 kg, talia 80,5 cm\n/);
   assert.match(skopiowany, /\n- Pogorszenie po wysiłku co najmniej raz: dotyczy\. Dni z objawami po wysiłku w tym okresie: 1 \(29\.12\)\.\n/);
   assert.match(norm(await strona.locator('.toast').innerText()), /^Przegląd skopiowany$/);
   await a.getByRole('button', { name: 'Gotowe' }).click();
@@ -99,13 +101,24 @@ test('wejście do przeglądu z listy check-inów: jest po pierwszej niedzieli pl
   assert.match(t, /Zrobione mniej niż 5 z 7 wizyt przez 2 tygodnie .* Nierozstrzygnięte\. Za wcześnie: ta reguła potrzebuje 2 tygodni planu\./);
   bezBledow(bledy); await kontekst.close();
 
-  // Plan 5–16: reguły przeglądu dotyczą planu na tygodnie 1–4, więc wejścia nie ma.
+  // Plan 5–16 od 18.01: przegląd nie znika, tylko zostaje przy ostatnich tygodniach planu na tygodnie 1–4 i mówi to.
   const pon = '2027-02-01';
   const b = await otworz({ czas: pon + 'T12:00:00+01:00' });
   await wpiszDoBazy(b.strona, { ustawienia: ust(pon, { plan516Start: '2027-01-18', plan516Tryb: '3x' }) });
   await karta(b.strona, 'Postęp');
-  assert.equal(await b.strona.locator('[data-przeglad-wejscie]').count(), 0);
+  await b.strona.locator('[data-przeglad-wejscie]').click();
+  await arkusz(b.strona).waitFor();
+  const tb = norm(await arkusz(b.strona).innerText());
+  assert.match(tb, /^Przegląd po 4 tygodniach Tygodnie 1–4, 21\.12\.2026–17\.01\.2027/);
+  assert.match(tb, /To ostatnie tygodnie planu na tygodnie 1–4; plan na tygodnie 5–16 takiego przeglądu nie ma\./);
   bezBledow(b.bledy); await b.kontekst.close();
+
+  // Plan 5–16 od pierwszego tygodnia: planu 1–4 nie było, więc wejścia nie ma.
+  const c = await otworz({ czas: pon + 'T12:00:00+01:00' });
+  await wpiszDoBazy(c.strona, { ustawienia: ust(pon, { plan516Start: '2026-12-21', plan516Tryb: '3x' }) });
+  await karta(c.strona, 'Postęp');
+  assert.equal(await c.strona.locator('[data-przeglad-wejscie]').count(), 0);
+  bezBledow(c.bledy); await c.kontekst.close();
 });
 
 test('plan podstawowy na małym ekranie w trybie jasnym: sześć reguł, sesje zamiast wizyt', async () => {
@@ -124,5 +137,23 @@ test('plan podstawowy na małym ekranie w trybie jasnym: sześć reguł, sesje z
   assert.match(t, /Zrobione mniej niż 2 z 3 sesji przez 2 tygodnie Co wtedy: Szukamy przeszkody \(pora, dojazd, długość sesji\), a nie „więcej motywacji”\. Upraszczamy plan Według liczb: dotyczy\. Tygodnie 1 i 2 miały mniej niż 2 ciężkie sesje \(1 i 1\)\./);
   assert.match(t, /Pogorszenie po wysiłku co najmniej raz .* Według liczb: nie dotyczy\. W tym okresie nie zaznaczono objawów po wysiłku\./);
   await dobryUklad(strona, 'arkusz przeglądu, 375 px, tryb jasny');
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('tydzień, który aplikacja liczy od dnia instalacji, ma w przeglądzie dopisek, a reguła o obecności zostaje nierozstrzygnięta', async () => {
+  // Aplikacja zainstalowana w czwartek 24.12; niedziela tygodnia 2.
+  const nd = '2027-01-03';
+  const { strona, kontekst, bledy } = await otworz({ czas: nd + 'T15:00:00+01:00' });
+  const d = dwaTygodnie(nd);
+  d.ustawienia = ust(nd, { pierwszyDzien: '2026-12-24' });
+  d.wizyty = d.wizyty.filter((w) => w.dzien >= '2026-12-24');
+  d.serie = d.serie.filter((s) => s.dzien >= '2026-12-24');
+  await wpiszDoBazy(strona, d);
+  await karta(strona, 'Postęp');
+  await strona.locator('[data-przeglad-wejscie]').click();
+  await arkusz(strona).waitFor();
+  const t = norm(await arkusz(strona).innerText());
+  assert.match(t, /Tydzień 1 2 z 4 aplikacja liczy od 24\.12; /);
+  assert.match(t, /Nierozstrzygnięte\. Tydzień 1 aplikacja liczy dopiero od 24\.12, więc tej reguły nie da się sprawdzić z samych liczb\./);
   bezBledow(bledy); await kontekst.close();
 });

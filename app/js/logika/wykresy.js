@@ -5,7 +5,8 @@
 import { dodajDni, poniedzialek, tydzienPlanu, roznicaDni } from './czas.js';
 import { ustawieniaDnia } from './historia.js';
 import { bazaOceny } from './korekty.js';
-import { typDnia, pozycjaWKolejce, kolejka, poziomTygodnia } from './harmonogram.js';
+import { typDnia, pozycjaWKolejce, kolejka, poziomTygodnia, wtorekDomD } from './harmonogram.js';
+import { wariantGlowny } from './progresja.js';
 import { pozycjeSesji, sesjaPoId } from './sesja.js';
 import { aktywny516, objetoscTygodnia, trybDnia, tydzien516 } from './plan516.js';
 import { nazwa, nazwaWariantu } from './nazwy.js';
@@ -61,21 +62,16 @@ export function pomiary(dane, pole, od, do_) {
     .sort((a, b) => (a.tydzien < b.tydzien ? -1 : 1)).map((c) => ({ tydzien: c.tydzien, wartosc: pomiarZ(c, pole) }));
 }
 
-/** Historia ćwiczenia sesja po sesji, w podanym wariancie sprzętu albo w tym, który ma najwięcej wizyt (przy remisie ostatnio używany):
- *  { id, wariant, nazwa, sprzet, jednostka, pominiete, sesje: [{ dzien, obciazenie, powtorzenia, srednio, sekundy, zakres }] }.
+/** Historia ćwiczenia sesja po sesji, w podanym wariancie sprzętu albo w wariancie głównym ćwiczenia (`wariantGlowny`:
+ *  ten z ciężkich sesji, a gdy ćwiczenia w nich nie ma, ten z największą liczbą wizyt):
+ *  { id, wariant, nazwa, sprzet, jednostka, pominiete, sesje: [{ dzien, obciazenie, powtorzenia, srednio, sekundy, zakres, rir }] }.
  *  `obciazenie` to największe obciążenie w sesji (null bez obciążenia), `srednio` to powtórzenia albo sekundy średnio na
  *  serię, `zakres` to zakres z planu tamtej wizyty. Sesje w innej jednostce niż ostatnia (numer otworu zamiast kilogramów)
  *  nie dają się porównać na jednej osi: są pomijane i policzone w `pominiete`. Bez zapisanych serii: null. */
 export function historiaCwiczenia(plan, dane, id, od, do_, wybrany = null) {
   const wszystkie = lista(dane, 'serie').filter((s) => s.cwiczenie === id && (wybrany == null || s.wariant === wybrany));
   if (!wszystkie.length) return null;
-  const warianty = new Map();
-  for (const s of wszystkie) {
-    const w = warianty.get(s.wariant) || { wizyty: new Set(), ostatni: '' };
-    w.wizyty.add(s.wizytaId); if (s.dzien > w.ostatni) w.ostatni = s.dzien;
-    warianty.set(s.wariant, w);
-  }
-  const wariant = [...warianty.entries()].sort((a, b) => b[1].wizyty.size - a[1].wizyty.size || (a[1].ostatni < b[1].ostatni ? 1 : -1))[0][0];
+  const wariant = wybrany != null ? wybrany : wariantGlowny({ wizyty: lista(dane, 'wizyty'), serie: wszystkie }, id);
   const wizyty = new Map(lista(dane, 'wizyty').map((w) => [w.id, w])), grupy = new Map();
   for (const s of wszystkie) if (s.wariant === wariant) grupy.set(s.wizytaId, [...(grupy.get(s.wizytaId) || []), s]);
   const sesje = [...grupy.values()].map((serie) => {
@@ -85,11 +81,11 @@ export function historiaCwiczenia(plan, dane, id, od, do_, wybrany = null) {
     const w = wizyty.get(s0.wizytaId), poz = w && Array.isArray(w.pozycje) ? w.pozycje[s0.pozycja] : null, taSama = poz && poz.id === id && poz.wariant === wariant;
     return { dzien: s0.dzien, czas: Math.max(...serie.map((s) => s.czas || 0)), jednostka: obc.length ? (s0.jednostka || 'kg') : 'brak',
       obciazenie: obc.length ? Math.max(...obc) : null, powtorzenia: powt, srednio: powt.length ? zaokr1(powt.reduce((a, b) => a + b, 0) / powt.length) : null,
-      sekundy: naCzas, zakres: taSama ? (poz.czas || poz.powt || null) : null };
+      sekundy: naCzas, zakres: taSama ? (poz.czas || poz.powt || null) : null, rir: serie.map((s) => s.rir).filter((x) => x != null) };
   }).sort((a, b) => (a.dzien < b.dzien ? -1 : a.dzien > b.dzien ? 1 : a.czas - b.czas));
   const jednostka = sesje[sesje.length - 1].jednostka, wZakresie = sesje.filter((s) => s.dzien >= od && s.dzien <= do_), zgodne = wZakresie.filter((s) => s.jednostka === jednostka);
   return { id, wariant, nazwa: nazwa({ id, wariant }), sprzet: nazwaWariantu(plan, id, wariant), jednostka, pominiete: wZakresie.length - zgodne.length,
-    sesje: zgodne.map((s) => ({ dzien: s.dzien, obciazenie: s.obciazenie, powtorzenia: s.powtorzenia, srednio: s.srednio, sekundy: s.sekundy, zakres: s.zakres })) };
+    sesje: zgodne.map((s) => ({ dzien: s.dzien, obciazenie: s.obciazenie, powtorzenia: s.powtorzenia, srednio: s.srednio, sekundy: s.sekundy, zakres: s.zakres, rir: s.rir })) };
 }
 
 /** Partia ćwiczenia według planu 1–4 (dla serii, której rekord wizyty zniknął). */
@@ -100,11 +96,15 @@ function modulZPlanu(plan, idCwiczenia) {
 
 /** Serie na partię w tygodniu (poniedziałek `tydzien`): [{ id, nazwa, zrobione, plan }].
  *  Zrobione to zapisane serie z tego tygodnia, przypisane do partii pozycji z wizyty. Plan w tygodniach 1–4 to tydzień
- *  z harmonogramu na jego poziomie: ciężkie sesje po kolei z kolejki i wizyty lekkie (bez pozycji opcjonalnych i bez
- *  dodatkowej sesji domowej); w planie 5–16 tabela objętości z planu dla trybu tygodnia. */
+ *  z harmonogramu na jego poziomie: ciężkie sesje po kolei z kolejki, wizyty lekkie i domyślny Dom D we wtorek planu
+ *  podstawowego od poziomu 3 (bez pozycji opcjonalnych); w planie 5–16 tabela objętości z planu dla trybu tygodnia.
+ *  `opcje.od` to dzień pierwszego uruchomienia aplikacji: plan liczy się od niego, a tydzień, który skończył się
+ *  wcześniej, nie ma ani planu, ani wierszy. */
 export function serieNaPartie(plan, ustawieniaDzis, dane, tydzien, opcje = {}) {
   // Plan tygodnia bierze się z ustawień, które obowiązywały na jego koniec.
   const do_ = dodajDni(tydzien, 6), ustawienia = ustawieniaDnia(ustawieniaDzis, do_), wizyty = new Map(lista(dane, 'wizyty').map((w) => [w.id, w]));
+  const odDnia = opcje.od && opcje.od > tydzien ? opcje.od : tydzien;
+  if (odDnia > do_) return [];
   const wTygodniu = lista(dane, 'serie').filter((s) => s.dzien >= tydzien && s.dzien <= do_), zrobione = {};
   const pozycja = (s) => { const w = wizyty.get(s.wizytaId), p = w && Array.isArray(w.pozycje) ? w.pozycje[s.pozycja] : null; return p && p.id === s.cwiczenie ? p : null; };
   if (opcje.p516 && aktywny516(ustawienia, tydzien)) {
@@ -118,10 +118,12 @@ export function serieNaPartie(plan, ustawieniaDzis, dane, tydzien, opcje = {}) {
   }
   const wariant = ustawienia.wariant, poziom = poziomTygodnia(plan, ustawienia, { ...dane, wizyty: lista(dane, 'wizyty'), oceny: lista(dane, 'oceny') }, tydzienPlanu(tydzien, ustawienia.dataStartu));
   const kol = kolejka(plan, wariant), planowe = {};
-  let poz = pozycjaWKolejce(plan, wariant, { wizyty: lista(dane, 'wizyty') }, tydzien, ustawienia.pierwszaCiezka);
+  let poz = pozycjaWKolejce(plan, wariant, { wizyty: lista(dane, 'wizyty') }, odDnia, ustawienia.pierwszaCiezka);
   for (let i = 0; i < 7; i++) {
-    const typ = typDnia(plan, wariant, dodajDni(tydzien, i));
-    const sesjaId = typ === 'ciezka' ? kol[poz++ % kol.length] : /_L\d$/.test(typ) ? typ : null;
+    const d = dodajDni(tydzien, i);
+    if (d < odDnia) continue;
+    const typ = typDnia(plan, wariant, d);
+    const sesjaId = typ === 'ciezka' ? kol[poz++ % kol.length] : /_L\d$/.test(typ) ? typ : typ === 'chod' && wtorekDomD(wariant, d, poziom) ? 'DOM_D' : null;
     if (!sesjaId) continue;
     for (const c of pozycjeSesji(plan, sesjaPoId(plan, sesjaId), poziom, wariant)) if (!c.opcja) planowe[c.modul] = (planowe[c.modul] || 0) + c.serie;
   }
@@ -162,12 +164,10 @@ export function skala(wartosci, opcje = {}) {
     const znaczniki = []; for (let x = min; x <= max; x++) znaczniki.push(x);
     return { min, max, znaczniki };
   }
-  let krok = ladnyKrok((hi - lo) / 4, opcje.calkowite);
-  for (;;) {
-    const min = czysto(Math.floor(lo / krok + 1e-9) * krok), max = czysto(Math.ceil(hi / krok - 1e-9) * krok), ile = Math.round((max - min) / krok) + 1;
-    if (ile <= 6) return { min, max, znaczniki: Array.from({ length: ile }, (_, i) => czysto(min + i * krok)) };
-    krok = ladnyKrok(krok * 1.01, opcje.calkowite);
-  }
+  // Krok nie mniejszy niż ćwierć rozpiętości daje najwyżej pięć odcinków, czyli sześć znaczników.
+  const krok = ladnyKrok((hi - lo) / 4, opcje.calkowite);
+  const min = czysto(Math.floor(lo / krok + 1e-9) * krok), max = czysto(Math.ceil(hi / krok - 1e-9) * krok), ile = Math.round((max - min) / krok) + 1;
+  return { min, max, znaczniki: Array.from({ length: ile }, (_, i) => czysto(min + i * krok)) };
 }
 
 /** Położenie dnia na osi czasu od `od` do `do_`: 0 to lewy brzeg, 1 prawy. Zakres jednego dnia stoi na środku. */

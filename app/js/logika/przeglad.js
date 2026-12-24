@@ -7,12 +7,12 @@
 // liczbami i wykresami (decyzja 8 z 15.12.2026).
 // Czyste funkcje, niczego nie zapisują.
 
-import { dodajDni, dzienTygodnia, poniedzialek, tydzienPlanu, czesci } from './czas.js';
+import { dodajDni, dzienTygodnia, poniedzialek, tydzienPlanu } from './czas.js';
 import { ustawieniaDnia } from './historia.js';
 import { aktywny516 } from './plan516.js';
 import { kodDnia } from './regularnosc.js';
 import { DNI_PO_FLADZE } from './korekty.js';
-import { liczbyTygodnia, checkinTygodnia, pomiarZ, tydzienCheckinu, zakresTygodnia } from './checkin.js';
+import { liczbyTygodnia, checkinTygodnia, pomiarZ, tydzienCheckinu, zakresTygodnia, dzienKrotko } from './checkin.js';
 import { historiaCwiczenia, masaTygodniowo, pomiary, wynikSesji, KLUCZOWE } from './wykresy.js';
 import { NAZWY } from './nazwy.js';
 import { liczba, odm } from './tekst.js';
@@ -22,8 +22,6 @@ const CWICZENIA = [...KLUCZOWE, 'T10'];
 const DNI_ZALICZONE = ['zaliczony dzień', 'zaliczone dni', 'zaliczonych dni'];
 const SESJE_CIEZKIE = ['ciężka sesja', 'ciężkie sesje', 'ciężkich sesji'];
 const STAN_SLOWNIE = { dotyczy: 'dotyczy', 'nie-dotyczy': 'nie dotyczy', 'brak-danych': 'nierozstrzygnięte' };
-const dwa = (n) => String(n).padStart(2, '0');
-const dzienKrotko = (d) => { const c = czesci(d); return c.dzien + '.' + dwa(c.miesiac); };
 /** „3 i 4”, „4, 7, 4 i 7”. */
 const wylicz = (lista) => (lista.length <= 1 ? lista.join('') : lista.slice(0, -1).join(', ') + ' i ' + lista[lista.length - 1]);
 
@@ -55,46 +53,64 @@ function ocenRegule(r, tygodnie, dane, od, do_, wariant) {
     if (tygodnie.length < r.tygodni) return { stan: 'brak-danych', zDanych: 'Za wcześnie: ta reguła potrzebuje ' + r.tygodni + ' tygodni planu.' };
     // Tydzień jest „pewnie poniżej progu”, gdy nawet dni, które jeszcze przed nami, nie dadzą progu.
     const pewnie = (t) => ile(t) + t.otwarte < r.prog, moze = (t) => ile(t) < r.prog;
-    let para = null, otwarty = null;
+    // Tygodnia w innym wariancie planu nie wolno mierzyć progiem tego wariantu, a tygodnia, który aplikacja liczy
+    // dopiero od środka, nie da się porównać z progiem całego tygodnia: par z takim tygodniem reguła nie ocenia.
+    const innyWariant = (t) => t.wariant !== wariant, niepelny = (t) => !!t.odDnia;
+    let para = null, otwarty = null, pominiety = null;
     for (let i = 1; i < tygodnie.length; i++) {
-      const a = tygodnie[i - 1], b = tygodnie[i];
+      const a = tygodnie[i - 1], b = tygodnie[i], zly = [a, b].find((t) => innyWariant(t) || niepelny(t));
+      if (zly) { pominiety = pominiety || zly; continue; }
       if (pewnie(a) && pewnie(b)) para = [a, b];
       else if (moze(a) && moze(b)) otwarty = b.otwarte ? b : a;
     }
-    if (para) return { stan: 'dotyczy', zDanych: 'Tygodnie ' + para[0].numer + ' i ' + para[1].numer + ' miały mniej niż ' + r.prog + ' ' + odm(r.prog, formy) + ' (' + ile(para[0]) + ' i ' + ile(para[1]) + ').' };
+    if (para) {
+      const wolne = para.some((t) => t.wolne > 0) ? ' Zaplanowane dni wolne w tych tygodniach: ' + para[0].wolne + ' i ' + para[1].wolne + '.' : '';
+      return { stan: 'dotyczy', zDanych: 'Tygodnie ' + para[0].numer + ' i ' + para[1].numer + ' miały mniej niż ' + r.prog + ' ' + odm(r.prog, formy) + ' (' + ile(para[0]) + ' i ' + ile(para[1]) + ').' + wolne };
+    }
     if (otwarty) return { stan: 'brak-danych', zDanych: 'Rozstrzygnie się po dzisiejszym dniu: w tym tygodniu jest ' + ile(otwarty) + ', a próg to ' + r.prog + '.' };
+    if (pominiety) {
+      return { stan: 'brak-danych', zDanych: (innyWariant(pominiety) ? 'W tym okresie zmienił się wariant planu' : 'Tydzień ' + pominiety.numer + ' aplikacja liczy dopiero od ' + dzienKrotko(pominiety.odDnia))
+        + ', więc tej reguły nie da się sprawdzić z samych liczb.' };
+    }
     return { stan: 'nie-dotyczy', zDanych: 'Nie było dwóch tygodni z rzędu poniżej ' + r.prog + ' ' + formy[2] + ' (było: ' + wylicz(tygodnie.map(ile)) + ').' };
   }
   return { stan: null, zDanych: null };
 }
 
 /** Przegląd ostatnich `ile` tygodni planu, kończący się na tygodniu odniesienia.
- *  Wynik: { ile, okres: { od, do, numery }, niepelny, wariant, tygodnie, cwiczenia, masa, talia, reguly }
+ *  Wynik: { ile, okres: { od, do, numery }, niepelny, poPlanie, wariant, tygodnie, cwiczenia, masa, talia, reguly }
  *  albo { brak: 'za-wczesnie' | 'plan-5-16' }.
- *  - tygodnie: [{ numer, od, do, wizyty, ciezkie, ocena, masa, talia, otwarte }], te same liczby co w check-inie;
- *    `otwarte` to dni tygodnia od dziś, w których jeszcze nic nie zapisano;
- *  - cwiczenia: [{ id, nazwa, sesji, pierwsza: { dzien, wynik }, ostatnia }] bez oceny, czy „rośnie”;
+ *  - tygodnie: [{ numer, od, do, wariant, odDnia, wizyty, ciezkie, ocena, masa, talia, wolne, otwarte }], te same liczby
+ *    co w check-inie; `wolne` to zaplanowane dni wolne, `otwarte` to dni od dziś, w których wizyta jeszcze się liczy
+ *    (dzień bez zapisu, także zaznaczony jako wolny), `odDnia` to dzień instalacji aplikacji w środku tygodnia;
+ *  - cwiczenia: [{ id, nazwa, sesji, pierwsza: { dzien, wynik }, ostatnia }] w wariancie głównym, bez oceny, czy „rośnie”;
  *  - masa, talia: { od, do } (pierwszy i ostatni tydzień z pomiarem) albo null;
  *  - reguly: [{ obserwacja, dzialanie, stan: 'dotyczy' | 'nie-dotyczy' | 'brak-danych' | null, zDanych, uwaga }].
- *  Okres nie sięga przed tydzień 1 planu ani przed pierwszy dzień aplikacji (`niepelny`, gdy jest krótszy niż `ile`). */
+ *  Okres nie sięga przed tydzień 1 planu ani przed pierwszy dzień aplikacji (`niepelny`, gdy jest krótszy niż `ile`).
+ *  Po starcie planu 5–16 przegląd nie znika: kończy się na ostatnim tygodniu planu na tygodnie 1–4 (`poPlanie`);
+ *  nie ma go tylko wtedy, gdy planu 1–4 przed planem 5–16 w ogóle nie było. */
 export function przegladOkresu(plan, ustawienia, dane, ile, dzis, pierwszyDzien, opcje = {}) {
-  const ref = tydzienOdniesienia(dzis);
-  if (wPlanie516(ustawienia, ref, opcje)) return { brak: 'plan-5-16' };
+  let ref = tydzienOdniesienia(dzis);
+  const poPlanie = wPlanie516(ustawienia, ref, opcje);
+  if (poPlanie) ref = dodajDni(poniedzialek(ustawieniaDnia(ustawienia, dodajDni(ref, 6)).plan516Start), -7);
   const poczatki = [];
   for (let k = ile - 1; k >= 0; k--) {
     const t = dodajDni(ref, -7 * k);
     if (tydzienPlanu(t, ustawienia.dataStartu) >= 1 && !(pierwszyDzien && dodajDni(t, 6) < pierwszyDzien)) poczatki.push(t);
   }
-  if (!poczatki.length) return { brak: 'za-wczesnie' };
-  const od = poczatki[0], do_ = dodajDni(ref, 6), wariant = ustawieniaDnia(ustawienia, do_ < dzis ? do_ : dzis).wariant;
+  if (!poczatki.length) return { brak: poPlanie ? 'plan-5-16' : 'za-wczesnie' };
+  const od = poczatki[0], do_ = dodajDni(ref, 6), wariantDnia = (d) => ustawieniaDnia(ustawienia, d < dzis ? d : dzis).wariant, wariant = wariantDnia(do_);
   const tygodnie = poczatki.map((t) => {
     const l = liczbyTygodnia(plan, ustawienia, dane, t, dzis, pierwszyDzien, opcje);
-    let otwarte = 0;
+    let otwarte = 0, wolne = 0;
     for (let i = 0; i < 7; i++) {
-      const d = dodajDni(t, i), kod = d >= dzis ? kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje) : null;
-      if (kod === '' || kod === 'R') otwarte++;
+      const d = dodajDni(t, i), kod = kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje);
+      if (kod === 'U') wolne++;
+      // Otwarty jest dzień od dziś bez zapisu; zaznaczony jako wolny też, bo wizyta w nim liczy się normalnie.
+      if (d >= dzis && (kod === '' || kod === 'U')) otwarte++;
     }
-    return { numer: l.numer, od: l.od, do: l.do, wizyty: l.wizyty, ciezkie: l.ciezkie, ocena: l.ocena, masa: l.masa, talia: pomiarZ(checkinTygodnia(dane, t), 'talia'), otwarte };
+    return { numer: l.numer, od: l.od, do: l.do, wariant: wariantDnia(l.do), odDnia: l.odDnia, wizyty: l.wizyty, ciezkie: l.ciezkie, ocena: l.ocena, masa: l.masa,
+      talia: pomiarZ(checkinTygodnia(dane, t), 'talia'), wolne, otwarte };
   });
   const cwiczenia = CWICZENIA.map((id) => {
     const h = historiaCwiczenia(plan, dane, id, od, do_), sesje = h ? h.sesje : [];
@@ -103,7 +119,7 @@ export function przegladOkresu(plan, ustawienia, dane, ile, dzis, pierwszyDzien,
   });
   const konce = (lista, pole) => (lista.length ? { od: { tydzien: lista[0].tydzien, [pole]: lista[0][pole] }, do: { tydzien: lista[lista.length - 1].tydzien, [pole]: lista[lista.length - 1][pole] } } : null);
   const reguly = (plan.reguly.przeglad[wariant] || []).map((r) => ({ obserwacja: r.obserwacja, dzialanie: r.dzialanie, ...ocenRegule(r, tygodnie, dane, od, do_, wariant) }));
-  return { ile, okres: { od, do: do_, numery: tygodnie.map((t) => t.numer) }, niepelny: tygodnie.length < ile, wariant, tygodnie, cwiczenia,
+  return { ile, okres: { od, do: do_, numery: tygodnie.map((t) => t.numer) }, niepelny: tygodnie.length < ile, poPlanie, wariant, tygodnie, cwiczenia,
     masa: konce(masaTygodniowo(dane, od, do_), 'srednia'), talia: konce(pomiary(dane, 'talia', od, do_), 'wartosc'), reguly };
 }
 
@@ -111,9 +127,14 @@ export function przegladOkresu(plan, ustawienia, dane, ile, dzis, pierwszyDzien,
 export function nazwaOkresu(p) { const n = p.okres.numery; return n.length === 1 ? 'tydzień ' + n[0] : 'tygodnie ' + n[0] + '–' + n[n.length - 1]; }
 /** Liczby jednego tygodnia jednym zdaniem (bez numeru tygodnia). */
 export function zdanieTygodnia(t) {
-  return 'wizyty ' + t.wizyty.zaliczone + ' z ' + t.wizyty.planowe + ', ciężkie sesje ' + t.ciezkie.zrobione + ' z ' + t.ciezkie.plan
+  return 'zaliczone dni ' + t.wizyty.zaliczone + ' z ' + t.wizyty.planowe + ', ciężkie sesje ' + t.ciezkie.zrobione + ' z ' + t.ciezkie.plan
     + ', najwyższa ocena ' + (t.ocena.najwyzsza == null ? 'brak' : t.ocena.najwyzsza + (t.ocena.baza != null ? ' (baza ' + t.ocena.baza + ')' : '')) + ', dni z objawami ' + t.ocena.flagi
     + ', średnia masa ' + (t.masa.srednia == null ? 'brak' : liczba(t.masa.srednia) + ' kg') + ', talia ' + (t.talia == null ? 'brak' : liczba(t.talia) + ' cm');
+}
+/** Dopiski przy tygodniu, którego liczby nie są pełne albo ostateczne: liczenie od dnia instalacji aplikacji i otwarty
+ *  dzisiejszy dzień (możliwy tylko w niedzielę, w ostatnim tygodniu okresu). */
+export function dopiskiTygodnia(t) {
+  return [t.odDnia ? 'aplikacja liczy od ' + dzienKrotko(t.odDnia) : '', t.otwarte > 0 ? 'dzisiejszy dzień jeszcze otwarty' : ''].filter(Boolean);
 }
 /** Pierwsza i ostatnia wizyta ćwiczenia w okresie: „37,5 kg × 10, 9 (21.12) → 40 kg × 12, 12 (1.01)”. */
 export function zdanieCwiczenia(c) {
@@ -134,7 +155,7 @@ export function tekstPrzegladu(p) {
   const sprawdzone = p.reguly.filter((r) => r.stan != null);
   return [
     'Przegląd po ' + p.ile + ' tygodniach: ' + nazwaOkresu(p) + ' (' + zakresTygodnia(p.okres.od, p.okres.do) + ')',
-    ...p.tygodnie.map((t) => 'Tydzień ' + t.numer + ': ' + zdanieTygodnia(t)),
+    ...p.tygodnie.map((t) => 'Tydzień ' + t.numer + (dopiskiTygodnia(t).length ? ' (' + dopiskiTygodnia(t).join('; ') + ')' : '') + ': ' + zdanieTygodnia(t)),
     'Ćwiczenia (pierwsza i ostatnia wizyta w okresie):',
     ...p.cwiczenia.map((c) => '- ' + c.nazwa + ': ' + zdanieCwiczenia(c)),
     'Masa, średnia tygodniowa: ' + zdaniePomiaru(p.masa, 'srednia', 'kg'),

@@ -57,7 +57,9 @@ test('pierwszy dzień bez danych: karta Postęp mówi, skąd wezmą się wykresy
   assert.equal(await strona.locator('[data-checkin-karta]').count(), 0, 'w poniedziałek check-in nie czeka');
   // Serie na partię: plan tygodnia jest znany od pierwszego dnia.
   const p = wykres(strona, 'partie');
-  assert.match(norm(await p.innerText()), /^Serie na partię Ten tydzień Poprzedni Klatka 0 z \d+ Najszerszy grzbietu 0 z \d+/);
+  // Pierwszego dnia poprzedni tydzień jest w całości sprzed aplikacji, więc przełącznika „Ten tydzień / Poprzedni” nie ma.
+  assert.match(norm(await p.innerText()), /^Serie na partię Klatka 0 z \d+ Najszerszy grzbietu 0 z \d+/);
+  assert.equal(await p.locator('.seg').count(), 0);
   assert.match(norm(await p.innerText()), /Plan tygodnia 1: ciężkie sesje i wizyty lekkie z harmonogramu\.$/);
   assert.equal(await p.locator('.miara').count(), 7);
   assert.match(await p.locator('.miara').first().getAttribute('aria-label'), /^Klatka: 0 z \d+ serii$/);
@@ -75,6 +77,7 @@ test('cztery tygodnie danych: ocena z bazą i progami, odczyt po dotknięciu i z
   // Linie odniesienia mają podpisy; dni z objawami mają własny znacznik i legendę (nie sam kolor).
   assert.deepEqual((await o.locator('.wyk-prawe span').allInnerTexts()).map(norm), ['baza 2', '+2', '+3']);
   assert.equal(await o.locator('.wyk-pt.flaga').count(), 2);
+  assert.equal(await o.locator('.wyk-pt:not(.flaga)').count(), 1, 'przy 32 punktach zostaje linia i znacznik ostatniego punktu');
   assert.match(norm(await o.innerText()), /dzień z objawami po wysiłku/);
   assert.match(norm(await o.innerText()), /Linie: baza oraz progi, od których plan dnia się zmniejsza \(baza \+ 2\) i skraca \(baza \+ 3\)\./);
   assert.match(norm(await o.locator('.wyk-odczyt').innerText()), /^2 niedziela, 17 stycznia$/);
@@ -89,6 +92,14 @@ test('cztery tygodnie danych: ocena z bazą i progami, odczyt po dotknięciu i z
   assert.equal(await o.locator('.wyk-pt.wybrany').count(), 1);
   await pole.press('ArrowRight');
   assert.match(norm(await o.locator('.wyk-odczyt').innerText()), /^2 piątek, 18 grudnia$/);
+  // Dotknięcie wybiera najbliższy punkt: prawy brzeg to ostatni dzień, a środek pola to środek okresu
+  // (środek 31 dni wypada między 1 a 2 stycznia, więc trafia w jeden z tych dwóch dni).
+  await pole.click({ position: { x: ramka.width - 2, y: 40 } });
+  assert.match(norm(await o.locator('.wyk-odczyt').innerText()), /^2 niedziela, 17 stycznia$/);
+  await pole.click({ position: { x: ramka.width / 2, y: 40 } });
+  assert.match(norm(await o.locator('.wyk-odczyt').innerText()), /^\d (piątek, 1|sobota, 2) stycznia$/);
+  await pole.click({ position: { x: 2, y: 40 } });
+  await pole.press('ArrowRight');
   await pole.press('End');
   assert.match(norm(await o.locator('.wyk-odczyt').innerText()), /^2 niedziela, 17 stycznia$/);
   await pole.press('ArrowLeft');
@@ -131,18 +142,22 @@ test('ćwiczenia: ciężar i powtórzenia na wspólnej osi czasu, pasmo zakresu 
   const c = wykres(strona, 'cw-T01');
   assert.match(await c.getAttribute('aria-label'), /^Wyciskanie na maszynie: 4 wizyty, od 37,5 kg do 102,5 kg\.$/);
   assert.equal(await c.locator('.wyk-pole').count(), 2, 'dwa wykresy: ciężar i powtórzenia');
-  assert.match(norm(await c.locator('.wyk-odczyt').innerText()), /^102,5 kg × 8, 8 piątek, 8 stycznia$/);
+  assert.match(norm(await c.locator('.wyk-odczyt').innerText()), /^102,5 kg × 8, 8 piątek, 8 stycznia, RIR 4$/);
   assert.match(norm(await c.innerText()), /Ciężar, kg/);
   assert.match(norm(await c.innerText()), /Powtórzenia, średnio na serię/);
   assert.match(norm(await c.innerText()), /Pasmo: zakres powtórzeń z planu, 8–12\./);
-  assert.deepEqual(await wiersze(c), ['21.12.2026 37,5 kg 10, 9', '25.12.2026 40 kg 12, 11', '2.01.2027 40 kg 12, 12', '8.01.2027 102,5 kg 8, 8']);
+  assert.deepEqual(await wiersze(c), ['21.12.2026 37,5 kg 10, 9 4', '25.12.2026 40 kg 12, 11 4', '2.01.2027 40 kg 12, 12 4', '8.01.2027 102,5 kg 8, 8 4']);
+  assert.deepEqual((await c.locator('thead th').allInnerTexts()).map(norm), ['Dzień', 'Ciężar', 'Powtórzenia', 'RIR']);
   // Wybór punktu działa na obu wykresach naraz.
   await c.locator('.wyk-pole').nth(1).click({ position: { x: 2, y: 30 } });
-  assert.match(norm(await c.locator('.wyk-odczyt').innerText()), /^37,5 kg × 10, 9 poniedziałek, 21 grudnia$/);
+  assert.match(norm(await c.locator('.wyk-odczyt').innerText()), /^37,5 kg × 10, 9 poniedziałek, 21 grudnia, RIR 4$/);
   assert.equal(await c.locator('.wyk-pt.wybrany').count(), 2);
   // Numer otworu zamiast kilogramów.
   const d = wykres(strona, 'cw-T03');
-  assert.match(norm(await d.locator('.wyk-odczyt').innerText()), /^nr 7 × 8 piątek, 8 stycznia$/);
+  assert.match(norm(await d.locator('.wyk-odczyt').innerText()), /^nr 7 × 8 piątek, 8 stycznia, RIR 4$/);
+  // Numery otworów są całkowite, więc oś nie pokazuje połówek.
+  const os = (await d.locator('.wyk-uklad').first().locator('.wyk-osy span').allInnerTexts()).map(norm);
+  assert.ok(os.length >= 2 && os.every((x) => /^\d+$/.test(x)), 'oś numeru otworu: ' + os.join(' '));
   assert.match(norm(await d.innerText()), /Numer otworu/);
   // Ćwiczenia bez danych i z jedną wizytą stoją jako wiersze, nie jako puste wykresy.
   assert.match(await tekst(strona, '[data-sekcja="cwiczenia"]'), /Wiosłowanie siedząc brak zapisanych serii/);
@@ -193,5 +208,75 @@ test('wykresy na małym ekranie w trybie jasnym: nic nie wychodzi poza ekran, po
     return zle;
   });
   assert.deepEqual(kolizje, []);
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('oceny poniżej progów: linie bazy i progów mieszczą się w polu wykresu, a oś sięga do najwyższego progu', async () => {
+  const sr = '2026-12-23';
+  const { strona, kontekst, bledy } = await otworz({ czas: sr + 'T16:00:00+01:00' });
+  await wpiszDoBazy(strona, { ustawienia: ust(sr), oceny: kolejne('2026-12-17', 7).map((d, i) => ocena(d, 2 + (i % 2))) });
+  await karta(strona, 'Postęp');
+  const o = wykres(strona, 'ocena');
+  assert.deepEqual((await o.locator('.wyk-prawe span').allInnerTexts()).map(norm), ['baza 2', '+2', '+3']);
+  assert.deepEqual((await o.locator('.wyk-osy span').allInnerTexts()).map(norm), ['0', '2', '4', '6']);
+  const wPolu = await o.evaluate((f) => { const p = f.querySelector('.wyk-pole').getBoundingClientRect(); return [...f.querySelectorAll('.wyk-prawe span')].map((s) => { const r = s.getBoundingClientRect(), y = (r.top + r.bottom) / 2; return y >= p.top - 0.5 && y <= p.bottom + 0.5; }); });
+  assert.deepEqual(wPolu, [true, true, true]);
+  assert.equal(await o.locator('.wyk-pt').count(), 7, 'przy siedmiu punktach każdy ma znacznik');
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('wykres spięć brzucha idzie po wariancie z ciężkiej sesji, choć wizyt lekkich z wyciągiem jest więcej; serie na partię liczą od dnia instalacji', async () => {
+  const nd = '2027-01-03';
+  const { strona, kontekst, bledy } = await otworz({ czas: nd + 'T16:00:00+01:00' });
+  const POZ_L1 = [{ id: 'T09', wariant: 'wyciag-kleczac', modul: 'M6', serie: 1, powt: [10, 15], rir: 3 }];
+  const a = ['2026-12-23', '2026-12-28'].map(A), l = ['2026-12-22', '2026-12-26', '2026-12-29'].map((d) => gotowaWizyta(d, { sesja: 'CODZ_L1', nazwa: 'Wizyta L1', rodzaj: 'lekka', kolejka: null, zr: 1, ws: 1, pozycje: POZ_L1 }));
+  // Aplikacja zainstalowana we wtorek 22.12: poniedziałek tygodnia 1 jest dniem sprzed aplikacji.
+  await wpiszDoBazy(strona, { ustawienia: ust(nd, { pierwszyDzien: '2026-12-22' }), wizyty: [...a, ...l],
+    serie: [seria(a[0], 0, 1, 30, 14), seria(a[1], 0, 1, 32.5, 12), ...l.map((w, i) => seria(w, 0, 1, 20, 12 + i))] });
+  await karta(strona, 'Postęp');
+  const c = wykres(strona, 'cw-T09');
+  assert.match(norm(await c.locator('.wyk-glowa').innerText()), /^Spięcia brzucha maszyna$/);
+  assert.equal(await c.locator('.wyk-pole').first().locator('.wyk-pt').count(), 2);
+  assert.match(norm(await c.locator('.wyk-odczyt').innerText()), /^32,5 kg × 12 poniedziałek, 28 grudnia, RIR 3$/);
+  // Wyciąg z wizyt lekkich ma własną historię pod „Ostatni wynik”.
+  await strona.locator('[data-wyniki]').getByRole('button', { name: /^Spięcia brzucha na wyciągu/ }).click();
+  const arkusz = strona.locator('.sheet[data-typ="historia"]'); await arkusz.waitFor();
+  assert.equal(await arkusz.locator('.wyk-pole').first().locator('.wyk-pt').count(), 3);
+  await arkusz.getByRole('button', { name: 'Gotowe' }).click();
+  await arkusz.waitFor({ state: 'detached' });
+  // Serie na partię: poprzedni tydzień (tydzień 1) aplikacja liczy od wtorku i mówi to w podpisie.
+  const p = wykres(strona, 'partie');
+  await p.getByRole('button', { name: 'Poprzedni' }).click();
+  assert.match(norm(await p.innerText()), /Plan tygodnia 1 od dnia instalacji aplikacji \(wtorek, 22 grudnia\): ciężkie sesje i wizyty lekkie z harmonogramu\.$/);
+  bezBledow(bledy); await kontekst.close();
+
+  // Pierwszy tydzień z aplikacją: poprzedni tydzień jest w całości sprzed instalacji, więc przełącznika nie ma.
+  const b = await otworz({ czas: '2026-12-22T18:00:00+01:00' });
+  await karta(b.strona, 'Postęp');
+  const pb = wykres(b.strona, 'partie');
+  assert.equal(await pb.getByRole('button', { name: 'Poprzedni' }).count(), 0);
+  assert.match(norm(await pb.innerText()), /Plan tygodnia 1 od dnia instalacji aplikacji \(wtorek, 22 grudnia\)/);
+  bezBledow(b.bledy); await b.kontekst.close();
+});
+
+test('zakres 4 tygodnie: ramię i klatka zostają z całej historii, a ćwiczenie z jedną wizytą w zakresie mówi, że szerszy zakres pokaże wykres', async () => {
+  // Niedziela tygodnia 5. Ramię zmierzone w tygodniu 1 i 5; wyciskanie 21.12 (poza zakresem 4 tygodni) i 13.01.
+  const nd = '2027-01-24';
+  const { strona, kontekst, bledy } = await otworz({ czas: nd + 'T16:00:00+01:00' });
+  const a = ['2026-12-21', '2027-01-13'].map(A);
+  await wpiszDoBazy(strona, { ustawienia: ust(nd), wizyty: a, serie: [seria(a[0], 1, 1, 37.5, 10), seria(a[0], 1, 2, 37.5, 9), seria(a[1], 1, 1, 40, 10), seria(a[1], 1, 2, 40, 9)],
+    checkiny: [['2026-12-21', 31], ['2027-01-18', 31.5]].map(([tydzien, ramie]) => ({ tydzien, talia: null, ramie, klatka: null, uwagi: '', zdjecia: false, zapisano: 1 })) });
+  await karta(strona, 'Postęp');
+  assert.equal(await wykres(strona, 'cw-T01').locator('.wyk-pole').first().locator('.wyk-pt').count(), 2, 'w 12 tygodniach wyciskanie ma wykres');
+  await strona.locator('[data-zakres]').getByRole('button', { name: '4 tygodnie' }).click();
+  // Ramię: dwa pomiary odległe o 4 tygodnie nadal tworzą wykres.
+  const r = wykres(strona, 'ramie');
+  assert.equal(await r.locator('.wyk-pole').count(), 1, 'ramię ma wykres także w zakresie 4 tygodni');
+  assert.match(norm(await r.locator('.wyk-glowa').innerText()), /^Ramię/);
+  assert.equal(await r.locator('.wyk-pole').first().locator('.wyk-pt').count(), 2);
+  // Wyciskanie: w zakresie jest jedna wizyta, ale poza nim druga, więc nie „wykres po drugiej”.
+  const c = norm(await strona.locator('[data-sekcja="cwiczenia"]').innerText());
+  assert.match(c, /Wyciskanie na maszynie w tym zakresie jedna wizyta: 40 kg × 10, 9, środa, 13 stycznia\. Szerszy zakres pokaże wykres\./);
+  assert.doesNotMatch(c, /Wykres po drugiej/);
   bezBledow(bledy); await kontekst.close();
 });

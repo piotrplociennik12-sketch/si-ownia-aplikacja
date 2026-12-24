@@ -97,7 +97,9 @@ export function dzienPlanowy(plan, ustawieniaDzis, dane, dzien, opcje = {}) {
   return typ !== 'wolne' && typ !== 'chod-lub-wolne';
 }
 /** Licznik „ten tydzień”: ile dni zaliczono i na ile dni plan przewiduje wizytę. Do planowych dochodzi dzień „do wyboru”,
- *  w którym coś zrobiono, a odpada dzień, który po przesunięciu sesji stał się wolny (kratka „wolne z planu”). */
+ *  w którym coś zrobiono, a odpada dzień, który po przesunięciu sesji stał się wolny (kratka „wolne z planu”).
+ *  Karta Regularność podaje tu cały tydzień planu, także dni sprzed pierwszego uruchomienia aplikacji ('pre'), bo da się
+ *  je uzupełnić. Check-in i przegląd takich nieuzupełnionych dni nie liczą: odfiltrowują je, zanim zawołają tę funkcję. */
 export function licznikTygodnia(tydz) {
   return { zaliczone: tydz.filter((x) => ZALICZONE.has(x.kod)).length, planowe: tydz.filter((x) => ZALICZONE.has(x.kod) || (x.planowy && !NEUTRALNE.has(x.kod))).length };
 }
@@ -213,7 +215,7 @@ export function siatka(plan, ustawienia, dane, dzis, pierwszyDzien, opcje = {}) 
 
 /** Czy wizyta jest ciężką sesją do progu tygodnia: sesja z kolejki zrobiona w całości albo co najmniej w połowie,
  *  a z wpisów wstecznych pełna wizyta (także w domu) w dniu, na który plan przewiduje ciężką sesję. */
-function ciezkaDoProgu(plan, ustawieniaDzis, w, opcje) {
+export function ciezkaDoProgu(plan, ustawieniaDzis, w, opcje = {}) {
   if (w.wsteczny) {
     if (w.stan !== 'pelna' && w.stan !== 'dom') return false;
     const u = ustawieniaDnia(ustawieniaDzis, w.dzien);

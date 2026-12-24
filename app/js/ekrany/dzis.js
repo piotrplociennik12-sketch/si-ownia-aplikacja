@@ -48,8 +48,11 @@ function ocenaBlok(wpis) {
     <div class="score-ends"><span class="t-cap">0 świetnie</span><span class="t-cap">10 nie da się funkcjonować</span></div>
     ${przelacznikObjawow(wpis)}
     <label class="pole"><span>Masa rano w kg (opcjonalnie)</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="np. 72,4" .value=${wpis && wpis.masa != null ? liczba(wpis.masa) : ''} @change=${masa}></label>
-    ${wpis && (wpis.ocena != null || wpis.flaga) ? html`<div class="score-koniec"><button class="btn-quiet" @click=${() => ustawUi({ ocenaEdycja: false, ocenaZamknieta: W.dzis() })}><u>Gotowe</u></button>
-      ${C.czeka() ? html`<button class="btn-quiet" @click=${() => C.otworz(C.stanDzis().tydzien)}><u>Check-in tygodnia</u></button>` : nothing}</div>` : nothing}
+    ${!(wpis && (wpis.ocena != null || wpis.flaga)) ? nothing
+      // W zwykły dzień wiersz ma samo „Gotowe” na całą szerokość karty; odnośnik do check-inu dochodzi tylko wtedy, gdy check-in czeka.
+      : !C.czeka() ? html`<button class="btn-quiet" @click=${() => ustawUi({ ocenaEdycja: false, ocenaZamknieta: W.dzis() })}><u>Gotowe</u></button>`
+      : html`<div class="score-koniec"><button class="btn-quiet grow" @click=${() => ustawUi({ ocenaEdycja: false, ocenaZamknieta: W.dzis() })}><u>Gotowe</u></button>
+        <button class="btn-quiet" @click=${() => C.otworz(C.stanDzis().tydzien)}><u>Check-in tygodnia</u></button></div>`}
   </section>`;
 }
 function ocenaStatus(p, wpis) {

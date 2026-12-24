@@ -74,6 +74,9 @@ export function poziomTygodnia(plan, ustawienia, dane, tydzien) {
   return poziom;
 }
 
+/** Plan podstawowy: wtorek od poziomu 3 to domyślnie Dom D (założenie 9 z 15.12.2026); do poziomu 3 dochodzi się bez flagi. */
+export function wtorekDomD(wariant, dzien, poziom) { return wariant === 'podstawowy' && dzienTygodnia(dzien) === 1 && poziom >= 3; }
+
 /** Opis dnia: tydzień, poziom, typ dnia i sesja, która na niego przypada (bez korekt z oceny porannej i bez wyboru
  *  właściciela). `poCiezkiej` znaczy: to dzień ciężkiej sesji, którą zrobiono dzień wcześniej, więc wypada w nim to,
  *  co harmonogram miał wczoraj. */
@@ -85,8 +88,7 @@ export function dzienWPlanie(plan, ustawienia, dane, dzien) {
   let typ = zHarmonogramu.typ, sesjaId = null, poz = null;
   if (typ === 'ciezka') { poz = pozycjaWKolejce(plan, wariant, dane, dzien, ustawienia.pierwszaCiezka); sesjaId = kolejka(plan, wariant)[poz]; }
   else if (typ === 'chod' || typ === 'chod-lub-wolne') {
-    // Plan podstawowy: wtorek od poziomu 3 to domyślnie Dom D (założenie 9 z 15.12.2026); do poziomu 3 dochodzi się bez flagi.
-    if (wariant === 'podstawowy' && dzienTygodnia(dzien) === 1 && poziom >= 3) { typ = 'dom'; sesjaId = 'DOM_D'; }
+    if (wtorekDomD(wariant, dzien, poziom)) { typ = 'dom'; sesjaId = 'DOM_D'; }
     else sesjaId = 'WALKING_PAD';
   } else if (typ !== 'wolne') sesjaId = typ;          // wizyta lekka: typ jest identyfikatorem sesji
   return { dzien, tydzien, poziom, typ: sesjaId && /_L\d$/.test(sesjaId) ? 'lekka' : typ, sesjaId, kolejka: poz, poCiezkiej };

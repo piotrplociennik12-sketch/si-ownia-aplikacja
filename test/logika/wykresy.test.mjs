@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { plan, plan516, codzienny, podstawowy, puste, ciezka, lekka, ocena, serie } from './pomoc.mjs';
 import { dodajDni } from '../../app/js/logika/czas.js';
 import { zakresDni, seriaOcen, masaTygodniowo, pomiary, historiaCwiczenia, serieNaPartie, skala, osCzasu, pozycjaX, KLUCZOWE } from '../../app/js/logika/wykresy.js';
+import { wariantGlowny, przyrostOdStartu } from '../../app/js/logika/progresja.js';
 import { planWizyty } from '../../app/js/logika/sesja.js';
 import { idSesji516, objetoscTygodnia } from '../../app/js/logika/plan516.js';
 
@@ -71,8 +72,8 @@ test('historia ćwiczenia: sesja po sesji ciężar, powtórzenia i zakres z plan
   const t01 = historiaCwiczenia(plan, dane, 'T01', T1, ND1);
   assert.deepEqual([t01.id, t01.wariant, t01.nazwa, t01.sprzet, t01.jednostka, t01.pominiete], ['T01', 'maszyna', 'Wyciskanie na maszynie', 'maszyna na stos', 'kg', 0]);
   assert.deepEqual(t01.sesje, [
-    { dzien: T1, obciazenie: 37.5, powtorzenia: [10, 9], srednio: 9.5, sekundy: false, zakres: [8, 12] },
-    { dzien: '2026-12-25', obciazenie: 40, powtorzenia: [12, 11], srednio: 11.5, sekundy: false, zakres: [8, 12] },
+    { dzien: T1, obciazenie: 37.5, powtorzenia: [10, 9], srednio: 9.5, sekundy: false, zakres: [8, 12], rir: [4, 4] },
+    { dzien: '2026-12-25', obciazenie: 40, powtorzenia: [12, 11], srednio: 11.5, sekundy: false, zakres: [8, 12], rir: [4, 4] },
   ]);
   // T09: maszyna ma dwie wizyty, wyciąg jedną. Wykres idzie po maszynie.
   const t09 = historiaCwiczenia(plan, dane, 'T09', T1, ND1);
@@ -92,7 +93,7 @@ test('historia ćwiczenia: sesja po sesji ciężar, powtórzenia i zakres z plan
   assert.deepEqual([d.jednostka, d.sesje[0].obciazenie, d.sesje[0].powtorzenia, d.sesje[0].sekundy, d.sesje[0].srednio, d.sesje[0].zakres], ['brak', null, [25, 30], true, 27.5, [20, 40]]);
   // Seria bez rekordu wizyty (np. po usunięciu wizyty) nie wywraca wykresu: nie ma tylko zakresu z planu.
   const sierota = { ...puste(), serie: seriePozycji(w1, 'T01', [[40, 10]]) };
-  assert.deepEqual(historiaCwiczenia(plan, sierota, 'T01', T1, ND1).sesje, [{ dzien: T1, obciazenie: 40, powtorzenia: [10], srednio: 10, sekundy: false, zakres: null }]);
+  assert.deepEqual(historiaCwiczenia(plan, sierota, 'T01', T1, ND1).sesje, [{ dzien: T1, obciazenie: 40, powtorzenia: [10], srednio: 10, sekundy: false, zakres: null, rir: [4] }]);
 });
 
 test('serie na partię w tygodniu: zrobione z zapisanych serii, plan z harmonogramu tygodnia na jego poziomie', () => {
@@ -137,6 +138,9 @@ test('skala osi: czyste liczby, zapas wokół danych, jeden punkt i same równe 
   assert.deepEqual(skala([2, 3, 6], { od0: true, calkowite: true }), { min: 0, max: 6, znaczniki: [0, 2, 4, 6] });
   assert.deepEqual(skala([80]), { min: 79, max: 81, znaczniki: [79, 80, 81] }, 'jeden punkt dostaje zapas z obu stron');
   assert.deepEqual(skala([10, 10, 10], { calkowite: true }), { min: 9, max: 11, znaczniki: [9, 10, 11] });
+  // Numery otworów (5 i 7): oś liczb całkowitych nie pokazuje połówek, a bez tej opcji krok wynosi pół.
+  assert.deepEqual(skala([5, 7], { calkowite: true }), { min: 5, max: 7, znaczniki: [5, 6, 7] });
+  assert.deepEqual(skala([5, 7]).znaczniki, [5, 5.5, 6, 6.5, 7]);
   assert.deepEqual(skala([0, 0], { od0: true, calkowite: true }), { min: 0, max: 1, znaczniki: [0, 1] });
   assert.deepEqual(skala([]), { min: 0, max: 1, znaczniki: [0, 1] });
   // Linie odniesienia wchodzą do zakresu osi razem z danymi.
@@ -189,4 +193,73 @@ test('historia ćwiczenia we wskazanym wariancie sprzętu; check-iny o złym ksz
   const zle = { ...puste(), checkiny: [{ tydzien: 1, talia: 80 }, null, { tydzien: '2026-12-21', talia: '80' }, { tydzien: '2026-12-28', talia: 79 }] };
   assert.deepEqual(pomiary(zle, 'talia', '2026-12-01', '2027-01-31'), [{ tydzien: '2026-12-28', wartosc: 79 }]);
   assert.deepEqual(zakresDni(zle, '2027-01-10', 'all'), { od: '2026-12-21', do: '2027-01-10' });
+});
+
+test('historia ćwiczenia: przy różnych ciężarach w jednej wizycie liczy się największy, a kolejność sesji idzie po dniach', () => {
+  const w1 = wizytaZPlanu(T1), w2 = { ...w1, id: 'w-pozniej', dzien: '2026-12-25' };
+  const dane = { ...puste(), wizyty: [w1, w2], serie: [...seriePozycji(w2, 'T01', [[40, 12], [42.5, 8]]), ...seriePozycji(w1, 'T01', [[35, 12], [37.5, 10], [37.5, 9]])] };
+  const h = historiaCwiczenia(plan, dane, 'T01', T1, ND1);
+  assert.deepEqual(h.sesje.map((s) => [s.dzien, s.obciazenie, s.powtorzenia, s.srednio]), [[T1, 37.5, [12, 10, 9], 10.3], ['2026-12-25', 42.5, [12, 8], 10]]);
+});
+
+test('wariant główny ćwiczenia: ten z ciężkich sesji, nawet gdy wizyt lekkich z innym wariantem jest więcej', () => {
+  // Plan codzienny: spięcia brzucha na maszynie w Sesji A (dwa razy), na wyciągu w wizycie L1 (trzy razy).
+  const a1 = wizytaZPlanu(T1), a2 = { ...a1, id: 'a2', dzien: '2026-12-25' };
+  const l = ['2026-12-22', '2026-12-26', '2026-12-29'].map((d) => ({ ...wizytaZPlanu('2026-12-22'), id: 'l-' + d, dzien: d }));
+  const dane = { ...puste(), wizyty: [a1, a2, ...l], serie: [...seriePozycji(a1, 'T09', [[30, 14]]), ...seriePozycji(a2, 'T09', [[32.5, 12]]), ...l.flatMap((w) => seriePozycji(w, 'T09', [[20, 12]]))] };
+  assert.equal(wariantGlowny(dane, 'T09'), 'maszyna');
+  const h = historiaCwiczenia(plan, dane, 'T09', T1, '2026-12-31');
+  assert.deepEqual([h.wariant, h.nazwa, h.sesje.length], ['maszyna', 'Spięcia brzucha', 2]);
+  // Dowód postępu w karcie Regularność idzie po tym samym wariancie, choć ostatnia wizyta była na wyciągu.
+  assert.deepEqual(przyrostOdStartu(dane, 'T09'), { wariant: 'maszyna', od: 30, do: 32.5, roznica: 2.5, wizyt: 2 });
+  // Ćwiczenie tylko z wizyt lekkich: wariant z największą liczbą wizyt, przy remisie ostatnio używany.
+  const lekkie = { ...puste(), wizyty: l, serie: [...seriePozycji(l[0], 'T09', [[20, 12]]), ...seriePozycji(l[1], 'T09', [[20, 12]]), { ...seriePozycji(l[2], 'T09', [[25, 10]])[0], wariant: 'maszyna' }] };
+  assert.equal(wariantGlowny(lekkie, 'T09'), 'wyciag-kleczac');
+  assert.equal(wariantGlowny({ ...lekkie, serie: lekkie.serie.slice(1) }, 'T09'), 'maszyna', 'remis 1:1, ostatnio maszyna');
+  // Seria bez rekordu wizyty nie jest „z ciężkiej sesji”; bez serii nie ma wariantu.
+  assert.equal(wariantGlowny({ ...puste(), serie: seriePozycji(a1, 'T09', [[30, 14]]) }, 'T09'), 'maszyna');
+  assert.equal(wariantGlowny(puste(), 'T09'), null);
+});
+
+test('serie na partię: plan liczy się od dnia instalacji aplikacji, a tydzień w całości sprzed niej nie ma planu', () => {
+  const caly = serieNaPartie(plan, codzienny, puste(), T1);
+  // Tydzień w całości sprzed aplikacji nie ma planu także wtedy, gdy plan 5–16 ustawiono z datą wsteczną.
+  const wstecz = { ...codzienny, plan516Start: '2026-12-14', plan516Tryb: '3x' };
+  assert.deepEqual(serieNaPartie(plan, wstecz, puste(), '2026-12-14', { p516: plan516, od: T1 }), []);
+  assert.ok(serieNaPartie(plan, wstecz, puste(), '2026-12-14', { p516: plan516 }).length > 0, 'bez dnia instalacji tabela planu 5–16 jest');
+  assert.deepEqual(serieNaPartie(plan, codzienny, puste(), T1, { od: T1 }), caly, 'instalacja w poniedziałek niczego nie zmienia');
+  assert.deepEqual(serieNaPartie(plan, codzienny, puste(), T1, { od: '2026-12-01' }), caly);
+  // Instalacja w środę: plan to środa–niedziela, czyli ciężka sesja A (pierwsza z kolejki), L2, ciężka B, L1, L2.
+  const odSrody = serieNaPartie(plan, codzienny, puste(), T1, { od: '2026-12-23' }), oczekiwane = {};
+  const dodaj = (dzien, dane) => { for (const c of planWizyty(plan, codzienny, dane, dzien, {}).pozycje) if (!c.opcja) oczekiwane[c.modul] = (oczekiwane[c.modul] || 0) + c.serie; };
+  const kolejka = [];
+  for (let i = 2; i < 7; i++) { const d = dodajDni(T1, i); dodaj(d, { ...puste(), wizyty: [...kolejka] }); if ([2, 4].includes(i)) kolejka.push(ciezka(d, kolejka.length % 2)); }
+  assert.deepEqual(Object.fromEntries(odSrody.map((x) => [x.id, x.plan])), oczekiwane);
+  assert.ok(odSrody.find((x) => x.id === 'M1').plan < caly.find((x) => x.id === 'M1').plan);
+  // Tydzień, który skończył się przed instalacją: żadnego planu i żadnych wierszy.
+  assert.deepEqual(serieNaPartie(plan, codzienny, puste(), T1, { od: T2 }), []);
+});
+
+test('serie na partię: poziom tygodnia i miejsce w kolejce biorą się z historii; plan podstawowy ma we wtorek Dom D od poziomu 3', () => {
+  // Tydzień 2 po pełnym tygodniu 1 (A, B, A): poziom 2, a kolejka zaczyna od B.
+  const t1 = [ciezka(T1, 0), ciezka('2026-12-23', 1), ciezka('2026-12-25', 0)], dane1 = { ...puste(), wizyty: t1 };
+  const zSilnika = (u, dane, pon) => {
+    const suma = {}, zrobione = [...dane.wizyty];
+    for (let i = 0; i < 7; i++) {
+      const d = dodajDni(pon, i), p = planWizyty(plan, u, { ...dane, wizyty: zrobione }, d, {});
+      for (const c of p.pozycje) if (!c.opcja) suma[c.modul] = (suma[c.modul] || 0) + c.serie;
+      if (p.kolejka != null && p.typ === 'ciezka') zrobione.push(ciezka(d, p.kolejka));
+    }
+    return suma;
+  };
+  const t2 = Object.fromEntries(serieNaPartie(plan, codzienny, dane1, T2).map((x) => [x.id, x.plan]));
+  assert.deepEqual(t2, zSilnika(codzienny, dane1, T2));
+  assert.notDeepEqual(t2, Object.fromEntries(serieNaPartie(plan, codzienny, puste(), T2).map((x) => [x.id, x.plan])), 'poziom 2 i kolejka od B dają inny plan niż poziom 1 od A');
+  // Plan podstawowy, tydzień 3 po dwóch pełnych tygodniach: poziom 3, więc wtorek to domyślnie Dom D (bez pozycji opcjonalnej).
+  const pon = (t, dni) => dni.map((d, i) => ciezka(dodajDni(t, d), i % 2));
+  const dwa = { ...puste(), wizyty: [...pon(T1, [0, 3, 5]), ...pon(T2, [0, 3, 5])] }, T3 = '2027-01-04';
+  const t3 = Object.fromEntries(serieNaPartie(plan, podstawowy, dwa, T3).map((x) => [x.id, x.plan]));
+  assert.deepEqual(t3, zSilnika(podstawowy, dwa, T3));
+  const bezDomu = Object.fromEntries(serieNaPartie(plan, podstawowy, puste(), T3).map((x) => [x.id, x.plan]));
+  assert.ok(t3.M1 > bezDomu.M1, 'Dom D dokłada serie klatki: ' + t3.M1 + ' wobec ' + bezDomu.M1);
 });

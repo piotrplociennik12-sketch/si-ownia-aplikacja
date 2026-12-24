@@ -45,8 +45,13 @@ test('za wcześnie na przegląd, okres krótszy niż zamówiony i plan 5–16', 
   assert.deepEqual([pozny.okres.numery, pozny.niepelny], [[2], true]);
   // Plan 5–16 nie ma przeglądu po 2 i 4 tygodniach: to reguły planu na tygodnie 1–4.
   const u = { ...codzienny, plan516Start: T5, plan516Tryb: '3x' };
-  assert.deepEqual(przegladOkresu(plan, u, puste(), 2, dodajDni(T5, 7), T1, { p516: plan516 }), { brak: 'plan-5-16' });
   assert.equal(przegladOkresu(plan, u, puste(), 2, T5, T1, { p516: plan516 }).brak, undefined, 'tydzień 4 kończy się przed planem 5–16');
+  // Po starcie planu 5–16 przegląd nie znika: obejmuje ostatnie tygodnie planu 1–4 i mówi, że ten plan się skończył.
+  const po = przegladOkresu(plan, u, puste(), 4, dodajDni(T5, 20), T1, { p516: plan516 });
+  assert.deepEqual([po.okres, po.poPlanie], [{ od: T1, do: '2027-01-17', numery: [1, 2, 3, 4] }, true]);
+  assert.equal(przegladOkresu(plan, u, puste(), 2, T3, T1, { p516: plan516 }).poPlanie, false);
+  // Gdy plan 5–16 ruszył od razu, planu 1–4 w ogóle nie było i przeglądu nie ma.
+  assert.deepEqual(przegladOkresu(plan, { ...codzienny, plan516Start: T1, plan516Tryb: '3x' }, puste(), 2, T3, T1, { p516: plan516 }), { brak: 'plan-5-16' });
 });
 
 test('dwa tygodnie planu codziennego: liczby tydzień po tygodniu, ćwiczenia, masa, talia i reguły sprawdzone z liczb', () => {
@@ -111,6 +116,9 @@ test('za mało wizyt: reguła dotyczy dopiero przy dwóch tygodniach z rzędu po
   p = przegladOkresu(plan, codzienny, wTygodniach(3, 4), 2, ND2, T1);
   assert.deepEqual([p.tygodnie[1].wizyty.zaliczone, p.tygodnie[1].otwarte, p.reguly[2].stan], [4, 1, 'brak-danych']);
   assert.equal(p.reguly[2].zDanych, 'Rozstrzygnie się po dzisiejszym dniu: w tym tygodniu jest 4, a próg to 5.');
+  // Tekst do skopiowania mówi przy takim tygodniu, że dzisiejszy dzień jest jeszcze otwarty; przy zamkniętym nie.
+  assert.match(tekstPrzegladu(p), /\nTydzień 2 \(dzisiejszy dzień jeszcze otwarty\): zaliczone dni 4 z 7, /);
+  assert.match(tekstPrzegladu(p), /\nTydzień 1: zaliczone dni /);
   p = przegladOkresu(plan, codzienny, wTygodniach(3, 3), 2, ND2, T1);
   assert.equal(p.reguly[2].stan, 'dotyczy', 'nawet z dzisiejszą wizytą tydzień zostaje poniżej progu');
   p = przegladOkresu(plan, codzienny, wTygodniach(3, 5), 2, ND2, T1);
@@ -125,6 +133,10 @@ test('plan podstawowy: reguła liczy ciężkie sesje, próg 2 z 3', () => {
   assert.equal(p.reguly[2].zDanych, 'Tygodnie 1 i 2 miały mniej niż 2 ciężkie sesje (1 i 1).');
   p = przegladOkresu(plan, podstawowy, { ...puste(), wizyty: [...sesje(T1, [0, 3]), ...sesje(T2, [3])] }, 2, T3, T1);
   assert.deepEqual([p.reguly[2].stan, p.reguly[2].zDanych], ['nie-dotyczy', 'Nie było dwóch tygodni z rzędu poniżej 2 ciężkich sesji (było: 2 i 1).']);
+  // Niedziela planu podstawowego to dzień do wyboru (walking pad albo wolne), ale ciężką sesję da się w nim zrobić:
+  // dopóki jest otwarta, tydzień z jedną sesją nie jest jeszcze „pewnie poniżej progu”.
+  p = przegladOkresu(plan, podstawowy, { ...puste(), wizyty: [...sesje(T1, [0]), ...sesje(T2, [3])] }, 2, ND2, T1);
+  assert.deepEqual([p.tygodnie[1].otwarte, p.reguly[2].stan, p.reguly[2].zDanych], [1, 'brak-danych', 'Rozstrzygnie się po dzisiejszym dniu: w tym tygodniu jest 1, a próg to 2.']);
 });
 
 test('kiedy przegląd wypada: w oknie check-inu tygodnia 2 i 4 planu na tygodnie 1–4', () => {
@@ -146,8 +158,8 @@ test('tekst przeglądu do skopiowania: tygodnie, ćwiczenia, masa, talia i regu�
     checkiny: [{ tydzien: T1, talia: 80.5 }, { tydzien: T2, talia: 80 }] };
   assert.equal(tekstPrzegladu(przegladOkresu(plan, codzienny, dane, 2, T3, T1)), [
     'Przegląd po 2 tygodniach: tygodnie 1–2 (21.12.2026–3.01.2027)',
-    'Tydzień 1: wizyty 5 z 7, ciężkie sesje 2 z 3, najwyższa ocena 4 (baza 2), dni z objawami 0, średnia masa 72,4 kg, talia 80,5 cm',
-    'Tydzień 2: wizyty 7 z 7, ciężkie sesje 3 z 3, najwyższa ocena 3 (baza 2), dni z objawami 0, średnia masa 71,9 kg, talia 80 cm',
+    'Tydzień 1: zaliczone dni 5 z 7, ciężkie sesje 2 z 3, najwyższa ocena 4 (baza 2), dni z objawami 0, średnia masa 72,4 kg, talia 80,5 cm',
+    'Tydzień 2: zaliczone dni 7 z 7, ciężkie sesje 3 z 3, najwyższa ocena 3 (baza 2), dni z objawami 0, średnia masa 71,9 kg, talia 80 cm',
     'Ćwiczenia (pierwsza i ostatnia wizyta w okresie):',
     '- Wyciskanie na maszynie: 37,5 kg × 10, 9 (21.12) → 40 kg × 12, 12 (1.01)',
     '- Ściąganie drążka: brak wizyt',
@@ -162,7 +174,40 @@ test('tekst przeglądu do skopiowania: tygodnie, ćwiczenia, masa, talia i regu�
   ].join('\n'));
   // Braki: bez ocen, bez masy i talii, jeden tydzień.
   const pusty = tekstPrzegladu(przegladOkresu(plan, codzienny, puste(), 2, ND1, T1));
-  assert.match(pusty, /^Przegląd po 2 tygodniach: tydzień 1 \(21–27\.12\.2026\)\nTydzień 1: wizyty 0 z 7, ciężkie sesje 0 z 3, najwyższa ocena brak, dni z objawami 0, średnia masa brak, talia brak\n/);
+  assert.match(pusty, /^Przegląd po 2 tygodniach: tydzień 1 \(21–27\.12\.2026\)\nTydzień 1 \(dzisiejszy dzień jeszcze otwarty\): zaliczone dni 0 z 7, ciężkie sesje 0 z 3, najwyższa ocena brak, dni z objawami 0, średnia masa brak, talia brak\n/);
   assert.match(pusty, /\nMasa, średnia tygodniowa: brak pomiarów\nTalia: brak pomiarów\n/);
   assert.match(pusty, /- Zrobione mniej niż 5 z 7 wizyt przez 2 tygodnie: nierozstrzygnięte\. Za wcześnie: ta reguła potrzebuje 2 tygodni planu\.$/);
+});
+
+test('reguła o wizytach zostaje nierozstrzygnięta, gdy liczby nie pozwalają jej uczciwie sprawdzić', () => {
+  const wTygodniach = (...ile) => ({ ...puste(), wizyty: ile.flatMap((n, i) => tydzienWizyt(dodajDni(T1, 7 * i), [0, 1, 2, 3, 4, 5, 6].slice(0, n))) });
+  // Zmiana wariantu w okresie: tydzień 1 w planie podstawowym, tydzień 2 w codziennym. Reguły planu codziennego nie
+  // wolno przykładać do tygodnia planu podstawowego.
+  const wpis = (od, wariant) => ({ od, wariant, plan516Start: null, plan516Tryb: null, plan516Tryby: [] });
+  const zmiana = { ...codzienny, historiaPlanu: [wpis('0000-00-00', 'podstawowy'), wpis(T2, 'codzienny')] };
+  let p = przegladOkresu(plan, zmiana, wTygodniach(3, 3), 2, T3, T1);
+  assert.deepEqual([p.wariant, p.reguly[2].stan, p.reguly[2].zDanych], ['codzienny', 'brak-danych', 'W tym okresie zmienił się wariant planu, więc tej reguły nie da się sprawdzić z samych liczb.']);
+  // Tydzień, w którym aplikacja zaczęła działać w środku: cztery dni z czterech możliwych to nie „mniej niż 5 z 7”.
+  const odCzwartku = { ...puste(), wizyty: [...tydzienWizyt(T1, [3, 4, 5, 6]), ...tydzienWizyt(T2, [0, 1, 2, 3])] };
+  p = przegladOkresu(plan, codzienny, odCzwartku, 2, T3, '2026-12-24');
+  assert.deepEqual([p.tygodnie[0].wizyty, p.tygodnie[0].odDnia], [{ zaliczone: 4, planowe: 4 }, '2026-12-24']);
+  assert.deepEqual([p.reguly[2].stan, p.reguly[2].zDanych], ['brak-danych', 'Tydzień 1 aplikacja liczy dopiero od 24.12, więc tej reguły nie da się sprawdzić z samych liczb.']);
+  assert.match(tekstPrzegladu(p), /\nTydzień 1 \(aplikacja liczy od 24\.12\): zaliczone dni 4 z 4, /);
+  // Niedziela zaznaczona jako dzień wolny jest nadal dniem, w którym wizyta się liczy: reguła czeka do końca dnia.
+  p = przegladOkresu(plan, { ...codzienny, dniWolne: [ND2] }, wTygodniach(3, 4), 2, ND2, T1);
+  assert.deepEqual([p.tygodnie[1].otwarte, p.reguly[2].stan], [1, 'brak-danych']);
+  // Zaplanowane dni wolne w tygodniu poniżej progu są nazwane przy werdykcie.
+  const wolne = { ...codzienny, dniWolne: ['2026-12-24', '2026-12-25', '2026-12-26'] };
+  p = przegladOkresu(plan, wolne, wTygodniach(3, 4), 2, T3, T1);
+  assert.deepEqual([p.tygodnie[0].wolne, p.tygodnie[1].wolne, p.reguly[2].stan], [3, 0, 'dotyczy']);
+  assert.equal(p.reguly[2].zDanych, 'Tygodnie 1 i 2 miały mniej niż 5 zaliczonych dni (3 i 4). Zaplanowane dni wolne w tych tygodniach: 3 i 0.');
+});
+
+test('plan podstawowy: ciężka sesja dopisana wstecznie liczy się do reguły tak jak do tygodnia ukończonego', () => {
+  const wst = (dzien) => ({ id: 'wst-' + dzien, dzien, wsteczny: true, stan: 'pelna', rodzaj: 'wsteczny', kolejka: null, zr: 0, ws: 0 });
+  // Dwa tygodnie po dwie ciężkie sesje, z których jedna w każdym tygodniu jest dopisana wstecznie (poniedziałek i czwartek to dni ciężkie).
+  const dane = { ...puste(), wizyty: [ciezka(T1, 0), wst('2026-12-24'), ciezka(T2, 0), wst('2026-12-31')] };
+  const p = przegladOkresu(plan, podstawowy, dane, 2, T3, T1);
+  assert.deepEqual(p.tygodnie.map((t) => t.ciezkie.zrobione), [2, 2]);
+  assert.deepEqual([p.reguly[2].stan, p.reguly[2].zDanych], ['nie-dotyczy', 'Nie było dwóch tygodni z rzędu poniżej 2 ciężkich sesji (było: 2 i 2).']);
 });

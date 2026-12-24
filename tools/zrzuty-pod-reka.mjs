@@ -215,4 +215,59 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   await zrzut(c.strona, 'arkusz-przywracanie', 956 - gora, gora);
   await c.kontekst.close();
 }
+// 8. Check-in i wykresy (krok C1): niedziela tygodnia 4. Karta Postęp z kartą check-inu i przypomnieniem o przeglądzie,
+//    arkusz check-inu, wykres ćwiczenia, wykres oceny porannej i arkusz przeglądu po 4 tygodniach. Liczby są przykładowe.
+{
+  const nd = '2027-01-17';
+  const POZ_A = [{ id: 'T09', wariant: 'maszyna', modul: 'M6', serie: 2, powt: [10, 15], rir: 3 }, { id: 'T01', wariant: 'maszyna', modul: 'M1', serie: 2, powt: [8, 12], rir: 4 },
+    { id: 'T03', wariant: 'wyciag', modul: 'M2', serie: 1, powt: [8, 12], rir: 4 }];
+  const A = (d) => gotowaWizyta(d, { sesja: 'CODZ_A', kolejka: 0, pozycje: POZ_A }), B = (d) => gotowaWizyta(d, { sesja: 'CODZ_B', nazwa: 'Sesja B', kolejka: 1 });
+  const L = (d, s = 'CODZ_L1') => gotowaWizyta(d, { sesja: s, nazwa: s === 'CODZ_L1' ? 'Wizyta L1' : 'Wizyta L2', rodzaj: 'lekka', kolejka: null, zr: 4, ws: 4 });
+  const seria = (w, pozycja, nr, obciazenie, powtorzenia) => ({ id: w.id + ':' + pozycja + ':' + nr, wizytaId: w.id, dzien: w.dzien, sesja: w.sesja, tydzien: 1, poziom: 1, pozycja, cwiczenie: w.pozycje[pozycja].id,
+    wariant: w.pozycje[pozycja].wariant, zamiennikZa: null, nr, obciazenie, jednostka: 'kg', powtorzenia, sekundy: null, rir: 3, rirWpisany: false, czas: w.start + nr * 1000, plan: '1-4', miejsce: null, slot: null });
+  const dni = (od, n) => Array.from({ length: n }, (_, i) => new Date(new Date(od + 'T12:00:00Z').getTime() + i * 864e5).toISOString().slice(0, 10));
+  const a = ['2026-12-21', '2026-12-25', '2026-12-30', '2027-01-04', '2027-01-08', '2027-01-13'].map(A);
+  const t01 = [[37.5, [10, 9]], [37.5, [12, 11]], [40, [10, 9]], [40, [11, 10]], [40, [12, 12]], [42.5, [9, 8]]], t03 = [[45, 10], [45, 12], [50, 9], [50, 10], [50, 11], [50, 12]], t09 = [[30, [14, 13]], [30, [15, 15]], [35, [11, 10]], [35, [12, 12]], [35, [13, 12]], [35, [14, 13]]];
+  const serie = [];
+  a.forEach((w, i) => { t09[i][1].forEach((x, n) => serie.push(seria(w, 0, n + 1, t09[i][0], x))); t01[i][1].forEach((x, n) => serie.push(seria(w, 1, n + 1, t01[i][0], x))); serie.push(seria(w, 2, 1, t03[i][0], t03[i][1])); });
+  const lekkie = ['2026-12-22', '2026-12-24', '2026-12-26', '2026-12-29', '2026-12-31', '2027-01-02', '2027-01-05', '2027-01-07', '2027-01-09', '2027-01-12', '2027-01-14', '2027-01-16'].map((d, i) => L(d, i % 2 ? 'CODZ_L2' : 'CODZ_L1'));
+  const ciezkieB = ['2026-12-23', '2026-12-28', '2027-01-01', '2027-01-06', '2027-01-11', '2027-01-15'].map(B);
+  const oceny = dni('2026-12-17', 32).map((d, i) => (d === '2027-01-05' ? { dzien: d, ocena: 6, flaga: true, masa: null, czas: 1 }
+    : { dzien: d, ocena: i < 4 ? 2 : 2 + (i % 3 === 0 ? 1 : 0) + (i % 7 === 5 ? 1 : 0), flaga: false, masa: i % 2 === 0 ? Math.round((72 + ((i % 5) - 2) / 10 - i / 40) * 10) / 10 : null, czas: 1 }));
+  const checkiny = [['2026-12-21', 80.5, 31, 96], ['2026-12-28', 80, null, null], ['2027-01-04', 79.5, null, null]].map(([tydzien, talia, ramie, klatka]) => ({ tydzien, talia, ramie, klatka, uwagi: '', zdjecia: true, zapisano: 1 }));
+  const { strona, kontekst } = await otworzCiemny(nd + 'T10:30:00+01:00');
+  await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-21', 'nowosci:regularnosc': { ukryte: true }, ['powrot:' + nd]: true, ostatniaKopia: new Date('2027-01-16T22:00:00+01:00').getTime() },
+    wizyty: [...a, ...ciezkieB, ...lekkie], serie, oceny, checkiny });
+  await strona.getByRole('link', { name: 'Postęp', exact: true }).click(); await naEkran(strona, 'postep');
+  await zrzut(strona, 'postep-checkin', 956);
+  // Wykresy: ekran przewija się w środku aplikacji, więc każdy wykres jest najpierw przewijany na górę.
+  for (const [id, nazwa] of [['cw-T01', 'wykres-cwiczenie'], ['ocena', 'wykres-ocena']]) {
+    const w = strona.locator('[data-wykres="' + id + '"]');
+    await w.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await strona.locator('.scr').evaluate((el) => { el.scrollTop -= 14; });
+    const r = await w.boundingBox();
+    await zrzut(strona, nazwa, Math.ceil(r.height) + 28, Math.max(0, Math.floor(r.y) - 14));
+  }
+  await strona.locator('.scr').evaluate((el) => { el.scrollTop = 0; });
+  // Arkusz check-inu jest dłuższy niż ekran i przewija się w środku: do zrzutu okno dostaje taką wysokość, żeby było go
+  // widać w całości, razem z oboma przyciskami zapisu.
+  await strona.setViewportSize({ width: SZER, height: 1560 });
+  await strona.locator('[data-checkin-karta]').getByRole('button', { name: 'Zrób check-in' }).click();
+  const arkusz = strona.locator('.sheet[data-typ="checkin"]'); await arkusz.waitFor();
+  await arkusz.locator('input[name="talia"]').fill('79');
+  await arkusz.locator('input[name="talia"]').blur();
+  let gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
+  await zrzut(strona, 'arkusz-checkin', 1560 - gora, gora);
+  await arkusz.getByRole('button', { name: 'Zamknij' }).click(); await arkusz.waitFor({ state: 'detached' });
+  await strona.setViewportSize({ width: SZER, height: 956 });
+  await strona.locator('[data-przeglad-karta]').getByRole('button', { name: 'Otwórz przegląd' }).click();
+  const przeglad = strona.locator('.sheet[data-typ="przeglad"]'); await przeglad.waitFor();
+  gora = Math.max(0, Math.floor((await przeglad.boundingBox()).y) - 12);
+  await zrzut(strona, 'arkusz-przeglad', 956 - gora, gora);
+  // Reguły są niżej w tym samym arkuszu.
+  await przeglad.locator('.reg').first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await przeglad.evaluate((el) => { el.scrollTop -= 60; });
+  await zrzut(strona, 'arkusz-przeglad-reguly', 956 - gora, gora);
+  await kontekst.close();
+}
 await zamknijSrodowisko();

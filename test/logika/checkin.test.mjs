@@ -6,6 +6,7 @@ import { plan, plan516, codzienny, podstawowy, puste, ciezka, lekka, ocena, seri
 import { dodajDni } from '../../app/js/logika/czas.js';
 import { tydzienCheckinu, stanCheckinu, pomiaryTygodnia, liczbyTygodnia, czytajPomiar, tekstCheckinu, checkinTygodnia, listaCheckinow, opisPomiarow, ZAKRESY, UWAGI_MAKS } from '../../app/js/logika/checkin.js';
 import { licznikTygodnia, tydzienSiatki } from '../../app/js/logika/regularnosc.js';
+import { przegladTygodnia } from '../../app/js/logika/harmonogram.js';
 import { idSesji516 } from '../../app/js/logika/plan516.js';
 
 // Tydzień 1 planu: poniedziałek 21.12.2026 – niedziela 27.12.2026. Tydzień 2: 28.12–3.01.
@@ -126,7 +127,7 @@ test('tekst check-inu do skopiowania: wzór z planu, liczby z tygodnia, braki na
   assert.equal(pelny, [
     'Check-in, tydzień 1 (21–27.12.2026)',
     '1. Średnia masa ciała: 72,4 kg (3 pomiary)',
-    '2. Wizyty: 5 z 7; ciężkie sesje: 2 z 3',
+    '2. Zaliczone dni: 5 z 7; ciężkie sesje: 2 z 3',
     '3. Najwyższa ocena poranna: 4 (baza 2); dni z objawami: 0',
     'Talia: 80,5 cm',
     'Ramię: 31 cm; klatka: 96 cm',
@@ -139,7 +140,7 @@ test('tekst check-inu do skopiowania: wzór z planu, liczby z tygodnia, braki na
   assert.equal(tekstCheckinu(braki, null), [
     'Check-in, tydzień 2 (28.12.2026–3.01.2027)',
     '1. Średnia masa ciała: brak pomiarów',
-    '2. Wizyty: 0 z 7; ciężkie sesje: 0 z 3',
+    '2. Zaliczone dni: 0 z 7; ciężkie sesje: 0 z 3',
     '3. Najwyższa ocena poranna: brak ocen; dni z objawami: 0',
     'Talia: brak pomiaru',
     'Zdjęcia: niezrobione',
@@ -188,4 +189,91 @@ test('opis zapisanych pomiarów jednym zdaniem', () => {
   assert.equal(opisPomiarow({ talia: 80, ramie: null, klatka: null }), 'talia 80 cm');
   assert.equal(opisPomiarow({ talia: null, ramie: null, klatka: null }), 'bez pomiarów');
   assert.equal(opisPomiarow(null), 'bez pomiarów');
+});
+
+test('niedziela przed wizytą i tydzień w toku: liczby mówią, że nie są jeszcze ostateczne', () => {
+  const doCzwartku = { ...puste(), wizyty: [ciezka(T1, 0), lekka('2026-12-22'), ciezka('2026-12-23', 1), lekka('2026-12-24', 'CODZ_L2')] };
+  const czw = liczbyTygodnia(plan, codzienny, doCzwartku, T1, '2026-12-24', T1);
+  assert.deepEqual([czw.stan, czw.wizyty], ['trwa', { zaliczone: 4, planowe: 7 }]);
+  const doSoboty = { ...doCzwartku, wizyty: [...doCzwartku.wizyty, lekka('2026-12-26')] };
+  const rano = liczbyTygodnia(plan, codzienny, doSoboty, T1, ND1, T1);
+  assert.deepEqual([rano.stan, rano.wizyty], ['dzis-otwarty', { zaliczone: 5, planowe: 7 }]);
+  // Po niedzielnej wizycie, w poniedziałek i przy niedzieli zaplanowanej jako wolna liczby są ostateczne.
+  assert.equal(liczbyTygodnia(plan, codzienny, { ...doSoboty, wizyty: [...doSoboty.wizyty, lekka(ND1, 'CODZ_L2')] }, T1, ND1, T1).stan, 'zamkniety');
+  assert.equal(liczbyTygodnia(plan, codzienny, doSoboty, T1, T2, T1).stan, 'zamkniety');
+  assert.equal(liczbyTygodnia(plan, { ...codzienny, dniWolne: [ND1] }, doSoboty, T1, ND1, T1).stan, 'zamkniety');
+  // Tekst do skopiowania mówi to samo jednym dopiskiem.
+  assert.match(tekstCheckinu(rano, null), /\n2\. Zaliczone dni: 5 z 7 \(przed dzisiejszą wizytą\); ciężkie sesje: 2 z 3\n/);
+  assert.match(tekstCheckinu(czw, null), /\n2\. Zaliczone dni: 4 z 7 \(tydzień jeszcze trwa\); ciężkie sesje: 2 z 3\n/);
+});
+
+test('tydzień, w którym aplikacja zaczęła działać w środku: dni sprzed instalacji nie są „planowe i niezrobione”', () => {
+  // Instalacja w czwartek 24.12: poniedziałek, wtorek i środa to dni sprzed aplikacji.
+  const dane = { ...puste(), wizyty: [lekka('2026-12-24', 'CODZ_L2'), ciezka('2026-12-25', 0), lekka('2026-12-26'), lekka(ND1, 'CODZ_L2')] };
+  const l = liczbyTygodnia(plan, codzienny, dane, T1, ND1, '2026-12-24');
+  assert.deepEqual([l.wizyty, l.odDnia, l.stan], [{ zaliczone: 4, planowe: 4 }, '2026-12-24', 'zamkniety']);
+  assert.match(tekstCheckinu(l, null), /\n2\. Zaliczone dni: 4 z 4; ciężkie sesje: 1 z 3 \(aplikacja liczy od 24\.12\)\n/);
+  // Karta Regularność trzyma w swoim liczniku cały tydzień planu, bo dni sprzed aplikacji da się tam uzupełnić.
+  assert.deepEqual(licznikTygodnia(tydzienSiatki(plan, codzienny, dane, ND1, '2026-12-24')), { zaliczone: 4, planowe: 7 });
+  // Instalacja w niedzielę: jeden dzień, jeszcze otwarty.
+  const nd = liczbyTygodnia(plan, codzienny, puste(), T1, ND1, ND1);
+  assert.deepEqual([nd.wizyty, nd.odDnia, nd.stan], [{ zaliczone: 0, planowe: 1 }, ND1, 'dzis-otwarty']);
+  assert.match(tekstCheckinu(nd, null), /\n2\. Zaliczone dni: 0 z 1 \(przed dzisiejszą wizytą\); ciężkie sesje: 0 z 3 \(aplikacja liczy od 27\.12\)\n/);
+  // Tydzień w całości po instalacji i tydzień bez daty instalacji: bez dopisku.
+  assert.equal(liczbyTygodnia(plan, codzienny, puste(), T1, T2, T1).odDnia, null);
+  assert.equal(liczbyTygodnia(plan, codzienny, puste(), T2, T3, T1).odDnia, null);
+  assert.equal(liczbyTygodnia(plan, codzienny, puste(), T1, T2, null).odDnia, null);
+  // Dzień sprzed instalacji uzupełniony przez właściciela liczy się normalnie; gdy uzupełni wszystkie, dopisek znika
+  // i liczby są takie same jak w karcie Regularność.
+  const wst = (dzien, stan = 'pelna') => ({ id: 'wst-' + dzien, dzien, wsteczny: true, stan, rodzaj: 'wsteczny', kolejka: null, zr: 0, ws: 0 });
+  const jeden = liczbyTygodnia(plan, codzienny, { ...dane, wizyty: [...dane.wizyty, wst('2026-12-23')] }, T1, ND1, '2026-12-24');
+  assert.deepEqual([jeden.wizyty, jeden.odDnia], [{ zaliczone: 5, planowe: 5 }, '2026-12-24']);
+  const komplet = { ...dane, wizyty: [...dane.wizyty, wst('2026-12-21'), wst('2026-12-22', 'opuszczona'), wst('2026-12-23')] };
+  const wszystkie = liczbyTygodnia(plan, codzienny, komplet, T1, ND1, '2026-12-24');
+  assert.deepEqual([wszystkie.wizyty, wszystkie.odDnia], [{ zaliczone: 6, planowe: 7 }, null]);
+  assert.deepEqual(licznikTygodnia(tydzienSiatki(plan, codzienny, komplet, ND1, '2026-12-24')), wszystkie.wizyty);
+  assert.doesNotMatch(tekstCheckinu(wszystkie, null), /aplikacja liczy od/);
+});
+
+test('ciężkie sesje w check-inie liczą się jak do tygodnia ukończonego: także dopisane wstecznie i zrobione co najmniej w połowie', () => {
+  const wst = (dzien, stan) => ({ id: 'wst-' + dzien, dzien, wsteczny: true, stan, rodzaj: 'wsteczny', kolejka: null, zr: 0, ws: 0 });
+  // Poniedziałek dopisany wstecznie jako pełna wizyta (dzień ciężki), środa przerwana po 7 z 12 serii, piątek po 3 z 12,
+  // wtorek dopisany wstecznie (dzień lekki, więc ciężką sesją nie jest).
+  const dane = { ...puste(), wizyty: [wst(T1, 'pelna'), ciezka('2026-12-23', 1, { stan: 'niepelna', zr: 7, ws: 12 }), ciezka('2026-12-25', 0, { stan: 'niepelna', zr: 3, ws: 12 }), wst('2026-12-22', 'pelna')] };
+  assert.deepEqual(liczbyTygodnia(plan, codzienny, dane, T1, T2, T1).ciezkie, { zrobione: 2, plan: 3 });
+  // Do awansu poziomu liczy się co innego (tylko sesje w całości, z aplikacji); arkusz „Poziom planu” mówi to u siebie.
+  assert.equal(przegladTygodnia(plan, codzienny, dane, 1).ciezkieZrobione, 0);
+  // Tygodnie dawno przed startem planu liczą się po datach, a nie po numerze tygodnia.
+  const u = { ...codzienny, dataStartu: '2027-01-18' };
+  const wczesne = { ...puste(), wizyty: [ciezka(T1, 0), ciezka('2026-12-23', 1), ciezka('2026-12-25', 0)] };
+  assert.deepEqual(liczbyTygodnia(plan, u, wczesne, T1, T2, T1).ciezkie, { zrobione: 3, plan: 3 });
+  assert.deepEqual(liczbyTygodnia(plan, u, wczesne, T2, T3, T1).ciezkie, { zrobione: 0, plan: 3 });
+});
+
+test('numer tygodnia w check-inie jest taki jak na ekranie Dziś, także gdy plan 5–16 ruszył tydzień później', () => {
+  // Plan 1–4 od 21.12, plan 5–16 od 25.01 (tydzień po kalendarzowym tygodniu 5).
+  const u = { ...codzienny, plan516Start: '2027-01-25', plan516Tryb: '3x' }, o = { p516: plan516 };
+  const l = liczbyTygodnia(plan, u, puste(), '2027-01-25', '2027-01-31', T1, o);
+  assert.deepEqual([l.numer, l.plan516], [5, true]);
+  assert.equal(stanCheckinu(u, puste(), '2027-01-31', T1, o).numer, 5);
+  assert.match(tekstCheckinu(l, null), /^Check-in, tydzień 5 \(25–31\.01\.2027\)\n/);
+  assert.match(tekstCheckinu(l, null), /sesje rdzenia: 0 z 3/, 'w planie 5–16 sesje nazywają się sesjami rdzenia');
+  // Tydzień przed nim należy jeszcze do planu 1–4 i też jest kalendarzowym tygodniem 5.
+  const przed = liczbyTygodnia(plan, u, puste(), T5, '2027-01-24', T1, o);
+  assert.deepEqual([przed.numer, przed.plan516], [5, false]);
+  assert.equal(stanCheckinu(codzienny, puste(), ND1, T1).numer, 1, 'bez planu 5–16 nic się nie zmienia');
+  // Plan 5–16 wyłączony dwa tygodnie później: tydzień, w którym działał, zostaje tygodniem planu 5–16.
+  const wpis = (od, start) => ({ od, wariant: 'codzienny', plan516Start: start, plan516Tryb: start ? '3x' : null, plan516Tryby: [] });
+  const wylaczony = { ...codzienny, historiaPlanu: [wpis('0000-00-00', '2027-01-25'), wpis('2027-02-08', null)] };
+  const dawny = liczbyTygodnia(plan, wylaczony, puste(), '2027-01-25', '2027-02-10', T1, o);
+  assert.deepEqual([dawny.numer, dawny.plan516, dawny.ciezkie.plan], [5, true, 3]);
+});
+
+test('spięcia brzucha w check-inie: wariant z ciężkiej sesji i ostatnia taka wizyta w tygodniu', () => {
+  const a1 = ciezka(T1, 0), a2 = ciezka('2026-12-25', 0), l1 = lekka('2026-12-22'), l2 = lekka('2026-12-26');
+  const dane = { ...puste(), wizyty: [a1, a2, l1, l2], serie: [
+    ...serie(a1.id, T1, 'T09', 'maszyna', [[30, 14, 3], [30, 13, 3]], 1), ...serie(a2.id, '2026-12-25', 'T09', 'maszyna', [[30, 15, 3], [32.5, 12, 3]], 10),
+    ...serie(l1.id, '2026-12-22', 'T09', 'wyciag-kleczac', [[20, 12, 3]], 20), ...serie(l2.id, '2026-12-26', 'T09', 'wyciag-kleczac', [[20, 13, 3]], 30)] };
+  const t = liczbyTygodnia(plan, codzienny, dane, T1, ND1, T1).t09;
+  assert.deepEqual([t.wariant, t.obciazenie, t.powtorzenia], ['maszyna', 32.5, [15, 12]], 'ostatnia wizyta na maszynie, choć wyciąg był później');
 });

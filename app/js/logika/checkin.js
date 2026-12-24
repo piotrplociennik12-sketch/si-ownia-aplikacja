@@ -8,10 +8,11 @@
 // (założenie 10 z 15.12.2026), więc zawsze zgadzają się z kartą Regularność.
 
 import { dodajDni, dzienTygodnia, poniedzialek, tydzienPlanu, roznicaDni, czesci, czyDzien } from './czas.js';
-import { kodDnia, dzienPlanowy, licznikTygodnia } from './regularnosc.js';
-import { przegladTygodnia, ciezkaZrobiona } from './harmonogram.js';
+import { kodDnia, dzienPlanowy, licznikTygodnia, ciezkaDoProgu } from './regularnosc.js';
+import { ciezkieWTygodniu } from './harmonogram.js';
 import { bazaOceny } from './korekty.js';
-import { aktywny516, trybDnia, RDZEN } from './plan516.js';
+import { aktywny516, trybDnia, tydzien516, RDZEN } from './plan516.js';
+import { wariantGlowny } from './progresja.js';
 import { nazwa, nazwaWariantu } from './nazwy.js';
 import { ustawieniaDnia } from './historia.js';
 import { ile, liczba } from './tekst.js';
@@ -51,13 +52,20 @@ export function tydzienCheckinu(dzis) {
   return dt < DNI_ZAPASU ? dodajDni(poniedzialek(dzis), -7) : null;
 }
 
+/** Numer tygodnia, taki sam jak na ekranie Dziś: w planie 5–16 liczony od jego startu (tydzień 5, 6, …), poza nim od
+ *  poniedziałku tygodnia 1 planu na tygodnie 1–4 (0 to rozruch). */
+export function numerTygodnia(ustawienia, tydzien, opcje = {}) {
+  const u = ustawieniaDnia(ustawienia, dodajDni(tydzien, 6));
+  return opcje.p516 && aktywny516(u, tydzien) ? tydzien516(tydzien, u.plan516Start).tydzien : tydzienPlanu(tydzien, ustawienia.dataStartu);
+}
+
 /** Stan check-inu na dziś: { tydzien, numer, doZrobienia, zalegly, zapisany }.
  *  `doZrobienia` steruje przypomnieniami: tydzień jest w oknie, nie ma zapisu, należy do planu (rozruch check-inu nie ma)
  *  i aplikacja już wtedy działała. `zalegly` znaczy: niedziela minęła, trwają dni zapasu. */
-export function stanCheckinu(ustawienia, dane, dzis, pierwszyDzien) {
+export function stanCheckinu(ustawienia, dane, dzis, pierwszyDzien, opcje = {}) {
   const tydzien = tydzienCheckinu(dzis);
   if (!tydzien) return { tydzien: null, numer: null, doZrobienia: false, zalegly: false, zapisany: false };
-  const numer = tydzienPlanu(tydzien, ustawienia.dataStartu), zapisany = !!checkinTygodnia(dane, tydzien);
+  const numer = numerTygodnia(ustawienia, tydzien, opcje), zapisany = !!checkinTygodnia(dane, tydzien);
   const byla = !pierwszyDzien || dodajDni(tydzien, 6) >= pierwszyDzien;
   const doZrobienia = !zapisany && numer >= 1 && byla;
   return { tydzien, numer, doZrobienia, zalegly: doZrobienia && dzienTygodnia(dzis) !== 6, zapisany };
@@ -80,12 +88,13 @@ export function pomiaryTygodnia(ustawienia, dane, tydzien) {
   return wynik;
 }
 
-/** Ostatni wynik spięć brzucha (T09) w tygodniu. Wzór check-inu pyta o maszynę z ciężkiej sesji, więc ona ma pierwszeństwo;
- *  gdy jej nie było, liczy się inny wariant (np. wyciąg z wizyty lekkiej). */
+/** Ostatni wynik spięć brzucha (T09) w tygodniu. Wzór check-inu pyta o wariant z ciężkiej sesji (u właściciela: maszyna),
+ *  więc pierwszeństwo ma wariant główny ćwiczenia, ten sam co na wykresie i w przeglądzie; gdy w tym tygodniu go nie
+ *  było, liczy się inny wariant (np. wyciąg z wizyty lekkiej). */
 function spieciaBrzucha(plan, dane, od, do_) {
   const wTygodniu = (dane.serie || []).filter((s) => s.cwiczenie === 'T09' && s.dzien >= od && s.dzien <= do_);
   if (!wTygodniu.length) return null;
-  const naMaszynie = wTygodniu.filter((s) => s.wariant === 'maszyna'), kandydaci = naMaszynie.length ? naMaszynie : wTygodniu;
+  const glowny = wariantGlowny(dane, 'T09'), zGlownego = wTygodniu.filter((s) => s.wariant === glowny), kandydaci = zGlownego.length ? zGlownego : wTygodniu;
   const ost = kandydaci.reduce((a, s) => (!a || s.dzien > a.dzien || (s.dzien === a.dzien && (s.czas || 0) > (a.czas || 0)) ? s : a), null);
   const serie = kandydaci.filter((s) => s.wizytaId === ost.wizytaId && s.wariant === ost.wariant).sort((a, b) => a.nr - b.nr);
   const obciazenia = serie.map((s) => s.obciazenie).filter((x) => x != null);
@@ -95,10 +104,21 @@ function spieciaBrzucha(plan, dane, od, do_) {
 }
 
 /** Liczby tygodnia, które check-in pokazuje i kopiuje. `tydzien` to poniedziałek, `dzis` bieżący dzień planu.
- *  Wynik: { numer, od, do, masa: { srednia, pomiary }, wizyty: { zaliczone, planowe }, ciezkie: { zrobione, plan },
- *  ocena: { najwyzsza, baza, flagi }, t09 }. Wizyty to ten sam licznik co w karcie Regularność. */
+ *  Wynik: { numer, od, do, plan516, stan, odDnia, masa: { srednia, pomiary }, wizyty: { zaliczone, planowe },
+ *  ciezkie: { zrobione, plan }, ocena: { najwyzsza, baza, flagi }, t09 }.
+ *  - `wizyty` to ten sam licznik zaliczonych dni co w karcie Regularność;
+ *  - `ciezkie.zrobione` liczy się jak do tygodnia ukończonego (sesja z kolejki zrobiona co najmniej w połowie, także
+ *    pełna wizyta dopisana wstecznie w dniu ciężkim), po datach, więc mówi o obecności; awans poziomu ma własne,
+ *    ostrzejsze liczenie i własny arkusz;
+ *  - `stan`: 'trwa' (tydzień się nie skończył), 'dzis-otwarty' (jest niedziela tego tygodnia i dzisiejszy dzień nie ma
+ *    jeszcze zapisu, więc liczby mogą się zmienić), 'zamkniety';
+ *  - `odDnia`: dzień pierwszego uruchomienia aplikacji, dopóki tydzień ma nieuzupełnione dni sprzed niego. Takich dni
+ *    check-in nie liczy (aplikacja nie wie, co się wtedy działo, więc nie poda ich jako „zaplanowane i niezrobione”);
+ *    karta Regularność trzyma je w swoim liczniku, bo tam da się je uzupełnić, a uzupełnione liczą się także tutaj. */
 export function liczbyTygodnia(plan, ustawienia, dane, tydzien, dzis, pierwszyDzien, opcje = {}) {
-  const od = tydzien, do_ = dodajDni(tydzien, 6), numer = tydzienPlanu(tydzien, ustawienia.dataStartu);
+  const od = tydzien, do_ = dodajDni(tydzien, 6), numer = numerTygodnia(ustawienia, tydzien, opcje);
+  // Plan tygodnia bierze się z ustawień, które obowiązywały na jego koniec (w bieżącym tygodniu: dziś).
+  const u = ustawieniaDnia(ustawienia, do_ < dzis ? do_ : dzis), plan516 = !!opcje.p516 && aktywny516(u, od);
   const oceny = (dane.oceny || []).filter((o) => o.dzien >= od && o.dzien <= do_);
   const masy = oceny.map((o) => o.masa).filter((m) => typeof m === 'number' && Number.isFinite(m));
   const zOcena = oceny.filter((o) => o.ocena != null);
@@ -106,22 +126,16 @@ export function liczbyTygodnia(plan, ustawienia, dane, tydzien, dzis, pierwszyDz
     const d = dodajDni(tydzien, i);
     return { dzien: d, kod: kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje), planowy: dzienPlanowy(plan, ustawienia, dane, d, opcje) };
   });
-  // Plan tygodnia bierze się z ustawień, które obowiązywały na jego koniec (w bieżącym tygodniu: dziś).
-  const u = ustawieniaDnia(ustawienia, do_ < dzis ? do_ : dzis);
-  let ciezkie;
-  if (opcje.p516 && aktywny516(u, od)) {
-    // Plan 5–16: sesje rdzenia zrobione w całości i tyle sesji rdzenia, ile tryb tygodnia ma w harmonogramie.
-    const wPlanie = Object.values(opcje.p516.modes[trybDnia(u, do_)].dni).filter((s) => RDZEN.includes(s)).length;
-    ciezkie = { zrobione: (dane.wizyty || []).filter((w) => w.plan === '5-16' && w.dzien >= od && w.dzien <= do_ && ciezkaZrobiona(w)).length, plan: wPlanie };
-  } else {
-    const p = przegladTygodnia(plan, u, dane, numer);
-    ciezkie = { zrobione: p.ciezkieZrobione, plan: p.ciezkiePlan };
-  }
+  const ciezkieDni = new Set((dane.wizyty || []).filter((w) => w.dzien >= od && w.dzien <= do_ && ciezkaDoProgu(plan, ustawienia, w, opcje)).map((w) => w.dzien));
+  const ciezkiePlan = plan516 ? Object.values(opcje.p516.modes[trybDnia(u, do_)].dni).filter((s) => RDZEN.includes(s)).length : ciezkieWTygodniu(plan, u.wariant);
+  const dzisWTygodniu = dni.find((x) => x.dzien === dzis), liczone = dni.filter((x) => x.kod !== 'pre');
   return {
-    numer, od, do: do_,
+    numer, od, do: do_, plan516,
+    stan: dzis < do_ ? 'trwa' : dzis === do_ && dzisWTygodniu.kod === '' ? 'dzis-otwarty' : 'zamkniety',
+    odDnia: liczone.length < dni.length && pierwszyDzien <= do_ ? pierwszyDzien : null,
     masa: { srednia: masy.length ? Math.round((masy.reduce((a, b) => a + b, 0) / masy.length) * 10) / 10 : null, pomiary: masy.length },
-    wizyty: licznikTygodnia(dni),
-    ciezkie,
+    wizyty: licznikTygodnia(liczone),
+    ciezkie: { zrobione: ciezkieDni.size, plan: ciezkiePlan },
     ocena: { najwyzsza: zOcena.length ? Math.max(...zOcena.map((o) => o.ocena)) : null, baza: zOcena.length ? bazaOceny(plan, dane).wartosc : null, flagi: oceny.filter((o) => o.flaga === true).length },
     t09: spieciaBrzucha(plan, dane, od, do_),
   };
@@ -138,6 +152,8 @@ export function czytajPomiar(tekst, pole) {
 }
 
 const dwa = (n) => String(n).padStart(2, '0');
+/** „24.12”: dzień w dopiskach. */
+export function dzienKrotko(dzien) { const c = czesci(dzien); return c.dzien + '.' + dwa(c.miesiac); }
 /** Zakres dni tygodnia do nagłówka: „21–27.12.2026”, „30.03–5.04.2027”, „28.12.2026–3.01.2027”. */
 export function zakresTygodnia(od, do_) {
   const a = czesci(od), b = czesci(do_), koniec = b.dzien + '.' + dwa(b.miesiac) + '.' + b.rok;
@@ -163,7 +179,9 @@ export function tekstCheckinu(liczby, checkin) {
   return [
     'Check-in, ' + nazwaTygodnia(l.numer) + ' (' + zakresTygodnia(l.od, l.do) + ')',
     '1. Średnia masa ciała: ' + (l.masa.srednia == null ? 'brak pomiarów' : liczba(l.masa.srednia) + ' kg (' + ile(l.masa.pomiary, POMIAR) + ')'),
-    '2. Wizyty: ' + l.wizyty.zaliczone + ' z ' + l.wizyty.planowe + '; ciężkie sesje: ' + l.ciezkie.zrobione + ' z ' + l.ciezkie.plan,
+    // Dopiski mówią, gdy liczby nie są ostateczne (tydzień trwa, dzisiejsza wizyta przed nami) albo nie obejmują całego tygodnia.
+    '2. Zaliczone dni: ' + l.wizyty.zaliczone + ' z ' + l.wizyty.planowe + (l.stan === 'dzis-otwarty' ? ' (przed dzisiejszą wizytą)' : l.stan === 'trwa' ? ' (tydzień jeszcze trwa)' : '')
+      + '; ' + (l.plan516 ? 'sesje rdzenia' : 'ciężkie sesje') + ': ' + l.ciezkie.zrobione + ' z ' + l.ciezkie.plan + (l.odDnia ? ' (aplikacja liczy od ' + dzienKrotko(l.odDnia) + ')' : ''),
     '3. Najwyższa ocena poranna: ' + ocena + '; dni z objawami: ' + o.flagi,
     'Talia: ' + (talia != null ? liczba(talia) + ' cm' : 'brak pomiaru'),
     obwody ? obwody.charAt(0).toUpperCase() + obwody.slice(1) : null,
