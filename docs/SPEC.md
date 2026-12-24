@@ -54,7 +54,7 @@ Aplikacja nie przechowuje rozpoznań ani leków. Nie zastępuje lekarza: komunik
 6. Podpowiedź progresji z poprzedniej sesji.
 7. Blokada awansu tygodnia.
 8. Tracker regularności: siatka, passa, licznik tygodnia.
-9. Niedzielny check-in: masa, wizyty, najwyższa ocena, talia, uwagi.
+9. Niedzielny check-in: masa, wizyty, najwyższa ocena, talia, uwagi. Od wersji 2C.1: arkusz check-inu z talią, ramieniem i klatką (co 4 tygodnie), przełącznikiem zdjęć i uwagami; liczby tygodnia liczone z danych; tekst do skopiowania we wzorze z planu; przegląd po 2 i 4 tygodniach z regułami z dokumentów planu (`docs/DECYZJE.md`, Z73–Z102).
 10. Ekran powrotu po przerwie: cel, rzeczowe nazwanie przerwy, jeden przycisk.
 11. Komunikaty bezpieczeństwa w odpowiednich miejscach.
 12. Wybór wariantu i data startu.
@@ -102,7 +102,7 @@ Aplikacja pokazuje dane i reguły przeglądu po 2 i 4 tygodniach, ale poza zasad
 6. Każdą serię da się zapisać, a przy następnej sesji widać poprzedni wynik i podpowiedź zwiększenia ciężaru, gdy warunek jest spełniony.
 7. Każde z 22 ćwiczeń planów 1–4 ma kartę z działającym materiałem; „zamień” pokazuje odpowiedniki. (Od 2B.1 kart jest 31, a w bibliotece 30, bo dipy z asystą są wyłączone decyzją właściciela; pięć kart planu 5–16 czeka na film od właściciela i mówi to wprost.)
 8. Wizyta skrócona liczy się jako dzień zaliczony; siatka pokazuje passę i licznik tygodnia.
-9. Check-in zapisuje się i pojawia na wykresach masy i talii.
+9. Check-in zapisuje się i pojawia na wykresach masy i talii. (Spełnione w wersji 2C.1: testy `test/e2e/checkin.test.mjs` i `test/e2e/postep.test.mjs`; masa pochodzi z porannych pomiarów.)
 10. Eksport i import JSON na czystej instalacji odtwarzają wszystkie dane.
 11. Dane przetrwają zamknięcie aplikacji i restart telefonu.
 12. Właściciel bez pomocy uruchamia aplikację, instaluje ją i robi kopię zapasową według krótkiej instrukcji.

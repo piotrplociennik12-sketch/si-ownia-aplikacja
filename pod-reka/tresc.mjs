@@ -119,6 +119,36 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     ['Z70', 'Zdanie w arkuszu dni wolnych o tym, że tydzień nie będzie ukończony, liczy każdy otwarty dzień jako możliwy dzień ciężkiej sesji.', 'to samo co Z69'],
     ['Z71', 'Bez zmian zostały: limit wersji skróconej (2 w tygodniu), pozycja „Dzień bez sesji” i jedna wizyta dziennie. W dniu ciężkim nie ma na liście wizyty lekkiej.', 'poza zakresem Twojego zgłoszenia; napisz, jeśli ma dojść'],
     ['Z72', 'Dzień zaplanowany jako wolny nie zamyka kompletu tygodnia ostatecznie. Gdy komplet jest możliwy tylko z treningiem w takim dniu, arkusz „Poziom planu” mówi to wprost i wymienia zaplanowane dni wolne.', 'wizyta w dniu wolnym liczy się normalnie; poprawka po przeglądzie kodu'],
+    ['Z73', 'Check-in należy do tygodnia od poniedziałku do niedzieli. Zmiana daty startu planu nie przestawia zapisanych check-inów.', 'check-in opisuje tydzień kalendarzowy'],
+    ['Z74', 'Check-in jest „do zrobienia” w niedzielę, a potem jeszcze od poniedziałku do środy za miniony tydzień. Tydzień rozruchu i tygodnie sprzed instalacji aplikacji nie przypominają.', 'plan podaje niedzielę; trzy dni zapasu na poranny pomiar to mój wybór'],
+    ['Z75', 'O check-inie przypominają: kropka przy karcie „Postęp”, ramka na górze tej karty, linia po zakończonej wizycie i odnośnik obok „Gotowe” przy porannej ocenie. Ekran Dziś w zwykłym stanie się nie zmienia.', 'ekran Dziś ma zostać bez dodatków, które spychają główny przycisk'],
+    ['Z76', 'Pola: talia (40–200 cm), ramię (15–70 cm), klatka (50–200 cm), z dokładnością do jednego miejsca po przecinku, przełącznik zdjęć i uwagi do 500 znaków. Wszystkie nieobowiązkowe; pusty check-in też się zapisuje.', 'lepszy check-in niepełny niż żaden; zakresy mają tylko wyłapać pomyłkę'],
+    ['Z77', 'Ramię i klatka wypadają, gdy nie było ich nigdy albo od ostatniego pomiaru minęły co najmniej 4 tygodnie. Talia w planie podstawowym co 2 tygodnie. Pola da się wypełnić także wcześniej.', 'Twoja decyzja z 15 grudnia i dokumenty planu'],
+    ['Z78', 'Liczby tygodnia (średnia masy, zaliczone dni, ciężkie sesje, najwyższa ocena, dni z objawami) liczą się przy każdym otwarciu z tego, co jest w telefonie. Wynik spięć brzucha pochodzi ze sprzętu z ciężkiej sesji (u Ciebie maszyna); gdy w danym tygodniu jej nie było, z wyciągu.', 'Twoje założenie z 15 grudnia: masa przy ocenie porannej, resztę liczy check-in'],
+    ['Z79', 'Z listy da się otworzyć każdy tydzień planu od instalacji aplikacji (do 16 wstecz) i każdy tydzień z zapisanym check-inem: do zrobienia, do zmiany, do usunięcia. Bieżący tydzień także przed niedzielą; arkusz mówi wtedy, że tydzień jeszcze trwa.', 'pomyłkę ma się dać poprawić; bez okrojonych wersji'],
+    ['Z80', 'Gdy telefon nie pozwoli aplikacji użyć schowka, tekst check-inu albo przeglądu otwiera się w arkuszu do zaznaczenia ręcznie.', 'schowek bywa niedostępny; na Twoim iPhonie tego nie sprawdziłem'],
+    ['Z81', 'Po zapisaniu check-inu ramka przypomina o kopii danych, jeśli nie było jej od 7 dni.', 'plan etapu 2: przypomnienie o kopii przy check-inie'],
+    ['Z82', 'Jeden przełącznik zakresu dla wszystkich wykresów: 4 tygodnie, 12 tygodni, całość. Domyślnie 12. Pojawia się razem z pierwszymi danymi.', 'jeden zakres zamiast osobnego przy każdym wykresie'],
+    ['Z83', 'Wykres ćwiczenia to dwa pola o wspólnej osi czasu: ciężar (albo numer otworu) i powtórzenia średnio na serię, z pasmem obecnego zakresu z planu. Wykres idzie po sprzęcie z ciężkiej sesji; ćwiczenie, którego w ciężkich sesjach nie ma, po sprzęcie z największą liczbą wizyt. Wizyty zapisane w innej jednostce niż ostatnia są pominięte i policzone w podpisie. RIR jest przy wyniku i w tabeli.', 'ciężar i powtórzenia na jednej osi wprowadzałyby w błąd; postęp niesie ciężka sesja'],
+    ['Z84', 'Wykres pojawia się od dwóch punktów; wcześniej stoi liczba i zdanie, kiedy wykres będzie. Każdy wykres ma tabelę z liczbami. Odczyt nad wykresem pokazuje ostatni punkt albo punkt wybrany dotknięciem.', 'liczby nie mogą zależeć od trafienia palcem w punkt'],
+    ['Z85', 'Oś masy i obwodów ma co najmniej 4 kg albo 4 cm rozpiętości, więc zmiana o pół kilograma nie wygląda jak przepaść.', 'mój wybór; mała zmiana nie powinna wypełniać całej wysokości wykresu'],
+    ['Z86', 'Dzień z objawami po wysiłku ma na wykresie oceny romb w osobnym pasie pod wykresem i legendę. Linie bazy i progów mają podpisy.', 'romb przy zerze wyglądałby jak ocena 0; stan nie samym kolorem'],
+    ['Z87', '„Serie na partię” pokazuje bieżący albo poprzedni tydzień na tle planu tygodnia: ciężkie sesje po kolei z kolejki i wizyty lekkie z kalendarza (w planie podstawowym także wtorkowa sesja w domu od trzeciego poziomu), bez pozycji opcjonalnych. Ciężka sesja dołożona z własnego wyboru nie podnosi planu, więc zrobionych serii może być więcej niż planowych.', 'specyfikacja: słupki względem planu'],
+    ['Z88', 'Dodatek ode mnie, ponad plan tej części: każde ćwiczenie ma wykres historii. Dotknij wiersza na liście „Ostatni wynik w każdym ćwiczeniu”.', 'uznałem, że wykres tylko dla czterech ćwiczeń byłby wersją okrojoną; jeśli wolisz bez tego, napisz'],
+    ['Z89', 'Przegląd kończy się na ostatnim zakończonym tygodniu, a w niedzielę na bieżącym. Nie sięga przed tydzień 1 ani przed instalację aplikacji; gdy okres jest krótszy, arkusz to mówi. Po starcie planu 5–16 przegląd zostaje i pokazuje ostatnie tygodnie planu 1–4.', 'przegląd robi się razem z check-inem'],
+    ['Z90', 'Aplikacja sama sprawdza tylko dwie reguły przeglądu: objawy po wysiłku co najmniej raz i za mało zaliczonych dni (w planie podstawowym: ciężkich sesji) przez dwa tygodnie z rzędu. Pisze „nierozstrzygnięte”, gdy liczby nie pozwalają tego uczciwie ocenić: rozstrzyga dzisiejszy dzień, w okresie zmienił się wariant planu albo tydzień ma dni sprzed instalacji aplikacji. Reguły o masie, talii i o tym, czy ciężary rosną, oceniasz sam.', 'dokument planu: aplikacja pokazuje reguły i dane do decyzji; pierwsze pytanie w tym pliku'],
+    ['Z91', 'Przy regule o objawach stoi zdanie o tym, co aplikacja robi po objawach sama: wizyty lekkie skrócone przez 4 dni i powtórka poziomu.', 'reguła z dokumentu mówi „przez tydzień”; to dwie różne rzeczy i nie wolno ich pomylić'],
+    ['Z92', 'Reguła o spadającej masie ma w aplikacji brzmienie krótsze o jedno słowo niż w Twoim dokumencie: „Masa spada”. Jeśli wolisz dokładne brzmienie z dokumentu, napisz.', 'kod aplikacji i ten opis leżą w publicznym miejscu, a pominięte słowo mówi o Twojej historii'],
+    ['Z93', 'Reguły przeglądu po 2 i 4 tygodniach dotyczą tylko planu na tygodnie 1–4. Wykresy opisane w planie 5–16 (ciężar osobno dla domu i siłowni, porównanie końca bloków) czekają na jego start.', 'dokument planu 5–16 nie ma reguł takiego przeglądu'],
+    ['Z94', 'Arkusz nie mówi, jak mierzyć ramię i klatkę; podpowiada tylko, żeby mierzyć zawsze tak samo.', 'dokumenty planu tego nie opisują; pytam o to w dziale „Informacje od Ciebie”'],
+    ['Z95', 'Liczby tygodnia mówią, gdy nie są ostateczne. W niedzielę przed zapisaną wizytą arkusz pisze „Dzisiejszy dzień jest jeszcze otwarty”, a tekst do skopiowania ma dopisek „przed dzisiejszą wizytą”. Przegląd dopisuje wtedy przy bieżącym tygodniu „dzisiejszy dzień jeszcze otwarty”.', 'trenujesz wieczorem, a check-in bywa robiony rano; poprawka po przeglądzie kodu'],
+    ['Z96', 'Check-in i przegląd nie liczą dni sprzed instalacji aplikacji, których nie uzupełniłeś, i mówią, od którego dnia liczą. Karta Regularność trzyma je w swoim liczniku, bo tam da się je uzupełnić; po uzupełnieniu liczby są wszędzie takie same.', 'aplikacja nie wie, co działo się przed instalacją; poprawka po przeglądzie kodu'],
+    ['Z97', 'Ciężka sesja liczy się w check-inie i w przeglądzie, gdy zrobiłeś ją co najmniej w połowie albo dopisałeś wstecznie jako pełną wizytę w dniu ciężkim. To ta sama miara co „tydzień ukończony” w karcie Regularność. Awans poziomu liczy się osobno i ostrzej.', 'check-in mówi o obecności, nie o awansie; poprawka po przeglądzie kodu'],
+    ['Z98', 'Numer tygodnia w check-inie jest taki sam jak na ekranie Dziś. W planie 5–16 ciężkie sesje nazywają się w nim sesjami rdzenia.', 'jedna rzecz ma jedną nazwę'],
+    ['Z99', 'Arkusz check-inu ma dwa przyciski: „Zapisz check-in” i „Zapisz i skopiuj do rozmowy”.', 'check-in zrobiony po czasie też ma się dać od razu wkleić w rozmowę; poprawka po przeglądzie kodu'],
+    ['Z100', 'Niezapisany wpis w arkuszu check-inu wraca przy następnym otwarciu, także po ponownym uruchomieniu aplikacji. Arkusz mówi, że wpisy wróciły, i ma przycisk „Odrzuć”. Taki szkic jest jeden i nie trafia do kopii danych.', 'arkusz zamyka dotknięcie tła, a telefon potrafi przeładować aplikację po powrocie z galerii zdjęć'],
+    ['Z101', 'Wykres ramienia i klatki nie zależy od przełącznika zakresu: zawsze idzie od pierwszego pomiaru.', 'pomiar jest co 4 tygodnie, więc w czterech tygodniach zmieściłby się jeden punkt'],
+    ['Z102', 'Gdyby reguły check-inu miały błąd, przypomnienie po prostu się nie pokaże, a reszta aplikacji działa dalej. Opis błędu trafia do Ustawień.', 'dolny pasek jest na każdym ekranie, także na ekranie Dziś; poprawka po przeglądzie kodu'],
   ];
 
   return {
@@ -126,20 +156,28 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     opisDoWyszukiwania: 'Plik zbiorczy właściciela aplikacji treningowej Siłownia. W jednym miejscu są: stan projektu, decyzje do podjęcia z odpowiedzią do skopiowania, kroki do wykonania, adresy i dostępy. Jedna kolumna tekstu z kartami decyzji, zrzutami ekranu i przyciskami wyboru, w kolorach aplikacji.',
     nadtytul: 'Siłownia',
     tytul: 'Pod ręką',
-    wydanie: '24.12.2026',
-    stanNa: 'Dziesiąte wydanie, z 24 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
+    wydanie: '25.12.2026',
+    stanNa: 'Jedenaste wydanie, z 25 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + '.',
     skrot: [
-      '<b>Ciężką sesję możesz teraz wybrać każdego dnia.</b> Pod „Zaczynam wizytę” dotknij „Inny plan na dziś”: na liście „Co robisz” jest następna ciężka sesja z kolejki (Sesja A albo B), także w dniu lekkim i w dniu wolnym.',
-      '<b>To jest zwykła, pełna sesja:</b> te same ćwiczenia, serie i zapas powtórzeń co w dniu ciężkim z kalendarza. Ocena poranna jej nie skraca. Plan z kalendarza, czyli to, co aplikacja pokazuje bez Twojego wyboru, działa jak dotąd.',
-      '<b>Dzień po takiej sesji</b> aplikacja domyślnie pokazuje wizytę lekką z poprzedniego dnia, więc dwa ciężkie dni pod rząd są tylko z Twojego wyboru. Ciężką wybierasz wtedy tak samo.',
-      '<b>Na telefonie:</b> otwórz aplikację i dotknij paska „Jest nowa wersja aplikacji”. Pasek pojawi się jeszcze raz: druga aktualizacja z tego wieczoru to poprawki po niezależnym przeglądzie kodu (kilka zdań w arkuszu „Poziom planu” i w arkuszu dni wolnych). Kroki z poprzednich wydań są nadal aktualne.',
-      '<b>Czekają cztery pytania i dwie informacje z telefonu.</b> Żadne nie blokuje treningu.',
+      '<b>W niedzielę aplikacja poprowadzi przez check-in tygodnia.</b> Przy karcie „Postęp” pojawi się kropka, a na górze tej karty przycisk „Zrób check-in”. Wpisujesz talię, co cztery tygodnie ramię i klatkę, zaznaczasz zdjęcia i dopisujesz uwagi. Średnią masy, zaliczone dni, ciężkie sesje i najwyższą ocenę poranną aplikacja liczy sama.',
+      '<b>Karta „Postęp” ma wykresy:</b> cztery główne ćwiczenia, serie na partię na tle planu tygodnia, ocena poranna z bazą i progami, masa i talia. Dotknięcie wykresu pokazuje liczby z wybranego dnia, a „Pokaż liczby” otwiera tabelę.',
+      '<b>Przegląd po 2 i 4 tygodniach</b> zbiera liczby z okresu obok reguł z Twojego planu. Aplikacja niczego w planie nie zmienia. Check-in i przegląd kopiujesz do rozmowy jednym przyciskiem.',
+      '<b>Na telefonie:</b> otwórz aplikację i dotknij paska „Jest nowa wersja aplikacji”. Żeby niedzielny check-in miał średnią masy, wpisuj masę rano przy ocenie porannej (pole jest pod oceną).',
+      '<b>Czeka pięć pytań i dwie informacje z telefonu.</b> Nowe pytanie dotyczy reguły o talii w przeglądzie. Żadne nie blokuje treningu.',
     ],
 
     odpowiedz: {
       wstep: 'Zaznacz odpowiedzi i dotknij „Kopiuj odpowiedź” (jest też w pasku na dole ekranu), a potem wklej tekst w rozmowie. Przycisk „Zaznacz rekomendacje” zaznacza to, co sam bym wybrał. Możesz też odpowiedzieć własnymi słowami.',
       grupy: [
-        { tytul: 'Cztery pytania', wstep: 'Wszystkie cztery czekają od poprzednich wydań. Pierwsze dotyczy awansu poziomu planu.', pozycje: [
+        { tytul: 'Pięć pytań', wstep: 'Pierwsze jest nowe i dotyczy przeglądu po 2 i 4 tygodniach. Pozostałe cztery czekają od poprzednich wydań.', pozycje: [
+          { id: 'przeglad-talia', rodzaj: 'decyzja', tytul: 'Reguła o talii w przeglądzie po 2 i 4 tygodniach', skrot: 'reguła o talii w przeglądzie',
+            opis: '<p>Twój plan ma regułę: „Talia rośnie szybciej niż 1 cm w miesiąc: korekta jedzenia przed zwiększaniem objętości”. W przeglądzie aplikacja pokazuje tę regułę, a obok pierwszy i ostatni pomiar talii z okresu, ale sama nie pisze przy niej „dotyczy”. Sama sprawdza tylko dwie reguły, w których nie ma czego interpretować: objawy po wysiłku co najmniej raz oraz za mało zaliczonych dni przez dwa tygodnie z rzędu.</p>',
+            opcje: [
+              { k: 'A', rekomendacja: true, nazwa: 'Zostaw do mojej oceny', opis: 'Przegląd pokazuje pomiary talii obok reguły, a wniosek wyciągasz sam albo w rozmowie.' },
+              { k: 'B', nazwa: 'Niech aplikacja liczy tempo', opis: 'Przy regule pojawi się „dotyczy”, gdy między pierwszym a ostatnim pomiarem, odległymi o co najmniej trzy tygodnie, talia rośnie szybciej niż 1 cm na miesiąc.' },
+            ],
+            dlaczego: 'Dwa powody. Pierwszy: 15 grudnia ustaliliśmy, że masa i obwody są w aplikacji tylko wykresami, a celem jest regularność i ciężary. Drugi: sam pomiar. Według przeglądu literatury z PubMed (<a href="https://doi.org/10.1017/S1368980012002741">Verweij i in., 2013, Public Health Nutrition</a>) błąd pomiaru obwodu talii w badaniach wynosił od 0,7 do 15 cm, a autorzy piszą, że u pojedynczej osoby trudno odróżnić istotną zmianę od błędu pomiaru; zalecają jednolity sposób mierzenia i pomiary powtarzane. To przegląd badań o bardzo różnych wynikach, ale nawet dolna granica jest bliska progowi z reguły. Automatyczne „dotyczy” po trzech tygodniach często byłoby więc samym błędem pomiaru. Opcja B ma sens, jeśli mimo to wolisz, żeby przegląd sam podsuwał ten wniosek.',
+            bezOdpowiedzi: 'Zostaje do Twojej oceny: przegląd pokazuje pomiary talii bez werdyktu.' },
           { id: 'wpis-wsteczny-a-awans', rodzaj: 'decyzja', tytul: 'Trening bez telefonu a awans poziomu planu', skrot: 'trening bez telefonu a awans',
             opis: '<p>Poziom planu rośnie po tygodniu, w którym aplikacja ma zapisany komplet ciężkich sesji, każdą zrobioną w całości. Jeśli jedną z nich zrobisz bez telefonu i potem dopiszesz ją przez „Uzupełnij wcześniejsze dni”, kratka w siatce się zapali, ale do awansu ta sesja się nie liczy. Tak było od początku; teraz arkusz „Poziom planu” mówi to wprost.</p><p>Skutek: tydzień, w którym jedną ciężką sesję zrobiłeś bez telefonu, powtarza poziom, czyli następny tydzień ma tyle samo serii co ten.</p>',
             opcje: [
@@ -184,13 +222,20 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
             opis: '<p>Plan 5–16 zostawia film otwarty przy pięciu kartach: T23 pullover z hantlem, T24 odwrotne spięcia brzucha, T25 spięcia brzucha z hantlem, T26 pompki wąskie, T31 wyciskanie hantli na podłodze. Do tego czasu karta pokazuje opis i punkty kluczowe i mówi wprost, że filmu jeszcze nie ma.</p>',
             jak: 'Wklej tu odnośniki z YouTube albo ustaw film sam: w aplikacji karta Ćwiczenia, wybrane ćwiczenie, „Inny film do tego ćwiczenia”.',
             poCo: 'Film jednym dotknięciem ma działać przy każdym ćwiczeniu; sam nie dobieram filmów do planu, który ich nie podaje.' },
+          { id: 'pomiar-ramienia-i-klatki', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Jak mierzysz ramię i klatkę', skrot: 'sposób pomiaru ramienia i klatki', podpowiedz: 'np. ramię: prawe, napięte, w najszerszym miejscu; klatka: na wysokości sutków, na wydechu',
+            opis: '<p>Plan mówi, jak mierzyć talię (na wysokości pępka, na wydechu, rano), ale o ramieniu i klatce mówi tylko „co 4 tygodnie”. Arkusz check-inu podpowiada więc jedynie: „mierz zawsze w tym samym miejscu i o tej samej porze dnia”.</p>',
+            jak: 'Jeśli masz swój sposób, wpisz go tutaj. Wstawię go jako podpowiedź pod polami, tak jak przy talii.',
+            poCo: 'Wykres ma sens tylko wtedy, gdy każdy pomiar jest zrobiony tak samo. Sam sposobu nie wymyślam, bo dokumenty planu go nie podają.' },
           { id: 'uwagi', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Poprawki własnymi słowami', skrot: 'poprawki', podpowiedz: 'Co zmienić w aplikacji albo w liście moich wyborów',
             opis: '<p>Pole nieobowiązkowe. Wszystko, czego nie ma w pytaniach wyżej: inna kolejność, inne nazwy, błąd w liczbach, numer z działu „Moje wybory”.</p>' },
         ] },
-        { tytul: 'Raport z telefonu, opcjonalny', zwinieta: true, licznik: '<span data-ile-spr>0 z 27</span>',
-          wstep: 'Raport nie blokuje dalszej pracy. Najbardziej przyda mi się pierwszy punkt, bo jest nowy, i sześć kolejnych z poprzednich wydań. Zaznacz tylko to, co sprawdziłeś.',
+        { tytul: 'Raport z telefonu, opcjonalny', zwinieta: true, licznik: '<span data-ile-spr>0 z 31</span>',
+          wstep: 'Raport nie blokuje dalszej pracy. Najbardziej przydadzą mi się trzy pierwsze punkty, bo są nowe, i siedem kolejnych z poprzednich wydań. Zaznacz tylko to, co sprawdziłeś.',
           przyciski: '<div class="rzad"><button class="btn maly" type="button" data-wszystko-dziala>Zaznacz „działa” w pozostałych</button></div>',
           pozycje: [
+            ['odbior-checkin', 'Arkusz check-inu', 'Karta „Postęp”, „Zrób check-in” (w niedzielę) albo wiersz tygodnia na liście „Check-iny”. Pole talii otwiera klawiaturę z cyframi i przecinkiem, klawiatura nie zasłania pola, w którym piszesz, a po przypadkowym zamknięciu arkusza wpisy wracają przy ponownym otwarciu.'],
+            ['odbior-kopiowanie', 'Zapis i kopiowanie do rozmowy', '„Zapisz i skopiuj do rozmowy” zamyka arkusz i pokazuje „Check-in zapisany i skopiowany”, a tekst da się wkleić w rozmowie. Jeśli zamiast tego otwiera się arkusz z tekstem do zaznaczenia, napisz mi o tym.'],
+            ['odbior-wykresy', 'Wykresy w karcie Postęp', 'Linie i punkty są ostre, podpisy osi się nie nakładają. Dotknięcie wykresu zmienia liczby nad nim, a przesuwanie palcem w górę i w dół nadal przewija ekran.'],
             ['odbior-ciezka', 'Ciężka sesja z arkusza', '„Inny plan na dziś” ma na liście „Co robisz” pozycję z ciężką sesją, na przykład „Sesja A”. Po jej wyborze i „Gotowe” karta ma tytuł tej sesji i pełną listę ćwiczeń, a „Zaczynam wizytę” prowadzi przez nią jak zwykle. Arkusz mieści się na ekranie razem z przyciskiem „Gotowe”.'],
             ['odbior-poziom', 'Poziom planu', 'Dotknięcie daty i tygodnia na górze ekranu Dziś otwiera arkusz „Poziom planu”. Ekran Dziś wygląda poza tym jak wcześniej: przycisk „Zaczynam wizytę” i film pierwszego ćwiczenia są tam, gdzie były.'],
             ['odbior-przywracanie', 'Przywracanie kopii na próbę', 'Ustawienia, „Przywróć dane z kopii”: otwiera się wybór pliku, po wybraniu świeżej kopii arkusz pisze „Wszystko, co jest teraz w telefonie, jest też w tej kopii”, a po „Zastąp dane w telefonie” aplikacja wczytuje się od nowa z tymi samymi danymi.'],
@@ -224,11 +269,17 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     },
 
     kroki: {
-      wstep: 'Dwa pierwsze kroki dotyczą tego wydania: aktualizacja i wybór ciężkiej sesji. Pozostałe czekają od poprzednich wydań. Żaden nie blokuje dzisiejszego treningu.',
+      wstep: 'Trzy pierwsze kroki dotyczą tego wydania: aktualizacja, niedzielny check-in i przegląd po dwóch tygodniach. Pozostałe czekają od poprzednich wydań. Żaden nie blokuje dzisiejszego treningu.',
       pozycje: [
         { tytul: 'Włącz nową wersję aplikacji', kiedy: 'Przy najbliższym otwarciu aplikacji z włączoną siecią.',
           kroki: ['Otwórz aplikację z ikony.', 'Gdy na ekranie Dziś pojawi się pasek „Jest nowa wersja aplikacji”, dotknij go. Aplikacja uruchomi się ponownie, a dane zostają.', 'Jeśli paska nie ma: ikona ustawień w prawym górnym rogu, dział „Aplikacja”, przycisk „Sprawdź”.', 'W wierszu „Wersja” ma być ' + wersja.wersja + '.'],
-          poCo: 'Ta wersja ma kartę Regularność, passę, ekran powrotu, uzupełnianie dni i planowane dni wolne. Zapisane wizyty i ustawienia zostają bez zmian. Jeśli w ostatnich dniach aplikacja nie zapisała dwóch wizyt z rzędu, po aktualizacji zobaczysz najpierw ekran powrotu: dotknij przycisku i przejdź do następnego kroku.' },
+          poCo: 'Ta wersja dokłada check-in tygodnia, wykresy w karcie Postęp i przegląd po 2 i 4 tygodniach. Zapisane wizyty i ustawienia zostają bez zmian. Jeśli w ostatnich dniach aplikacja nie zapisała dwóch wizyt z rzędu, po aktualizacji zobaczysz najpierw ekran powrotu: dotknij przycisku i przejdź dalej.' },
+        { tytul: 'Zrób pierwszy check-in w niedzielę 27 grudnia', kiedy: 'W niedzielę rano, po pomiarach. Jeśli nie zdążysz, aplikacja czeka z nim do środy, a potem check-in da się zrobić z listy tygodni.',
+          kroki: ['Do soboty: rano, przy ocenie porannej, wpisz masę w polu „Masa rano w kg”. Z tych pomiarów aplikacja policzy średnią tygodnia. Dwa lub trzy pomiary wystarczą na początek.', 'W niedzielę rano zmierz talię: na wysokości pępka, na wydechu. W pierwszym check-inie także ramię i klatkę; potem aplikacja przypomni o nich co cztery tygodnie.', 'Zrób zdjęcia jak zwykle: przód i bok, brzuch w napięciu i rozluźniony, to samo światło i odległość. Zostają w galerii telefonu.', 'W aplikacji dotknij karty „Postęp” (w niedzielę ma kropkę), a potem „Zrób check-in”. To samo otwiera odnośnik „Check-in tygodnia” obok „Gotowe” po wpisaniu porannej oceny.', 'Wpisz pomiary (przecinek albo kropka), zaznacz „Zdjęcia zrobione”, dopisz uwagi: co poszło dobrze, co przeszkodziło. Niżej widać liczby tygodnia policzone przez aplikację. Rano, przed wizytą, arkusz napisze, że dzisiejszy dzień jest jeszcze otwarty: po treningu liczby się zmienią.', 'Dotknij „Zapisz i skopiuj do rozmowy” i wklej tekst w rozmowie ze mną. Samo „Zapisz check-in” zapisuje bez kopiowania; „Kopiuj do rozmowy” jest potem także na karcie.'],
+          poCo: 'Check-in to kilka liczb i zdjęcia, z których po 2 i 4 tygodniach podejmuje się decyzje o planie na danych, a nie na nastroju. Wszystkie pola są nieobowiązkowe: check-in z samymi uwagami też się zapisuje. Gdy arkusz zamknie się przez przypadek, wpisy wrócą po ponownym otwarciu. Pomyłkę poprawisz, dotykając tygodnia na liście „Check-iny” na dole karty.' },
+        { tytul: 'Zajrzyj do przeglądu po dwóch tygodniach', kiedy: 'W niedzielę 3 stycznia, po check-inie tygodnia 2. Potem jeszcze raz po tygodniu 4.',
+          kroki: ['W karcie „Postęp”, w ramce check-inu, pojawi się „Koniec tygodnia 2: czas na przegląd po 2 tygodniach”. Dotknij „Otwórz przegląd”. W inne dni przegląd otwiera przycisk „Przegląd po 2 i 4 tygodniach” pod listą check-inów.', 'Na górze są liczby tydzień po tygodniu, pierwsza i ostatnia wizyta w głównych ćwiczeniach, masa i talia.', 'Niżej są reguły z Twojego planu. Przy dwóch aplikacja sama pisze „dotyczy”, „nie dotyczy” albo „nierozstrzygnięte” (objawy po wysiłku; za mało zaliczonych dni przez dwa tygodnie z rzędu). Pozostałe oceniasz sam na podstawie liczb powyżej.', '„Kopiuj przegląd do rozmowy” wkłada całość do schowka.'],
+          poCo: 'To jest miejsce na decyzję „co zmieniamy w planie”. Aplikacja tylko zbiera liczby i przypomina reguły; planu sama nie zmienia.' },
         { tytul: 'Wybierz ciężką sesję w dniu, w którym kalendarz jej nie ma', kiedy: 'Kiedy chcesz, przed wizytą. Działa każdego dnia.',
           kroki: ['Na ekranie Dziś, pod przyciskiem „Zaczynam wizytę”, dotknij „Inny plan na dziś”. W dniu wolnym z planu ten odnośnik jest pod napisem „Dziś wolne”.', 'W części „Co robisz” dotknij pozycji z nazwą sesji, na przykład „Sesja A”. Pod nazwą stoi „Następna ciężka sesja z kolejki, w całości”.', 'W części „Gdzie” wybierz siłownię albo dom. Niżej widać listę ćwiczeń, czas i to, co wybór zmienia jutro.', '„Gotowe” zamyka arkusz. Karta na ekranie Dziś ma teraz tytuł tej sesji; „Zaczynam wizytę” prowadzi przez nią jak zwykle.', 'Pomyłkę cofa „Jak w planie” w tym samym arkuszu. Wybór działa do startu wizyty i dotyczy tylko dzisiejszego dnia.'],
           poCo: 'To zwykła, pełna ciężka sesja, niezależnie od dnia tygodnia i od oceny porannej. Liczy się do kolejki, do awansu poziomu i do tygodnia jak każda inna. Następnego dnia aplikacja domyślnie pokaże wizytę lekką z dzisiaj, a ciężką wybierzesz znów tak samo, jeśli zechcesz.' },
@@ -264,8 +315,49 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
 
     sekcje: [
       { id: 'co-nowego', tytul: 'Co nowego', html: `
-        <p>Najpierw to, co doszło teraz. Potem poziom planu, kopia, dni wolne i karta Regularność z poprzednich wydań, a po rozwinięciu to, co weszło wcześniej. Zrzuty pochodzą z aplikacji uruchomionej na komputerze, w szerokości Twojego telefonu, z danymi przykładowymi.</p>
-        <h3>Teraz: ciężka sesja do wyboru każdego dnia</h3>
+        <p>Najpierw to, co doszło teraz. Potem ciężka sesja z wyboru, poziom planu, kopia, dni wolne i karta Regularność z poprzednich wydań, a po rozwinięciu to, co weszło wcześniej. Zrzuty pochodzą z aplikacji uruchomionej na komputerze, w szerokości Twojego telefonu, z danymi przykładowymi (żadna liczba na nich nie jest Twoja).</p>
+        <h3>Teraz: check-in tygodnia, wykresy i przegląd</h3>
+        <div class="zrzuty">
+          ${obraz('postep-checkin.jpg', 'Karta Postęp w niedzielę: ramka Check-in tygodnia 4 z przyciskiem Zrób check-in i przypomnieniem o przeglądzie po 4 tygodniach, niżej przełącznik zakresu i wykres wyciskania na maszynie z ciężarem i powtórzeniami; w dolnym pasku kropka przy karcie Postęp', 'Niedziela: karta „Postęp” z check-inem do zrobienia.')}
+          ${obraz('arkusz-checkin.jpg', 'Arkusz Check-in: tydzień 4 w całości: zdanie, że dzisiejszy dzień jest jeszcze otwarty, pole Talia w cm z wpisaną liczbą, odnośnik do ramienia i klatki, przełącznik Zdjęcia zrobione, pole uwag, liczby tygodnia (średnia masa, zaliczone dni i ciężkie sesje, najwyższa ocena poranna, spięcia brzucha na maszynie) i dwa przyciski: Zapisz check-in oraz Zapisz i skopiuj do rozmowy', 'Arkusz check-inu w całości: pola, liczby tygodnia i dwa przyciski zapisu.')}
+        </div>
+        <ul>
+          <li><b>Kiedy:</b> w niedzielę, a gdy nie zdążysz, jeszcze do środy. Przypomina kropka przy karcie „Postęp”, ramka na górze tej karty, linia po zakończonej wizycie i odnośnik obok „Gotowe” przy porannej ocenie. Ekran Dziś wygląda poza tym jak dotąd.</li>
+          <li><b>Co wpisujesz:</b> talię co tydzień, ramię i klatkę co cztery tygodnie (pierwszy raz od razu), przełącznik „Zdjęcia zrobione” i uwagi. Wszystko nieobowiązkowe.</li>
+          <li><b>Co liczy aplikacja:</b> średnią masy z porannych pomiarów, zaliczone dni na tle planowych, ciężkie sesje, najwyższą ocenę poranną z bazą, dni z objawami i ostatni wynik spięć brzucha na maszynie. Dni i sesje liczy tak samo jak karta Regularność.</li>
+          <li><b>Rano przed wizytą</b> arkusz mówi, że dzisiejszy dzień jest jeszcze otwarty, a tekst do skopiowania ma dopisek „przed dzisiejszą wizytą”. Po treningu liczby są już pełne.</li>
+          <li><b>Zapisz i skopiuj do rozmowy:</b> jeden przycisk zapisuje check-in i składa go w tekst według wzoru z Twojego planu. Samo „Kopiuj do rozmowy” jest też na karcie.</li>
+          <li><b>Niezapisany wpis nie przepada:</b> gdy arkusz zamknie się przez przypadek albo telefon przeładuje aplikację, wpisy wracają przy następnym otwarciu.</li>
+          <li><b>Poprawki:</b> lista „Check-iny” na dole karty otwiera każdy tydzień planu od instalacji aplikacji. Check-in da się zmienić, uzupełnić po czasie albo usunąć (usunięcie pyta drugi raz).</li>
+          <li><b>Zły wpis</b> (na przykład talia 20 cm) niczego nie zapisuje: arkusz wraca do pola i mówi, jaki zakres przyjmuje.</li>
+          <li><b>Zdjęcia sylwetki</b> zostają w galerii telefonu, tak jak ustaliliśmy. Aplikacja pamięta tylko, czy je zrobiłeś.</li>
+        </ul>
+        <div class="zrzuty">
+          ${obraz('wykres-cwiczenie.jpg', 'Wykres Wyciskanie na maszynie: nad wykresem ostatni wynik z datą i RIR, pierwsze pole z ciężarem w kilogramach, drugie z powtórzeniami średnio na serię i szarym pasmem zakresu z planu, wspólna oś czasu z datami poniedziałków', 'Ćwiczenie: ciężar i powtórzenia na wspólnej osi czasu.')}
+          ${obraz('wykres-ocena.jpg', 'Wykres Ocena poranna: linia ocen dzień po dniu, przerywane linie bazy i dwóch progów z podpisami po prawej, żółty romb pod wykresem w dniu z objawami po wysiłku i legenda', 'Ocena poranna z bazą, progami i dniem z objawami.')}
+        </div>
+        <ul>
+          <li><b>Cztery główne ćwiczenia</b> (wyciskanie na maszynie, ściąganie drążka, wiosłowanie siedząc, spięcia brzucha): ciężar i powtórzenia to dwa pola o wspólnej osi czasu, a szare pasmo to zakres powtórzeń z planu. Gdy powtórzenia dochodzą do górnej granicy pasma, czas na większy ciężar.</li>
+          <li><b>Sprzęt:</b> wykres idzie po sprzęcie z ciężkiej sesji (spięcia brzucha: maszyna). Wizyty lekkie na innym sprzęcie mają własną historię.</li>
+          <li><b>Dodatek ode mnie, ponad plan tej części:</b> każde inne ćwiczenie ma taki sam wykres. Dotknij go na liście „Ostatni wynik w każdym ćwiczeniu”.</li>
+          <li><b>Serie na partię:</b> ile serii zrobiłeś w tym albo poprzednim tygodniu na tle planu tygodnia.</li>
+          <li><b>Ocena poranna:</b> linia bazy i dwa progi, od których plan dnia się zmniejsza i skraca. Dzień z objawami po wysiłku ma romb pod wykresem.</li>
+          <li><b>Masa i talia</b> są tylko wykresami, bez ocen i celów, tak jak ustaliliśmy 15 grudnia. Masa to średnia tygodnia z porannych pomiarów.</li>
+          <li><b>Liczby zawsze pod ręką:</b> dotknięcie wykresu pokazuje wynik z wybranego dnia (z RIR), a „Pokaż liczby” otwiera tabelę. Wykres pojawia się od dwóch punktów; wcześniej stoi sama liczba.</li>
+          <li><b>Zakres:</b> 4 tygodnie, 12 tygodni albo całość, jednym przełącznikiem dla wszystkich wykresów.</li>
+        </ul>
+        <div class="zrzuty">
+          ${obraz('arkusz-przeglad.jpg', 'Arkusz Przegląd po 4 tygodniach: przełącznik 2 albo 4 tygodnie, liczby tydzień po tygodniu z zaliczonymi dniami, ciężkimi sesjami, najwyższą oceną, średnią masą i talią, przy bieżącym tygodniu dopisek, że dzisiejszy dzień jest jeszcze otwarty, niżej pierwsza i ostatnia wizyta w wyciskaniu na maszynie', 'Przegląd: liczby z czterech tygodni w jednym miejscu.')}
+          ${obraz('arkusz-przeglad-reguly.jpg', 'Arkusz przeglądu, część z regułami z planu: przy regule o pogorszeniu po wysiłku ramka z napisem Według liczb: dotyczy i datą, przy regule o wizytach Według liczb: nie dotyczy, pozostałe reguły z dopiskiem Do Twojej oceny', 'Reguły z planu: dwie sprawdzone z liczb, reszta do Twojej oceny.')}
+        </div>
+        <ul>
+          <li><b>Przegląd po 2 i 4 tygodniach</b> to reguły „Decyzje po 2 i 4 tygodniach” z Twojego planu, pokazane obok liczb z okresu.</li>
+          <li><b>Aplikacja niczego nie zmienia w planie.</b> Przy dwóch regułach sama pisze „dotyczy” albo „nie dotyczy”: objawy po wysiłku co najmniej raz i za mało zaliczonych dni przez dwa tygodnie z rzędu. Gdy liczby nie pozwalają tego uczciwie ocenić (na przykład rozstrzyga dzisiejszy dzień), pisze „nierozstrzygnięte”. Pozostałe reguły oceniasz sam (pierwsze pytanie w dziale „Twoja odpowiedź” dotyczy reguły o talii).</li>
+          <li><b>Kiedy:</b> przypomnienie stoi w ramce check-inu po tygodniu 2 i 4. Przycisk „Przegląd po 2 i 4 tygodniach” pod listą check-inów działa od pierwszej niedzieli planu, także po starcie planu 5–16 (pokazuje wtedy ostatnie tygodnie planu 1–4).</li>
+          <li><b>Kopiuj przegląd do rozmowy</b> wkłada do schowka liczby i wynik dwóch sprawdzonych reguł.</li>
+          <li><b>Jedno słowo mniej niż w Twoim dokumencie:</b> reguła o spadającej masie brzmi w aplikacji „Masa spada”. Kod aplikacji leży w publicznym miejscu, a pominięte słowo mówi o Twojej historii. Jeśli wolisz brzmienie z dokumentu, napisz.</li>
+        </ul>
+        <h3>Z poprzedniego wydania: ciężka sesja do wyboru każdego dnia</h3>
         <div class="zrzuty">
           ${obraz('arkusz-ciezka.jpg', 'Arkusz Plan na dziś w czwartek: na liście Wizyta L2 z harmonogramu, zaznaczona Sesja A z dopiskiem Następna ciężka sesja z kolejki, w całości, oraz Wersja skrócona; niżej wybór miejsca, lista sześciu ćwiczeń i zdanie o jutrzejszym dniu', 'Czwartek, dzień lekki: na liście jest Sesja A z kolejki.')}
           ${obraz('dzis-ciezka.jpg', 'Ekran Dziś po wyborze: karta Sesja A z dopiskiem Twój wybór na dziś, plan z harmonogramu Wizyta L2, sześć ćwiczeń, dwanaście serii, godziny wyjścia i przycisk Zaczynam wizytę', 'Ekran Dziś po wyborze: zwykła ciężka sesja.')}
@@ -405,7 +497,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
         <details class="zwin"><summary>Biblioteka ćwiczeń T01–T31</summary><div class="srodek">${biblioteka}</div></details>` },
 
       { id: 'zalozenia', tytul: 'Moje wybory', html: `
-        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Pozycje Z31–Z42 dotyczą regularności, Z43–Z52 planowanych dni wolnych, Z53–Z62 poziomu planu i kopii danych, a Z63–Z72 ciężkiej sesji do wyboru każdego dnia. Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
+        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Pozycje Z31–Z42 dotyczą regularności, Z43–Z52 planowanych dni wolnych, Z53–Z62 poziomu planu i kopii danych, Z63–Z72 ciężkiej sesji do wyboru każdego dnia, a Z73–Z102 check-inu, wykresów i przeglądu (Z95–Z102 doszły po przeglądzie kodu). Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
         ${tab(['Nr', 'Co wybrałem', 'Skąd'], ZALOZENIA.map((z) => [z[0], e(z[1]), e(z[2])]))}` },
 
       { id: 'stan', tytul: 'Stan projektu', html: `
@@ -418,12 +510,13 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li><b>Regularność z 23.12</b>: karta z siatką 12 tygodni, passa, tygodnie ukończone, ekran powrotu po przerwie, uzupełnianie dni sprzed aplikacji.</li>
           <li><b>Dni wolne z 23.12</b>: planowany dzień wolny i ramka z nowościami w karcie Regularność.</li>
           <li><b>Wersja 2B.6 z 24.12</b>: wyjaśnienie poziomu planu, przywracanie danych z kopii i przypomnienie o kopii po wizycie.</li>
-          <li><b>Wersja ${e(wersja.wersja)} z 24.12</b>: ciężka sesja z kolejki do wyboru każdego dnia, w całości.</li>
+          <li><b>Wersja 2B.8 z 24.12</b>: ciężka sesja z kolejki do wyboru każdego dnia, w całości.</li>
+          <li><b>Wersja ${e(wersja.wersja)} z 25.12</b>: niedzielny check-in, wykresy w karcie Postęp i przegląd po 2 i 4 tygodniach.</li>
         </ul>
         <h3>Następne</h3>
         <ul>
-          <li><b>Twoje sprawdzenie na telefonie</b> tego, co doszło od 22 grudnia: wybór planu z ciężką sesją, regularność, dni wolne, poziom planu, kopia.</li>
-          <li><b>Niedzielny check-in i wykresy postępu</b>, a po nich przegląd całości i odbiór.</li>
+          <li><b>Twoje sprawdzenie na telefonie</b> tego, co doszło od 22 grudnia: wybór planu z ciężką sesją, regularność, dni wolne, poziom planu, kopia, check-in i wykresy.</li>
+          <li><b>Przegląd całości i odbiór</b> tego etapu: ostatni krok planu budowy.</li>
           <li><b>Etap 3</b>: powiadomienia.</li>
         </ul>
         <h3>Znane ograniczenia</h3>
@@ -433,11 +526,13 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>Dni wolnych jest najwyżej 3 w tygodniu. Tygodniowy wyjazd bez treningu zapisze się więc częściowo jako dni opuszczone, a po dwóch z rzędu zobaczysz ekran powrotu.</li>
           <li>Dzień, w którym ocena poranna pozwala odpocząć, jest zaliczony dopiero po dotknięciu „Odpoczywam dziś”. Bez tego jest opuszczony i nie da się go potem uzupełnić jako odpoczynku.</li>
           <li>Uzupełnić można najwyżej 28 ostatnich dni i tylko te, których aplikacja sama nie zapisała.</li>
+          <li>Przegląd po 2 i 4 tygodniach obejmuje tylko tygodnie planu 1–4, a reguł o masie, talii i ciężarach aplikacja nie rozstrzyga sama (pierwsze pytanie w tym pliku).</li>
+          <li>Wykresów opisanych w planie 5–16 (ciężar osobno dla domu i siłowni, porównanie końca bloków) jeszcze nie ma. Zaproponuję je, gdy ustawisz start tego planu.</li>
           <li>Po 12. tygodniu siatka zaczyna się od nowa i ukończonych 12 tygodni nie da się już obejrzeć. Do tego czasu zaproponuję, gdzie je pokazać.</li>
           <li>Karta Regularność liczy tygodnie od startu planu 1–4, a ekran Dziś w planie 5–16 od startu planu 5–16. Jeśli plan 5–16 zaczniesz później niż po czterech tygodniach, numery tygodni na tych dwóch ekranach się rozjadą.</li>
         </ul>
         <h3>Odłożone drobiazgi z przeglądu kodu</h3>
-        <p class="maly">Drobne rzeczy, które zauważył niezależny sprawdzający przy kolejnych wersjach. Żadna nie zmienia treningu. Napisz numer, jeśli któraś ma wejść wcześniej.</p>
+        <p class="maly">Drobne rzeczy, które zauważył niezależny sprawdzający przy kolejnych wersjach. Żadna nie zmienia treningu. Napisz numer, jeśli któraś ma wejść wcześniej. Pięć ostatnich doszło w tym wydaniu; jedną wcześniejszą (wiersz dowodu postępu dla spięć brzucha) poprawiłem przy okazji wykresów.</p>
         <ol>
           <li>„Wyłącz plan 5–16” działa od razu, bez pytania o potwierdzenie. Datę i tryb da się wpisać ponownie, a wcześniejsze dni w siatce zostają bez zmian.</li>
           <li>Nie da się zapisać RIR 0: przyciski mają 1–5+. Przyda się dopiero w tygodniu 15, przy ostatniej serii 0–1.</li>
@@ -447,7 +542,6 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>Dwie sprawy czysto techniczne: porządek w plikach z tekstami planu dnia i dodatkowe testy superserii (cofnięcie serii, „Zrób później”, wznowienie wizyty).</li>
           <li>Wizyta, która trwa jeszcze po 4:00 rano, pokazuje swój dzień jako opuszczony, dopóki jej nie zakończysz.</li>
           <li>Jeśli ustawisz start planu na dzień odległy o dwa tygodnie albo więcej, passa i siatka są puste aż do tej daty.</li>
-          <li>Dowód postępu dla spięć brzucha bierze sprzęt z ostatniej wizyty (maszyna w sesji A, wyciąg w wizycie lekkiej), więc ten wiersz może się zmieniać z dnia na dzień.</li>
           <li>Zdanie celu zakończone znakiem zapytania albo napisane wielkimi literami wygląda na ekranie powrotu nieładnie.</li>
           <li>Liczba wizyt w Ustawieniach („Na tym telefonie”) liczy także dni uzupełnione ręcznie.</li>
           <li>Ekran powrotu nie ma nagłówka dla czytnika ekranu.</li>
@@ -465,6 +559,11 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>Jeśli w ostatnią niedzielę planu na tygodnie 1–4 wybierzesz ciężką sesję, pierwszy poniedziałek planu 5–16 pokaże mimo to sesję A.</li>
           <li>W dniu, w którym zmienisz wariant planu (codzienny na podstawowy albo odwrotnie), „dzień po ciężkiej sesji” może zostać policzony według nowego wariantu.</li>
           <li>W dniu wolnym z planu, po wyborze ciężkiej sesji, karta pisze „plan z harmonogramu: Dziś wolne”. Zgrabniej byłoby „dzień wolny”.</li>
+          <li>Tydzień starszy niż 16 tygodni, który nie ma zapisanego check-inu, nie ma wiersza na liście check-inów. Zapisane są na niej zawsze.</li>
+          <li>Dopisek „aplikacja liczy od…” w check-inie jest nieścisły, gdy uzupełnisz tylko część dni sprzed instalacji: uzupełnione dni są liczone, a dopisek dalej podaje dzień instalacji.</li>
+          <li>Szkic niezapisanego check-inu jest jeden. Wpis zaczęty w arkuszu innego tygodnia zastępuje poprzedni szkic.</li>
+          <li>W planie 5–16 „Serie na partię” w tygodniu instalacji aplikacji pokazują plan na cały tydzień, a nie od dnia instalacji. Ciebie to nie dotyczy: aplikację masz od grudnia.</li>
+          <li>Ciężka sesja dołożona z własnego wyboru nie podnosi planu w „Seriach na partię”, więc może tam stać na przykład „4 z 2”. Liczba jest prawdziwa.</li>
         </ol>
         <h3>Jak to sprawdziłem</h3>
         <ul>
@@ -472,12 +571,14 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>${e(SPRAWDZENIA.kryteria)}</li>
           <li>${e(SPRAWDZENIA.przeglad)}</li>
           ${SPRAWDZENIA.strona ? '<li>' + e(SPRAWDZENIA.strona) + '</li>' : ''}
-          <li>Nowe ekrany obejrzałem na zrzutach w trybie ciemnym i jasnym, w szerokości 440 i 375 punktów: arkusz „Plan na dziś” z ciężką sesją (także „w całości” i w dniu wolnym), ekran Dziś po wyborze i dzień po, a wcześniej arkusz dni wolnych pusty i z limitem, siatkę z dniami wolnymi, ramkę z nowościami i ekran Dziś w dniu wolnym, a wcześniej kartę Regularność, ekran powrotu, arkusz uzupełniania dni i podsumowanie wizyty po przerwie.</li>
-          <li>Kontrast napisów na nowych ekranach zmierzyłem w obu trybach: 426 napisów, żaden poniżej progu czytelności.</li>
+          <li>Nowe ekrany obejrzałem na zrzutach w trybie ciemnym i jasnym, w szerokości 440 i 375 punktów: kartę Postęp z danymi z czterech tygodni i pustą z pierwszego dnia, arkusz check-inu (także ze złym wpisem i z przywróconymi wpisami), arkusz historii ćwiczenia i arkusz przeglądu. Na zrzutach wyłapałem trzy usterki, których testy nie widziały: komunikat o złym wpisie poza ekranem, znacznik objawów wyglądający jak ocena 0 i zdublowany tytuł. Wszystkie poprawiłem przed wydaniem.</li>
+          <li>Kontrast napisów na nowych ekranach zmierzyłem w obu trybach: 1120 napisów, żaden poniżej progu czytelności.</li>
         </ul>
         <h3>Czego nie zweryfikowałem</h3>
         <ul>
-          <li>Niczego na iPhonie: arkusza „Plan na dziś” z ciężką sesją, nowej karty Regularność, ekranu powrotu, arkusza uzupełniania dni i arkusza dni wolnych w Safari, systemowego wyboru daty w Ustawieniach, stuknięcia, dźwięku, niegasnącego ekranu, filmu. Testy przechodzą w przeglądarce Chromium na komputerze.</li>
+          <li>Niczego na iPhonie. Z nowych rzeczy: klawiatury z przecinkiem w polach check-inu, schowka przy „Kopiuj do rozmowy”, dotykania i przeciągania palcem po wykresach, ostrości linii na Twoim ekranie. Z wcześniejszych: arkusza „Plan na dziś” z ciężką sesją, karty Regularność, ekranu powrotu, arkusza uzupełniania dni i arkusza dni wolnych w Safari, systemowego wyboru daty w Ustawieniach, wyboru pliku kopii, stuknięcia, dźwięku, niegasnącego ekranu, filmu. Testy przechodzą w przeglądarce Chromium na komputerze.</li>
+          <li>Liczb check-inu na Twoich prawdziwych danych. Testy używają danych przykładowych; pierwszy check-in pokaże, czy średnia masy, zaliczone dni i ciężkie sesje zgadzają się z tym, co pamiętasz. Jeśli nie, napisz, co się różni.</li>
+          <li>Tego, czy wykresy pomagają Ci w decyzjach. Ich dobór pochodzi ze specyfikacji; ocenisz go po kilku tygodniach danych.</li>
           <li>Tego, jak ekran powrotu działa na Ciebie. To, że rzeczowy ton i jeden przycisk pomagają wrócić, jest wnioskiem z badań z etapu 1, a nie pomiarem. Rozstrzygnie pierwsza prawdziwa przerwa.</li>
           <li>Treści czterech nowych filmów. Sprawdziłem, że istnieją i jak się nazywają; nie oglądałem ich.</li>
           <li>Samego planu 5–16 jako planu treningowego. Aplikacja wykonuje to, co jest w dokumencie, i nie ocenia doboru ćwiczeń ani objętości.</li>
@@ -556,9 +657,9 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
 
 /** Zdania o tym, jak wersja została sprawdzona. Liczby uzupełnia się przy wydaniu, po ostatnim przebiegu `npm run sprawdz`. */
 const SPRAWDZENIA = {
-  testy: 'Komplet testów przechodzi: 165 testów reguł planu, 320 sprawdzeń kolorów i 115 scenariuszy w przeglądarce. Ciężkiej sesji z wyboru pilnuje 15 testów reguł i 6 nowych scenariuszy. Testy sprawdziłem też 33 celowymi usterkami w kodzie: każdą wykrywają.',
-  kryteria: 'Cztery kryteria akceptacji z dokumentu planu 5–16 są testami: zmiana trybu nie zmienia tygodnia ani sesji rdzenia, sesja w domu ma te same serie i RIR, tygodnie 8, 12 i 16 to deload, objętość tygodniowa zgadza się z tabelami.',
-  przeglad: 'Niezależny sprawdzający przejrzał tę zmianę. Raport dotarł już po wydaniu, bo wersję z ciężką sesją wydałem przed Twoim wyjściem na trening. Nie znalazł nic krytycznego. Dwie rzeczy ważne i kilka zdań tego samego rodzaju poprawiłem w drugiej aktualizacji tego wieczoru, każdą z testem, który najpierw nie przechodził: arkusz „Poziom planu” pisał, że kompletu nie będzie, gdy zamykały go tylko dni zaplanowane jako wolne; arkusz dni wolnych w planie podstawowym nie liczył dnia wolnego z planu jako dnia na ciężką sesję; zdanie o jutrze nie uwzględniało skrócenia po zaznaczonych objawach. Sprawdzający potwierdził też na 75 tysiącach symulowanych dni, że to, co arkusz zapowiada na jutro, zgadza się z tym, co aplikacja jutro pokazuje.',
+  testy: 'Komplet testów przechodzi: 206 testów reguł planu, 320 sprawdzeń kolorów i 137 scenariuszy w przeglądarce. Check-inu, wykresów i przeglądu pilnuje 41 testów reguł i 22 scenariusze. Testy sprawdziłem też 129 celowymi usterkami w kodzie. Pierwsze podejście wykryło 115 ze 127; do pozostałych dopisałem brakujące sprawdzenia, a w dwóch miejscach usunąłem zbędny kod. Teraz testy wykrywają każdą.',
+  kryteria: 'Kryterium ze specyfikacji „check-in zapisuje się i pojawia na wykresach masy i talii” jest testem w przeglądarce. Test kopii danych (kopia i przywrócenie na czystej instalacji) obejmuje teraz także check-iny.',
+  przeglad: 'Niezależny sprawdzający przejrzał całą tę część przed wydaniem. Nie znalazł nic krytycznego. Sześć rzeczy ważnych poprawiłem, każdą z testem, który najpierw nie przechodził: w niedzielę przed wizytą check-in podawał niedokończony tydzień jako zamknięty; wykres spięć brzucha szedł po wyciągu z wizyt lekkich zamiast po maszynie; dni sprzed instalacji aplikacji były liczone jako zaplanowane i niezrobione; liczba ciężkich sesji pomijała sesje dopisane wstecznie, a reguła o obecności mogła dać nieprawdziwy werdykt; „Kopiuj do rozmowy” było dostępne tylko od niedzieli do środy; błąd w regułach check-inu mógł odciąć ekran Dziś. Poprawiłem też kilkanaście drobniejszych, w tym niezapisany wpis, który ginął po dotknięciu tła. Pięć drobiazgów odłożyłem; są na liście wyżej. Poprawek po przeglądzie nikt niezależny już nie czytał: pilnują ich testy.',
   // Uzupełnia się po publikacji, wynikiem `tools/sprawdz-publikacje.mjs` i `tools/przejdz-strone.mjs`; puste zdanie nie trafia do pliku.
-  strona: 'Strona projektu podaje wersję 2B.8: wszystkie 76 plików aplikacji zgadza się z wykazem, a przebieg pod prawdziwym adresem (pierwsze uruchomienie, praca bez sieci, sprawdzenie wersji, instrukcja instalacji) przeszedł 20 z 20 sprawdzeń.',
+  strona: '',
 };

@@ -38,9 +38,14 @@ Zgoda właściciela: 24.12.2026, „Zacznij check-in”, na pytanie o niedzielny
 | K8 | Zakres wykresów wybiera jeden przełącznik na górze karty: 4 tygodnie, 12 tygodni, całość (domyślnie 12). | Jeden zakres dla wszystkich wykresów. |
 | K9 | Wykres ćwiczenia ma dwa małe wykresy o wspólnej osi czasu: ciężar (albo numer otworu) i powtórzenia średnio na serię z pasmem zakresu z planu. Wariant sprzętu: ten z największą liczbą wizyt. | Dwie miary na jednej osi wprowadzałyby w błąd; pasmo pokazuje podwójną progresję. |
 | K10 | „Serie na partię” to lista pasków dla bieżącego tygodnia: zrobione serie względem planu tygodnia (trzy ciężkie sesje z kolejki i wizyty lekkie z harmonogramu, na poziomie tygodnia; w planie 5–16 tabela objętości z planu). | Specyfikacja: słupki względem planu. |
-| K11 | Przegląd po 2 i 4 tygodniach pokazuje liczby z okresu i reguły z dokumentu planu. Trzy reguły o jednoznacznym warunku aplikacja zaznacza sama (objawy co najmniej raz; za mało wizyt przez 2 tygodnie; talia rośnie szybciej niż 1 cm na miesiąc), przy pozostałych podaje tylko liczby. | „Aplikacja ma tylko pokazywać te reguły i dane do decyzji.” |
+| K11 | Przegląd po 2 i 4 tygodniach pokazuje liczby z okresu i reguły z dokumentu planu. Dwie reguły o jednoznacznym warunku aplikacja zaznacza sama (objawy co najmniej raz; za mało wizyt albo sesji przez 2 tygodnie z rzędu), przy pozostałych podaje tylko liczby. Reguły o talii i masie nie są zaznaczane. | „Aplikacja ma tylko pokazywać te reguły i dane do decyzji.” Masa i obwody są w aplikacji tylko wykresami (decyzja 8). |
 | K12 | Po zapisaniu check-inu aplikacja przypomina o kopii danych, jeśli nie było jej od 7 dni. | Plan etapu 2: przypomnienie o kopii przy check-inie. |
-| K13 | Wykresy planu 5–16 z dokumentu (ciężar na slot osobno dla domu i siłowni, porównanie końca bloków, znaczniki trybu) czekają na start tego planu. | Plan 5–16 nie jest jeszcze włączony. |
+| K13 | Wykresy planu 5–16 z dokumentu (ciężar na slot osobno dla domu i siłowni, porównanie końca bloków, znaczniki trybu) czekają na start tego planu. Przeglądu po 2 i 4 tygodniach w planie 5–16 nie ma. | Plan 5–16 nie jest jeszcze włączony, a jego dokument nie ma reguł takiego przeglądu. |
+| K14 | Wiersz „Ostatni wynik” otwiera historię tego ćwiczenia (ten sam wykres co dla czterech głównych), dla każdego ćwiczenia i wariantu sprzętu. | Bez okrojonych wersji: wykres ma każde ćwiczenie, nie tylko cztery. |
+| K15 | Przełącznik zakresu pojawia się razem z pierwszymi danymi. | Na pustej karcie nie ma czego zawężać. |
+| K16 | Dzień z objawami po wysiłku ma na wykresie oceny romb w osobnym pasie pod polem, nie na osi wartości. | Romb przy zerze wyglądałby jak ocena 0; dzień z objawami może nie mieć oceny. |
+| K17 | Przegląd kończy się na tygodniu odniesienia: w niedzielę bieżącym, w pozostałe dni ostatnim zakończonym. Przypomnienie o nim stoi w karcie check-inu tygodnia 2 i 4. | Przegląd robi się razem z check-inem. |
+| K18 | Jedna reguła przeglądu, o spadającej masie, ma w danych brzmienie krótsze o jedno słowo niż w dokumencie planu: „Masa spada”. | Repozytorium jest publiczne, a pominięte słowo opisuje historię właściciela. |
 
 ## Review Focus
 
@@ -90,9 +95,9 @@ Zgoda właściciela: 24.12.2026, „Zacznij check-in”, na pytanie o niedzielny
 
 ### Task 4: Przegląd po 2 i 4 tygodniach
 
-**Files:** Modify `data/plan.json` (sekcja `przeglad` z regułami z dokumentu planu), `app/js/logika/checkin.js`; create `app/js/komponenty/arkusz-przeglad.js`. Test: `test/logika/checkin.test.mjs`, `test/e2e/checkin.test.mjs`.
+**Files:** Modify `data/plan.json` (`reguly.przeglad` z regułami z dokumentów planu), `app/js/checkin.js`; create `app/js/logika/przeglad.js`, `app/js/komponenty/arkusz-przeglad.js`. Test: `test/logika/przeglad.test.mjs`, `test/e2e/przeglad.test.mjs`.
 
-**Interfaces (Produces):** `przegladOkresu(plan, ustawienia, dane, tygodnie, dzis, pierwszyDzien, opcje): { od, do, fakty, reguly: [{ obserwacja, dzialanie, stan: 'dotyczy' | 'nie-dotyczy' | 'brak-danych' | null, zDanych }] }`; `tekstPrzegladu(przeglad): string`.
+**Interfaces (Produces):** `przegladOkresu(plan, ustawienia, dane, ile, dzis, pierwszyDzien, opcje): { ile, okres: { od, do, numery }, niepelny, wariant, tygodnie, cwiczenia, masa, talia, reguly: [{ obserwacja, dzialanie, stan: 'dotyczy' | 'nie-dotyczy' | 'brak-danych' | null, zDanych, uwaga }] } | { brak }`; `przegladWypada(plan, ustawienia, dzis, opcje): 2 | 4 | null`; `tekstPrzegladu(przeglad): string`.
 
 - [ ] Testy (najpierw), implementacja, commit.
 

@@ -23,7 +23,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   // Strona jest samowystarczalna: żadnych plików z zewnątrz (odnośniki do kliknięcia są dozwolone, a zrzuty ekranu
   // są wpisane w stronę w całości).
   assert.doesNotMatch(html, /<link\b|<script[^>]+src=|url\(\s*["']?https?:|<img\b(?![^>]*\bsrc="data:image\/jpeg;base64,)|<iframe\b/);
-  assert.equal((html.match(/<img\b/g) || []).length, 15, 'piętnaście zrzutów ekranu');
+  assert.equal((html.match(/<img\b/g) || []).length, 21, 'dwadzieścia jeden zrzutów ekranu');
   assert.match(html, /<meta name="claude:search" content="[^"]{40,600}">/);
 
   serwer = await uruchomSerwer({ katalog: kat });
@@ -38,33 +38,35 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   const odpowiedz = () => strona.locator('#gotowa-odpowiedz').inputValue();
   const ile = () => strona.locator('.pasek [data-ile]').innerText();
   assert.equal(await strona.locator('h1').innerText(), 'Pod ręką');
-  // Wydanie 10 z 24.12.2026: 4 decyzje i 2 wymagane informacje z telefonu.
-  assert.equal(await ile(), '0 z 6');
-  assert.match(await odpowiedz(), /^Odpowiedź do pliku „Pod ręką”, wydanie \d\d\.\d\d\.\d{4}( \(\d\))?\nBez odpowiedzi: D1, D2, D3, D4, I1, I2$/);
+  // Wydanie 11 z 25.12.2026: 5 decyzji i 2 wymagane informacje z telefonu.
+  assert.equal(await ile(), '0 z 7');
+  assert.match(await odpowiedz(), /^Odpowiedź do pliku „Pod ręką”, wydanie \d\d\.\d\d\.\d{4}( \(\d\))?\nBez odpowiedzi: D1, D2, D3, D4, D5, I1, I2$/);
 
   // Jedna odpowiedź ręcznie, reszta decyzji przyciskiem rekomendacji; ręczny wybór zostaje.
   await strona.locator('label.opcja', { has: strona.locator('#koniec-od-biezacej-chwili-B') }).click();
-  assert.match(await odpowiedz(), /D3 \(godzina końca przy późniejszym wyjściu\): B/);
+  assert.match(await odpowiedz(), /D4 \(godzina końca przy późniejszym wyjściu\): B/);
   await strona.getByRole('button', { name: 'Zaznacz rekomendacje' }).click();
   const poRek = await odpowiedz();
-  assert.match(poRek, /D1 \(trening bez telefonu a awans\): A\nD2 \(wieczorny przycisk powrotu\): A\nD3 \(godzina końca przy późniejszym wyjściu\): B\nD4 \(porządek na GitHubie\): A/);
-  assert.equal(await ile(), '4 z 6');
+  assert.match(poRek, /D1 \(reguła o talii w przeglądzie\): A\nD2 \(trening bez telefonu a awans\): A\nD3 \(wieczorny przycisk powrotu\): A\nD4 \(godzina końca przy późniejszym wyjściu\): B\nD5 \(porządek na GitHubie\): A/);
+  assert.equal(await ile(), '5 z 7');
 
   await strona.locator('#wersja-ios-pole').fill('26.2');
   assert.match(await odpowiedz(), /I1 \(wersja iOS\): 26\.2/);
   assert.match(await odpowiedz(), /Bez odpowiedzi: I2$/);
   // Pola nieobowiązkowe (filmy, poprawki własnymi słowami) nie są na liście braków, ale wpisane trafiają do odpowiedzi.
   await strona.locator('#uwagi-pole').fill('Z12: w seriach przed ostatnią RIR 2');
-  assert.match(await odpowiedz(), /I4 \(poprawki\): Z12: w seriach przed ostatnią RIR 2/);
+  assert.match(await odpowiedz(), /I5 \(poprawki\): Z12: w seriach przed ostatnią RIR 2/);
+  await strona.locator('#pomiar-ramienia-i-klatki-pole').fill('ramię prawe, napięte');
+  assert.match(await odpowiedz(), /I4 \(sposób pomiaru ramienia i klatki\): ramię prawe, napięte/);
 
   // Raport z telefonu: dwa punkty ręcznie, reszta jednym przyciskiem.
   await strona.locator('details.zwin:has([data-poz]) > summary').click();
   await strona.locator('label', { has: strona.locator('#odbior-inny-plan-ok') }).click();
   await strona.locator('label', { has: strona.locator('#odbior-ustawienia-516-zle') }).click();
-  assert.match(await odpowiedz(), /Raport z telefonu: działa 8; nie działa 10; bez odpowiedzi 1–7, 9, 11–28/);
+  assert.match(await odpowiedz(), /Raport z telefonu: działa 11; nie działa 13; bez odpowiedzi 1–10, 12, 14–31/);
   await strona.getByRole('button', { name: 'Zaznacz „działa” w pozostałych' }).click();
-  assert.match(await odpowiedz(), /Raport z telefonu: działa 1–9, 11–28; nie działa 10\n/);
-  assert.equal(await strona.locator('summary [data-ile-spr]').innerText(), '28 z 28');
+  assert.match(await odpowiedz(), /Raport z telefonu: działa 1–12, 14–31; nie działa 13\n/);
+  assert.equal(await strona.locator('summary [data-ile-spr]').innerText(), '31 z 31');
 
   // Kopiowanie z paska na dole.
   await strona.locator('.pasek').getByRole('button', { name: 'Kopiuj odpowiedź' }).click();
@@ -89,7 +91,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   assert.equal(uklad.poziom, false, 'strona nie przewija się w poziomie');
 
   await strona.getByRole('button', { name: 'Wyczyść odpowiedzi' }).click();
-  assert.equal(await ile(), '0 z 6');
+  assert.equal(await ile(), '0 z 7');
   assert.deepEqual(bledy, [], 'konsola bez błędów');
   await kontekst.close();
 });

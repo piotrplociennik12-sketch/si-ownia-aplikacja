@@ -359,20 +359,98 @@ Odłożone: arkusz poziomu pokazuje „4 z 3” po dołożonej sesji; „Do zrob
 
 Rozstrzygnięcia wykonawcze, których sprawdzający nie oceniał: skutki uboczne przesunięcia (po sesji z wyboru w niedzielę poniedziałek jest domyślnie lekki; sesja z wyboru przerwana po co najmniej połowie serii nie liczy się do kompletu, a zastępuje jutrzejszą ciężką, zgodnie z regułą kolejki B1) zostają jako Z67; arkusz poziomu w dniu z oceną o 3 wyższą od bazy nie wskazuje dzisiejszego dnia jako drogi do kompletu, mówi tylko, że sesję da się wybrać do niedzieli; plan 1–4 nie ma odpowiednika reguły „sesja zrobiona dzień później w dniu bez sesji” z planu 5–16, bo w planie codziennym każdy dzień ma własną wizytę; wpis wsteczny w dniu ciężkim liczy się do progu tygodnia według kalendarza, jak dotąd; to, czy pełna sesja przy zaznaczonych objawach jest właściwa, jest decyzją właściciela i aplikacja jej nie ocenia.
 
+## Niedzielny check-in, wykresy postępu i przegląd po 2 i 4 tygodniach (24.12.2026)
+
+Zgoda właściciela z 24.12.2026: „Zacznij check-in” (krok C1 planu etapu 2). Plan wdrożenia z założeniami: `docs/etap-2/PLAN-CHECKIN-POSTEP.md`. Tryb pracy bez zmian: najpierw przetrawić źródła, potem budować, poprawki po zbudowaniu.
+
+### Co zostało zbudowane
+
+- **Check-in tygodnia.** Arkusz z polami talia, ramię, klatka, przełącznikiem „zdjęcia zrobione” i uwagami. Pod polami liczby tygodnia, które aplikacja liczy sama: średnia masy z porannych pomiarów, zaliczone dni na tle planowych, ciężkie sesje, najwyższa ocena poranna z bazą, dni z objawami, ostatni wynik spięć brzucha. „Kopiuj do rozmowy” składa tekst we wzorze z dokumentu planu.
+- **Karta Postęp.** Wykresy ze specyfikacji (sekcja 5): cztery główne ćwiczenia (ciężar i powtórzenia na wspólnej osi czasu), serie na partię względem planu tygodnia, ocena poranna z bazą i progami, średnia tygodniowa masy, talia, ramię i klatka. Do tego lista tygodni z check-inami i historia każdego ćwiczenia w arkuszu.
+- **Przegląd po 2 i 4 tygodniach.** Arkusz z liczbami okresu i regułami z dokumentów planu (`data/plan.json`, `reguly.przeglad`). Aplikacja niczego na ich podstawie nie zmienia.
+
+### Założenia przyjęte przy budowie, do poprawek właściciela
+
+| Nr | Założenie | Skąd |
+|---|---|---|
+| Z73 | Check-in należy do tygodnia od poniedziałku do niedzieli i jest zapisany pod datą poniedziałku (magazyn `checkiny`, klucz `tydzien`). | Zmiana daty startu planu nie przestawia zapisanych check-inów. |
+| Z74 | Check-in jest „do zrobienia” w niedzielę, a potem jeszcze od poniedziałku do środy za miniony tydzień. Tydzień rozruchu i tygodnie sprzed aplikacji nie przypominają. | Plan podaje niedzielę; trzy dni zapasu na poranny pomiar. |
+| Z75 | Przypominają: kropka przy karcie Postęp, karta na górze Postępu, linia na ekranie po wizycie i odnośnik w wierszu „Gotowe” porannej oceny. Ekran Dziś w zwykłym stanie się nie zmienia. | Zasada ekranu Dziś. |
+| Z76 | Pola: talia (40–200 cm), ramię (15–70 cm), klatka (50–200 cm), do jednego miejsca po przecinku; przełącznik zdjęć; uwagi do 500 znaków. Wszystkie nieobowiązkowe, pusty check-in też się zapisuje. Zły wpis niczego nie zapisuje, a arkusz wraca do pola. | Lepszy check-in niepełny niż żaden. |
+| Z77 | Ramię i klatka wypadają, gdy nie było ich nigdy albo od ostatniego pomiaru minęły co najmniej 4 tygodnie; talia w planie podstawowym co 2 tygodnie. Pola da się wypełnić także poza kolejnością. | Decyzja 7 z 15.12.2026 i dokumenty planu. |
+| Z78 | Liczby tygodnia liczą się przy każdym otwarciu, nie są zapisywane. Spięcia brzucha: wynik w wariancie głównym ćwiczenia (tym z ciężkich sesji, u właściciela maszyna), ostatnia taka wizyta w tygodniu; gdy w tym tygodniu jej nie było, inny wariant. | Założenie 10 z 15.12.2026; wzór check-inu pyta o maszynę. |
+| Z79 | Z listy da się otworzyć każdy tydzień planu od instalacji aplikacji (do 16 wstecz) oraz każdy tydzień z zapisanym check-inem: do zrobienia, do zmiany, do usunięcia (usunięcie wymaga drugiego dotknięcia). Bieżący tydzień także przed niedzielą. Tygodnia rozruchu na liście nie ma. | Bez okrojonych wersji; pomyłkę da się poprawić. |
+| Z80 | Gdy telefon nie pozwoli użyć schowka, tekst otwiera się w arkuszu do zaznaczenia ręcznie. | Schowek bywa niedostępny w przeglądarce wbudowanej w inną aplikację. |
+| Z81 | Po zapisaniu check-inu karta przypomina o kopii danych, jeśli nie było jej od 7 dni. | Plan etapu 2: przypomnienie o kopii przy check-inie. |
+| Z82 | Jeden przełącznik zakresu dla wykresów: 4 tygodnie, 12 tygodni, całość (domyślnie 12). Pojawia się razem z pierwszymi danymi. | Jeden zakres dla wszystkich wykresów. |
+| Z83 | Wykres ma jedną serię i jedną oś wartości. Ćwiczenie to dwa pola o wspólnej osi czasu (ciężar albo numer otworu; powtórzenia albo sekundy średnio na serię) z pasmem bieżącego zakresu z planu. Wykres, dowód postępu i wynik w check-inie idą po wariancie głównym ćwiczenia: tym z ciężkich sesji (przy remisie ostatnio używanym), a gdy ćwiczenia w ciężkich sesjach nie ma, po wariancie z największą liczbą wizyt. Wizyty w innej jednostce niż ostatnia są pomijane i policzone w podpisie. RIR jest w odczycie i w tabeli, nie na wykresie. | Dwie miary na jednej osi wprowadzałyby w błąd. Progresję niesie ciężka sesja, a wizyt lekkich z innym wariantem jest więcej. |
+| Z84 | Wykres pojawia się od dwóch punktów; wcześniej stoi liczba i zdanie, kiedy wykres będzie. Każdy wykres ma tabelę z liczbami („Pokaż liczby”), a odczyt nad wykresem pokazuje ostatni punkt albo punkt wybrany dotknięciem lub strzałkami. | Wykres z jednego punktu niczego nie mówi; liczby nie mogą zależeć od trafienia w punkt. |
+| Z85 | Oś masy i obwodów ma co najmniej 4 kg albo 4 cm rozpiętości. | Mała zmiana nie powinna wypełniać całej wysokości wykresu. |
+| Z86 | Dzień z objawami po wysiłku ma na wykresie oceny romb w osobnym pasie pod polem i legendę; linie bazy i progów mają podpisy. | Romb przy zerze wyglądałby jak ocena 0; stan nie samym kolorem. |
+| Z87 | „Serie na partię” pokazuje bieżący albo poprzedni tydzień na tle planu tygodnia: ciężkie sesje po kolei z kolejki, wizyty lekkie z harmonogramu i domyślny Dom D we wtorek planu podstawowego od poziomu 3, na poziomie tygodnia, bez pozycji opcjonalnych. Plan liczy się od dnia instalacji aplikacji (podpis to mówi), a tygodnia sprzed aplikacji nie ma w przełączniku. Ciężka sesja zrobiona z wyboru poza harmonogramem nie zmienia planu, więc zrobionych serii może być więcej niż planowych. W planie 5–16 planem jest tabela objętości z dokumentu. | Specyfikacja: słupki względem planu. |
+| Z88 | Wiersz „Ostatni wynik” otwiera historię tego ćwiczenia w arkuszu, dla każdego ćwiczenia i wariantu sprzętu. | Wykres ma każde ćwiczenie, nie tylko cztery główne. |
+| Z89 | Przegląd kończy się na tygodniu odniesienia: w niedzielę bieżącym, w pozostałe dni ostatnim zakończonym. Nie sięga przed tydzień 1 ani przed instalację aplikacji. Przypomnienie stoi w karcie check-inu tygodnia 2 i 4; wejście jest też pod listą check-inów. Po starcie planu 5–16 przegląd zostaje dostępny i obejmuje ostatnie tygodnie planu 1–4. | Przegląd robi się razem z check-inem; liczby z planu 1–4 nie powinny znikać w dniu zmiany planu. |
+| Z90 | Aplikacja sama sprawdza tylko dwie reguły przeglądu: objawy po wysiłku co najmniej raz oraz za mało zaliczonych dni (plan podstawowy: ciężkich sesji) przez dwa tygodnie z rzędu. Reguła zostaje nierozstrzygnięta, gdy rozstrzyga ją dzisiejszy, jeszcze otwarty dzień, gdy w okresie zmienił się wariant planu albo gdy tydzień ma nieuzupełnione dni sprzed instalacji aplikacji. Przy werdykcie „dotyczy” aplikacja wymienia zaplanowane dni wolne z tych tygodni. Reguły o masie, talii i o tym, czy ciężary rosną, zostają do oceny właściciela. | „Aplikacja ma tylko pokazywać te reguły i dane do decyzji”; masa i obwody tylko jako wykresy (decyzja 8). |
+| Z91 | Przy regule o objawach stoi zdanie o tym, co aplikacja po objawach robi sama (wizyty lekkie skrócone przez 4 dni, powtórka poziomu). | Reguła z dokumentu („przez tydzień”) i reakcja aplikacji to dwie różne rzeczy. |
+| Z92 | Jedna reguła przeglądu, o spadającej masie, ma w danych brzmienie krótsze o jedno słowo niż w dokumencie planu: „Masa spada”. | Repozytorium jest publiczne, a pominięte słowo opisuje historię właściciela; z tego samego powodu nie cytują go dokumenty ani plik „Pod ręką”. |
+| Z93 | Reguły przeglądu po 2 i 4 tygodniach dotyczą tylko planu na tygodnie 1–4: tygodnie planu 5–16 do przeglądu nie wchodzą. Wykresy z dokumentu planu 5–16 (ciężar na slot osobno dla domu i siłowni, porównanie końca bloków, znaczniki trybu) czekają na start tego planu. | Dokument planu 5–16 nie ma reguł takiego przeglądu, a sam plan nie jest jeszcze włączony. |
+| Z94 | Sposób pomiaru ramienia i klatki nie jest opisany w dokumentach, więc arkusz mówi tylko „mierz zawsze w tym samym miejscu i o tej samej porze dnia”. | Aplikacja nie wymyśla protokołu pomiaru. |
+| Z95 | Liczby tygodnia mówią, gdy nie są ostateczne: w niedzielę przed zapisem dnia „przed dzisiejszą wizytą” (w arkuszu: „Dzisiejszy dzień jest jeszcze otwarty”), w trakcie tygodnia „tydzień jeszcze trwa”. Przegląd ma w takim dniu dopisek „dzisiejszy dzień jeszcze otwarty” przy bieżącym tygodniu, w arkuszu i w tekście do skopiowania. | Trening jest wieczorem, a check-in bywa robiony rano. Przegląd kodu, ustalenie I1. |
+| Z96 | Check-in i przegląd nie liczą nieuzupełnionych dni sprzed instalacji aplikacji i mówią, od którego dnia liczą. Karta Regularność trzyma w liczniku cały tydzień planu, tak jak dotąd (Z38), bo tam da się te dni uzupełnić; po uzupełnieniu liczby są wszędzie takie same. | Aplikacja nie wie, co działo się przed instalacją, więc nie może podać tych dni jako „zaplanowane i niezrobione”. Przegląd kodu, ustalenie I3. |
+| Z97 | Ciężkie sesje w check-inie i w przeglądzie liczą się jak do tygodnia ukończonego: sesja z kolejki zrobiona co najmniej w połowie oraz pełna wizyta dopisana wstecznie w dniu ciężkim. Awans poziomu liczy się osobno, ostrzej, i ma własny arkusz. | Check-in mówi o obecności, a nie o awansie. Przegląd kodu, ustalenie I4. |
+| Z98 | Numer tygodnia w check-inie jest taki sam jak na ekranie Dziś: w planie 5–16 liczony od jego startu, a ciężkie sesje nazywają się wtedy sesjami rdzenia. | Jedna rzecz ma jedną nazwę. |
+| Z99 | Arkusz check-inu ma drugi przycisk „Zapisz i skopiuj do rozmowy”, więc check-in zrobiony po czasie (z listy tygodni) też da się od razu wkleić w rozmowę. | Przegląd kodu, ustalenie I5: kopiowanie było tylko w karcie od niedzieli do środy. |
+| Z100 | Niezapisany wpis w arkuszu check-inu zostaje jako szkic w pamięci przeglądarki (jeden szkic, dla jednego tygodnia) i wraca przy następnym otwarciu arkusza, także po ponownym uruchomieniu aplikacji. Arkusz mówi, że wpisy wróciły, i ma przycisk „Odrzuć”. Szkic nie jest częścią danych: nie trafia do kopii i znika po zapisie albo usunięciu check-inu. | Arkusz zamyka dotknięcie tła, a telefon potrafi przeładować aplikację po powrocie z galerii zdjęć. |
+| Z101 | Wykres ramienia i klatki nie zależy od przełącznika zakresu: zawsze idzie od pierwszego pomiaru. | Pomiar jest co 4 tygodnie, więc w zakresie 4 tygodni zmieściłby się najwyżej jeden punkt. |
+| Z102 | Błąd w regułach check-inu nie może odciąć dolnego paska kart: przypomnienia wtedy po prostu nie ma, a opis błędu trafia do dziennika w Ustawieniach. | Pasek kart jest na każdym ekranie, także na ekranie Dziś. Przegląd kodu, ustalenie I6. |
+
+### Przegląd kodu (24.12.2026, niezależny sprawdzający, zakres od wydania 2B.8)
+
+Wynik: bez ustaleń krytycznych. Sześć ważnych, wszystkie poprawione przed wydaniem, każde z testem, który najpierw nie przechodził:
+
+- **I1.** W niedzielę przed wizytą check-in podawał niedokończony tydzień jako zamknięty („Wizyty: 5 z 7”). Teraz liczby mają dopisek, a arkusz zdanie o otwartym dniu (Z95).
+- **I2.** Wykres i przegląd spięć brzucha szły po wariancie z wizyt lekkich (wyciąg), a check-in i karta Regularność po maszynie. Teraz wszędzie decyduje wariant główny ćwiczenia (Z83).
+- **I3.** Dni sprzed instalacji aplikacji były liczone jako zaplanowane i niezrobione w check-inie, w przeglądzie i w „Seriach na partię” (Z96, Z87).
+- **I4.** Liczba ciężkich sesji pomijała sesje dopisane wstecznie i zrobione co najmniej w połowie, a reguła o obecności mogła dać nieprawdziwy werdykt: inny wariant planu w okresie, dni sprzed aplikacji, zaplanowany dzień wolny w niedzielę (Z97, Z90).
+- **I5.** „Kopiuj do rozmowy” było tylko w karcie od niedzieli do środy (Z99).
+- **I6.** Błąd w regułach check-inu odcinałby dolny pasek kart, a z nim ekran Dziś (Z102).
+
+Poprawione drobniejsze: niezapisany wpis ginął po dotknięciu tła (Z100); przycisk „Gotowe” przy ocenie porannej zwęził się (wrócił do pełnej szerokości, odnośnik do check-inu dochodzi tylko wtedy, gdy check-in czeka); wiersz rozruchu na liście check-inów; numer tygodnia w planie 5–16 inny niż na ekranie Dziś (Z98); podpis „Wizyty” przy liczbie zaliczonych dni (teraz „Zaliczone dni”); cztery zdania, które w szczególnych sytuacjach mówiły nieprawdę („wykres po drugiej wizycie”, gdy wizyt było więcej poza zakresem; „po drugim pomiarze” dla ramienia i klatki w zakresie 4 tygodni; „następny pomiar” liczony od dalszego z dwóch; „zostaje talia”, gdy talia nie wypadała); połówki na osi numeru otworu; brak RIR w odczycie i w tabeli wykresu; wtorkowy Dom D poza planem serii tygodnia. Jedno ustalenie okazało się nieaktualne: krój 15 px w polu tekstu do ręcznego skopiowania (iPhone powiększa stronę po dotknięciu pola z krojem poniżej 16 px) był martwą deklaracją, bo pole dziedziczy krój z etykiety; deklarację usunąłem, a test pilnuje, żeby krój tego pola nie spadł poniżej 16 px.
+
+Rozstrzygnięcia po przeglądzie:
+
+- Wspólny licznik tygodnia w karcie Regularność zostaje taki, jak ustalono wcześniej (Z38). Nieuzupełnione dni sprzed instalacji pomijają tylko check-in i przegląd. Koszt: w pierwszym, niepełnym tygodniu oba ekrany pokazują różny mianownik, dopóki właściciel nie uzupełni wcześniejszych dni; arkusz check-inu mówi to wprost.
+- Przegląd zostaje dostępny po starcie planu 5–16 (zmiana rozstrzygnięcia z budowy, Z89).
+- Historia dowolnego ćwiczenia w arkuszu (Z88) jest dodatkiem ponad plan i tak jest przedstawiona właścicielowi: jako dodatek, nie jako jego prośba.
+- Brzmienie reguły „Masa spada” (Z92) i to, że aplikacja nie rozstrzyga sama reguły o talii (Z90), idą do właściciela w pliku „Pod ręką”.
+
+Odłożone drobiazgi (żaden nie zmienia treningu):
+
+1. Tydzień starszy niż 16 tygodni bez zapisanego check-inu nie ma wiersza na liście (zapisane są na niej zawsze).
+2. Dopisek „aplikacja liczy od…” jest nieścisły, gdy właściciel uzupełnił tylko część dni sprzed instalacji: uzupełnione dni są liczone, a dopisek dalej podaje dzień instalacji.
+3. Szkic check-inu jest jeden: wpis zaczęty w arkuszu innego tygodnia zastępuje poprzedni szkic.
+4. W planie 5–16 „Serie na partię” w tygodniu instalacji pokazują tabelę objętości na cały tydzień (plan 1–4 liczy od dnia instalacji).
+5. Ciężka sesja zrobiona z wyboru poza harmonogramem nie podnosi planu serii tygodnia, więc „zrobione” może przekroczyć „plan”.
+
+Po przeglądzie, przy oglądaniu zrzutów do pliku „Pod ręką”, doszła jeszcze jedna poprawka tego samego rodzaju co I1: w niedzielę przed wizytą wiersz bieżącego tygodnia w przeglądzie nie mówił, że dzień jest otwarty. Teraz ma dopisek (Z95), w arkuszu i w tekście do skopiowania.
+
+Sprawdzenia przed wydaniem 2C.1 (25.12.2026): `npm run sprawdz` przechodzi (206 testów reguł, 320 sprawdzeń kolorów, 137 scenariuszy w przeglądarce). Testy sprawdzone 129 celowymi usterkami w kodzie (84 w regułach, 45 na ekranach): pierwsze podejście wykryło 115 ze 127, do pozostałych doszły brakujące sprawdzenia, a w dwóch miejscach zbędny kod został usunięty; po poprawkach wykrywane są wszystkie. Kontrast napisów na nowych ekranach zmierzony w obu trybach: 1120 napisów, żaden poniżej progu. Na iPhonie nic nie jest sprawdzone. Poprawek po przeglądzie nikt niezależny nie czytał drugi raz: pilnują ich testy.
+
 ## Pytania, które wyszły w budowie
 
 Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
 
-Stan na 24.12.2026 po wydaniu 2B.7: osiem założeń z opcjami i pytanie o zamiennik tricepsa są rozstrzygnięte (dział „Odpowiedzi właściciela na osiem pytań”). W pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czekają cztery decyzje; pozostałe założenia z listy Z1–Z28 są tam do wglądu.
+Stan na 25.12.2026 po wydaniu 2C.1: osiem założeń z opcjami i pytanie o zamiennik tricepsa są rozstrzygnięte (dział „Odpowiedzi właściciela na osiem pytań”). W pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czeka pięć decyzji; pozostałe założenia są tam do wglądu.
 
 | Pytanie | Rekomendacja | Bez odpowiedzi |
 |---|---|---|
+| Reguła o talii w przeglądzie po 2 i 4 tygodniach: czy aplikacja ma ją rozstrzygać sama | Zostawić ocenie właściciela: aplikacja pokazuje pomiary obok reguły | Zostaje jak jest |
 | Pełna wizyta wpisana wstecznie w dniu ciężkiej sesji a awans poziomu | Zostawić: do awansu liczą się sesje poprowadzone w aplikacji | Zostaje jak jest |
 | Start wizyty z ekranu powrotu wieczorem bez oceny porannej | Zostaje jedno dotknięcie (19A) | Zostaje jedno dotknięcie |
 | Godzina końca wizyty po planowej godzinie wyjścia | Liczyć od bieżącej chwili | Zostają planowe godziny |
 | Przesunięcie gałęzi głównej na aktualny stan | Zgoda | Gałąź główna bez zmian |
 
-Do tego dwie informacje z telefonu: wersja iOS i wiersz „Ekran” z Ustawień aplikacji (diagnoza pustego pasa pod dolnym paskiem).
+Do tego dwie informacje z telefonu: wersja iOS i wiersz „Ekran” z Ustawień aplikacji (diagnoza pustego pasa pod dolnym paskiem). Dochodzą dwie informacje do check-inu: jak właściciel mierzy ramię i klatkę (Z94) oraz czy brzmienie „Masa spada” (Z92) mu odpowiada.
 
 ## Czeka na potwierdzenie właściciela
 

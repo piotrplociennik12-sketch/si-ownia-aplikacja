@@ -22,12 +22,28 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | Niezależny przegląd kodu B1 | zrobione 23.12.2026 | Bez ustaleń krytycznych; 3 ważne i 7 mniejszych poprawionych przed wydaniem, 7 drobnych odłożonych. Opis w `../DECYZJE.md`. |
 | Planowany dzień wolny | zrobione 23.12.2026, wersja 2B.5 | Decyzja właściciela z 23.12. Plan `PLAN-DNI-WOLNE.md`, opis niżej, założenia Z43–Z52 i wynik przeglądu w `../DECYZJE.md`. |
 | B2. Reguły | zrobione 24.12.2026, wersja 2B.6 | Wersja skrócona na żądanie z rezerwą 2 dni, dom do wyboru (2B.1), wpis wsteczny (2B.4), blokada awansu i powtórka poziomu na ekranach (2B.6). |
-| C1. Check-in i postęp | nie zaczęty | |
+| C1. Check-in i postęp | zrobione 25.12.2026, wersja 2C.1 | Arkusz niedzielnego check-inu, karta Postęp z wykresami ze specyfikacji, przegląd po 2 i 4 tygodniach. Plan `PLAN-CHECKIN-POSTEP.md`, opis niżej, założenia Z73–Z102 w `../DECYZJE.md`. Na iPhonie niesprawdzone. |
+| Niezależny przegląd kodu C1 | zrobione 24–25.12.2026 | Bez ustaleń krytycznych; 6 ważnych i kilkanaście mniejszych poprawionych przed wydaniem, 5 drobnych odłożonych. Opis w `../DECYZJE.md`, dział „Niedzielny check-in, wykresy postępu i przegląd”. |
 | C2. Kopia w obie strony | zrobione 24.12.2026, wersja 2B.6 | Za zgodą właściciela przed C1. Przywracanie z pliku, test odtworzenia na czystej instalacji (kryterium 10), przypomnienie po wizycie, instrukcja w pliku „Pod ręką”. Na iPhonie niesprawdzone. |
 | Niezależny przegląd kodu 2B.6 | zrobione 24.12.2026 | Opis w `../DECYZJE.md`, dział „Poziom planu na ekranach i przywracanie kopii”. |
 | C3. Recenzja i odbiór | nie zaczęty | |
 
-Krok B1 (2B.4), planowany dzień wolny (2B.5), reszta kroku B2 i krok C2 (2B.6) oraz ciężka sesja do wyboru każdego dnia (2B.7, zgłoszenie właściciela z 24.12.2026; poprawki po niezależnym przeglądzie w 2B.8) są wydane. Następne: odbiór punktu 2B na telefonie właściciela, potem krok C1 (niedzielny check-in i wykresy) i C3 (recenzja i odbiór).
+Krok B1 (2B.4), planowany dzień wolny (2B.5), reszta kroku B2 i krok C2 (2B.6), ciężka sesja do wyboru każdego dnia (2B.7 i 2B.8) oraz krok C1 (2C.1, zgoda właściciela z 24.12.2026: „Zacznij check-in”) są wydane. Następne: uwagi właściciela z telefonu (pierwszy check-in wypada w niedzielę 27.12.2026, pierwszy przegląd po 2 tygodniach 3.01.2027), potem krok C3 (recenzja i odbiór całości). Powiadomienia są osobnym etapem po C3.
+
+## Wersja 2C.1 (25.12.2026): niedzielny check-in, wykresy postępu i przegląd
+
+Zgoda właściciela z 24.12.2026 („Zacznij check-in”). Plan w `docs/etap-2/PLAN-CHECKIN-POSTEP.md`, założenia Z73–Z102 i wynik przeglądu kodu w `docs/DECYZJE.md`.
+
+| Co | Gdzie | Uwagi |
+|---|---|---|
+| Reguły check-inu | `app/js/logika/checkin.js` | `tydzienCheckinu` (niedziela: bieżący tydzień; poniedziałek–środa: miniony), `stanCheckinu`, `pomiaryTygodnia` (co ile wypada talia, ramię, klatka), `liczbyTygodnia` (pola `stan`: `trwa`, `dzis-otwarty`, `zamkniety`; `odDnia`; `plan516`), `numerTygodnia` (jak na ekranie Dziś), `czytajPomiar`, `tekstCheckinu`. Zapis: magazyn `checkiny`, klucz `tydzien` (poniedziałek). |
+| Sterowanie check-inem | `app/js/checkin.js` | `otworz`, `zapiszCheckin` (z `kopiuj`), `usunCheckin`, `skopiuj` (zapas: arkusz `tekst`), szkic w `localStorage` pod kluczem `silownia-szkic-checkin` (`szkic`, `zapiszSzkic`, `odrzucSzkic`), `stanDzis` z zabezpieczeniem przed błędem reguł, wejścia do przeglądu. |
+| Dane do wykresów | `app/js/logika/wykresy.js`, `wariantGlowny` i `przyrostOdStartu` w `app/js/logika/progresja.js` | `zakresDni`, `seriaOcen`, `masaTygodniowo`, `pomiary`, `historiaCwiczenia` (wariant główny: z ciężkich sesji), `serieNaPartie` (plan tygodnia z silnika, od dnia instalacji, z wtorkowym Dom D planu podstawowego: `wtorekDomD` w `logika/harmonogram.js`), `skala`, `osCzasu`. |
+| Rysowanie wykresów | `app/js/komponenty/wykres.js`, `app/js/komponenty/wykresy-postepu.js` | Bez biblioteki: linie w SVG z `preserveAspectRatio="none"` i `vector-effect: non-scaling-stroke`, punkty i podpisy osi jako elementy HTML pozycjonowane procentami. Jedna seria w `--fill`, tabela z liczbami pod każdym wykresem, wybór punktu dotknięciem, przeciągnięciem i strzałkami (`stan.ui.wyk`). |
+| Przegląd po 2 i 4 tygodniach | `app/js/logika/przeglad.js`, `reguly.przeglad` w `data/plan.json`, `komponenty/arkusz-przeglad.js` | Reguły przepisane z dokumentów planu; aplikacja sama ocenia tylko te z polem `warunek` (`flaga`, `wizyty`, `ciezkie`). Stany reguły: `dotyczy`, `nie-dotyczy`, `brak-danych`, bez oceny. Po starcie planu 5–16 okres kończy się na ostatnim tygodniu planu 1–4 (`poPlanie`). |
+| Ekrany | `ekrany/postep.js`, `komponenty/arkusz-checkin.js` (check-in, historia ćwiczenia, tekst do ręcznego skopiowania), `ekrany/po.js` (`liniaCheckinu`), `ekrany/dzis.js` (odnośnik w wierszu „Gotowe”), `main.js` (kropka przy karcie Postęp) | Ekran Dziś w zwykłym stanie bez zmian. Arkusze rozdziela `komponenty/arkusze.js` (`checkin`, `historia`, `tekst`, `przeglad`). |
+| Wspólne z kartą Regularność | `ciezkaDoProgu` (eksport) i `licznikTygodnia` w `app/js/logika/regularnosc.js` | Check-in liczy ciężkie sesje jak próg tygodnia ukończonego. Licznik karty Regularność zostaje bez zmian (cały tydzień planu); check-in odfiltrowuje nieuzupełnione dni sprzed instalacji, zanim go zawoła. |
+| Testy | `test/logika/{checkin,wykresy,przeglad}.test.mjs`, `test/e2e/{checkin,postep,przeglad}.test.mjs`, rekord check-inu w `test/e2e/kopia.test.mjs` | Zrzuty do pliku „Pod ręką”: blok 8 w `tools/zrzuty-pod-reka.mjs`. |
 
 ## Wersja 2B.7 (24.12.2026): ciężka sesja do wyboru każdego dnia
 
@@ -236,8 +252,8 @@ Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osad
 Wszystko, na co czekamy, jest w pliku „Pod ręką” (treść w `pod-reka/tresc.mjs`); tu tylko skrót dla kolejnej sesji.
 
 1. Rzeczy otwarte w samym planie 5–16: data startu tygodnia 5 i tryb (ustawia w aplikacji), filmy do pięciu nowych kart.
-2. Decyzje: wpis wsteczny a awans poziomu, start wizyty z ekranu powrotu bez oceny porannej, godzina końca przy późniejszym wyjściu, gałąź główna. (Próg tygodnia przy dniach wolnych: rozstrzygnięty 23.12.2026, zostaje bez zmian.)
-3. Informacje z telefonu: wersja iOS i linia „Ekran” z Ustawień aplikacji.
+2. Decyzje: reguła o talii w przeglądzie (czy aplikacja ma ją rozstrzygać sama), wpis wsteczny a awans poziomu, start wizyty z ekranu powrotu bez oceny porannej, godzina końca przy późniejszym wyjściu, gałąź główna. (Próg tygodnia przy dniach wolnych: rozstrzygnięty 23.12.2026, zostaje bez zmian.)
+3. Informacje: wersja iOS i linia „Ekran” z Ustawień aplikacji; sposób pomiaru ramienia i klatki; czy brzmienie reguły „Masa spada” odpowiada właścicielowi.
 4. Raport z telefonu, opcjonalny.
 
 Adres e-mail w polu autora pierwszego commitu zostaje (decyzja właściciela z 18.12.2026, opis w `../DECYZJE.md`).
@@ -250,10 +266,12 @@ Adres e-mail w polu autora pierwszego commitu zostaje (decyzja właściciela z 1
 - Po tygodniu 12 stos zaczyna się od nowa i ukończonego nie da się obejrzeć; karta Regularność liczy tygodnie od startu planu 1–4, a ekran Dziś w planie 5–16 od startu planu 5–16.
 - Odłożone po przeglądzie B1 (lista w `../DECYZJE.md`): wizyta w toku po 4:00, start planu dwa tygodnie naprzód, wiersz dowodu T09, interpunkcja zdania celu, licznik wizyt w Ustawieniach, nagłówek ekranu powrotu.
 - Odłożone po przeglądzie 2B.1 (lista w `../DECYZJE.md`): potwierdzenie przy wyłączaniu planu 5–16, przycisk RIR 0, wskazówka o tabliczce przy ławce, wspólny moduł tekstów planu dnia, testy superserii z cofnięciem i wznowieniem, szacunek czasu zależny od liczby serii, awans poziomu planu 1–4 po przesunięciu startu planu 5–16.
-- Import kopii, check-in i wykresy są w dalszych krokach.
+- Check-in: jeden szkic niezapisanego wpisu naraz; tydzień starszy niż 16 tygodni bez zapisanego check-inu nie ma wiersza na liście; dopisek „aplikacja liczy od…” jest nieścisły po uzupełnieniu tylko części dni sprzed instalacji (lista odłożonych drobiazgów w `../DECYZJE.md`).
+- Wykresy: jedna jednostka na wykres ćwiczenia (wizyty w innej są pominięte i policzone w podpisie); plan serii tygodnia nie rośnie po ciężkiej sesji zrobionej z wyboru; wykresów z dokumentu planu 5–16 (ciężar na slot osobno dla domu i siłowni, porównanie końca bloków) jeszcze nie ma.
+- Przegląd po 2 i 4 tygodniach obejmuje tylko tygodnie planu 1–4, a reguł o masie, talii i ciężarach aplikacja nie rozstrzyga sama.
 - Galeria systemu projektowego wymaga sieci (nie jest w pamięci aplikacji).
 - Na iPhonie właściciela pod dolnym paskiem kart jest pusty pas (opis w dziale „Po zrzucie z telefonu”).
 
 ## Do sprawdzenia na telefonie właściciela
 
-Pełna lista z instrukcją jest w `ODBIOR-2A.md`. Tego nie da się zweryfikować w tej sesji: instalacja z ikony, stuknięcie przy „Zrobione”, dźwięk przy grającej muzyce, blokada wygaszania, film w aplikacji z ekranu głównego, powrót z innej aplikacji, prawdziwe wcięcia ekranu i pasek stanu, aparat przy zdjęciu maszyny, klawiatura systemowa w arkuszu, arkusz udostępniania przy kopii danych.
+Pełna lista z instrukcją jest w `ODBIOR-2A.md`. Tego nie da się zweryfikować w tej sesji: instalacja z ikony, stuknięcie przy „Zrobione”, dźwięk przy grającej muzyce, blokada wygaszania, film w aplikacji z ekranu głównego, powrót z innej aplikacji, prawdziwe wcięcia ekranu i pasek stanu, aparat przy zdjęciu maszyny, klawiatura systemowa w arkuszu, arkusz udostępniania przy kopii danych, wybór pliku kopii, schowek przy „Kopiuj do rozmowy”, klawiatura z przecinkiem w polach check-inu, przeciąganie palcem po wykresie.
