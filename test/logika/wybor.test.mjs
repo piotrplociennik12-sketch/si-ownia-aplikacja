@@ -1,5 +1,7 @@
-// Wybór planu na dziś: gdzie (siłownia albo dom) i co (plan, wersja skrócona, sesja rdzenia przesunięta na dziś).
-// Lista opcji powstaje wyłącznie z tego, co definiują plany; wybór nie może obejść reguły oceny porannej.
+// Wybór planu na dziś: gdzie (siłownia albo dom) i co (plan, ciężka sesja z kolejki, wersja skrócona, dzień bez sesji).
+// Lista opcji powstaje wyłącznie z tego, co definiują plany. Plan z harmonogramu i wersja skrócona nie obchodzą reguły
+// oceny porannej; ciężka sesja wybrana ręcznie jest zawsze w całości (decyzja właściciela z 24.12.2026, testy
+// w ciezka.test.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { plan, plan516, karty, codzienny, podstawowy, puste, ciezka, ocena } from './pomoc.mjs';
@@ -15,10 +17,10 @@ const idCo = (o) => o.co.filter((x) => x.dostepna).map((x) => x.id);
 const zOcena = (dzien, dzis) => ({ ...puste(), oceny: [ocena('2026-12-17', 2), ocena('2026-12-18', 2), ocena('2026-12-19', 2), ocena('2026-12-20', 2), ocena(dzien, dzis)] });
 
 // ---------- plan 1–4 ----------
-test('dzień lekki: do wyboru plan i wersja skrócona, na siłowni albo w domu', () => {
+test('dzień lekki: do wyboru plan, ciężka sesja i wersja skrócona, na siłowni albo w domu', () => {
   const wt = '2026-12-22', o = opcjeDnia(plan, codzienny, puste(), wt);
   assert.deepEqual(o.miejsca, ['silownia', 'dom']);
-  assert.deepEqual(idCo(o), ['plan', 'skrot']);
+  assert.deepEqual(idCo(o), ['plan', 'ciezka', 'skrot']);
   assert.deepEqual(o.wybrane, { co: 'plan', gdzie: 'silownia' });
   const zPlanu = o.plan('plan', 'silownia');
   assert.deepEqual([zPlanu.nazwa, zPlanu.tryb, zPlanu.miejsce, zPlanu.generacja, zPlanu.pozycje.length, zPlanu.czasMin], ['Wizyta L1', 'pelna', 'silownia', '1-4', 3, 55]);
@@ -67,23 +69,23 @@ test('zamiennik wizyty lekkiej w domu ma 1 serię dead buga na poziomach 1–2 i
   assert.deepEqual([p.poziom, p.sesjaId, p.pozycje[0].serie], [3, 'DOM_L', 2]);
 });
 
-test('plan podstawowy: dzień z walking padem nie ma wyboru miejsca; wtorek od poziomu 3 to Dom D albo walking pad', () => {
+test('plan podstawowy: walking pad nie ma wyboru miejsca (ma je ciężka sesja z wyboru); wtorek od poziomu 3 to Dom D albo walking pad', () => {
   const wt1 = opcjeDnia(plan, podstawowy, puste(), '2026-12-22');
-  assert.deepEqual([wt1.miejsca, idCo(wt1)], [['dom'], ['plan']]);
+  assert.deepEqual([wt1.miejscaDla('plan'), idCo(wt1), wt1.wybrane], [['dom'], ['plan', 'ciezka'], { co: 'plan', gdzie: 'dom' }]);
   assert.equal(wt1.plan('plan', 'dom').tryb, 'chod');
   const wizyty = [];
   for (const pon of ['2026-12-21', '2026-12-28']) [0, 3, 5].forEach((d, i) => wizyty.push(ciezka(dodajDni(pon, d), i % 2, { sesja: i % 2 ? 'PODST_B' : 'PODST_A' })));
   const wt3 = opcjeDnia(plan, podstawowy, { ...puste(), wizyty }, '2027-01-05');
-  assert.deepEqual([wt3.miejsca, idCo(wt3)], [['dom'], ['plan', 'skrot', 'chod']]);
+  assert.deepEqual([wt3.miejscaDla('plan'), idCo(wt3)], [['dom'], ['plan', 'ciezka', 'skrot', 'chod']]);
   assert.deepEqual([wt3.plan('plan', 'dom').nazwa, wt3.plan('plan', 'dom').typ], ['Dom D', 'dom']);
   const chod = wt3.plan('chod', 'dom');
   assert.deepEqual([chod.nazwa, chod.tryb, chod.rozgrzewka.minuty, chod.pozycje.length], ['Walking pad', 'chod', [20, 40], 0]);
-  // Środa wolna: nie ma czego wybierać.
+  // Środa wolna: z harmonogramu nie ma miejsca ani wizyty; do wyboru jest tylko ciężka sesja.
   const sr = opcjeDnia(plan, podstawowy, puste(), '2026-12-23');
-  assert.deepEqual([sr.miejsca, idCo(sr), sr.wybrane], [[], [], { co: 'plan', gdzie: null }]);
-  // Plan podstawowy, dzień ciężki, ocena o 3 wyższa: walking pad 15–20 min albo odpoczynek, więc miejsce jest jedno (dom).
+  assert.deepEqual([sr.miejscaDla('plan'), idCo(sr), sr.wybrane], [[], ['plan', 'ciezka'], { co: 'plan', gdzie: null }]);
+  // Plan podstawowy, dzień ciężki, ocena o 3 wyższa: z harmonogramu walking pad 15–20 min albo odpoczynek (miejsce: dom).
   const czw = '2026-12-24', o = opcjeDnia(plan, podstawowy, zOcena(czw, 5), czw);
-  assert.deepEqual([o.miejsca, idCo(o), o.plan('plan', 'silownia').tryb, o.plan('plan', 'silownia').miejsce], [['dom'], ['plan'], 'bieznia', 'dom']);
+  assert.deepEqual([o.miejscaDla('plan'), idCo(o), o.plan('plan', 'silownia').tryb, o.plan('plan', 'silownia').miejsce], [['dom'], ['plan', 'ciezka'], 'bieznia', 'dom']);
 });
 
 test('wersja skrócona na żądanie ma rezerwę 2 dni w tygodniu planu', () => {
@@ -91,7 +93,7 @@ test('wersja skrócona na żądanie ma rezerwę 2 dni w tygodniu planu', () => {
   const skrocona = (dzien) => ({ id: 's' + dzien, dzien, sesja: 'CODZ_L1', rodzaj: 'lekka', kolejka: null, stan: 'skrocona', tryb: 'skrot', naZadanie: true, zr: 1, ws: 1 });
   const jedna = { ...puste(), wizyty: [skrocona('2026-12-22')] }, dwie = { ...puste(), wizyty: [skrocona('2026-12-22'), skrocona('2026-12-24')] };
   assert.deepEqual(rezerwaSkrotu(jedna, '2026-12-26'), { limit: 2, uzyte: 1 });
-  assert.deepEqual(idCo(opcjeDnia(plan, codzienny, jedna, '2026-12-26')), ['plan', 'skrot']);
+  assert.deepEqual(idCo(opcjeDnia(plan, codzienny, jedna, '2026-12-26')), ['plan', 'ciezka', 'skrot']);
   const o = opcjeDnia(plan, codzienny, dwie, '2026-12-26'), skrot = o.co.find((x) => x.id === 'skrot');
   assert.deepEqual([skrot.dostepna, /rezerw/i.test(skrot.powod)], [false, true]);
   // Wersja skrócona z reguły oceny porannej nie zużywa rezerwy, a nowy tydzień zaczyna od zera.
@@ -109,25 +111,26 @@ test('wersja skrócona na żądanie ma rezerwę 2 dni w tygodniu planu', () => {
   assert.deepEqual(opcjeDnia(plan, codzienny, dwie, '2026-12-26', { wybor: { co: 'skrot', gdzie: 'dom' } }).wybrane, { co: 'plan', gdzie: 'dom' });
 });
 
-test('reguła oceny porannej ma pierwszeństwo przed wyborem', () => {
-  // Dzień lekki, ocena o 3 wyższa niż baza: sama bieżnia albo odpoczynek. Wersji pełnej ani skróconej nie ma na liście.
+test('reguła oceny porannej ma pierwszeństwo przed planem z harmonogramu i wersją skróconą', () => {
+  // Dzień lekki, ocena o 3 wyższa niż baza: sama bieżnia albo odpoczynek. Wizyty lekkiej w całości ani wersji skróconej
+  // nie ma na liście; zostaje plan z reguły i ciężka sesja z wyboru (osobna decyzja właściciela, testy w ciezka.test.mjs).
   const wt = '2026-12-22', d3 = zOcena(wt, 5), o = opcjeDnia(plan, codzienny, d3, wt, { wybor: { co: 'skrot', gdzie: 'silownia' } });
-  assert.deepEqual([idCo(o), o.wybrane], [['plan'], { co: 'plan', gdzie: 'silownia' }]);
+  assert.deepEqual([idCo(o), o.wybrane], [['plan', 'ciezka'], { co: 'plan', gdzie: 'silownia' }]);
   assert.deepEqual([o.plan('plan', 'silownia').tryb, o.plan('plan', 'silownia').odpoczynekDozwolony, o.plan('plan', 'silownia').zReguly], ['bieznia', true, true]);
   const dom = o.plan('plan', 'dom');
   assert.deepEqual([dom.tryb, dom.rozgrzewka.co, dom.rozgrzewka.minuty, dom.pozycje.length, dom.odpoczynekDozwolony], ['bieznia', 'Walking pad', [15, 20], 0, true]);
   // Dzień lekki, ocena o 2 wyższa: wersja skrócona z reguły, także w domu; „skrót na żądanie” nie ma już sensu.
   const d2 = zOcena(wt, 4), o2 = opcjeDnia(plan, codzienny, d2, wt);
-  assert.deepEqual([idCo(o2), o2.plan('plan', 'silownia').tryb, o2.plan('plan', 'dom').tryb, o2.plan('plan', 'dom').zReguly, o2.plan('plan', 'dom').naZadanie], [['plan'], 'skrot', 'skrot', true, false]);
+  assert.deepEqual([idCo(o2), o2.plan('plan', 'silownia').tryb, o2.plan('plan', 'dom').tryb, o2.plan('plan', 'dom').zReguly, o2.plan('plan', 'dom').naZadanie], [['plan', 'ciezka'], 'skrot', 'skrot', true, false]);
   // Dzień ciężki, ocena o 2 wyższa: o serię mniej, także w Dom D; wersja skrócona na żądanie zostaje do wyboru.
   const sr = '2026-12-23', h2 = zOcena(sr, 4), o3 = opcjeDnia(plan, codzienny, h2, sr);
-  assert.deepEqual(idCo(o3), ['plan', 'skrot']);
+  assert.deepEqual(idCo(o3), ['plan', 'ciezka', 'skrot']);
   const pelnyDom = planWizyty(plan, codzienny, puste(), sr, { wybor: { co: 'plan', gdzie: 'dom' } }), mniejDom = o3.plan('plan', 'dom');
   assert.deepEqual([o3.plan('plan', 'silownia').tryb, mniejDom.tryb, mniejDom.zReguly], ['mniej', 'mniej', true]);
   assert.deepEqual(mniejDom.pozycje.map((c) => c.serie), pelnyDom.pozycje.map((c) => Math.max(1, c.serie - 1)));
   // Dzień ciężki, ocena o 3 wyższa: wersja skrócona z reguły; w domu walking pad 15–20 min i 1 seria brzucha.
   const h3 = zOcena(sr, 5), o4 = opcjeDnia(plan, codzienny, h3, sr);
-  assert.deepEqual([idCo(o4), o4.plan('plan', 'silownia').tryb, o4.plan('plan', 'dom').tryb, o4.plan('plan', 'dom').rozgrzewka.co], [['plan'], 'skrot', 'skrot', 'Walking pad']);
+  assert.deepEqual([idCo(o4), o4.plan('plan', 'silownia').tryb, o4.plan('plan', 'dom').tryb, o4.plan('plan', 'dom').rozgrzewka.co], [['plan', 'ciezka'], 'skrot', 'skrot', 'Walking pad']);
 });
 
 test('znacznik „plan zmieniony”: prawda tylko wtedy, gdy wybór różni się od planu z harmonogramu', () => {
@@ -182,30 +185,28 @@ test('plan 5–16: sesja rdzenia w domu to ta sama sesja z wariantami domowymi i
   assert.equal(klucze(zPamiecia)[2], 'T03:talerze');
 });
 
-test('plan 5–16: sesję rdzenia można przesunąć na dzień bez rdzenia, jeśli wczoraj jej nie było', () => {
+test('plan 5–16: sesję rdzenia można zrobić w dniu, na który z trybu nie wypada', () => {
   // Tryb 3×, wtorek po opuszczonym poniedziałku: z planu dzień bez sesji (walking pad opcjonalnie), do wyboru sesja A.
   const wt = dodajDni(START, 1), o = opcjeDnia(plan, u516('3x'), puste(), wt, p5);
-  assert.deepEqual([o.miejsca, idCo(o)], [['silownia', 'dom'], ['plan', 'rdzen']]);
+  assert.deepEqual([o.miejsca, idCo(o)], [['silownia', 'dom'], ['plan', 'ciezka']]);
   const zPlanu = o.plan('plan', 'silownia');
   assert.deepEqual([zPlanu.typ, zPlanu.tryb, zPlanu.opcjonalna, zPlanu.nazwa, zPlanu.miejsce, zPlanu.rozgrzewka.minuty], ['chod-lub-wolne', 'chod', true, 'Walking pad', 'dom', [20, 40]]);
-  const rdzen = o.plan('rdzen', 'silownia');
+  const rdzen = o.plan('ciezka', 'silownia');
   assert.deepEqual([rdzen.nazwa, rdzen.sesjaId, rdzen.kolejka, rdzen.typ, rdzen.przesuniety], ['Sesja A', '516_A', 0, 'ciezka', true]);
-  assert.equal(o.plan('rdzen', 'dom').miejsce, 'dom');
+  assert.equal(o.plan('ciezka', 'dom').miejsce, 'dom');
   // Miejsce wybiera się tylko tam, gdzie coś zmienia: walking pad jest w domu, sesję rdzenia można zrobić tu i tu.
-  assert.deepEqual([o.miejscaDla('plan'), o.miejscaDla('rdzen'), o.wybrane], [['dom'], ['silownia', 'dom'], { co: 'plan', gdzie: 'dom' }]);
-  assert.deepEqual(opcjeDnia(plan, u516('3x'), puste(), wt, { ...p5, wybor: { co: 'rdzen', gdzie: 'dom' } }).wybrane, { co: 'rdzen', gdzie: 'dom' });
-  // Po sesji rdzenia zrobionej wczoraj przesunięcia nie ma na liście.
+  assert.deepEqual([o.miejscaDla('plan'), o.miejscaDla('ciezka'), o.wybrane], [['dom'], ['silownia', 'dom'], { co: 'plan', gdzie: 'dom' }]);
+  assert.deepEqual(opcjeDnia(plan, u516('3x'), puste(), wt, { ...p5, wybor: { co: 'ciezka', gdzie: 'dom' } }).wybrane, { co: 'ciezka', gdzie: 'dom' });
+  // Po sesji rdzenia zrobionej wczoraj następna z kolejki też jest na liście (decyzja właściciela z 24.12.2026;
+  // wcześniej plan wymagał dnia przerwy albo wizyty lekkiej między sesjami rdzenia).
   const poA = { ...puste(), wizyty: [wizyta516(START, 'A', 0)] };
-  assert.deepEqual(idCo(opcjeDnia(plan, u516('3x'), poA, wt, p5)), ['plan']);
-  assert.equal(planWizyty(plan, u516('3x'), poA, wt, { ...p5, wybor: { co: 'rdzen', gdzie: 'silownia' } }).typ, 'chod-lub-wolne');
-  // Tryb codzienny, wtorek po opuszczonym poniedziałku: wizyta L1 z planu, wersja skrócona albo sesja A przesunięta na dziś.
+  assert.deepEqual(idCo(opcjeDnia(plan, u516('3x'), poA, wt, p5)), ['plan', 'ciezka']);
+  assert.equal(planWizyty(plan, u516('3x'), poA, wt, { ...p5, wybor: { co: 'ciezka', gdzie: 'silownia' } }).nazwa, 'Sesja B');
+  // Tryb codzienny, wtorek po opuszczonym poniedziałku: wizyta L1 z planu, sesja A z wyboru albo wersja skrócona.
   const c = opcjeDnia(plan, u516('codzienny'), puste(), wt, p5);
-  assert.deepEqual(idCo(c), ['plan', 'skrot', 'rdzen']);
+  assert.deepEqual(idCo(c), ['plan', 'ciezka', 'skrot']);
   assert.deepEqual([c.plan('plan', 'silownia').nazwa, c.plan('plan', 'silownia').typ, c.plan('plan', 'silownia').pozycje.length], ['Wizyta L1', 'lekka', 2]);
   assert.deepEqual(klucze(c.plan('plan', 'dom')), ['T25:hantel', 'T06:hantel-jednoracz']);
-  // Tego samego dnia po zrobionej sesji rdzenia nie proponuje się drugiej.
-  const dzisRdzen = { ...puste(), wizyty: [wizyta516(wt, 'A', 0)] };
-  assert.deepEqual(idCo(opcjeDnia(plan, u516('codzienny'), dzisRdzen, wt, p5)).includes('rdzen'), false);
 });
 
 test('plan 5–16: ocena poranna działa jak w planie 1–4 (rdzeń i D jak sesja ciężka, wizyty L jak lekka)', () => {
@@ -243,14 +244,14 @@ test('plan 5–16: baza + 3 w dniu sesji rdzenia daje wersję skróconą w trybi
   for (const tryb of ['3x', '4x']) {
     const p = planWizyty(plan, u516(tryb), zBaza516(START, 5), START, p5);
     assert.deepEqual([p.tryb, p.zReguly, p.odpoczynekDozwolony, p.rozgrzewka.co, p.rozgrzewka.minuty, p.pozycje.length, p.miejsce], ['bieznia', true, true, 'Walking pad', [15, 20], 0, 'dom'], tryb);
-    assert.deepEqual(idCo(opcjeDnia(plan, u516(tryb), zBaza516(START, 5), START, p5)), ['plan'], tryb);
+    assert.deepEqual(idCo(opcjeDnia(plan, u516(tryb), zBaza516(START, 5), START, p5)), ['plan', 'ciezka'], tryb);
   }
   const c = planWizyty(plan, u516('codzienny'), zBaza516(START, 5), START, p5);
   assert.deepEqual([c.tryb, c.zReguly, c.rozgrzewka.co, c.rozgrzewka.minuty, klucze(c), c.miejsce], ['skrot', true, 'Bieżnia', [15, 20], ['T09:maszyna'], 'silownia']);
-  // Reguła skraca dzień: sesji rdzenia nie przesuwa się wtedy na dzień lekki.
+  // Reguła skraca dzień lekki: wersji skróconej na żądanie nie ma, sesja rdzenia z wyboru zostaje na liście.
   const wt = dodajDni(START, 1);
-  assert.deepEqual(idCo(opcjeDnia(plan, u516('codzienny'), zBaza516(wt, 5), wt, p5)), ['plan']);
-  assert.deepEqual(idCo(opcjeDnia(plan, u516('codzienny'), zBaza516(wt, 3), wt, p5)), ['plan', 'skrot', 'rdzen']);
+  assert.deepEqual(idCo(opcjeDnia(plan, u516('codzienny'), zBaza516(wt, 5), wt, p5)), ['plan', 'ciezka']);
+  assert.deepEqual(idCo(opcjeDnia(plan, u516('codzienny'), zBaza516(wt, 3), wt, p5)), ['plan', 'ciezka', 'skrot']);
 });
 
 test('plan 5–16: sesja rdzenia zrobiona dzień później w dniu bez sesji nie zostawia dnia opuszczonego', () => {
@@ -325,9 +326,11 @@ test('skutek wyboru mówi prawdę także wtedy, gdy reguła oceny porannej już 
   assert.match(skutekPlanu(pelna516, R0), /ta sama sesja z wariantami domowymi/);
   const skr516 = planWizyty(plan, u516('codzienny'), zBaza516(START, 5), START, { ...p5, wybor: { co: 'plan', gdzie: 'dom' } });
   assert.equal(skutekPlanu(skr516, R0), 'Sesja A wraca do kolejki, dzień zaliczony.');
-  // Sesja rdzenia przesunięta na dziś.
-  const rdzen = planWizyty(plan, u516('3x'), puste(), dodajDni(START, 1), { ...p5, wybor: { co: 'rdzen', gdzie: 'silownia' } });
-  assert.equal(skutekPlanu(rdzen, R0), 'Jutro nie wypadnie druga sesja rdzenia pod rząd.');
+  // Sesja rdzenia z wyboru we wtorek trybu 3×: środa i tak nie ma sesji, więc o jutrze nie ma nic do powiedzenia.
+  // Zdanie o jutrze pojawia się tylko wtedy, gdy jutro z harmonogramu wypadała ciężka sesja (testy w ciezka.test.mjs).
+  const rdzen = planWizyty(plan, u516('3x'), puste(), dodajDni(START, 1), { ...p5, wybor: { co: 'ciezka', gdzie: 'silownia' } });
+  assert.equal(skutekPlanu(rdzen, R0), '');
+  assert.equal(opcjeDnia(plan, u516('3x'), puste(), dodajDni(START, 1), p5).skutek('ciezka', 'silownia'), '');
 });
 
 test('bez zapisanego wyboru arkusz daje dokładnie plan z harmonogramu: oba plany, każdy wariant i każda korekta', () => {
@@ -352,8 +355,8 @@ test('plan dnia pamięta sesję z harmonogramu (pole zaplanowana), także gdy w�
   assert.equal(planWizyty(plan, podstawowy, puste(), '2026-12-23', {}).zaplanowana, null);
   // Plan 5–16: sesja rdzenia przesunięta na wtorek trybu 3× nie była tam zaplanowana; w trybie codziennym zastąpiła wizytę L1.
   assert.equal(planWizyty(plan, u516('3x'), puste(), START, p5).zaplanowana, '516_A');
-  assert.equal(planWizyty(plan, u516('3x'), puste(), dodajDni(START, 1), { ...p5, wybor: { co: 'rdzen', gdzie: 'silownia' } }).zaplanowana, 'WALKING_PAD');
-  assert.equal(planWizyty(plan, u516('codzienny'), puste(), dodajDni(START, 1), { ...p5, wybor: { co: 'rdzen', gdzie: 'silownia' } }).zaplanowana, '516_L1');
+  assert.equal(planWizyty(plan, u516('3x'), puste(), dodajDni(START, 1), { ...p5, wybor: { co: 'ciezka', gdzie: 'silownia' } }).zaplanowana, 'WALKING_PAD');
+  assert.equal(planWizyty(plan, u516('codzienny'), puste(), dodajDni(START, 1), { ...p5, wybor: { co: 'ciezka', gdzie: 'silownia' } }).zaplanowana, '516_L1');
 });
 
 test('zmiana trybu działa od dnia zmiany: wcześniejsze dni zostają przy trybie, który wtedy obowiązywał', () => {
@@ -418,7 +421,7 @@ const poWczesniejszejSesji = () => ({ ...puste(), wizyty: [wizyta516(START, 'A',
 test('dzień po ciężkiej sesji zrobionej dzień wcześniej: domyślnie lekka wizyta z wczoraj, a na życzenie dzień bez sesji', () => {
   const sr = dodajDni(START, 2), u = u516('codzienny'), dane = poWczesniejszejSesji();
   const o = opcjeDnia(plan, u, dane, sr, p5);
-  assert.deepEqual(idCo(o), ['plan', 'skrot', 'wolne']);
+  assert.deepEqual(idCo(o), ['plan', 'ciezka', 'skrot', 'wolne']);
   assert.deepEqual(o.wybrane, { co: 'plan', gdzie: 'silownia' });
   const zPlanu = o.plan('plan', 'silownia');
   assert.deepEqual([zPlanu.nazwa, zPlanu.zamiastRdzenia, zPlanu.sesja516, zPlanu.pominieta || null], ['Wizyta L1', true, 'L1', null]);
@@ -449,9 +452,9 @@ test('dzień bez sesji na życzenie jest tylko tam, gdzie lekka wizyta przeszła
   // Zapis „dzień bez sesji” w dniu, do którego nie pasuje, niczego nie zmienia: wtorek zostaje wizytą L1.
   assert.equal(planWizyty(plan, u, poA, dodajDni(START, 1), { ...p5, wybor: { co: 'wolne', gdzie: 'dom' } }).nazwa, 'Wizyta L1');
   assert.equal(planWizyty(plan, codzienny, puste(), '2026-12-22', { wybor: { co: 'wolne', gdzie: 'silownia' } }).nazwa, 'Wizyta L1');
-  // Ocena poranna ma pierwszeństwo: gdy już skróciła dzień, pozycji nie ma, a zapisany wybór nie daje więcej niż reguła.
+  // Ocena poranna ma pierwszeństwo: gdy już skróciła dzień, pozycji „dzień bez sesji” nie ma, a zapisany wybór nie daje więcej niż reguła.
   const sr = dodajDni(START, 2), slabo = { ...poWczesniejszejSesji(), oceny: zBaza516(sr, 5).oceny };
-  assert.deepEqual(idCo(opcjeDnia(plan, u, slabo, sr, p5)), ['plan']);
+  assert.deepEqual(idCo(opcjeDnia(plan, u, slabo, sr, p5)), ['plan', 'ciezka']);
   const zReguly = planWizyty(plan, u, slabo, sr, { ...p5, wybor: { co: 'wolne', gdzie: 'dom' } });
   assert.deepEqual([zReguly.tryb, zReguly.zReguly, zReguly.odpoczynekDozwolony, zReguly.rozgrzewka.minuty], ['bieznia', true, true, [15, 20]]);
 });

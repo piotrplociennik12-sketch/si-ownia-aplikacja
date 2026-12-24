@@ -8,6 +8,7 @@
 //   zamiast (nazwa sesji zastąpionej wersją domową albo null),
 //   w planie 5–16 także: sesja516 ('A'…'L4'), blok, tydzienBloku, deload, trybTygodnia, przesuniety,
 //   tydzien, poziom, tryb ('pelna' | 'mniej' | 'skrot' | 'bieznia' | 'chod'), korekta, zReguly, naZadanie, zaplanowana,
+//   reczna (true, gdy to ciężka sesja wybrana przez właściciela poza harmonogramem albo mimo korekty z oceny porannej),
 //   stan ('w-toku' | 'pelna' | 'niepelna' | 'skrocona' | 'odpoczynek'), start, koniec,
 //   rozgrzewka { co, minuty, predkosc, start, zrobioneMin }, schlodzenie,
 //   pozycje (lista pozycji; przy zamianie na parę może urosnąć), kolej (kolejność wykonywania: indeksy w pozycje), zr, ws,
@@ -75,10 +76,11 @@ export function wizytaDnia(dzien = dzis()) {
   return tego.find((w) => w.stan === 'w-toku') || tego.sort((a, b) => (b.start || 0) - (a.start || 0))[0] || null;
 }
 /** Wybór właściciela na dany dzień: { co, gdzie } albo null, gdy dzień idzie według planu.
- *  Starszy zapis „wersja skrócona na żądanie” (klucz skrot:<dzień>) czyta się tak samo. */
+ *  Starszy zapis „wersja skrócona na żądanie” (klucz skrot:<dzień>) czyta się tak samo, a starsza nazwa pozycji
+ *  „sesja rdzenia przesunięta na dziś” (rdzen) jako ciężka sesja z wyboru. */
 export function wyborDnia(dzien = dzis()) {
   const w = ustawienie('wybor:' + dzien, null);
-  if (w && typeof w === 'object') return { co: w.co || 'plan', gdzie: w.gdzie || null };
+  if (w && typeof w === 'object') return { co: w.co === 'rdzen' ? 'ciezka' : (w.co || 'plan'), gdzie: w.gdzie || null };
   return ustawienie('skrot:' + dzien, false) === true ? { co: 'skrot', gdzie: null } : null;
 }
 /** Zapamiętane warianty slotów planu 5–16: { 'A:KL_PRESS:silownia': 'T29:lawka-skos' } (klucz: sesja, slot, miejsce). */
@@ -264,6 +266,9 @@ export function zacznij() {
       kolejka: p.tryb === 'pelna' || p.tryb === 'mniej' ? p.kolejka : null, zaplanowana: p.zaplanowana,
       tydzien: p.tydzien, poziom: p.poziom, tryb: p.tryb, korekta: p.korekta.rodzaj, zReguly: p.zReguly, naZadanie: p.naZadanie,
       plan: p.generacja, miejsce: p.miejsce, zamiast: p.zamiast || null,
+      // Ciężka sesja z wyboru właściciela (decyzja z 24.12.2026): zapis mówi, że była wybrana ręcznie, a pole `korekta`
+      // wyżej, co wynikało tego dnia z oceny porannej. Dzięki temu da się później sprawdzić, jak takie dni się kończyły.
+      ...(p.reczna ? { reczna: true } : {}),
       ...(p.generacja === '5-16' ? { sesja516: p.sesja516, blok: p.blok, tydzienBloku: p.tb, deload: p.deload, trybTygodnia: p.trybTygodnia, przesuniety: p.przesuniety } : {}),
       stan: 'w-toku', start: t, koniec: null,
       rozgrzewka: p.rozgrzewka ? { ...p.rozgrzewka, start: t, zrobioneMin: null } : null, schlodzenie: p.schlodzenie,

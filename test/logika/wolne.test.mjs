@@ -213,20 +213,29 @@ test('próg tygodnia a dni wolne: wiadomo, kiedy tydzień nie może już zostać
   // Dzień opuszczony też zabiera miejsce: wtorek opuszczony i dwa dni wolne to najwyżej cztery.
   const bezWtorku = { ...puste(), wizyty: [ciezka('2026-12-21', 0)] };
   assert.equal(REG.tydzienOsiagalny(plan, { ...codzienny, dniWolne: ['2026-12-24', '2026-12-26'] }, bezWtorku, 1, sr, PIERWSZY), false);
-  // Plan podstawowy liczy same ciężkie sesje (poniedziałek, czwartek, sobota): potrzebne są dwie, każda w swoim dniu.
+  // Plan podstawowy liczy same ciężkie sesje: potrzebne są dwie. Ciężką sesję można wybrać każdego dnia (decyzja
+  // właściciela z 24.12.2026), więc wolny czwartek i sobota tygodnia nie zamykają, dopóki zostają dwa otwarte dni.
   const pon = '2026-12-21';
   assert.equal(REG.tydzienOsiagalny(plan, { ...podstawowy, dniWolne: ['2026-12-24'] }, puste(), 1, pon, pon), true);
-  assert.equal(REG.tydzienOsiagalny(plan, { ...podstawowy, dniWolne: ['2026-12-24', '2026-12-26'] }, puste(), 1, pon, pon), false);
+  assert.equal(REG.tydzienOsiagalny(plan, { ...podstawowy, dniWolne: ['2026-12-24', '2026-12-26'] }, puste(), 1, pon, pon), true);
+  // W sobotę bez żadnej sesji zostają sobota i niedziela; wolna sobota zostawia jeden dzień, a to za mało.
+  // (Niedzieli planu podstawowego nie da się zaznaczyć jako wolnej: jest dniem do wyboru z samego planu.)
+  const sob = '2026-12-26';
+  assert.equal(REG.tydzienOsiagalny(plan, podstawowy, puste(), 1, sob, pon), true);
+  assert.equal(REG.tydzienOsiagalny(plan, { ...podstawowy, dniWolne: [sob] }, puste(), 1, sob, pon), false);
+  assert.equal(REG.tydzienOsiagalny(plan, { ...podstawowy, dniWolne: [sob] }, puste(), 1, sob, pon, { gdybyBezWolnych: true }), true);
   // Rozruch nie wchodzi do celu, więc nie ma czego stracić.
   assert.equal(REG.tydzienOsiagalny(plan, { ...codzienny, dniWolne: ['2026-12-16', '2026-12-17', '2026-12-18'] }, puste(), 0, '2026-12-14', '2026-12-14'), true);
-  // Plan 5–16: sesję rdzenia można zrobić w innym dniu, byle nie dzień po dniu, więc wolne w dniach rdzenia tygodnia nie zamyka.
+  // Plan 5–16: sesję rdzenia można zrobić w innym dniu, więc wolne w dniach rdzenia tygodnia nie zamyka.
   const START = '2027-01-18', u5 = { ...codzienny, plan516Start: START, plan516Tryb: 'codzienny' }, o = { p516: plan516 };
   assert.equal(REG.tydzienOsiagalny(plan, { ...u5, dniWolne: [dodajDni(START, 2), dodajDni(START, 4)] }, puste(), 5, START, START, o), true);
-  // W piątek bez żadnej sesji rdzenia zostają piątek i niedziela. Z wolną niedzielą zostają piątek i sobota, dzień po dniu.
-  const pt = dodajDni(START, 4), nd = dodajDni(START, 6);
+  // W piątek bez żadnej sesji rdzenia zostają trzy dni. Z wolną niedzielą zostają piątek i sobota: dwie sesje dzień po
+  // dniu są możliwe z wyboru. W sobotę z wolną niedzielą zostaje jeden dzień i tydzień jest już nieosiągalny.
+  const pt = dodajDni(START, 4), sob5 = dodajDni(START, 5), nd = dodajDni(START, 6);
   assert.equal(REG.tydzienOsiagalny(plan, u5, puste(), 5, pt, START, o), true);
-  assert.equal(REG.tydzienOsiagalny(plan, { ...u5, dniWolne: [nd] }, puste(), 5, pt, START, o), false);
-  assert.equal(REG.tydzienOsiagalny(plan, { ...u5, dniWolne: [nd] }, puste(), 5, pt, START, { ...o, gdybyBezWolnych: true }), true);
+  assert.equal(REG.tydzienOsiagalny(plan, { ...u5, dniWolne: [nd] }, puste(), 5, pt, START, o), true);
+  assert.equal(REG.tydzienOsiagalny(plan, { ...u5, dniWolne: [nd] }, puste(), 5, sob5, START, o), false);
+  assert.equal(REG.tydzienOsiagalny(plan, { ...u5, dniWolne: [nd] }, puste(), 5, sob5, START, { ...o, gdybyBezWolnych: true }), true);
   // Tydzień już ukończony pozostaje osiągalny, cokolwiek zaznaczysz na jego koniec.
   const piec = { ...puste(), wizyty: [ciezka('2026-12-21', 0), lekka('2026-12-22'), ciezka('2026-12-23', 1), lekka('2026-12-24', 'CODZ_L2'), ciezka('2026-12-25', 0)] };
   assert.equal(tydzienUkonczony(plan, { ...codzienny, dniWolne: ['2026-12-26', '2026-12-27'] }, piec, 1, '2026-12-26', PIERWSZY), true);

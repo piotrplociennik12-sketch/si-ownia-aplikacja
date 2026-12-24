@@ -72,9 +72,11 @@ function zrobionaSesja(dane, dzien, sesja) {
 
 /** Sesja, która przypada na dzień z trybu tygodnia i kolejki rdzenia.
  *  typ: 'rdzen' (A, B, C), 'dodatek' (D), 'lekka' (L1–L4), 'brak' (dzień bez sesji).
- *  Reguła przełączania: między sesjami rdzenia jest co najmniej dzień przerwy albo lekka wizyta. Gdy wczoraj była sesja
+ *  Z harmonogramu między sesjami rdzenia jest co najmniej dzień przerwy albo lekka wizyta. Gdy wczoraj była sesja
  *  rdzenia, dzień rdzenia staje się dniem wczorajszego, niezrobionego dodatku, a gdy takiego nie było, dniem bez sesji
- *  (`zamiastRdzenia`). `planowany` to litera sesji z samego trybu, bez tych poprawek. */
+ *  (`zamiastRdzenia`). `planowany` to litera sesji z samego trybu, bez tych poprawek.
+ *  To jest plan z harmonogramu: sesję rdzenia właściciel może wybrać każdego dnia, także dzień po poprzedniej
+ *  (jego decyzja z 24.12.2026, pozycja „ciężka” w logika/sesja.js). */
 export function sesjaDnia516(p516, u, dane, dzien) {
   const planowany = zTrybu(p516, u, dzien);
   const wynik = (typ, sesjaId, kolejka, zamiastRdzenia) => ({ typ, sesjaId, kolejka, zamiastRdzenia, planowany });
@@ -87,11 +89,6 @@ export function sesjaDnia516(p516, u, dane, dzien) {
   return wynik('brak', null, null, true);
 }
 
-/** Czy sesję rdzenia wolno przesunąć na dzień, na który z trybu nie wypada: ani wczoraj, ani dziś jej nie zrobiono
- *  (reguła przełączania: między sesjami rdzenia co najmniej dzień przerwy albo lekka wizyta). */
-export function rdzenMozliwy(p516, u, dane, dzien) {
-  return sesjaDnia516(p516, u, dane, dzien).typ !== 'rdzen' && !rdzenWDniu(dane, dodajDni(dzien, -1)) && !rdzenWDniu(dane, dzien);
-}
 /** Czy sesja rdzenia z danego dnia została zrobiona dzień później, w dniu, na który tryb nie przewiduje żadnej sesji.
  *  Taki dzień nie jest opuszczony: plan pozwala przesuwać dni sesji. Gdy następny dzień ma własną sesję (dodatek albo
  *  wizytę lekką), przesunięcie ją zabiera, więc dzień zostaje opuszczony. */

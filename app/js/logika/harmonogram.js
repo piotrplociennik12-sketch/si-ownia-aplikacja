@@ -11,6 +11,18 @@ import { DNI_KLUCZ, dzienTygodnia, tydzienPlanu, poczatekTygodnia, dodajDni } fr
 export function typDnia(plan, wariant, dzien) {
   return plan.harmonogramy[wariant].dni[DNI_KLUCZ[dzienTygodnia(dzien)]];
 }
+/** Typ dnia po uwzględnieniu ciężkiej sesji zrobionej dzień wcześniej (decyzja właściciela z 24.12.2026: ciężką sesję
+ *  można wybrać każdego dnia). Gdy sesję zrobiono dzień przed terminem, dzień terminu bierze z harmonogramu to, co wypadało
+ *  wczoraj (wizytę lekką, walking pad albo dzień wolny): sesja została przesunięta, nie dołożona. Drugi ciężki dzień pod
+ *  rząd jest tylko z wyboru. Wynik: { typ, poCiezkiej }. */
+export function typDniaPoSesji(plan, wariant, dane, dzien) {
+  const typ = typDnia(plan, wariant, dzien);
+  if (typ !== 'ciezka') return { typ, poCiezkiej: false };
+  const wczoraj = dodajDni(dzien, -1), zWczoraj = typDnia(plan, wariant, wczoraj);
+  // Dwa dni ciężkie obok siebie w samym harmonogramie (dziś takich nie ma) zostają ciężkie: tam wczorajsza sesja była w terminie.
+  if (zWczoraj === 'ciezka' || !ciezkaWDniu(dane, wczoraj)) return { typ, poCiezkiej: false };
+  return { typ: zWczoraj, poCiezkiej: true };
+}
 /** Ile ciężkich sesji tydzień ma w harmonogramie wariantu (w obu wariantach planu: 3). */
 export function ciezkieWTygodniu(plan, wariant) {
   return Object.values(plan.harmonogramy[wariant].dni).filter((t) => t === 'ciezka').length;
@@ -38,6 +50,8 @@ export function pozycjaWKolejce(plan, wariant, dane, dzien, pierwsza = 0) {
   for (const w of dane.wizyty) if (w.plan !== '5-16' && w.dzien < dzien && przesuwaKolejke(w) && (!ost || w.dzien > ost.dzien)) ost = w;
   return ost ? (ost.kolejka + 1) % n : ((pierwsza || 0) % n);
 }
+/** Czy danego dnia zrobiono ciężką sesję z kolejki planu 1–4 (w całości albo co najmniej w połowie serii). */
+export function ciezkaWDniu(dane, dzien) { return dane.wizyty.some((w) => w.plan !== '5-16' && w.dzien === dzien && przesuwaKolejke(w)); }
 /** Czy jakakolwiek zapisana wizyta przesunęła już kolejkę (wtedy ustawienie „najbliższa ciężka sesja” przestaje działać).
  *  Wizyty planu 5–16 mają własną kolejkę (A, B, C) i tej nie dotyczą. */
 export function kolejkaRuszyla(dane) { return dane.wizyty.some((w) => w.plan !== '5-16' && przesuwaKolejke(w)); }
@@ -60,19 +74,22 @@ export function poziomTygodnia(plan, ustawienia, dane, tydzien) {
   return poziom;
 }
 
-/** Opis dnia: tydzień, poziom, typ dnia i sesja, która na niego przypada (bez korekt z oceny porannej). */
+/** Opis dnia: tydzień, poziom, typ dnia i sesja, która na niego przypada (bez korekt z oceny porannej i bez wyboru
+ *  właściciela). `poCiezkiej` znaczy: to dzień ciężkiej sesji, którą zrobiono dzień wcześniej, więc wypada w nim to,
+ *  co harmonogram miał wczoraj. */
 export function dzienWPlanie(plan, ustawienia, dane, dzien) {
   const wariant = ustawienia.wariant;
   const tydzien = tydzienPlanu(dzien, ustawienia.dataStartu);
   const poziom = poziomTygodnia(plan, ustawienia, dane, tydzien);
-  let typ = typDnia(plan, wariant, dzien), sesjaId = null, poz = null;
+  const zHarmonogramu = typDniaPoSesji(plan, wariant, dane, dzien), poCiezkiej = zHarmonogramu.poCiezkiej;
+  let typ = zHarmonogramu.typ, sesjaId = null, poz = null;
   if (typ === 'ciezka') { poz = pozycjaWKolejce(plan, wariant, dane, dzien, ustawienia.pierwszaCiezka); sesjaId = kolejka(plan, wariant)[poz]; }
   else if (typ === 'chod' || typ === 'chod-lub-wolne') {
     // Plan podstawowy: wtorek od poziomu 3 to domyślnie Dom D (założenie 9 z 15.12.2026); do poziomu 3 dochodzi się bez flagi.
     if (wariant === 'podstawowy' && dzienTygodnia(dzien) === 1 && poziom >= 3) { typ = 'dom'; sesjaId = 'DOM_D'; }
     else sesjaId = 'WALKING_PAD';
   } else if (typ !== 'wolne') sesjaId = typ;          // wizyta lekka: typ jest identyfikatorem sesji
-  return { dzien, tydzien, poziom, typ: sesjaId && /_L\d$/.test(sesjaId) ? 'lekka' : typ, sesjaId, kolejka: poz };
+  return { dzien, tydzien, poziom, typ: sesjaId && /_L\d$/.test(sesjaId) ? 'lekka' : typ, sesjaId, kolejka: poz, poCiezkiej };
 }
 
 /** Najbliższy dzień po podanym, na który przypada ciężka sesja (do tekstu „wraca do kolejki na środę”). */

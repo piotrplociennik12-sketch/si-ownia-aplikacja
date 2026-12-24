@@ -7,9 +7,9 @@
 //   M dzień opuszczony, R wolne z planu, U wolne zaplanowane przez właściciela (logika/wolne.js),
 //   'pre' dzień sprzed pierwszego uruchomienia aplikacji, '' dzień przed nami.
 
-import { typDnia, dzienWPlanie, przesuwaKolejke } from './harmonogram.js';
+import { typDnia, typDniaPoSesji, dzienWPlanie, przesuwaKolejke } from './harmonogram.js';
 import { poniedzialek, dodajDni, roznicaDni, tydzienPlanu, poczatekTygodnia } from './czas.js';
-import { aktywny516, sesjaDnia516, rdzenDzienPozniej, rdzenWDniu, zTrybu, RDZEN } from './plan516.js';
+import { aktywny516, sesjaDnia516, rdzenDzienPozniej, zTrybu, RDZEN } from './plan516.js';
 import { ustawieniaDnia } from './historia.js';
 
 export const ZALICZONE = new Set(['F', 'P', 'S', 'W', 'Z']);
@@ -74,7 +74,8 @@ export function kodBezZapisu(plan, ustawieniaDzis, dane, dzien, dzis, pierwszyDz
     if (bez || rdzenDzienPozniej(opcje.p516, ustawienia, dane, dzien)) return 'R';
     return wolny ? 'U' : 'M';
   }
-  const typ = typDnia(plan, ustawienia.wariant, dzien);
+  // Dzień ciężkiej sesji zrobionej dzień wcześniej bierze z harmonogramu to, co wypadało wczoraj (także dzień wolny).
+  const typ = typDniaPoSesji(plan, ustawienia.wariant, dane, dzien).typ;
   if (typ === 'wolne') return 'R';
   if (dzien >= dzis) return wolny && typ !== 'chod-lub-wolne' ? 'U' : '';
   if (typ === 'chod-lub-wolne') return 'R';
@@ -92,7 +93,7 @@ function bezSesji516(p516, ustawienia, dane, dzien) {
 export function dzienPlanowy(plan, ustawieniaDzis, dane, dzien, opcje = {}) {
   const ustawienia = ustawieniaDnia(ustawieniaDzis, dzien);
   if (opcje.p516 && aktywny516(ustawienia, dzien)) return !bezSesji516(opcje.p516, ustawienia, dane, dzien);
-  const typ = typDnia(plan, ustawienia.wariant, dzien);
+  const typ = typDniaPoSesji(plan, ustawienia.wariant, dane, dzien).typ;
   return typ !== 'wolne' && typ !== 'chod-lub-wolne';
 }
 /** Licznik „ten tydzień”: ile dni zaliczono i na ile dni plan przewiduje wizytę. Do planowych dochodzi dzień „do wyboru”,
@@ -240,8 +241,8 @@ export function tydzienUkonczony(plan, ustawienia, dane, tydzien, dzis, pierwszy
 /** Czy tydzień może jeszcze zostać ukończony: do tego, co już zaliczone, dochodzą dni, które są jeszcze przed nami i nie
  *  są zaplanowane jako wolne. Z `opcje.gdybyBezWolnych` zaplanowane dni wolne liczą się tak, jakby właściciel w nich
  *  trenował; różnica między oboma wynikami mówi, czy to dni wolne zamykają tydzień (logika/wolne.js).
- *  Liczy się to, na co aplikacja pozwala: w planie 1–4 ciężka sesja jest tylko w swoim dniu, a w planie 5–16 sesję rdzenia
- *  można zrobić w każdym dniu, byle nie dzień po dniu. Rozruch nie wchodzi do celu, więc nie ma w nim czego stracić. */
+ *  Liczy się to, na co aplikacja pozwala: ciężką sesję (w planie 5–16 sesję rdzenia) można wybrać w każdym dniu, jedną
+ *  dziennie (decyzja właściciela z 24.12.2026). Rozruch nie wchodzi do celu, więc nie ma w nim czego stracić. */
 export function tydzienOsiagalny(plan, ustawienia, dane, tydzien, dzis, pierwszyDzien, opcje = {}) {
   if (tydzien < 1) return true;
   const od = poczatekTygodnia(tydzien, ustawienia.dataStartu), do_ = dodajDni(od, 6);
@@ -255,16 +256,7 @@ export function tydzienOsiagalny(plan, ustawienia, dane, tydzien, dzis, pierwszy
     if (ZALICZONE.has(kod)) zaliczone++;
     else if (kod === 'U' ? !!opcje.gdybyBezWolnych : kod === '') otwarte.push(d);
   }
-  let mozliweCiezkie = 0, ostatni = null;
-  for (const d of otwarte) {
-    if (nowy) {
-      const wczoraj = dodajDni(d, -1);
-      if (ostatni === wczoraj || rdzenWDniu(dane, wczoraj)) continue;
-      ostatni = d;
-    } else if (typDnia(plan, ustawieniaDnia(ustawienia, d).wariant, d) !== 'ciezka') continue;
-    mozliweCiezkie++;
-  }
-  if (ciezkie + mozliweCiezkie < 2) return false;
+  if (ciezkie + otwarte.length < 2) return false;
   if (nowy || u.wariant !== 'codzienny') return true;
   return zaliczone + otwarte.length >= 5;
 }
