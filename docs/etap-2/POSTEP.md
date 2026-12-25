@@ -28,7 +28,7 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | Niezależny przegląd kodu 2B.6 | zrobione 24.12.2026 | Opis w `../DECYZJE.md`, dział „Poziom planu na ekranach i przywracanie kopii”. |
 | C3. Recenzja i odbiór | nie zaczęty | |
 
-Krok B1 (2B.4), planowany dzień wolny (2B.5), reszta kroku B2 i krok C2 (2B.6), ciężka sesja do wyboru każdego dnia (2B.7 i 2B.8) oraz krok C1 (2C.1, zgoda właściciela z 24.12.2026: „Zacznij check-in”) są wydane. Następne: uwagi właściciela z telefonu (pierwszy check-in wypada w niedzielę 27.12.2026, pierwszy przegląd po 2 tygodniach 3.01.2027), potem krok C3 (recenzja i odbiór całości). Powiadomienia są osobnym etapem po C3.
+Krok B1 (2B.4), planowany dzień wolny (2B.5), reszta kroku B2 i krok C2 (2B.6), ciężka sesja do wyboru każdego dnia (2B.7 i 2B.8) oraz krok C1 (2C.1, zgoda właściciela z 24.12.2026: „Zacznij check-in”) są wydane. Następne: uwagi właściciela z telefonu (pierwszy check-in wypada w niedzielę 27.12.2026, pierwszy przegląd po 2 tygodniach 3.01.2027), potem krok C3 (recenzja i odbiór całości). Powiadomienia są osobnym etapem po C3. Decyzja właściciela z 25.12.2026 („Poczekaj na niedzielę”): kroku C3 nie zaczynać przed jego pierwszym check-inem w niedzielę 27.12.2026; do tego czasu w aplikacji nic się nie zmienia.
 
 ## Wersja 2C.1 (25.12.2026): niedzielny check-in, wykresy postępu i przegląd
 
