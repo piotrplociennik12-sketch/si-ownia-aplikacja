@@ -139,6 +139,7 @@ test('dni zapasu i lista tygodni: check-in za miniony tydzień do środy, potem 
   await a.locator('input[name="talia"]').fill('80,5');
   await a.getByRole('button', { name: 'Zapisz i skopiuj do rozmowy' }).click();
   await a.waitFor({ state: 'detached' });
+  await strona.locator('.toast', { hasText: 'skopiowany' }).waitFor();
   assert.match(norm(await strona.locator('.toast').innerText()), /^Check-in zapisany i skopiowany$/);
   const skopiowany = await strona.evaluate(() => navigator.clipboard.readText());
   assert.match(skopiowany, /^Check-in, tydzień 1 \(21–27\.12\.2026\)\n/);

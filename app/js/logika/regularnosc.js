@@ -3,14 +3,15 @@
 // wszystko liczy się z wizyt, więc poprawka reguły nie wymaga przerabiania danych na telefonie.
 //
 // Kody kratki (te same litery co klasy .cell.s-… w stylach):
-//   F wizyta pełna, P niepełna, S wersja skrócona, W dom albo walking pad, Z odpoczynek z reguły,
+//   F wizyta pełna (na siłowni albo w domu), P niepełna, S wersja skrócona, W walking pad i lekki zamiennik domowy,
+//   Z odpoczynek z reguły,
 //   M dzień opuszczony, R wolne z planu, U wolne zaplanowane przez właściciela (logika/wolne.js),
 //   'pre' dzień sprzed pierwszego uruchomienia aplikacji, '' dzień przed nami.
 
 import { typDnia, typDniaPoSesji, dzienWPlanie, przesuwaKolejke } from './harmonogram.js';
 import { poniedzialek, dodajDni, roznicaDni, tydzienPlanu, poczatekTygodnia } from './czas.js';
 import { aktywny516, sesjaDnia516, rdzenDzienPozniej, zTrybu, RDZEN } from './plan516.js';
-import { ustawieniaDnia } from './historia.js';
+import { ustawieniaDnia, miejsceZ } from './historia.js';
 
 export const ZALICZONE = new Set(['F', 'P', 'S', 'W', 'Z']);
 /** Kratki dni neutralnych: wolne z planu i wolne zaplanowane przez właściciela. Nie wchodzą do passy, przerwy, znacznika
@@ -168,28 +169,41 @@ export function dniPowrotu(ciag) {
   return wynik;
 }
 
-/** Co wypadło w opuszczonym dniu: „Sesja A”, „wizyta L1”, „walking pad”. Liczone z planu i kolejki z tamtego dnia. */
+/** Co wypadło w opuszczonym dniu: { co } z nazwą „Sesja A”, „wizyta L1”, „walking pad”. Liczone z planu i kolejki
+ *  z tamtego dnia. Gdy miejscem treningu był wtedy dom (plan 1–4), `co` to zamiennik domowy, który aplikacja proponowała
+ *  („Dom D”, „walking pad i dead bug”), a `zamiast` to sesja z harmonogramu: po niej ekran powrotu poznaje, która sesja
+ *  z kolejki dziś wraca. W planie 5–16 sesja nazywa się w domu tak samo jak na siłowni. */
 function coWypadlo(plan, ustawieniaDzis, dane, dzien, opcje) {
   const ustawienia = ustawieniaDnia(ustawieniaDzis, dzien);
-  let nazwa = null;
+  const zwykla = (n) => (/^(Sesja|Dom) /.test(n) ? n : n.charAt(0).toLowerCase() + n.slice(1));
+  let nazwa = null, domowa = null;
   if (opcje.p516 && aktywny516(ustawienia, dzien)) {
     const s = sesjaDnia516(opcje.p516, ustawienia, dane, dzien);
     nazwa = s.sesjaId ? opcje.p516.sessions[s.sesjaId].nazwa : 'Walking pad';
   } else {
     const d = dzienWPlanie(plan, ustawienia, dane, dzien), ses = d.sesjaId ? plan.sesje.find((x) => x.id === d.sesjaId) : null;
     nazwa = ses ? ses.nazwa : null;
+    const zamiennik = ses && miejsceZ(ustawienia) === 'dom' ? (d.typ === 'ciezka' ? 'DOM_D' : d.typ === 'lekka' ? 'DOM_L' : null) : null;
+    if (zamiennik) domowa = plan.sesje.find((x) => x.id === zamiennik).nazwa;
   }
-  if (!nazwa) return 'wizyta';
-  return /^(Sesja|Dom) /.test(nazwa) ? nazwa : nazwa.charAt(0).toLowerCase() + nazwa.slice(1);
+  if (!nazwa) return { co: 'wizyta' };
+  return domowa ? { co: zwykla(domowa), zamiast: zwykla(nazwa) } : { co: zwykla(nazwa) };
 }
 
-/** Opuszczone dni bezpośrednio przed podanym dniem, od najstarszego: [{ dzien, co }]. Dni wolne z planu są pomijane.
+/** Opuszczone dni bezpośrednio przed podanym dniem, od najstarszego: [{ dzien, co, zamiast? }]. Dni wolne z planu są pomijane.
  *  Dla dzisiejszego dnia to przerwa, po której aplikacja pokazuje ekran powrotu (od dwóch dni); dla dnia z wizytą
  *  to przerwa, którą ta wizyta zakończyła. */
 export function przerwaPrzed(plan, ustawienia, dane, dzien, dzis, pierwszyDzien, opcje = {}) {
   const c = ciagDni(plan, ustawienia, dane, dzis, pierwszyDzien, opcje).filter((x) => x.dzien < dzien && !NEUTRALNE.has(x.kod)), wynik = [];
-  for (let i = c.length - 1; i >= 0 && c[i].kod === 'M'; i--) wynik.unshift({ dzien: c[i].dzien, co: coWypadlo(plan, ustawienia, dane, c[i].dzien, opcje) });
+  for (let i = c.length - 1; i >= 0 && c[i].kod === 'M'; i--) wynik.unshift({ dzien: c[i].dzien, ...coWypadlo(plan, ustawienia, dane, c[i].dzien, opcje) });
   return wynik;
+}
+
+/** Wpis przerwy z sesją z kolejki, która dziś wraca, albo null. Porównuje sesję z harmonogramu, a nie nazwę zamiennika:
+ *  w domu każda ciężka sesja nazywa się „Dom D”, a wtorkowy Dom D planu podstawowego nie jest sesją z kolejki. */
+export function wracaZ(przerwa, plan) {
+  if (!plan || plan.kolejka == null) return null;
+  return przerwa.find((x) => (x.zamiast || x.co) === (plan.zamiast || plan.nazwa)) || null;
 }
 
 /** Kratki dni, w których była wizyta: na siłowni albo w domu, także skrócona i niepełna. Odpoczynek z reguły nią nie jest. */

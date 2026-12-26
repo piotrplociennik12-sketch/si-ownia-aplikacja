@@ -88,6 +88,9 @@ export function pomiaryTygodnia(ustawienia, dane, tydzien) {
   return wynik;
 }
 
+/** Dopisek „(w domu: 2)” przy liczbie ciężkich sesji albo pusty tekst. */
+export function wDomuDopisek(ciezkie) { return ciezkie && ciezkie.wDomu ? ' (w domu: ' + ciezkie.wDomu + ')' : ''; }
+
 /** Ostatni wynik spięć brzucha (T09) w tygodniu. Wzór check-inu pyta o wariant z ciężkiej sesji (u właściciela: maszyna),
  *  więc pierwszeństwo ma wariant główny ćwiczenia, ten sam co na wykresie i w przeglądzie; gdy w tym tygodniu go nie
  *  było, liczy się inny wariant (np. wyciąg z wizyty lekkiej). */
@@ -105,7 +108,7 @@ function spieciaBrzucha(plan, dane, od, do_) {
 
 /** Liczby tygodnia, które check-in pokazuje i kopiuje. `tydzien` to poniedziałek, `dzis` bieżący dzień planu.
  *  Wynik: { numer, od, do, plan516, stan, odDnia, masa: { srednia, pomiary }, wizyty: { zaliczone, planowe },
- *  ciezkie: { zrobione, plan }, ocena: { najwyzsza, baza, flagi }, t09 }.
+ *  ciezkie: { zrobione, plan, wDomu? }, ocena: { najwyzsza, baza, flagi }, t09 }.
  *  - `wizyty` to ten sam licznik zaliczonych dni co w karcie Regularność;
  *  - `ciezkie.zrobione` liczy się jak do tygodnia ukończonego (sesja z kolejki zrobiona co najmniej w połowie, także
  *    pełna wizyta dopisana wstecznie w dniu ciężkim), po datach, więc mówi o obecności; awans poziomu ma własne,
@@ -126,7 +129,11 @@ export function liczbyTygodnia(plan, ustawienia, dane, tydzien, dzis, pierwszyDz
     const d = dodajDni(tydzien, i);
     return { dzien: d, kod: kodDnia(plan, ustawienia, dane, d, dzis, pierwszyDzien, opcje), planowy: dzienPlanowy(plan, ustawienia, dane, d, opcje) };
   });
-  const ciezkieDni = new Set((dane.wizyty || []).filter((w) => w.dzien >= od && w.dzien <= do_ && ciezkaDoProgu(plan, ustawienia, w, opcje)).map((w) => w.dzien));
+  const ciezkieWizyty = (dane.wizyty || []).filter((w) => w.dzien >= od && w.dzien <= do_ && ciezkaDoProgu(plan, ustawienia, w, opcje));
+  const ciezkieDni = new Set(ciezkieWizyty.map((w) => w.dzien));
+  // Ile z nich było w domu: tekst check-inu trafia do autora planu, więc nie może przemilczać miejsca. Pole jest tylko
+  // wtedy, gdy liczba jest większa od zera.
+  const ciezkieWDomu = new Set(ciezkieWizyty.filter((w) => w.miejsce === 'dom').map((w) => w.dzien)).size;
   const ciezkiePlan = plan516 ? Object.values(opcje.p516.modes[trybDnia(u, do_)].dni).filter((s) => RDZEN.includes(s)).length : ciezkieWTygodniu(plan, u.wariant);
   const dzisWTygodniu = dni.find((x) => x.dzien === dzis), liczone = dni.filter((x) => x.kod !== 'pre');
   return {
@@ -135,7 +142,7 @@ export function liczbyTygodnia(plan, ustawienia, dane, tydzien, dzis, pierwszyDz
     odDnia: liczone.length < dni.length && pierwszyDzien <= do_ ? pierwszyDzien : null,
     masa: { srednia: masy.length ? Math.round((masy.reduce((a, b) => a + b, 0) / masy.length) * 10) / 10 : null, pomiary: masy.length },
     wizyty: licznikTygodnia(liczone),
-    ciezkie: { zrobione: ciezkieDni.size, plan: ciezkiePlan },
+    ciezkie: { zrobione: ciezkieDni.size, plan: ciezkiePlan, ...(ciezkieWDomu ? { wDomu: ciezkieWDomu } : {}) },
     ocena: { najwyzsza: zOcena.length ? Math.max(...zOcena.map((o) => o.ocena)) : null, baza: zOcena.length ? bazaOceny(plan, dane).wartosc : null, flagi: oceny.filter((o) => o.flaga === true).length },
     t09: spieciaBrzucha(plan, dane, od, do_),
   };
@@ -181,7 +188,7 @@ export function tekstCheckinu(liczby, checkin) {
     '1. Średnia masa ciała: ' + (l.masa.srednia == null ? 'brak pomiarów' : liczba(l.masa.srednia) + ' kg (' + ile(l.masa.pomiary, POMIAR) + ')'),
     // Dopiski mówią, gdy liczby nie są ostateczne (tydzień trwa, dzisiejsza wizyta przed nami) albo nie obejmują całego tygodnia.
     '2. Zaliczone dni: ' + l.wizyty.zaliczone + ' z ' + l.wizyty.planowe + (l.stan === 'dzis-otwarty' ? ' (przed dzisiejszą wizytą)' : l.stan === 'trwa' ? ' (tydzień jeszcze trwa)' : '')
-      + '; ' + (l.plan516 ? 'sesje rdzenia' : 'ciężkie sesje') + ': ' + l.ciezkie.zrobione + ' z ' + l.ciezkie.plan + (l.odDnia ? ' (aplikacja liczy od ' + dzienKrotko(l.odDnia) + ')' : ''),
+      + '; ' + (l.plan516 ? 'sesje rdzenia' : 'ciężkie sesje') + ': ' + l.ciezkie.zrobione + ' z ' + l.ciezkie.plan + wDomuDopisek(l.ciezkie) + (l.odDnia ? ' (aplikacja liczy od ' + dzienKrotko(l.odDnia) + ')' : ''),
     '3. Najwyższa ocena poranna: ' + ocena + '; dni z objawami: ' + o.flagi,
     'Talia: ' + (talia != null ? liczba(talia) + ' cm' : 'brak pomiaru'),
     obwody ? obwody.charAt(0).toUpperCase() + obwody.slice(1) : null,

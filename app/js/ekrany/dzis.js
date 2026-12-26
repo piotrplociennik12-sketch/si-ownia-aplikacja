@@ -77,11 +77,13 @@ function ocena(p) {
 
 // ---------- wyjście z domu ----------
 const RZECZY = [['torba', 'bag', 'Torba'], ['woda', 'drop', 'Woda'], ['sluchawki', 'phones', 'Słuchawki'], ['recznik', 'towel', 'Ręcznik']];
-/** W domu nie ma torby; jest sprzęt do rozłożenia (właściciel dopuścił kilka minut przygotowania, 26.12.2026). */
-const RZECZY_DOM = [...RZECZY.slice(1), ['sprzet', 'hantel', 'Sprzęt']];
-function listaRzeczy(wDomu = false) {
+/** W domu nie ma torby; jest sprzęt do rozłożenia (właściciel dopuścił kilka minut przygotowania, 26.12.2026).
+ *  Sam walking pad niczego do rozkładania nie ma, więc pozycja „Sprzęt” jest tylko przy sesji z ćwiczeniami. */
+const SPRZET = ['sprzet', 'hantel', 'Sprzęt'];
+function listaRzeczy(wDomu = false, zCwiczeniami = true) {
   const k = 'pre:' + W.dzis(), pre = ustawienie(k, {});
-  return html`<div class="checks">${(wDomu ? RZECZY_DOM : RZECZY).map(([id, ik, etykieta]) => html`<button class="check" aria-pressed=${!!pre[id]} @click=${() => { zapiszUstawienie(k, { ...pre, [id]: !pre[id] }); ustawUi({}); }}>${ikona(pre[id] ? 'check' : ik, 22)}<span>${etykieta}</span></button>`)}</div>`;
+  const rzeczy = !wDomu ? RZECZY : zCwiczeniami ? [...RZECZY.slice(1), SPRZET] : RZECZY.slice(1);
+  return html`<div class="checks">${rzeczy.map(([id, ik, etykieta]) => html`<button class="check" aria-pressed=${!!pre[id]} @click=${() => { zapiszUstawienie(k, { ...pre, [id]: !pre[id] }); ustawUi({}); }}>${ikona(pre[id] ? 'check' : ik, 22)}<span>${etykieta}</span></button>`)}</div>`;
 }
 /** Odliczanie do wyjścia: duża liczba i jedno zdanie. Wizyta o innej porze liczy się tak samo, więc po czasie nic nie straszy. */
 export function doWyjscia(wyjscieMin, terazMin) {
@@ -108,7 +110,7 @@ function wyjscieKarta(u, p) {
   const c = czasy(u, p), wDomu = p.miejsce === 'dom', terazMin = minutyDniaPlanu(minutyDnia(teraz()));
   const w = wDomu ? doStartu(c.start, terazMin) : doWyjscia(c.wyj, terazMin);
   return html`<div class="leave"><div class="pre-count"><span class="num" data-fit>${w.v}</span><span class="t-sub">${w.t}</span></div>
-    <dl class="facts two"><div><dt>Start</dt><dd class="num">${godzina(c.start)}</dd></div><div><dt>Koniec ok.</dt><dd class="num">${godzina(c.koniec)}</dd></div></dl></div>${listaRzeczy(wDomu)}`;
+    <dl class="facts two"><div><dt>Start</dt><dd class="num">${godzina(c.start)}</dd></div><div><dt>Koniec ok.</dt><dd class="num">${godzina(c.koniec)}</dd></div></dl></div>${listaRzeczy(wDomu, p.pozycje.length > 0)}`;
 }
 function trzyGodziny(u, p) {
   const c = czasy(u, p);
@@ -157,7 +159,7 @@ export function tytulPlanu(p) {
 }
 /** Jedno, dwa zdania o planie na dziś: co w nim jest, ile trwa i dlaczego wygląda tak, a nie inaczej.
  *  Ten sam tekst stoi w karcie na ekranie Dziś i w arkuszu „Plan na dziś”. */
-export function opisPlanu(p, u) {
+export function opisPlanu(p, u, opcje = {}) {
   const zamiast = wDopelniaczu(p.zamiast || p.nazwa), pad = !!p.rozgrzewka && p.rozgrzewka.co === 'Walking pad';
   // Dzień po ciężkiej sesji zrobionej dzień przed terminem: z harmonogramu wypada to, co było wczoraj.
   const wczorajsza = p.generacja === '5-16' ? 'sesja rdzenia' : 'ciężka sesja';
@@ -173,7 +175,11 @@ export function opisPlanu(p, u) {
   const liczby = ileCzego + ', ok. ' + p.czasMin + ' min', nowy = p.generacja === '5-16', zdania = [];
   if (p.miejsce === 'dom' && p.zamiast) {
     // Zamiennik domowy z planu 1–4. Gdy główną częścią jest walking pad (zamiennik wizyty lekkiej), stoi on na początku zdania.
-    zdania.push('W domu zamiast ' + zamiast + ': ' + (pad && p.rozgrzewka.minuty[1] >= 20 ? 'walking pad ' + zakres(p.rozgrzewka.minuty) + ' min, potem ' + ileCzego + '. Ok. ' + p.czasMin + ' min' : liczby));
+    // Na karcie dnia (`opcje.krotko`) zdanie o walking padzie mieści się w jednym wierszu: szczegóły są niżej, w planie
+    // wizyty, a dłuższe zdanie spycha film pierwszego ćwiczenia pod pasek kart.
+    const zPadem = pad && p.rozgrzewka.minuty[1] >= 20;
+    zdania.push(zPadem && opcje.krotko ? 'W domu zamiast ' + zamiast + ', ok. ' + p.czasMin + ' min'
+      : 'W domu zamiast ' + zamiast + ': ' + (zPadem ? 'walking pad ' + zakres(p.rozgrzewka.minuty) + ' min, potem ' + ileCzego + '. Ok. ' + p.czasMin + ' min' : liczby));
   // „Przesunięta na dziś” mówi się o sesji wybranej w dniu, w którym tryb jej nie przewiduje. Sesja wybrana w dniu rdzenia
   // (dzień po poprzedniej albo w całości mimo korekty) ma zwykły opis.
   } else if (nowy && p.przesuniety && !RDZEN.includes(p.planowany)) zdania.push('Sesja rdzenia przesunięta na dziś' + (p.miejsce === 'dom' ? ', w domu' : '') + ': ' + liczby);
@@ -214,12 +220,14 @@ function kartaWizyty(u, p, o) {
   } else {
     const domowa = p.miejsce === 'dom', zCwiczeniami = p.tryb === 'pelna' || p.tryb === 'mniej';
     const przed = minutyDnia(teraz()) >= 12 * 60 || minutyDnia(teraz()) < 4 * 60;
-    tytul = tytulPlanu(p); meta = opisPlanu(p, u);
+    tytul = tytulPlanu(p); meta = opisPlanu(p, u, { krotko: true });
     // Pierwszy tydzień bloku planu 5–16: karta mówi, co się w tym bloku zmienia (tekst z planu).
     const blok = p.generacja === '5-16' && p.tb === 1 && !p.poPlanie && p.typ === 'ciezka' && zCwiczeniami ? stan.plan516.blocks.find((x) => x.nr === p.blok) : null;
     // Gdy plan na dziś jest wyborem właściciela, karta mówi to wprost i podaje, co było w harmonogramie.
     // Plan z harmonogramu to plan w miejscu z Ustawień: przy domyślnym domu jednodniowa siłownia jest wyborem.
-    const zHarmonogramu = o.zmieniony ? tytulPlanu(o.plan('plan', o.domyslne)) : null;
+    // Gdy sesja nazywa się tak samo w obu miejscach (plan 5–16, wersja skrócona), zdanie dopowiada miejsce.
+    const zPlanu = o.zmieniony ? o.plan('plan', o.domyslne) : null;
+    const zHarmonogramu = !zPlanu ? null : tytulPlanu(zPlanu) + (tytulPlanu(zPlanu) === tytulPlanu(p) && zPlanu.miejsce && zPlanu.miejsce !== p.miejsce ? (zPlanu.miejsce === 'dom' ? ' w domu' : ' na siłowni') : '');
     dodatek = html`${zHarmonogramu ? html`<p class="t-sub">Twój wybór na dziś (plan z harmonogramu: ${zHarmonogramu}).</p>` : nothing}
       ${!dane.maszyny.length && zCwiczeniami && !domowa ? html`<p class="t-sub">oraz zadanie zero: zdjęcia i ustawienia maszyn</p>` : nothing}
       ${blok ? html`<p class="t-sub">Blok ${p.blok}: ${blok.zmiana}.</p>` : nothing}`;
@@ -250,7 +258,7 @@ function banery(p, u) {
   // passy; zaliczony nie jest). Nie jest przyciskiem: planowanie dni wolnych jest w karcie Regularność, nie o jedno
   // dotknięcie od startu wizyty. Dwie linie na ekranie właściciela: dłuższe zdanie spycha film pierwszego ćwiczenia pod
   // pasek kart (pilnuje tego test w test/e2e/wolne.test.mjs).
-  if (W.dzisWolny()) b.push(html`<div class="baner info" data-dzien-wolny>${ikona('info')}<span>Dziś zaplanowany dzień wolny: nie przerywa passy. Jeśli pójdziesz, wizyta liczy się normalnie.</span></div>`);
+  if (W.dzisWolny()) b.push(html`<div class="baner info" data-dzien-wolny>${ikona('info')}<span>Dziś zaplanowany dzień wolny: nie przerywa passy. Trening zrobiony dziś liczy się normalnie.</span></div>`);
   if (stan.nowaWersja) b.push(html`<button class="baner info" @click=${() => wlaczNowaWersje()}>${ikona('info')}<span>Jest nowa wersja aplikacji. <u>Włącz ją teraz</u> (dane zostają).</span></button>`);
   return b;
 }

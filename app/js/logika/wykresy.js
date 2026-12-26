@@ -137,6 +137,14 @@ export function serieNaPartie(plan, ustawieniaDzis, dane, tydzien, opcje = {}) {
   return plan.moduly.filter((m) => m.id !== 'M0' && (planowe[m.id] || zrobione[m.id])).map((m) => ({ id: m.id, nazwa: m.nazwa, zrobione: zrobione[m.id] || 0, plan: planowe[m.id] || 0 }));
 }
 
+/** Gdzie właściciel trenował w tygodniu według ustawień z każdego dnia: 'silownia', 'dom' albo 'oba' (zmiana w środku
+ *  tygodnia). `odDnia`: dni sprzed pierwszego dnia aplikacji nie liczą się do planu tygodnia, więc i tutaj. */
+export function miejsceTygodnia(ustawieniaDzis, tydzien, odDnia = null) {
+  const miejsca = new Set();
+  for (let i = 0; i < 7; i++) { const d = dodajDni(tydzien, i); if (!odDnia || d >= odDnia) miejsca.add(miejsceZ(ustawieniaDnia(ustawieniaDzis, d))); }
+  return miejsca.size > 1 ? 'oba' : miejsca.has('dom') ? 'dom' : 'silownia';
+}
+
 /** Najmniejszy „czysty” krok osi (1, 2 albo 5 razy potęga dziesiątki) nie mniejszy od podanego. */
 function ladnyKrok(surowy, calkowite) {
   const k = Math.pow(10, Math.floor(Math.log10(surowy)));

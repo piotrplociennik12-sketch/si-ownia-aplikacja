@@ -314,7 +314,7 @@ test('skutek wyboru mówi prawdę także wtedy, gdy reguła oceny porannej już 
   // Wizyta lekka skrócona na żądanie niczego nie zwraca do kolejki; zamiennik wizyty L w domu to po prostu dzień zaliczony.
   const wt = '2026-12-22';
   assert.match(skutekPlanu(planWizyty(plan, codzienny, puste(), wt, { wybor: { co: 'skrot', gdzie: 'silownia' } }), R0), /^Dzień zaliczony\. Rezerwa/);
-  assert.equal(skutekPlanu(planWizyty(plan, codzienny, puste(), wt, { wybor: { co: 'plan', gdzie: 'dom' } }), R0), 'Dzień zaliczony jako wizyta w domu.');
+  assert.equal(skutekPlanu(planWizyty(plan, codzienny, puste(), wt, { wybor: { co: 'plan', gdzie: 'dom' } }), R0), 'Dzień zaliczony; w siatce ma kratkę walking padu.');
   // Plan podstawowy przy bazie + 3: walking pad albo odpoczynek, sesja wraca do kolejki.
   const czw = '2026-12-24', pad = planWizyty(plan, podstawowy, zOcena(czw, 5), czw, {});
   assert.equal(skutekPlanu(pad, R0), 'Sesja A wraca do kolejki.');

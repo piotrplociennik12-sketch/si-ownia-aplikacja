@@ -153,7 +153,7 @@ function cwiczenie(w) {
     <div class="chips">
       <button class="chip chip-film" @click=${() => otworzArkusz({ typ: 'film', ...arg, auto: true })}>${ikona('play', 18)}Film</button>
       ${!maMaszyne(c) ? nothing : html`<button class="chip chip-setting ${m && m.ustawienie ? '' : 'todo'}" @click=${() => otworzArkusz({ typ: 'ustaw', ...arg })}><i class="badge">${ikona('seat', 16)}</i>${m && m.ustawienie ? 'Ustawienie ' + m.ustawienie : 'Ustawienie'}</button>`}
-      <button class="chip" @click=${() => otworzArkusz({ typ: 'zamien' })}>${ikona('swap', 18)}${c.slot && w.miejsce === 'dom' ? 'Inny wariant' : 'Zajęta?'}</button>
+      <button class="chip" @click=${() => otworzArkusz({ typ: 'zamien' })}>${ikona('swap', 18)}${w.miejsce !== 'dom' ? 'Zajęta?' : c.slot ? 'Inny wariant' : 'Zamień'}</button>
     </div>
     ${wskazowki(c, m, v, l, przerwa)}
     <div class="sets">${Array.from({ length: c.serie }, (_, i) => { const s = l[i]; return html`<span class="setpill ${s ? 'done' : i === l.length ? 'cur' : ''}">${s ? html`${ikona('check', 14)}${seriaTxt(s)}` : 'seria ' + (i + 1)}</span>`; })}</div>

@@ -130,10 +130,11 @@ export function pierwszyDzien() { return pierwszyDzienZ(dane, ustawienie('pierws
 export function przerwaPrzedDniem(dzien = dzis()) {
   return przerwaPrzed(stan.plan, ustawieniaPlanu(), dane, dzien, dzis(), pierwszyDzien(), { p516: stan.plan516 });
 }
-/** Czy minęła planowa godzina startu wizyty (wyjście z domu plus dojście), liczona w dobie planu. */
+/** Czy minęła planowa godzina startu wizyty, liczona w dobie planu: na siłowni wyjście z domu plus dojście, w domu sama
+ *  godzina z Ustawień (tak samo liczy karta dnia na ekranie Dziś). */
 export function poGodzinieStartu() {
-  const u = ustawieniaPlanu(), wyjscie = minutyZ(u.godzinaWyjscia);
-  return minutyDniaPlanu(minutyDnia(teraz())) >= minutyDniaPlanu(wyjscie == null ? 21 * 60 + 50 : wyjscie) + (u.czasDojscia || 0);
+  const u = ustawieniaPlanu(), wyjscie = minutyZ(u.godzinaWyjscia), dojscie = planNaDzis().miejsce === 'dom' ? 0 : (u.czasDojscia || 0);
+  return minutyDniaPlanu(minutyDnia(teraz())) >= minutyDniaPlanu(wyjscie == null ? 21 * 60 + 50 : wyjscie) + dojscie;
 }
 /** Ekran powrotu: co najmniej dwa opuszczone dni z rzędu przed dziś, dziś jeszcze bez wizyty i bez dotkniętego „Wracam”.
  *  Pyta o to strażnik ekranu Dziś przy każdym rysowaniu, więc błąd w liczeniu przerwy nie może odciąć ekranu Dziś:

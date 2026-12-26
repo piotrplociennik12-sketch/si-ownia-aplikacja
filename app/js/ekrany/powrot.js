@@ -6,7 +6,7 @@ import { dane } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
 import { DNI_PELNE, DNI_Z, DZIEN, ile, odm, mala } from '../logika/tekst.js';
 import { dzienTygodnia, roznicaDni } from '../logika/czas.js';
-import { dniOdOstatniejWizyty } from '../logika/regularnosc.js';
+import { dniOdOstatniejWizyty, wracaZ } from '../logika/regularnosc.js';
 import { tytulPlanu } from './dzis.js';
 
 /** Ile ostatnich opuszczonych dni ekran wymienia z nazwy; wcześniejsze zbiera jedno zdanie. */
@@ -24,7 +24,7 @@ export function ekranPowrot() {
   const fakt = odOstatniej != null ? 'Ostatnia wizyta była ' + ile(odOstatniej, DZIEN) + ' temu.' : 'Aplikacja nie ma jeszcze zapisanej żadnej wizyty.';
   // Ciężka sesja, która wypadła, wraca kolejką: ekran mówi, z którego dnia jest dzisiejsza. Tylko w obrębie tygodnia,
   // bo po dłuższej przerwie sama nazwa dnia tygodnia nie mówi, o który dzień chodzi.
-  const wraca = plan.kolejka != null && przerwa.length && roznicaDni(przerwa[0].dzien, d) <= 6 ? przerwa.find((x) => x.co === plan.nazwa) : null;
+  const wraca = przerwa.length && roznicaDni(przerwa[0].dzien, d) <= 6 ? wracaZ(przerwa, plan) : null;
   const dalej = plan.tryb === 'wolne' ? 'Dziś jest dzień wolny z planu. Wracasz przy najbliższej wizycie.'
     : plan.opcjonalna ? 'Dziś plan przewiduje tylko opcjonalny walking pad. Wracasz przy najbliższej wizycie.'
       : 'Najbliższa wizyta jest dziś: ' + tytulPlanu(plan) + (wraca ? ' wraca ' + zDnia(wraca.dzien) : '') + '.';

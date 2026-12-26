@@ -8,10 +8,10 @@ const KOLORY = [
   ['--line', 'Linia podziału', null], ['--edge', 'Obrys kontrolki i pustej kratki', '--bg'],
   ['--text', 'Tekst', '--bg'], ['--text2', 'Tekst pomocniczy', '--bg'], ['--text3', 'Podpis', '--bg'],
   ['--accent', 'Akcent: główny przycisk (bordo #9F1239)', '--on-accent'], ['--accent-text', 'Akcent w tekście i ikonach', '--bg'],
-  ['--fill', 'Wypełnienie: zaliczona kratka, łuk przerwy', '--bg'], ['--second', 'Drugi ton: dom i walking pad', '--bg'],
+  ['--fill', 'Wypełnienie: zaliczona kratka, łuk przerwy', '--bg'], ['--second', 'Drugi ton: walking pad', '--bg'],
   ['--warn', 'Ostrzeżenie', '--bg'], ['--cell', 'Pusta kratka', null], ['--setting', 'Znacznik ustawienia maszyny', '--on-setting'],
 ];
-const STANY = [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'dom, walking pad'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona'], ['R', 'wolne z planu'], ['U', 'wolne zaplanowane'], ['', 'przed nami']];
+const STANY = [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'walking pad'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona'], ['R', 'wolne z planu'], ['U', 'wolne zaplanowane'], ['', 'przed nami']];
 
 const rgb = (t) => (t.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
 const jasnosc = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };

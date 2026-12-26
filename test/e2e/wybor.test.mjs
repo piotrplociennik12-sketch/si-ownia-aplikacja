@@ -134,7 +134,7 @@ test('dzień lekki: wybór domu jednym arkuszem, lekki zamiennik domowy daje kra
   assert.match(await arkusz.innerText(), /W domu zamiast wizyty L1: walking pad 20–40 min, potem 1 ćwiczenie, 1 seria/);
   assert.match(await arkusz.innerText(), /Dead bug/);
   // Zdania w opisie wyboru są rozdzielone kropką, a po skrócie dnia nie ma drugiej kropki.
-  assert.match(await arkusz.innerText(), /Ok\. 30 min\. Dzień zaliczony jako wizyta w domu\./);
+  assert.match(await arkusz.innerText(), /Ok\. 30 min\. Dzień zaliczony; w siatce ma kratkę walking padu\./);
   assert.match(await arkusz.innerText(), /Ciężkie sesje w tym planie: pon\., śr\. i pt\. Wybór możesz zmieniać do startu wizyty\./);
   assert.doesNotMatch(await arkusz.innerText(), /\.\./);
   assert.equal(await h1(strona), 'Walking pad i dead bug');

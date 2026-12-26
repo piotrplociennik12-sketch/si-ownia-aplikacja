@@ -100,7 +100,7 @@ function arkuszZamiany(w) {
     const opis = o.length > 1 ? 'para z planu, każde: ' + opisPozycji(poz[0]) : [nazwaWariantu(stan.plan, poz[0].id, poz[0].wariant), opisPozycji(poz[0])].filter(Boolean).join(', ');
     return html`<button class="opt" @click=${() => W.zamien(o.join('+'))}><span class="grow"><b>${poz.map(nazwa).join(' i ')}</b><small>${opis}</small></span>${ikona('swap')}</button>`;
   };
-  return html`${glowa('Maszyna zajęta', nazwa(c))}
+  return html`${glowa(w.miejsce === 'dom' ? 'Zamień ćwiczenie' : 'Maszyna zajęta', nazwa(c))}
     <div class="opts">
       <button class="opt first" ?disabled=${ostatnie} @click=${() => W.zrobPozniej()}><span class="grow"><b>Zrób później</b><small>${ostatnie ? 'To ostatnie ćwiczenie wizyty, więc nie ma czego przesuwać.' : 'Przesuwa to ćwiczenie na koniec wizyty. Nic nie przepada.'}</small></span>${ikona('right')}</button>
       ${zam.map(opcja)}
@@ -150,7 +150,7 @@ function arkuszCiezaru(w, a) {
     if (zapisac) W.zapiszSerie();
   };
   return html`${glowa(otwor ? 'Numer otworu' : 'Ciężar', nazwa(c))}
-    ${a.zapis ? html`<p class="t-sub">Pierwszy raz na tej maszynie: wpisz ciężar, z którym zrobiłeś serię. Następnym razem będzie już wpisany.</p>` : nothing}
+    ${a.zapis ? html`<p class="t-sub">${maMaszyne(c) ? 'Pierwszy raz na tej maszynie' : 'Pierwszy raz w tym ćwiczeniu'}: wpisz ciężar, z którym zrobiłeś serię. Następnym razem będzie już wpisany.</p>` : nothing}
     <div class="usual"><button class="btn btn-second ${otwor ? '' : 'on'}" aria-pressed=${!otwor} @click=${() => jednostka('kg')}>kilogramy</button><button class="btn btn-second ${otwor ? 'on' : ''}" aria-pressed=${otwor} @click=${() => jednostka('otwor')}>numer otworu</button></div>
     <div class="stepper"><button aria-label="Mniej" @click=${() => { ustawUi({ klaw: null }); W.krok('obciazenie', -1); }}>${ikona('minus')}</button>
       <span class="val num" data-fit aria-live="polite">${pokaz}${otwor || pokaz === '–' ? nothing : html`<small>kg</small>`}</span>

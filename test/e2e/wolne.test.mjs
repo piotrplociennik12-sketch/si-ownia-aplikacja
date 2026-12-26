@@ -110,7 +110,7 @@ test('dzień wolny niczego nie zakrywa: po dwóch opuszczonych dniach ekran powr
   const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-24T18:00:00+01:00' });
   await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-21', dniWolne: SWIETA, 'nowosci:regularnosc': { ukryte: true } }, wizyty: [gotowaWizyta('2026-12-21', { sesja: 'CODZ_A', kolejka: 0 })] });
   await naEkran(strona, 'dzis');
-  assert.match(await tekst(strona), /Dziś zaplanowany dzień wolny: nie przerywa passy\. Jeśli pójdziesz, wizyta liczy się normalnie\./);
+  assert.match(await tekst(strona), /Dziś zaplanowany dzień wolny: nie przerywa passy\. Trening zrobiony dziś liczy się normalnie\./);
   assert.doesNotMatch(await tekst(strona), /nic nie przepada/);
   assert.equal(await strona.locator('[data-dzien-wolny]').evaluate((el) => el.tagName), 'DIV', 'zdanie nie jest przyciskiem: z ekranu Dziś nie prowadzi do planowania dni wolnych');
   assert.equal(await strona.locator('[data-dzien-wolny] button, [data-dzien-wolny] a').count(), 0);

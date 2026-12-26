@@ -12,7 +12,7 @@ import { ustawieniaDnia } from './historia.js';
 import { aktywny516 } from './plan516.js';
 import { kodDnia } from './regularnosc.js';
 import { DNI_PO_FLADZE } from './korekty.js';
-import { liczbyTygodnia, checkinTygodnia, pomiarZ, tydzienCheckinu, zakresTygodnia, dzienKrotko } from './checkin.js';
+import { liczbyTygodnia, checkinTygodnia, pomiarZ, tydzienCheckinu, zakresTygodnia, dzienKrotko, wDomuDopisek } from './checkin.js';
 import { historiaCwiczenia, masaTygodniowo, pomiary, wynikSesji, KLUCZOWE } from './wykresy.js';
 import { NAZWY } from './nazwy.js';
 import { liczba, odm } from './tekst.js';
@@ -127,7 +127,7 @@ export function przegladOkresu(plan, ustawienia, dane, ile, dzis, pierwszyDzien,
 export function nazwaOkresu(p) { const n = p.okres.numery; return n.length === 1 ? 'tydzień ' + n[0] : 'tygodnie ' + n[0] + '–' + n[n.length - 1]; }
 /** Liczby jednego tygodnia jednym zdaniem (bez numeru tygodnia). */
 export function zdanieTygodnia(t) {
-  return 'zaliczone dni ' + t.wizyty.zaliczone + ' z ' + t.wizyty.planowe + ', ciężkie sesje ' + t.ciezkie.zrobione + ' z ' + t.ciezkie.plan
+  return 'zaliczone dni ' + t.wizyty.zaliczone + ' z ' + t.wizyty.planowe + ', ciężkie sesje ' + t.ciezkie.zrobione + ' z ' + t.ciezkie.plan + wDomuDopisek(t.ciezkie)
     + ', najwyższa ocena ' + (t.ocena.najwyzsza == null ? 'brak' : t.ocena.najwyzsza + (t.ocena.baza != null ? ' (baza ' + t.ocena.baza + ')' : '')) + ', dni z objawami ' + t.ocena.flagi
     + ', średnia masa ' + (t.masa.srednia == null ? 'brak' : liczba(t.masa.srednia) + ' kg') + ', talia ' + (t.talia == null ? 'brak' : liczba(t.talia) + ' cm');
 }

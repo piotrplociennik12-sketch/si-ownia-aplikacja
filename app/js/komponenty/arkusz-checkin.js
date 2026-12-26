@@ -13,7 +13,7 @@ import { dane } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
 import * as C from '../checkin.js';
 import { ile, liczba, TYDZIEN } from '../logika/tekst.js';
-import { nazwaTygodnia, zakresTygodnia, wynikSerii, pomiarZ, UWAGI_MAKS } from '../logika/checkin.js';
+import { nazwaTygodnia, zakresTygodnia, wynikSerii, pomiarZ, wDomuDopisek, UWAGI_MAKS } from '../logika/checkin.js';
 import { historiaCwiczenia } from '../logika/wykresy.js';
 import { nazwa, nazwaWariantu } from '../logika/nazwy.js';
 import { glowaArkusza } from './wspolne.js';
@@ -35,7 +35,7 @@ function liczbyTygodnia(l) {
   const wiersz = (tytul, v, pod, slownie = false) => html`<div class="proof"><span>${tytul}</span><span class="v ${slownie ? 'slownie' : 'num'}">${v}</span>${pod ? html`<small>${pod}</small>` : nothing}</div>`;
   return html`<section class="stack" style="gap:4px"><h3 class="t-h3">Liczby tygodnia</h3><div class="proofs">
     ${l.masa.srednia == null ? wiersz('Średnia masa', 'brak pomiarów', 'Masę wpisujesz rano przy ocenie.', true) : wiersz('Średnia masa', liczba(l.masa.srednia) + ' kg', ile(l.masa.pomiary, POMIAR))}
-    ${wiersz('Zaliczone dni', l.wizyty.zaliczone + ' z ' + l.wizyty.planowe, (l.plan516 ? 'sesje rdzenia: ' : 'ciężkie sesje: ') + l.ciezkie.zrobione + ' z ' + l.ciezkie.plan)}
+    ${wiersz('Zaliczone dni', l.wizyty.zaliczone + ' z ' + l.wizyty.planowe, (l.plan516 ? 'sesje rdzenia: ' : 'ciężkie sesje: ') + l.ciezkie.zrobione + ' z ' + l.ciezkie.plan + wDomuDopisek(l.ciezkie))}
     ${o.najwyzsza == null ? wiersz('Najwyższa ocena poranna', 'brak ocen', 'dni z objawami: ' + o.flagi, true)
       : wiersz('Najwyższa ocena poranna', String(o.najwyzsza), (o.baza == null ? 'baza jeszcze nie powstała' : 'baza ' + o.baza) + ', dni z objawami: ' + o.flagi)}
     ${l.t09 ? wiersz(l.t09.nazwa, wynikSerii(l.t09), l.t09.sprzet) : nothing}

@@ -43,7 +43,7 @@ export function skutekPlanu(p, rezerwa, jutro = null) {
     zdania.push(p.pominieta + ' przepada: plan nie każe jej nadrabiać', 'Dzień nie będzie oznaczony jako opuszczony');
   } else if (p.tryb === 'pelna' || p.tryb === 'mniej') {
     if (p.generacja === '1-4' && p.miejsce === 'dom' && p.zamiast) {
-      zdania.push(p.kolejka != null ? p.nazwa + ' liczy się jak sesja z kolejki: następna ciężka sesja będzie kolejną w kolejności' : 'Dzień zaliczony jako wizyta w domu');
+      zdania.push(p.kolejka != null ? p.nazwa + ' liczy się jak sesja z kolejki: następna ciężka sesja będzie kolejną w kolejności' : 'Dzień zaliczony; w siatce ma kratkę walking padu');
     } else if (p.generacja === '5-16') {
       if (p.miejsce === 'dom') zdania.push('To ta sama sesja z wariantami domowymi: te same serie i RIR, powtórzenia do 30');
     }

@@ -47,7 +47,7 @@ export function arkuszPlanu() {
     wolne: bezSesji ? 'Walking pad ' + zakres(bezSesji.rozgrzewka.minuty) + ' min albo wolne, zamiast ' + wDopelniaczu(bezSesji.pominieta) + '.' : '',
   };
   // Miejsce przechodzi na nową pozycję tylko wtedy, gdy było wybrane: walking pad jest zawsze w domu, ale sesja wybrana
-  // zamiast niego zaczyna od siłowni.
+  // zamiast niego zaczyna od miejsca z Ustawień.
   const opcja = (x) => html`<button class="opt wybor" data-co=${x.id} aria-pressed=${w.co === x.id} ?disabled=${!x.dostepna} @click=${() => W.ustawWybor(x.id, miejsca.length > 1 ? w.gdzie : null)}>
     <i class="radio" aria-hidden="true">${w.co === x.id ? ikona('check', 16) : nothing}</i><span class="grow"><b>${tytul[x.id]}</b><small>${x.dostepna ? pod[x.id] : x.powod}</small></span></button>`;
   const przyciskMiejsca = (m) => html`<button aria-pressed=${w.gdzie === m} @click=${() => W.ustawWybor(w.co, m)}>${MIEJSCE[m]}<small>ok. ${o.plan(w.co, m).czasMin} min</small></button>`;

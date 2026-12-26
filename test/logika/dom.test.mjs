@@ -8,8 +8,10 @@ import { dodajDni } from '../../app/js/logika/czas.js';
 import { planWizyty, pozycjeSesji, sesjaPoId } from '../../app/js/logika/sesja.js';
 import { opcjeDnia } from '../../app/js/logika/wybor.js';
 import { migawkaPlanu, historiaPoZmianie, ustawieniaDnia } from '../../app/js/logika/historia.js';
-import { kodWizyty, tydzienSiatki, licznikTygodnia, tydzienUkonczony, ciezkaDoProgu, STAN_WSTECZNY } from '../../app/js/logika/regularnosc.js';
-import { serieNaPartie } from '../../app/js/logika/wykresy.js';
+import { kodWizyty, tydzienSiatki, licznikTygodnia, tydzienUkonczony, ciezkaDoProgu, przerwaPrzed, wracaZ, STAN_WSTECZNY } from '../../app/js/logika/regularnosc.js';
+import { serieNaPartie, miejsceTygodnia } from '../../app/js/logika/wykresy.js';
+import { liczbyTygodnia, tekstCheckinu } from '../../app/js/logika/checkin.js';
+import { zdanieTygodnia } from '../../app/js/logika/przeglad.js';
 
 // Tydzień 1 planu: poniedziałek 21.12.2026 (ciężki), wtorek 22.12 (lekki), środa 23.12 (ciężki), czwartek 24.12 (lekki).
 const PON = '2026-12-21', WT = '2026-12-22', SR = '2026-12-23', CZW = '2026-12-24';
@@ -155,4 +157,75 @@ test('serie na partię w planie podstawowym od poziomu 3 w domu: wtorkowy Dom D 
   // Poniedziałek, środa, piątek: Dom D zamiast ciężkiej sesji; wtorek: Dom D z harmonogramu. Razem cztery razy Dom D.
   for (let i = 0; i < 4; i++) for (const c of pozycjeSesji(plan, sesjaPoId(plan, 'DOM_D'), 3, 'podstawowy')) if (!c.opcja) oczekiwane[c.modul] = (oczekiwane[c.modul] || 0) + c.serie;
   assert.deepEqual(Object.fromEntries(serieNaPartie(plan, u, dane, '2027-01-04').map((x) => [x.id, x.plan])), oczekiwane);
+});
+
+// ---------- poprawki po niezależnym przeglądzie kodu (26.12.2026) ----------
+
+test('przerwa przed dniem w domu: nazywa to, co aplikacja wtedy proponowała, i pamięta sesję z harmonogramu', () => {
+  assert.deepEqual(przerwaPrzed(plan, wDomu, puste(), SR, SR, PON, {}), [{ dzien: PON, co: 'Dom D', zamiast: 'Sesja A' }, { dzien: WT, co: 'walking pad i dead bug', zamiast: 'wizyta L1' }]);
+  // Na siłowni bez zmian.
+  assert.deepEqual(przerwaPrzed(plan, codzienny, puste(), SR, SR, PON, {}), [{ dzien: PON, co: 'Sesja A' }, { dzien: WT, co: 'wizyta L1' }]);
+  // Dom od wtorku: poniedziałek zostaje siłowniany.
+  const u = { ...wDomu, historiaPlanu: historiaPoZmianie([], codzienny, wDomu, WT) };
+  assert.deepEqual(przerwaPrzed(plan, u, puste(), SR, SR, PON, {}).map((x) => x.co), ['Sesja A', 'walking pad i dead bug']);
+  // Plan podstawowy w domu: ciężki dzień to Dom D, a dzień samego walking padu zostaje walking padem.
+  assert.deepEqual(przerwaPrzed(plan, { ...podstawowy, miejsce: 'dom' }, puste(), SR, SR, PON, {}), [{ dzien: PON, co: 'Dom D', zamiast: 'Sesja A' }, { dzien: WT, co: 'walking pad' }]);
+  // Plan 5–16 w domu: sesja nazywa się tak samo jak na siłowni.
+  const u516 = { ...wDomu, plan516Start: '2027-01-18', plan516Tryb: '3x' };
+  assert.deepEqual(przerwaPrzed(plan, { ...u516, plan516Tryb: 'codzienny' }, puste(), '2027-01-20', '2027-01-20', '2027-01-18', { p516: plan516 }), [{ dzien: '2027-01-18', co: 'Sesja A' }, { dzien: '2027-01-19', co: 'wizyta L1' }]);
+});
+
+test('skutek wyboru w domu: zdanie o jutrze mówi o domowym planie jutra, a lekki zamiennik nie nazywa się wizytą', () => {
+  const o = opcjeDnia(plan, wDomu, puste(), WT);
+  assert.match(o.skutek('ciezka', 'dom'), /Jutro będzie walking pad i dead bug zamiast ciężkiej sesji/);
+  assert.match(opcjeDnia(plan, codzienny, puste(), WT).skutek('ciezka', 'silownia'), /Jutro będzie Wizyta L1 zamiast ciężkiej sesji/);
+  // „Walking pad i dead bug” ma kratkę walking padu, więc zdanie nie mówi o „wizycie w domu”.
+  assert.equal(o.skutek('plan', 'dom'), 'Dzień zaliczony; w siatce ma kratkę walking padu.');
+});
+
+test('miejsce tygodnia do podpisu „Serie na partię”: siłownia, dom albo oba', () => {
+  assert.equal(miejsceTygodnia(codzienny, PON), 'silownia');
+  assert.equal(miejsceTygodnia(wDomu, PON), 'dom');
+  const odCzw = { ...wDomu, historiaPlanu: historiaPoZmianie([], codzienny, wDomu, CZW) };
+  assert.equal(miejsceTygodnia(odCzw, PON), 'oba');
+  assert.equal(miejsceTygodnia(odCzw, '2026-12-28'), 'dom');
+  assert.equal(miejsceTygodnia(odCzw, '2026-12-14'), 'silownia');
+  // Dni sprzed instalacji aplikacji nie liczą się do planu tygodnia, więc i do miejsca.
+  assert.equal(miejsceTygodnia(odCzw, PON, CZW), 'dom');
+});
+
+test('check-in i przegląd mówią, ile ciężkich sesji było w domu', () => {
+  const wDomuSesja = { sesja: 'DOM_D', rodzaj: 'dom', miejsce: 'dom' };
+  const dane = { ...puste(), wizyty: [ciezka(PON, 0, wDomuSesja), ciezka(SR, 1, wDomuSesja), ciezka('2026-12-25', 0, { miejsce: 'silownia' })] };
+  const l = liczbyTygodnia(plan, wDomu, dane, PON, '2026-12-27', PON);
+  assert.deepEqual(l.ciezkie, { zrobione: 3, plan: 3, wDomu: 2 });
+  const tekst = tekstCheckinu(l, { tydzien: PON, talia: null, ramie: null, klatka: null, uwagi: '', zdjecia: false });
+  assert.match(tekst, /ciężkie sesje: 3 z 3 \(w domu: 2\)/);
+  assert.match(zdanieTygodnia({ ...l, talia: null }), /ciężkie sesje 3 z 3 \(w domu: 2\)/);
+  // Ciężka sesja dopisana wstecznie nie ma miejsca, więc nie jest liczona jako domowa.
+  const zWpisem = { ...puste(), wizyty: [ciezka(PON, 0, wDomuSesja), { id: 'wst-' + SR, dzien: SR, wsteczny: true, stan: 'pelna', rodzaj: 'wsteczny', kolejka: null, zr: 0, ws: 0 }] };
+  assert.deepEqual(liczbyTygodnia(plan, wDomu, zWpisem, PON, '2026-12-27', PON).ciezkie, { zrobione: 2, plan: 3, wDomu: 1 });
+  // Bez sesji w domu dopisku nie ma, a pole się nie pojawia.
+  const naSilowni = { ...puste(), wizyty: [ciezka(PON, 0, { miejsce: 'silownia' })] };
+  const g = liczbyTygodnia(plan, codzienny, naSilowni, PON, '2026-12-27', PON);
+  assert.deepEqual(g.ciezkie, { zrobione: 1, plan: 3 });
+  assert.doesNotMatch(tekstCheckinu(g, { tydzien: PON, talia: null, ramie: null, klatka: null, uwagi: '', zdjecia: false }), /w domu/);
+});
+
+test('która sesja z kolejki dziś wraca: po sesji z harmonogramu, a nie po nazwie zamiennika', () => {
+  // Siłownia: nazwa sesji z przerwy jest nazwą dzisiejszego planu.
+  assert.deepEqual(wracaZ([{ dzien: PON, co: 'Sesja A' }, { dzien: WT, co: 'wizyta L1' }], { nazwa: 'Sesja A', kolejka: 0 }), { dzien: PON, co: 'Sesja A' });
+  // Dom: dzisiejszy Dom D jest zamiast Sesji A, więc wraca poniedziałkowa.
+  const dom = [{ dzien: PON, co: 'Dom D', zamiast: 'Sesja A' }, { dzien: WT, co: 'walking pad i dead bug', zamiast: 'wizyta L1' }];
+  assert.deepEqual(wracaZ(dom, { nazwa: 'Dom D', zamiast: 'Sesja A', kolejka: 0 }), dom[0]);
+  // Plan podstawowy od poziomu 3: wtorkowy Dom D z harmonogramu nie jest sesją z kolejki i nie może zostać wzięty
+  // za tę, która wraca.
+  const podst = [{ dzien: WT, co: 'Dom D' }, { dzien: SR, co: 'Dom D', zamiast: 'Sesja B' }];
+  assert.deepEqual(wracaZ(podst, { nazwa: 'Dom D', zamiast: 'Sesja B', kolejka: 1 }), podst[1]);
+  // Miejsce zmienione w trakcie przerwy: sesja opuszczona na siłowni wraca jako Dom D i odwrotnie.
+  assert.deepEqual(wracaZ([{ dzien: PON, co: 'Sesja A' }], { nazwa: 'Dom D', zamiast: 'Sesja A', kolejka: 0 }), { dzien: PON, co: 'Sesja A' });
+  assert.deepEqual(wracaZ([dom[0]], { nazwa: 'Sesja A', kolejka: 0 }), dom[0]);
+  // Dzień lekki albo pusta przerwa: nic nie wraca.
+  assert.equal(wracaZ(dom, { nazwa: 'Walking pad i dead bug', zamiast: 'Wizyta L1', kolejka: null }), null);
+  assert.equal(wracaZ([], { nazwa: 'Sesja A', kolejka: 0 }), null);
 });
