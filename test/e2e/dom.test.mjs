@@ -3,6 +3,7 @@
 // Uruchomienie: node tools/build-app.mjs && node --test "test/e2e/*.test.mjs"
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { otworz, zamknijSrodowisko, uklad, naEkran, karta, wpiszDoBazy, gotowaWizyta, zBazy, ustawCzas } from './pomoc.mjs';
 
 after(zamknijSrodowisko);
@@ -98,6 +99,9 @@ test('ekran Dziś w domu: wieczorem odliczanie do startu i lista rzeczy ze sprz�
   // Po planowej godzinie: bez straszenia, tak jak przy wyjściu na siłownię.
   await ustawCzas(strona, '2026-12-21T22:00:00+01:00'); await naDzis(strona);
   assert.equal(norm(await strona.locator('.leave .pre-count').innerText()), '21:50 czas zaczynać');
+  await ustawCzas(strona, '2026-12-21T23:00:00+01:00'); await naDzis(strona);
+  assert.equal(norm(await strona.locator('.leave .pre-count').innerText()), '21:50 planowa godzina startu');
+  assert.ok(await strona.locator('.checks .check', { hasText: 'Sprzęt' }).locator('svg > *').count() > 0, 'pozycja „Sprzęt” ma narysowaną ikonę');
   // Rano: same godziny.
   await ustawCzas(strona, '2026-12-22T09:00:00+01:00'); await naDzis(strona);
   assert.equal(await strona.locator('.leave').count(), 0);
@@ -148,7 +152,7 @@ test('Regularność: pełna sesja w domu to kratka pełnej wizyty; walking pad z
   await pad.click();
   assert.deepEqual(await wpisy(), ['2026-12-20:chod']);
   assert.equal(await pad.getAttribute('aria-pressed'), 'true');
-  assert.match(norm(await niedziela.innerText()), /walking pad/);
+  assert.equal(norm(await niedziela.locator('.wst-glowa small').innerText()), 'walking pad');
   assert.match(await tekst(strona, '.scr[data-screen="regularnosc"]'), /Walking pad, wpis wsteczny/, 'lista wizyt nazywa wpis');
   await pad.click();
   assert.deepEqual(await wpisy(), []);
@@ -176,5 +180,32 @@ test('tryb domowy na małym ekranie w trybie jasnym: Ustawienia i ekran Dziś mi
   assert.ok(przycisk.y + przycisk.height <= 667, 'przycisk „Zaczynam” widać bez przewijania: ' + Math.round(przycisk.y + przycisk.height));
   await doUstawien(strona);
   await dobryUklad(strona, 'Ustawienia, 375 px, tryb jasny');
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('kopia zrobiona przed przejściem na dom: arkusz przywracania nazywa różnicę, a po zgodzie wraca miejsce z kopii', async () => {
+  const { strona, kontekst, bledy } = await otworz();
+  await doUstawien(strona);
+  const [pobranie] = await Promise.all([strona.waitForEvent('download'), strona.getByRole('button', { name: 'Zrób kopię danych' }).click()]);
+  // Kopia taka, jaką zrobiła wersja sprzed tej zmiany: bez ustawienia miejsca treningu.
+  const kopia = JSON.parse(readFileSync(await pobranie.path(), 'utf8'));
+  assert.equal(kopia.dane.ustawienia.miejsce, 'silownia', 'nowa instalacja zapisuje miejsce wprost');
+  delete kopia.dane.ustawienia.miejsce;
+  const plik = { name: pobranie.suggestedFilename(), mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(kopia)) };
+  await strona.locator('.toast', { hasText: 'Kopia pobrana jako plik' }).waitFor();
+  // Po kopii właściciel przełącza się na dom.
+  await miejsceWUstawieniach(strona).getByRole('button', { name: /^Dom/ }).click();
+  await strona.locator('[data-plik-kopii]').setInputFiles(plik);
+  const arkusz = strona.locator('.sheet[data-typ="przywroc"]'); await arkusz.waitFor();
+  assert.match(norm(await arkusz.innerText()), /Ustawienia w telefonie różnią się od tych w kopii: ustawienia planu, miejsce treningu\. Po przywróceniu telefon będzie miał to, co jest w kopii\./);
+  const zastap = arkusz.getByRole('button', { name: 'Zastąp dane w telefonie' });
+  assert.equal(await zastap.isDisabled(), true);
+  await arkusz.getByRole('button', { name: 'Zastąp ustawienia tymi z kopii' }).click();
+  await zastap.click();
+  await naEkran(strona, 'dzis');
+  // Kopia nie ma ustawienia miejsca: po przywróceniu aplikacja znów układa dzień na siłowni.
+  assert.equal(await h1(strona), 'Sesja A');
+  const u = Object.fromEntries((await zBazy(strona)).ustawienia.map((x) => [x.klucz, x.wartosc]));
+  assert.equal(u.miejsce, undefined);
   bezBledow(bledy); await kontekst.close();
 });

@@ -146,3 +146,13 @@ test('wpis wsteczny w dniu ciężkim: „Pełna” liczy się do ciężkich sesj
   assert.equal(tydzienUkonczony(plan, codzienny, sam('pelna'), 1, '2026-12-28', PON), true);
   assert.equal(licznikTygodnia(tydzienSiatki(plan, codzienny, sam('chod'), '2026-12-27', PON)).zaliczone, 7, 'walking pad jest dniem zaliczonym');
 });
+
+test('serie na partię w planie podstawowym od poziomu 3 w domu: wtorkowy Dom D zostaje Dom D, a ciężkie dni to Dom D', () => {
+  // Dwa pełne tygodnie ciężkich sesji dają poziom 3 w tygodniu 3 (od 4.01.2027).
+  const wizyty = [...[0, 2, 4].map((d, i) => ciezka(dodajDni(PON, d), i % 2, { sesja: i % 2 ? 'PODST_B' : 'PODST_A' })), ...[7, 9, 11].map((d, i) => ciezka(dodajDni(PON, d), (i + 1) % 2, { sesja: (i + 1) % 2 ? 'PODST_B' : 'PODST_A' }))];
+  const dane = { ...puste(), wizyty }, u = { ...podstawowy, miejsce: 'dom' };
+  const oczekiwane = {};
+  // Poniedziałek, środa, piątek: Dom D zamiast ciężkiej sesji; wtorek: Dom D z harmonogramu. Razem cztery razy Dom D.
+  for (let i = 0; i < 4; i++) for (const c of pozycjeSesji(plan, sesjaPoId(plan, 'DOM_D'), 3, 'podstawowy')) if (!c.opcja) oczekiwane[c.modul] = (oczekiwane[c.modul] || 0) + c.serie;
+  assert.deepEqual(Object.fromEntries(serieNaPartie(plan, u, dane, '2027-01-04').map((x) => [x.id, x.plan])), oczekiwane);
+});
