@@ -582,6 +582,56 @@ podłoga, liczba podciągnięć: rozstrzyga pierwszy trening, a aplikacja ma do 
 regulacji kettlebella, średnica otworów talerzy, mocowanie wyciągu, ceny: informacje do zakupów, bez wpływu na
 aplikację. Podciąganie z odciążeniem gumą: nie (decyzja „żadnych asyst”), chyba że właściciel zdecyduje inaczej.
 
+### Niezależny przegląd kodu wersji domowych (26.12.2026)
+
+Zakres: zmiany `028de8e..dfe027b` (reguły, ekrany, dane i narzędzie wersji domowych). Werdykt: gotowe po poprawkach, bez ustaleń krytycznych; sprawdzający nie znalazł błędu, który gubi dane, wywraca aplikację albo podaje złą liczbę z planu. Porównał dom z siłownią w 336 układach (oba warianty planu, 4 poziomy, 7 dni tygodnia, 6 stanów oceny porannej): 0 różnic w sesji, kolejce, poziomie, trybie, liczbie serii i przerwach, a RIR i dopiski o serii do upadku zgodne z tabelą autora planu. Przeszedł 9 012 pozycji planu 5–16 (każda sesja, blok, tydzień i wariant slotu), zasymulował 29 400 dni (24 193 wizyty, 15 810 zamian, 1 013 krótkich sesji „Dom D”, ze zmianami miejsca i wariantu, starszymi zapisami „Dom D” i wpisami wstecznymi) bez wyjątku i bez naruszenia niezmienników, wygenerował dane od nowa z dokumentów i przeszedł wizyty w przeglądarce. Nie sprawdzał: telefonu, treści filmów, trybu jasnego, pliku „Pod ręką”.
+
+| Ustalenie | Waga | Co zrobiono |
+|---|---|---|
+| Przypomnienie „wstawaj powoli” nie pokazywało się po sześciu ćwiczeniach domowych (prostowanie ramion leżąc, przysiad z kettlebellem, przysiad sissy, ślizgowe uginanie nóg, przysiad bułgarski, wznosy leżąc bokiem): `data/plan-dom.json` miał `wolneWstawanie` w starym kształcie, a ekran czytał dwie listy | ważne | dane wygenerowane od nowa narzędziem; reguła `wstawanieDomowe` w `logika/dom14.js`; test kształtu danych i test w przeglądarce |
+| Przycisk „Zrobione” był spychany poniżej progu z własnego testu projektu (870 px przy ekranie 440×956): pierwsze ćwiczenie sesji A 906 px, na poziomach 3–4 954 px, wizyty L1 930 px, wiosłowanie w sesji B 908 px | ważne | komunikat sprzętu sprawdzanego przed serią stoi pod przyciskiem (`sprzetDomowy`), komunikat ćwiczenia nad nim (Z144); test przechodzi wszystkie ćwiczenia sesji A, B, L1 i L2 na poziomie 4 z progiem 870 px |
+| Wynik spięć brzucha mieszał ciężką Sesję A z lżejszą wizytą L1 (w domu to ten sam klucz `T25:hantel`): check-in podawał autorowi planu wynik z wizyty L1, wykres skakał, dowód postępu znikał | ważne | `serieHistorii` w `logika/progresja.js`: gdy wariant ma zapisy z ciężkich sesji planu, wykres, dowód postępu, check-in i przegląd biorą tylko je (Z141) |
+| Po wizycie w domu ekran pisał „Bez przyrostu względem ostatniego razu”, gdy przybyło powtórzeń w pompkach albo podciąganiu | ważne | `dowodPostepu` daje dowód w powtórzeniach albo sekundach dla ćwiczenia bez dokładanego ciężaru; zdanie w `ekrany/po.js` bez kilogramów |
+| Podpowiedź progresji gubiła pierwszy krok planu, gdy nie były nim „powtórzenia” (Pallof press, podciąganie), wracała przy każdej sesji dla zakresu bez rozpiętości, dawała zamiennikowi kroki wersji głównej i cofała licznik powtórzeń tam, gdzie plan nie przewiduje progresji | ważne | `krokProgresji` i `wartosciStartowe` w `logika/progresja.js` (Z142) |
+| Po zamianie w trakcie pozycji (jedna seria podciągania, potem negatywy) nie było tempa, warunku końca serii ani komunikatu ćwiczenia; opis w arkuszu zamiany nie podawał tempa | drobne według sprawdzającego, podniesione do ważnych: to ścieżka z pierwszej Sesji A w domu | uwagi ćwiczenia liczą serie zrobione tym ćwiczeniem; tempo i warunek końca stoją przed każdą serią; `opisPozycji` podaje tempo |
+| Plan 5–16: zamiana wariantu w trakcie wizyty zostawiała stary RIR (negatywy z „RIR 2”, ćwiczenie „bez upadku” z dopiskiem o ostatniej serii) | drobne, poprawione | `pozycjaWariantu` bierze RIR i dopisek z planu nowego ćwiczenia oraz tryb wizyty |
+| „Zapamiętaj” przy dead bugu w wersji skróconej nic nie zmieniało i zostawiało przełącznik | drobne, poprawione | `daSieZapamietac` (Z145) |
+| Plan 5–16: domyślny wariant sesji C w domu (`T16:hantel`) nie istniał na nowej liście slotu; podciąganie i negatywy brane na siłowni miały zakres 8–30 | drobne, poprawione | narzędzie usuwa domyślne warianty spoza list i mówi o tym (Z143); własny zakres ćwiczenia działa niezależnie od miejsca; test danych |
+| Wizyta lekka w domu: ekran mówił „zwolnij na 1–2 min”, komunikat po walking padzie „2–3 min” | drobne, poprawione | jedna liczba z planu wizyty w obu miejscach |
+| Główny wykres pomijał zapamiętany zamiennik (negatywy nie miały wykresu) | drobne, poprawione | `kluczoweDla` i `odpowiednikDomowy` biorą zapamiętany zamiennik pozycji |
+| Krótka sesja „Dom D”: opis w arkuszu nie mówił o ciężkich sesjach tygodnia, check-in jej nie wymieniał | poza oceną sprawdzającego, poprawione | zdanie w `skutekPlanu`; dopisek „do tego krótka sesja „Dom D”: N” w check-inie i przeglądzie |
+
+Założenia dopisane po przeglądzie:
+
+| Nr | Założenie | Dlaczego tak |
+|---|---|---|
+| Z141 | Historia ćwiczenia (wykres, dowód postępu, wynik w check-inie, przegląd) idzie po ciężkich sesjach planu, gdy ćwiczenie w tym wariancie w nich występuje. Wizyty lekkie z tym samym ćwiczeniem zostają w zapisie i są punktem odniesienia tylko dla następnej wizyty lekkiej. Dotyczy też siłowni (wznosy bokiem i odwrotne rozpiętki są tam w sesji i w wizycie L na tej samej maszynie). Starsza sesja „Dom D” i krótka sesja awaryjna do ciężkich sesji planu nie należą. | W wizycie lekkiej ćwiczenie jest celowo lżejsze; zmieszane dawało wykres w zęby i zaniżony wynik dla autora planu. |
+| Z142 | Podpowiedź po górnej granicy w domu: wersja z planu, której kroki zaczynają się od „powtórzenia”, dostaje kolejny krok; inna kolejność jest podana w całości jako informacja; zamiennik dostaje kolejność ogólną z decyzji 3 dokumentu; zakres bez rozpiętości nie ma podpowiedzi. Licznik powtórzeń wraca na dół zakresu tylko wtedy, gdy kolejnym krokiem jest większy ciężar. Zastępuje Z127 w szczegółach. | Aplikacja nie wie, na którym kroku jest właściciel, gdy plan nie zaczyna od powtórzeń, więc nie zgaduje. |
+| Z143 | Sesja C planu 5–16 w domu: slot „najszerszy” bierze pierwszy wariant listy (podciąganie, to samo co w A), bo dawny wariant domyślny (wiosłowanie hantlem) nie jest już na liście. Uwaga sesji „inny chwyt lub maszyna niż w A” zostaje na ekranie. Klatka w sesji C zostaje przy wyciskaniu hantli na podłodze (ustalenie z 23.12.2026), choć nowa lista stawia przed nim dipy. | Dokument nie mówi, czym sesja C ma się różnić od A w domu; pytanie do autora planu w prośbie o doprecyzowanie. |
+| Z144 | Komunikat sprzętu sprawdzanego przed serią (hantle, kettlebell, guma) stoi pod przyciskiem serii, raz na wizytę; komunikat samego ćwiczenia nad przyciskiem. Zmienia Z130 w części o miejscu. | Dwa pola nad przyciskiem spychały go poniżej widocznej części ekranu telefonu. |
+| Z145 | Zapamiętać można tylko opcję z wiersza planu; dead bug w wersji skróconej wizyty lekkiej działa na jeden dzień. | Następna wizyta i tak zaczęłaby od wersji z planu. |
+| Z146 | Ciężka sesja wybrana ręcznie w domu jest w całości także w dniu, w którym reguła oceny porannej zmniejszyłaby trening: zostaje też seria do upadku z tabeli (poziomy 3–4). | Decyzja właściciela z 24.12.2026 („normalny, standardowy dzień ciężki”). Dokument autora daje regułom porannym pierwszeństwo przed RIR z tabeli; w aplikacji działa to dla planu z harmonogramu. Sprawdzający zostawił to do rozstrzygnięcia. |
+
+Rozstrzygnięcia w sprawach, których sprawdzający nie oceniał:
+
+- Krótka sesja „Dom D” w dniu „o serię mniej” ma mniej serii i krótszy czas: zostaje, to ta sama reguła poranna co dla każdej wizyty.
+- Dead bug nie jest proponowany, gdy wersja skrócona zastępuje ciężką sesję: zostaje, dokument wymienia go przy wersji skróconej wizyty L.
+- Dead bug bierze 8–10 powtórzeń z planu 1–4, a nie zakres wiersza w sekundach: zostaje (Z122).
+- Wtorkowy „Dom D” planu podstawowego (tygodnie 3–4) zostaje obok nowej roli awaryjnej: dokument go nie zmienia.
+
+Odłożone, bez wpływu na trening w najbliższych tygodniach:
+
+1. Przycisk RIR 0. Od poziomu 3 ostatnia seria bywa planowana do upadku, a ekran pozwala zapisać najmniej RIR 1. Do zrobienia przed poziomem 3 (najwcześniej 4.01.2027); warunek progresji musi wtedy znać plan każdej serii osobno.
+2. Narzędzie wersji domowych nie porównuje z tekstem dokumentu ręcznie spisanych map (wariant, sprzęt) i po cichu gubi inne brzmienia dopisków („ost. 0 na P3 i P4”, „nigdy do upadku”). Obecne dane są zgodne z dokumentem (sprawdzający wygenerował je od nowa); do poprawienia przed wczytaniem uzupełnienia od autora planu.
+3. Imię właściciela jest literałem w narzędziu (filtr) i w dwóch testach, które pilnują, że nie trafia do danych. W danych go nie ma.
+4. Karta Pallof pressa mówi „żeby wyciąg obrócił tułów” także przy wersji z gumą (tekst karty pochodzi z dokumentu planu).
+5. Arkusz przywracania kopii nazywa zapamiętane zamienniki domowe „inne ustawienia”.
+6. Ekran Dziś przy siłowni wybranej na jeden dzień, zaplanowanym dniu wolnym, wpisanej ocenie i bez zapisanych maszyn: przycisk filmu ma 2 px zapasu nad paskiem kart.
+7. Wizyta zaczęta przed aktualizacją: ekran Dziś pokazuje nazwę i listę nowej sesji, a „Wracam do wizyty” otwiera starą.
+8. Wykresy pompek i wiosłowania idą po starszych wariantach z sesji „Dom D”, dopóki nowych sesji nie będzie więcej.
+
+Celowe usterki wprowadzane przez wykonawcę są opisane w `docs/etap-2/POSTEP.md`.
+
 ## Pytania, które wyszły w budowie
 
 Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
