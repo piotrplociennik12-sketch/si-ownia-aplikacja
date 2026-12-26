@@ -436,6 +436,62 @@ Po przeglądzie, przy oglądaniu zrzutów do pliku „Pod ręką”, doszła jes
 
 Sprawdzenia przed wydaniem 2C.1 (25.12.2026): `npm run sprawdz` przechodzi (206 testów reguł, 320 sprawdzeń kolorów, 137 scenariuszy w przeglądarce). Testy sprawdzone 129 celowymi usterkami w kodzie (84 w regułach, 45 na ekranach): pierwsze podejście wykryło 115 ze 127, do pozostałych doszły brakujące sprawdzenia, a w dwóch miejscach zbędny kod został usunięty; po poprawkach wykrywane są wszystkie. Kontrast napisów na nowych ekranach zmierzony w obu trybach: 1120 napisów, żaden poniżej progu. Na iPhonie nic nie jest sprawdzone. Poprawek po przeglądzie nikt niezależny nie czytał drugi raz: pilnują ich testy.
 
+## Trening w domu na równi z siłownią (26.12.2026)
+
+Wiadomość właściciela z 26.12.2026: aplikację przetestował w praktyce i na razie nie ma uwag; na razie nie będzie chodzić na siłownię i potrzebuje w domu czegoś równoważnego, łącznie z ciężkimi dniami. Sposób rozwiązania zostawił wykonawcy. Plan części niezależnej od dokumentu planu: `docs/etap-2/PLAN-DOM.md`.
+
+### Stan przed zmianą
+
+- Plan na tygodnie 5–16 ma wariant domowy każdego slotu, z tą samą liczbą serii i RIR (zasady równoważności w `data/plan-5-16.json`).
+- Plan na tygodnie 1–4 traktuje dom jako wyjście awaryjne: jedna sesja „Dom D” zamiast sesji A albo B i „walking pad i dead bug” zamiast wizyty L.
+- Miejsce trzeba było wybierać codziennie w arkuszu „Plan na dziś”, sesja w domu nie miała godzin na ekranie Dziś, a jej kratka była taka jak za walking pad.
+
+### Sposób
+
+Przełącznik wewnątrz ćwiczenia, tak jak w planie 5–16: te same sesje, kolejka, poziomy, passa i wykresy; każda pozycja ma wersję na siłownię i do domu. Osobny plan domowy dublowałby kalendarz i rozcinał historię na dwie, więc odpada.
+
+### Decyzje właściciela (26.12.2026)
+
+| Sprawa | Decyzja |
+|---|---|
+| Szkic zmian w aplikacji (ustawienie „Trenuję w domu”, sesje A, B, L1, L2 w wersji domowej z dokumentu autora planu, ekran Dziś w domu, kratka, wykresy po sprzęcie z bieżącego miejsca, karty i filmy) | „pasuje” |
+| Dostęp do projektu z planem | Wykonawca pisze gotową prośbę, właściciel wkleja ją w rozmowie z planem i wgrywa odpowiedź. Narzędzie do łączenia się z projektami odmawia, dopóki ta sesja ma włączony link udostępniania, a projektu nie ma wśród sesji widocznych dla wykonawcy. |
+| Kratka ciężkiej sesji zrobionej w domu | Taka jak pełna wizyta; walking pad zostaje osobno. |
+| Zasada z planu „w domu bez rozkładania sprzętu, ciężar ustawiany raz przed sesją” | Już nie obowiązuje: kilka minut przygotowania i zmiana ciężaru między ćwiczeniami są dopuszczone („i tak oszczędzam na dojeździe”). |
+| Zapas a upadek | Właściciel chce w domu robić większość serii albo wszystkie do upadku, jeśli to zbliża dom do skuteczności siłowni. Aplikacja niczego sama nie zmienia: życzenie idzie do autora planu, który rozstrzyga dla każdego ćwiczenia, a aplikacja wykona to, co będzie w dokumencie. |
+| Hałas wieczorem | Dopuszczalny (maty wygłuszające). |
+| Zakupy | Właściciel rozważy sprzęt chętniej niż powrót na siłownię; ocenę zakupów ma dać autor planu. |
+
+Sprzęt w domu według właściciela (26.12.2026): regulowany kettlebell do 18 kg; hantle regulowane (talerze do 10 kg na hantel, obecnie 6–7 kg); wieża treningowa z drążkiem, poręczami i uchwytami pod sztangę; zestaw krótkich gum (pięć poziomów oporu); walking pad z bieżnią na macie wygłuszającej. Bez ławki, wyciągu, długich gum i sztangi. Dokumenty planu zakładały brak kettlebella i hantle ustawiane raz przed sesją, więc dobór ćwiczeń domowych wymaga aktualizacji przez autora planu.
+
+### Co wiadomo o seriach do upadku (sprawdzone w PubMed 26.12.2026)
+
+| Źródło | Kto, jak długo | Wynik | Ograniczenie |
+|---|---|---|---|
+| [Schoenfeld i in., 2017](https://doi.org/10.1519/JSC.0000000000002200), metaanaliza 21 badań | osoby bez schorzeń ograniczających trening, co najmniej 6 tygodni, wszystkie serie do upadku | przyrost mięśni podobny przy obciążeniu do 60% i powyżej 60% 1RM; siła maksymalna większa przy dużym obciążeniu | porównuje obciążenia, nie upadek z zapasem |
+| [Lasevicius i in., 2022](https://doi.org/10.1519/JSC.0000000000003454) | 25 niewytrenowanych mężczyzn, 8 tygodni, prostowanie nogi | przy 30% 1RM serie daleko od upadku: 2,8% przyrostu przekroju mięśnia, do upadku 7,8%; przy 80% 1RM bez różnicy (7,7% i 8,1%) | małe badanie, jedno ćwiczenie; „bez upadku” znaczyło kilkanaście powtórzeń zapasu |
+| [Refalo i in., 2023](https://doi.org/10.1007/s40279-022-01784-y), metaanaliza 15 badań | zdrowi dorośli | brak przewagi upadku mięśniowego nad seriami kończonymi przed nim (wielkość efektu 0,12; 95% CI od −0,13 do 0,37) | różne definicje upadku w badaniach |
+| [Robinson i in., 2024](https://doi.org/10.1007/s40279-024-02069-2), metaregresje | | przyrost mięśni rośnie, im bliżej upadku kończy się seria; dla siły zależność pomijalna | analiza eksploracyjna, zapas szacowany z opisów badań |
+| [Morán-Navarro i in., 2017](https://doi.org/10.1007/s00421-017-3725-7) | 10 wytrenowanych mężczyzn, wyciskanie i przysiad | serie do upadku wydłużały regenerację do 24–48 godzin względem tej samej objętości bez upadku | mała próba, ciężkie ćwiczenia wielostawowe |
+
+Wniosek wykonawcy przekazany właścicielowi: przy lekkim sprzęcie liczy się praca blisko upadku, ale badania nie pokazują, że upadek w każdej serii jest lepszy niż zapas jednego albo dwóch powtórzeń, a upadek wydłuża regenerację. O zapasie w konkretnych ćwiczeniach decyduje autor planu, także ze względu na reguły oceny porannej i pogorszenia po wysiłku.
+
+### Założenia części niezależnej od dokumentu planu
+
+| Nr | Założenie | Skąd |
+|---|---|---|
+| Z103 | Ustawienie „Gdzie trenujesz” (siłownia albo dom) jest w Ustawieniach. Dom: każdy dzień od razu ma wersję domową; pojedynczy dzień da się przełączyć w „Inny plan na dziś”. Zmiana działa od dziś (historia ustawień planu). | Decyzja właściciela z 26.12. |
+| Z104 | Wybór miejsca na jeden dzień dotyczy tylko tego dnia; następnego dnia wraca miejsce z Ustawień. | Arkusz „Plan na dziś” mówi to od początku. |
+| Z105 | W domu ekran Dziś pokazuje „Start” i „Koniec ok.”, a wieczorem odliczanie do startu. Godzina startu to dotychczasowa godzina wyjścia; dojście nie jest doliczane. | Decyzja z 26.12; godzinę da się zmienić w Ustawieniach. |
+| Z106 | Lista rzeczy przed startem w domu: woda, słuchawki, ręcznik, sprzęt. Bez torby. | Właściciel dopuścił kilka minut przygotowania sprzętu. |
+| Z107 | Kratka: sesja z ćwiczeniami zrobiona w domu liczy się jak wizyta (pełna, niepełna, skrócona). Własny stan zostaje dla walking padu i dla lekkiego zamiennika „walking pad i dead bug”; legenda mówi „walking pad”. Dotyczy także wizyt zapisanych wcześniej. | Decyzja z 26.12. |
+| Z108 | Wpis wsteczny: czwarty stan nazywa się „Walking pad”. Trening w domu zrobiony bez telefonu wpisuje się jako „Pełna” albo „Skrócona”. | Wynika z Z107. |
+| Z109 | „Serie na partię” liczą plan tygodnia z miejscem, które obowiązywało danego dnia. | Plan ma odpowiadać temu, co aplikacja proponuje. |
+| Z110 | Karta z godzinami pojawia się przy każdej sesji w domu, także przy samym walking padzie. | Przewidywana godzina końca była jedną z barier w specyfikacji. |
+| Z111 | Do czasu dokumentu od autora planu dom w tygodniach 1–4 to nadal „Dom D” i „walking pad i dead bug”, tak jak przewidują dokumenty. | Planu nie zmienia się na własną rękę. |
+
+Czeka na właściciela: odpowiedź projektu z planem na prośbę z 26.12.2026 (plik `PLAN_wersje_domowe.md`). Przegląd całej aplikacji przed odbiorem (krok C3) przesunięty za tę zmianę.
+
 ## Pytania, które wyszły w budowie
 
 Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
