@@ -55,6 +55,8 @@ Decyzje właściciela z 26.12.2026 i założenia Z103–Z114 są w `docs/DECYZJE
 
 Sprawdzenia wersji 2C.2: `npm run sprawdz` z kodem 0 (221 testów reguł, 320 sprawdzeń kolorów, 149 scenariuszy w przeglądarce; trybu domowego pilnuje 15 testów reguł i 12 scenariuszy). Celowe usterki w dwóch turach, przed przeglądem i po poprawkach: 83 razem, pierwsze podejście wykryło 80; do dwóch dopisano sprawdzenia (ikona pozycji „Sprzęt” sprawdzana przed zaznaczeniem, sesja spoza kolejki w `wracaZ`), a trzecia jest w zabezpieczeniu `opcjeDnia` na dzień wolny bez kolejki, który przy obecnych planach nie występuje. Kontrast tekstów na dziesięciu ekranach w obu trybach: 822 napisy, żaden poniżej progu. Narzędzie `tools/zrzuty-pod-reka.mjs` czeka teraz na koniec wysuwania arkusza (`goraArkusza`), więc dwa przebiegi dają te same obrazy; wcześniej zrzuty arkuszy różniły się kadrowaniem o kilkanaście punktów.
 
+Publikacja 2C.2 (26.12.2026): `tools/sprawdz-publikacje.mjs` potwierdził komplet 84 plików wersji 2C.2-b43b3c0f na stronie, a `tools/przejdz-strone.mjs` 20 z 20 sprawdzeń.
+
 Czego ta wersja nie robi: nie zmienia ćwiczeń. W tygodniach 1–4 ciężki dzień w domu to nadal `DOM_D`, a lekki `DOM_L`, dopóki autor planu nie poda wersji domowych. Wykresy kluczowych ćwiczeń (`KLUCZOWE` w `logika/wykresy.js`) i wynik spięć brzucha w check-inie dotyczą ćwiczeń z siłowni; przejście na sprzęt z bieżącego miejsca jest częścią następnego kroku.
 
 ## Wersja 2C.1 (25.12.2026): niedzielny check-in, wykresy postępu i przegląd
