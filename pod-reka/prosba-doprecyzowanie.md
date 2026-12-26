@@ -12,6 +12,8 @@ Dokument `PLAN_wersje_domowe.md` jest wdrożony w aplikacji: w domu prowadzi ona
 6. **Rozgrzewka w domu.** Aplikacja przyjęła: walking pad przez tyle minut, ile bieżnia w danej sesji (10–15 albo 20–25 min), z prędkością walking padu z planu (4–5,5 km/h). Czy tak ma zostać?
 7. **Oznaczenie „sufit sprzętu”.** Czy wystarczy zdanie przy ćwiczeniu, gdy wszystkie serie przekroczą 30 powtórzeń, czy potrzebna jest osobna lista do decyzji zakupowej? Tego oznaczenia aplikacja jeszcze nie ma.
 8. **Serie dłuższe niż 20 powtórzeń na poziomach 1–2.** Zasada (d) mówi: seria powyżej 20 powtórzeń kończy się z RIR 0–1 w ćwiczeniach z grupy (b). Wznosy bokiem (T06) i odwrotne rozpiętki (T05) mają w tabeli zakres 12–25 i RIR 3 na poziomach 1–2. Aplikacja pokazuje liczby z tabeli. Czy na poziomach 1–2 zostaje RIR 3 także przy 21–25 powtórzeniach?
+9. **Sesja C w domu (tygodnie 5–16).** Plan 5–16 każe w sesji C brać „inny chwyt lub maszynę niż w A”. W domu sesja A ma w slocie `PL_VERT` podciąganie podchwytem, a w `KL_PRESS` pompki. Co ma być domyślne w sesji C: podciąganie nachwytem (wtedy proszę o osobny wariant), pullover (T23), a w klatce dipy (T34) czy wyciskanie hantli na podłodze (T31)? Do czasu odpowiedzi aplikacja bierze w C podciąganie z uwagą o innym chwycie i wyciskanie hantli na podłodze.
+10. **Karta Pallof pressa (T11) w wersji z gumą.** Wskazówki karty mówią o wyciągu („żeby wyciąg obrócił tułów”). Czy podać osobny opis ustawienia i wykonania dla krótkiej gumy zaczepionej o słupek wieży?
 
 ## Format odpowiedzi
 

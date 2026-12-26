@@ -23,7 +23,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   // Strona jest samowystarczalna: żadnych plików z zewnątrz (odnośniki do kliknięcia są dozwolone, a zrzuty ekranu
   // są wpisane w stronę w całości).
   assert.doesNotMatch(html, /<link\b|<script[^>]+src=|url\(\s*["']?https?:|<img\b(?![^>]*\bsrc="data:image\/jpeg;base64,)|<iframe\b/);
-  assert.equal((html.match(/<img\b/g) || []).length, 28, 'dwadzieścia osiem zrzutów ekranu');
+  assert.equal((html.match(/<img\b/g) || []).length, 29, 'dwadzieścia dziewięć zrzutów ekranu');
   assert.match(html, /<meta name="claude:search" content="[^"]{40,600}">/);
 
   serwer = await uruchomSerwer({ katalog: kat });
@@ -80,7 +80,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   // przyciskiem, także gdy blok z treścią jest zwinięty. Tekst nie zawiera podpisu właściciela ani adresu e-mail.
   const prosba = await strona.locator('#prosba-do-autora').evaluate((el) => el.textContent);
   assert.match(prosba, /^# Prośba do autora planu: doprecyzowanie wersji domowych/);
-  assert.match(prosba, /PLAN_wersje_domowe\.md[\s\S]+PLAN_wersje_domowe_uzupelnienie\.md[\s\S]+Zapas w tygodniach 5–16 w domu[\s\S]+Format odpowiedzi/);
+  assert.match(prosba, /PLAN_wersje_domowe\.md[\s\S]+PLAN_wersje_domowe_uzupelnienie\.md[\s\S]+Zapas w tygodniach 5–16 w domu[\s\S]+Sesja C w domu[\s\S]+Format odpowiedzi/);
   assert.doesNotMatch(prosba, /Wklejam tę prośbę jako|@/);
   assert.equal(await strona.locator('#prosba-do-autora').isVisible(), false, 'treść prośby jest zwinięta');
   const kopiujProsbe = strona.getByRole('button', { name: 'Kopiuj prośbę o doprecyzowanie' });

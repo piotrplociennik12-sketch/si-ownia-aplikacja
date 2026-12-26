@@ -304,6 +304,8 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   await minelo(strona, 11 * 60);
   await strona.getByRole('button', { name: /zrobion[ay]$/ }).click();
   await strona.locator('.sess-head .prog-bars').first().waitFor();
+  await strona.waitForTimeout(2800);          // komunikat po rozgrzewce znika sam
+  await zrzut(strona, 'sesja-w-domu-pierwsze', 956);
   for (let i = 0; i < 40; i++) {
     const tytul = (await strona.locator('.ex-title h1').innerText()).trim(), przerwa = await strona.getByRole('button', { name: 'Pomiń' }).count();
     if (tytul === 'Podciąganie na drążku' && !przerwa) break;
