@@ -6,6 +6,7 @@
 // dodatek D, wizyty L1–L4). Plan 5–16 obowiązuje od dnia, który właściciel ustawi jako poniedziałek tygodnia 5.
 
 import { BEZ_OBCIAZENIA, MODULY_Z_ROZGRZEWKA } from './nazwy.js';
+import { miejsceZ } from './historia.js';
 import { dzienWPlanie, pozycjaWKolejce, kolejka as kolejkaSesji } from './harmonogram.js';
 import { korektaDnia } from './korekty.js';
 import { aktywny516, tydzien516, sesjaDnia516, pozycje516, kolejkaRdzenia, idSesji516, trybDnia, RDZEN } from './plan516.js';
@@ -162,7 +163,7 @@ function dzien516(plan, p516, u, dane, dzien, co, wDomu, pamiec, kor) {
  *  planem z harmonogramu, wersją skróconą i dniem bez sesji; ciężkiej sesji wybranej ręcznie nie zmienia.
  *  tryb: 'pelna', 'mniej' (o serię mniej), 'skrot' (bieżnia 15–20 min i 1 seria), 'bieznia' (sama bieżnia albo walking pad
  *        15–20 min, z możliwością odpoczynku), 'chod' (walking pad według planu), 'wolne'.
- *  opcje.wybor: { co, gdzie }. `gdzie`: 'silownia' (domyślnie) albo 'dom'. `co`: 'plan' (domyślnie), 'skrot' (wersja skrócona
+ *  opcje.wybor: { co, gdzie }. `gdzie`: 'silownia' albo 'dom'; puste znaczy miejsce z ustawień (`ustawienia.miejsce`). `co`: 'plan' (domyślnie), 'skrot' (wersja skrócona
  *        na żądanie), 'chod' (walking pad zamiast Dom D we wtorek planu podstawowego), 'ciezka' (następna ciężka sesja
  *        z kolejki, każdego dnia i w całości: reguła oceny porannej jej nie zmienia; decyzja właściciela z 24.12.2026),
  *        'wolne' (plan 5–16: dzień bez sesji zamiast wizyty lekkiej, która przeszła z wczoraj po sesji rdzenia zrobionej
@@ -177,7 +178,8 @@ function dzien516(plan, p516, u, dane, dzien, co, wDomu, pamiec, kor) {
  *  (dzień po ciężkiej sesji zrobionej dzień przed terminem: z harmonogramu wypada to, co było wczoraj), a w planie 5–16
  *  także sesja516, blok, tb (tydzień bloku), deload, poPlanie, trybTygodnia (tryb obowiązujący tego dnia). */
 export function planWizyty(plan, ustawienia, dane, dzien, opcje = {}) {
-  const wybor = opcje.wybor || {}, co = opcje.naZadanie ? 'skrot' : wybor.co, wDomu = wybor.gdzie === 'dom';
+  // Miejsce: wybór właściciela na ten jeden dzień, a bez niego miejsce z ustawień („Gdzie trenujesz”).
+  const wybor = opcje.wybor || {}, co = opcje.naZadanie ? 'skrot' : wybor.co, wDomu = (wybor.gdzie || miejsceZ(ustawienia)) === 'dom';
   const kor = korektaDnia(plan, dane, dzien);
   const dz = opcje.p516 && aktywny516(ustawienia, dzien)
     ? dzien516(plan, opcje.p516, ustawienia, dane, dzien, co, wDomu, opcje.pamiec, kor)

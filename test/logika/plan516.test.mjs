@@ -370,14 +370,14 @@ test('ekrany mają jeden spis wariantów sprzętowych: plan 1–4 i warianty dop
   for (const [slot, s] of Object.entries(plan516.slots)) for (const w of [...s.silownia, ...s.dom]) assert.ok(nazwaWariantu({ warianty: razem }, w.id, w.wariant), slot + ' ' + w.id + ':' + w.wariant);
 });
 
-test('kratka siatki: sesja zrobiona w domu ma stan „dom”, także gdy jest sesją rdzenia planu 5–16', () => {
+test('kratka siatki: sesja planu 5–16 zrobiona w domu liczy się jak wizyta (decyzja właściciela z 26.12.2026)', () => {
   const pelna = { stan: 'pelna', zr: 17, ws: 17, rodzaj: 'ciezka', plan: '5-16' };
   assert.equal(kodWizyty({ ...pelna, miejsce: 'silownia' }), 'F');
-  assert.equal(kodWizyty({ ...pelna, miejsce: 'dom' }), 'W');
-  assert.equal(kodWizyty({ ...pelna, rodzaj: 'lekka', miejsce: 'dom' }), 'W');
-  // Starsze rekordy bez pola miejsca liczą się po staremu, a stan niepełny i skrócony mają pierwszeństwo przed miejscem.
+  assert.equal(kodWizyty({ ...pelna, miejsce: 'dom' }), 'F');
+  assert.equal(kodWizyty({ ...pelna, rodzaj: 'lekka', miejsce: 'dom' }), 'F');
+  // Starsze rekordy bez pola miejsca liczą się tak samo, a stan niepełny i skrócony zostają sobą także w domu.
   assert.equal(kodWizyty({ stan: 'pelna', zr: 12, ws: 12, rodzaj: 'ciezka' }), 'F');
-  assert.equal(kodWizyty({ stan: 'pelna', zr: 12, ws: 12, rodzaj: 'dom' }), 'W');
+  assert.equal(kodWizyty({ stan: 'pelna', zr: 12, ws: 12, rodzaj: 'dom' }), 'F');
   assert.equal(kodWizyty({ ...pelna, stan: 'niepelna', zr: 3, miejsce: 'dom' }), 'P');
   assert.equal(kodWizyty({ ...pelna, stan: 'skrocona', zr: 1, ws: 1, miejsce: 'dom' }), 'S');
 });

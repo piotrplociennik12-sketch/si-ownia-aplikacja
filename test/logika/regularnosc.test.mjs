@@ -296,7 +296,8 @@ test('wyłączenie planu 5–16 nie przepisuje wcześniejszych dni', () => {
 test('historia ustawień planu: pierwszy wpis pamięta stan sprzed zmiany, zmiana tego samego dnia zastępuje poprzednią', () => {
   const przed = { ...podstawowy }, po = { ...codzienny };
   const h1 = historiaPoZmianie(undefined, przed, po, '2027-01-11');
-  assert.deepEqual(h1, [migawka('0000-00-00', { wariant: 'podstawowy' }), migawka('2027-01-11', { wariant: 'codzienny' })]);
+  // Od wersji z miejscem treningu wpis pamięta też miejsce (pomocnik `migawka` udaje starszy zapis, bez tego pola).
+  assert.deepEqual(h1, [{ ...migawka('0000-00-00', { wariant: 'podstawowy' }), miejsce: 'silownia' }, { ...migawka('2027-01-11', { wariant: 'codzienny' }), miejsce: 'silownia' }]);
   const h2 = historiaPoZmianie(h1, po, { ...po, plan516Start: '2027-01-18', plan516Tryb: '3x' }, '2027-01-11');
   assert.deepEqual(h2.map((z) => [z.od, z.wariant, z.plan516Start]), [['0000-00-00', 'podstawowy', null], ['2027-01-11', 'codzienny', '2027-01-18']]);
   const h3 = historiaPoZmianie(h2, { ...po, plan516Start: '2027-01-18', plan516Tryb: '3x' }, po, '2027-02-08');

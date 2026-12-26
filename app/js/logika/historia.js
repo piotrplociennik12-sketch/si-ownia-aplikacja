@@ -5,7 +5,8 @@
 // przepisywałoby siatkę wstecz (wolna środa planu podstawowego stawałaby się dniem opuszczonym planu codziennego),
 // zerowało passę i wywoływało ekran powrotu z wierszami, które nie były w planie.
 //
-// Historia leży w ustawieniu `historiaPlanu`: [{ od, wariant, plan516Start, plan516Tryb, plan516Tryby }], rosnąco po `od`.
+// Historia leży w ustawieniu `historiaPlanu`: [{ od, wariant, miejsce, plan516Start, plan516Tryb, plan516Tryby }], rosnąco
+// po `od`. Wpis sprzed wersji z miejscem treningu nie ma pola `miejsce`: czyta się go jako siłownię.
 // Wpis obowiązuje od dnia `od` do dnia przed następnym wpisem. Pierwszy wpis (od '0000-00-00') pamięta stan sprzed
 // pierwszej zapisanej zmiany. Bez historii wszystkie dni czyta się bieżącymi ustawieniami, tak jak przed tą wersją.
 // Data startu planu 1–4 (`dataStartu`) do historii nie należy: jej zmiana świadomie przenumerowuje tygodnie.
@@ -15,9 +16,13 @@ const WARIANTY = ['codzienny', 'podstawowy'];
 const poprawny = (z) => !!z && typeof z === 'object' && typeof z.od === 'string' && WARIANTY.includes(z.wariant);
 const poKolei = (h) => (Array.isArray(h) ? h : []).filter(poprawny).sort((a, b) => (a.od < b.od ? -1 : a.od > b.od ? 1 : 0));
 
+/** Miejsce treningu z ustawień: 'dom' albo 'silownia' (domyślnie i przy każdej innej wartości). To miejsce, w którym
+ *  aplikacja układa dzień, gdy właściciel nie wybrał innego na ten jeden dzień (decyzja z 26.12.2026). */
+export function miejsceZ(u) { return u && u.miejsce === 'dom' ? 'dom' : 'silownia'; }
+
 /** Część ustawień, którą pamięta historia. */
 export function migawkaPlanu(u) {
-  return { wariant: u.wariant, plan516Start: u.plan516Start || null, plan516Tryb: u.plan516Tryb || null, plan516Tryby: Array.isArray(u.plan516Tryby) ? u.plan516Tryby : [] };
+  return { wariant: u.wariant, miejsce: miejsceZ(u), plan516Start: u.plan516Start || null, plan516Tryb: u.plan516Tryb || null, plan516Tryby: Array.isArray(u.plan516Tryby) ? u.plan516Tryby : [] };
 }
 
 /** Historia po zmianie zrobionej dnia `dzien`; `przed` i `po` to ustawienia planu sprzed zmiany i po niej.

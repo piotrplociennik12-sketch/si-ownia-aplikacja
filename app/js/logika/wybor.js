@@ -7,6 +7,7 @@
 // z 24.12.2026): jest do wyboru każdego dnia i zawsze w całości.
 
 import { poniedzialek, dodajDni } from './czas.js';
+import { miejsceZ } from './historia.js';
 import { planWizyty } from './sesja.js';
 import { cosZrobiono } from './regularnosc.js';
 
@@ -67,8 +68,10 @@ function wZdaniu(p) {
  *    co        lista planów na dziś: [{ id: 'plan' | 'ciezka' | 'skrot' | 'chod' | 'wolne', dostepna, powod }]; pozycja niedostępna ma powód;
  *    miejsca   miejsca, między którymi dziś jest jakikolwiek wybór (w dniu wolnym z planu ma je tylko ciężka sesja);
  *    miejscaDla(co)  miejsca dla jednej pozycji listy (walking pad jest tylko w domu, sesję można zrobić tu i tu);
- *    wybrane   { co, gdzie }: zapis właściciela sprowadzony do tego, co dziś jest dostępne (domyślnie plan z harmonogramu);
- *    zmieniony czy wybrane różni się od planu z harmonogramu (do napisu „plan zmieniony na dziś”);
+ *    wybrane   { co, gdzie }: zapis właściciela sprowadzony do tego, co dziś jest dostępne (domyślnie plan z harmonogramu
+ *              w miejscu z ustawień);
+ *    domyslne  miejsce planu z harmonogramu, gdy właściciel niczego nie wybrał ('silownia', 'dom' albo null w dniu wolnym);
+ *    zmieniony czy wybrane różni się od planu z harmonogramu w miejscu domyślnym (do napisu „plan zmieniony na dziś”);
  *    rezerwa   { limit, uzyte } wersji skróconej na żądanie;
  *    plan(co, gdzie)  plan dnia dla pary z listy (ten sam kształt co planWizyty);
  *    skutek(co, gdzie)  co ta para zmienia poza listą ćwiczeń (zdania z `skutekPlanu`, razem z jutrzejszym dniem). */
@@ -94,7 +97,7 @@ export function opcjeDnia(plan, u, dane, dzien, opcje = {}) {
   // plan z harmonogramu sam nie jest pełną ciężką sesją, także w dniu wolnym i przy korekcie z oceny porannej.
   const ciezka = zrob('ciezka', 'silownia').reczna === true;
   // Zabezpieczenie: dzień wolny bez kolejki ciężkich sesji (dziś nie występuje, bo każdy wariant planu ma kolejkę).
-  if (zPlanu.tryb === 'wolne' && !ciezka) return { co: [], miejsca: [], miejscaDla: () => [], wybrane: { co: 'plan', gdzie: null }, zmieniony: false, rezerwa, plan: zrob, skutek };
+  if (zPlanu.tryb === 'wolne' && !ciezka) return { co: [], miejsca: [], miejscaDla: () => [], wybrane: { co: 'plan', gdzie: null }, domyslne: null, zmieniony: false, rezerwa, plan: zrob, skutek };
 
   // Reguła oceny porannej już skróciła dzień: nie ma czego skracać na żądanie.
   const regulaSkraca = zPlanu.zReguly && (zPlanu.tryb === 'skrot' || zPlanu.tryb === 'bieznia');
@@ -115,7 +118,10 @@ export function opcjeDnia(plan, u, dane, dzien, opcje = {}) {
   const dostepne = co.filter((x) => x.dostepna).map((x) => x.id);
   const miejsca = MIEJSCA.filter((m) => dostepne.some((id) => miejscaDla(id).includes(m)));
   const zapis = opcje.wybor || {}, wybraneCo = dostepne.includes(zapis.co) ? zapis.co : 'plan', tu = miejscaDla(wybraneCo);
+  // Miejsce bez wyboru na dziś pochodzi z ustawień („Gdzie trenujesz”), o ile pozycja je ma: walking pad jest tylko w domu.
+  const zUstawien = miejsceZ(u), wMiejscu = (lista) => (lista.includes(zUstawien) ? zUstawien : (lista[0] || null));
   // Dzień wolny z planu nie ma miejsca (null); miejsce ma wtedy dopiero ciężka sesja z wyboru.
-  const wybrane = { co: wybraneCo, gdzie: tu.includes(zapis.gdzie) ? zapis.gdzie : (tu[0] || null) };
-  return { co, miejsca, miejscaDla, wybrane, zmieniony: wybrane.co !== 'plan' || wybrane.gdzie !== (miejscaDla('plan')[0] || null), rezerwa, plan: zrob, skutek };
+  const wybrane = { co: wybraneCo, gdzie: tu.includes(zapis.gdzie) ? zapis.gdzie : wMiejscu(tu) };
+  const domyslne = wMiejscu(miejscaDla('plan'));
+  return { co, miejsca, miejscaDla, wybrane, domyslne, zmieniony: wybrane.co !== 'plan' || wybrane.gdzie !== domyslne, rezerwa, plan: zrob, skutek };
 }

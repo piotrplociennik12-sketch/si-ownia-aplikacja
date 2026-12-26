@@ -3,7 +3,7 @@
 // Czyste funkcje: same liczby, bez rysowania. Rysuje komponenty/wykres.js.
 
 import { dodajDni, poniedzialek, tydzienPlanu, roznicaDni } from './czas.js';
-import { ustawieniaDnia } from './historia.js';
+import { ustawieniaDnia, miejsceZ } from './historia.js';
 import { bazaOceny } from './korekty.js';
 import { typDnia, pozycjaWKolejce, kolejka, poziomTygodnia, wtorekDomD } from './harmonogram.js';
 import { wariantGlowny } from './progresja.js';
@@ -97,7 +97,8 @@ function modulZPlanu(plan, idCwiczenia) {
 /** Serie na partię w tygodniu (poniedziałek `tydzien`): [{ id, nazwa, zrobione, plan }].
  *  Zrobione to zapisane serie z tego tygodnia, przypisane do partii pozycji z wizyty. Plan w tygodniach 1–4 to tydzień
  *  z harmonogramu na jego poziomie: ciężkie sesje po kolei z kolejki, wizyty lekkie i domyślny Dom D we wtorek planu
- *  podstawowego od poziomu 3 (bez pozycji opcjonalnych); w planie 5–16 tabela objętości z planu dla trybu tygodnia.
+ *  podstawowego od poziomu 3 (bez pozycji opcjonalnych), a w dniach, w których miejscem treningu był dom, ich zamienniki
+ *  domowe; w planie 5–16 tabela objętości z planu dla trybu tygodnia.
  *  `opcje.od` to dzień pierwszego uruchomienia aplikacji: plan liczy się od niego, a tydzień, który skończył się
  *  wcześniej, nie ma ani planu, ani wierszy. */
 export function serieNaPartie(plan, ustawieniaDzis, dane, tydzien, opcje = {}) {
@@ -122,8 +123,10 @@ export function serieNaPartie(plan, ustawieniaDzis, dane, tydzien, opcje = {}) {
   for (let i = 0; i < 7; i++) {
     const d = dodajDni(tydzien, i);
     if (d < odDnia) continue;
-    const typ = typDnia(plan, wariant, d);
-    const sesjaId = typ === 'ciezka' ? kol[poz++ % kol.length] : /_L\d$/.test(typ) ? typ : typ === 'chod' && wtorekDomD(wariant, d, poziom) ? 'DOM_D' : null;
+    const typ = typDnia(plan, wariant, d), wDomu = miejsceZ(ustawieniaDnia(ustawieniaDzis, d)) === 'dom';
+    let sesjaId = typ === 'ciezka' ? kol[poz++ % kol.length] : /_L\d$/.test(typ) ? typ : typ === 'chod' && wtorekDomD(wariant, d, poziom) ? 'DOM_D' : null;
+    // W dniu, w którym obowiązywał dom, plan to zamienniki z dokumentu: Dom D za ciężką sesję, lekki zamiennik za wizytę L.
+    if (wDomu && sesjaId && sesjaId !== 'DOM_D') sesjaId = typ === 'ciezka' ? 'DOM_D' : 'DOM_L';
     if (!sesjaId) continue;
     for (const c of pozycjeSesji(plan, sesjaPoId(plan, sesjaId), poziom, wariant)) if (!c.opcja) planowe[c.modul] = (planowe[c.modul] || 0) + c.serie;
   }

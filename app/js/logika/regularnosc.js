@@ -31,11 +31,15 @@ export function kodWizyty(w) {
   if (!cosZrobiono(w)) return null;
   if (w.stan === 'niepelna') return 'P';
   if (w.stan === 'skrocona') return 'S';
-  // Sesja zrobiona w domu (Dom D, zamiennik wizyty L, sesja planu 5–16 z wariantami domowymi) i walking pad mają jeden stan.
-  if (w.rodzaj === 'dom' || w.rodzaj === 'chod' || w.miejsce === 'dom') return 'W';
+  // Własny stan mają walking pad i lekki zamiennik domowy „walking pad i dead bug”. Sesja z ćwiczeniami zrobiona w domu
+  // (Dom D, sesja planu 5–16 z wariantami domowymi) liczy się jak wizyta (decyzja właściciela z 26.12.2026).
+  if (w.rodzaj === 'chod' || SESJE_WALKING_PADU.has(w.sesja)) return 'W';
   return 'F';
 }
-/** Stany wpisu wstecznego i ich kratki: pełna wizyta, wersja skrócona, dom albo walking pad, dzień opuszczony. */
+/** Sesje, których kratka to „walking pad”: sam walking pad i lekki zamiennik domowy z planu 1–4. */
+const SESJE_WALKING_PADU = new Set(['WALKING_PAD', 'DOM_L']);
+/** Stany wpisu wstecznego i ich kratki: pełna wizyta, wersja skrócona, walking pad (klucz `dom` ze starszych zapisów),
+ *  dzień opuszczony. */
 export const STAN_WSTECZNY = { pelna: 'F', skrocona: 'S', dom: 'W', opuszczona: 'M' };
 const WAGA = { F: 5, W: 4, S: 3, P: 2, Z: 1, M: 0 };
 /** Wizyta, która daje dniowi kratkę (gdy danego dnia jest kilka zapisów, wygrywa pełniejszy). */

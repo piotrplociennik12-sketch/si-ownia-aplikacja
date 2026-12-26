@@ -76,7 +76,8 @@ test('stan dnia w siatce: kody wizyt, dzień opuszczony, wolny i sprzed pierwsze
   assert.equal(kodWizyty(ciezka('2026-12-21', 0, { stan: 'niepelna', zr: 0, rozgrzewka: { zrobioneMin: 12 } })), 'P', 'sama bieżnia to już coś');
   assert.equal(kodWizyty(lekka('2026-12-22', 'CODZ_L1', { stan: 'skrocona', zr: 1, ws: 1 })), 'S');
   assert.equal(kodWizyty({ stan: 'pelna', rodzaj: 'chod', zr: 0, ws: 0, rozgrzewka: { zrobioneMin: 30 } }), 'W');
-  assert.equal(kodWizyty({ stan: 'pelna', rodzaj: 'dom', zr: 8, ws: 8 }), 'W');
+  assert.equal(kodWizyty({ stan: 'pelna', rodzaj: 'dom', zr: 8, ws: 8 }), 'F', 'sesja z ćwiczeniami zrobiona w domu liczy się jak wizyta');
+  assert.equal(kodWizyty({ stan: 'pelna', rodzaj: 'dom', sesja: 'DOM_L', zr: 1, ws: 1 }), 'W', 'lekki zamiennik „walking pad i dead bug” ma stan walking padu');
   assert.equal(kodWizyty({ stan: 'odpoczynek', zr: 0, ws: 0 }), 'Z');
   assert.equal(kodWizyty(ciezka('2026-12-21', 0, { stan: 'w-toku' })), null);
 
