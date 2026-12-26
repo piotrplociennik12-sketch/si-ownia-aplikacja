@@ -564,8 +564,11 @@ test('wizyta lekka w domu po górnej granicy powtórzeń: podpowiedź powtarza z
   await naDzis(strona);
   assert.equal(await h1(strona), 'Wizyta L1');
   await strona.getByRole('button', { name: 'Zaczynam', exact: true }).click(); await naEkran(strona, 'sesja');
+  // Wizyta lekka ma w planie 2–3 minuty zwolnienia na koniec: ekran i komunikat po walking padzie mówią to samo.
+  assert.match(await tekst(strona), /Na koniec zwolnij na 2–3 min, zamiast schodzić od razu\./);
   await minelo(strona, 21 * 60);
   await strona.getByRole('button', { name: /zrobion[ay]$/ }).filter({ hasText: /Walking pad/ }).click();
+  assert.equal(norm(await strona.locator('.toast').innerText()), 'Zwolnij na 2–3 min');
   await strona.locator('.sess-head .prog-bars').first().waitFor();
   assert.equal(norm(await strona.locator('.ex-title h1').innerText()), 'Spięcia brzucha z obciążeniem');
   const t = await tekst(strona);
@@ -728,5 +731,33 @@ test('po wizycie w domu: przyrost powtórzeń w pompkach jest dowodem postępu, 
   const po = await tekst(strona);
   assert.match(po, /Dowód postępu \+6 powt\. Pompki na podłodze: 9, 9 \(ostatnio 6, 6\)/);
   assert.doesNotMatch(po, /Bez przyrostu/);
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('wersja skrócona wizyty lekkiej w domu: dead bug jest zamiennikiem na dziś i nie ma przy nim przełącznika zapamiętania', async () => {
+  // W ustawieniach został wybór z wcześniejszej wersji („zapamiętaj dead bug”), którego wiersz planu nie zna.
+  const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-22T18:00:00+01:00' });
+  await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-21', miejsce: 'dom', 'wdom:L1:T09': 'T18:mata' }, wizyty: [gotowaWizyta('2026-12-21', { sesja: 'CODZ_A', nazwa: 'Sesja A', kolejka: 0, miejsce: 'dom', plan: '1-4' })] });
+  await naDzis(strona);
+  assert.equal(await h1(strona), 'Wizyta L1');
+  assert.match(await tekst(strona), /Spięcia brzucha z obciążeniem/, 'nieznany zapamiętany klucz nie zmienia planu');
+  await strona.getByRole('button', { name: 'Inny plan na dziś' }).click();
+  const plan = strona.locator('.sheet[data-typ="plan"]'); await plan.waitFor();
+  await plan.locator('.opt', { hasText: 'Wersja skrócona' }).click();
+  await plan.getByRole('button', { name: 'Gotowe' }).click(); await plan.waitFor({ state: 'detached' });
+  await strona.getByRole('button', { name: /^Zaczynam/ }).click(); await naEkran(strona, 'sesja');
+  await minelo(strona, 16 * 60);
+  await strona.getByRole('button', { name: /zrobion[ay]$/ }).filter({ hasText: /Walking pad/ }).click();
+  await strona.locator('.sess-head .prog-bars').first().waitFor();
+  assert.equal(norm(await strona.locator('.ex-title h1').innerText()), 'Spięcia brzucha z obciążeniem');
+  await strona.locator('.chips .chip', { hasText: 'Zamień' }).click();
+  const zamiana = strona.locator('.sheet[data-typ="zamien"]'); await zamiana.waitFor();
+  assert.deepEqual(await zamiana.locator('.opt b').allInnerTexts(), ['Zrób później', 'Spięcia brzucha, nogi na krześle', 'Dead bug']);
+  assert.equal(await zamiana.locator('.toggle').count(), 0, 'stary zapis nieznanej opcji nie daje przełącznika przy wersji z planu');
+  await zamiana.locator('.opt', { hasText: 'Dead bug' }).click(); await zamiana.waitFor({ state: 'detached' });
+  assert.equal(norm(await strona.locator('.ex-title h1').innerText()), 'Dead bug');
+  await strona.locator('.chips .chip', { hasText: 'Zamień' }).click(); await zamiana.waitFor();
+  assert.equal(await zamiana.locator('.toggle').count(), 0, 'dead bug działa tylko dziś');
+  assert.match(norm(await zamiana.innerText()), /Dead bug jest zamiennikiem tylko w wersji skróconej wizyty lekkiej: działa dziś, a następnym razem wraca wersja z planu\./);
   bezBledow(bledy); await kontekst.close();
 });

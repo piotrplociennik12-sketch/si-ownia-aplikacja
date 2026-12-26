@@ -33,7 +33,7 @@ import { superseriaPoSerii, pozycjaWariantu } from './logika/plan516.js';
 import { punktOdniesienia, wartosciStartowe } from './logika/progresja.js';
 import { pozycjaZamiennika, planowa } from './logika/zamienniki.js';
 import { nazwa } from './logika/nazwy.js';
-import { kluczPamieci, pozycjaZamiennikaDomowego, opcjeDomowe } from './logika/dom14.js';
+import { kluczPamieci, pozycjaZamiennikaDomowego, opcjeDomowe, daSieZapamietac } from './logika/dom14.js';
 import { zakres, mala, minutyZ } from './logika/tekst.js';
 import { blokadaEkranu, zwolnijEkran, przygotujDzwiek, sygnal } from './platforma/urzadzenie.js';
 
@@ -311,7 +311,8 @@ export function biezniaZrobiona() {
   // Wizyta bez ćwiczeń kończy się jednym zapisem: nie ma chwili, w której rekord mówi „ćwiczenia”, a pozycji brak.
   if (!w.pozycje.length) { zamknij(w, { rozgrzewka }); return; }
   popraw(w, { rozgrzewka, roboczy: { ...w.roboczy, faza: 'cw' } });
-  toast('Zwolnij do marszu na ' + schlodzenieMin(w) + ' min');
+  // Na walking padzie już się maszeruje, więc komunikat mówi tylko o zwolnieniu; liczba minut ta sama co na ekranie.
+  toast((w.rozgrzewka.co === 'Walking pad' ? 'Zwolnij na ' : 'Zwolnij do marszu na ') + schlodzenieMin(w) + ' min');
   zmiana();
 }
 /** Ile minut marszu po bieżni: z planu wizyty (L1 i L2 mają 2–3 min), a gdy plan nie podaje, ogólna zasada 1–2 min. */
@@ -470,7 +471,7 @@ export function zamienDomowy(kluczNowego) {
  *  podciąganie nie wychodzi) albo cofa zapamiętanie: wtedy następnym razem wraca wersja z planu. */
 export function zapamietajDomowy(wlacz) {
   const w = aktywna(); if (!w) return;
-  const c = biezaca(w); if (!c.dom) return;
+  const c = biezaca(w); if (!c.dom || (wlacz && !daSieZapamietac(stan.plan, c))) return;
   // Wersja z planu jest domyślna, więc „zapamiętanie” jej to po prostu usunięcie wcześniejszego wyboru.
   const pierwsza = opcjeDomowe(stan.plan, c)[0], zPlanu = !!pierwsza && pierwsza.id + ':' + pierwsza.wariant === c.id + ':' + c.wariant;
   if (wlacz && !zPlanu) { zapiszUstawienie(kluczDomowy(c), c.id + ':' + c.wariant); toast('Zapamiętane dla tej sesji w domu: ' + mala(nazwa(c))); }
@@ -483,7 +484,7 @@ export function kluczWariantu(w, c) { return 'w516:' + w.sesja516 + ':' + c.slot
  *  zapisane serie zostają, a liczba serii i RIR się nie zmieniają. */
 export function zamienWariant(kluczNowego) {
   const w = aktywna(); if (!w || !stan.plan516 || !w.sesja516) return;
-  const idx = biezacyIdx(w), n = pozycjaWariantu(stan.plan516, stan.plan, w.sesja516, { blok: w.blok, tb: w.tydzienBloku }, w.miejsce, biezaca(w), kluczNowego);
+  const idx = biezacyIdx(w), n = pozycjaWariantu(stan.plan516, stan.plan, w.sesja516, { blok: w.blok, tb: w.tydzienBloku }, w.miejsce, biezaca(w), kluczNowego, { tryb: w.tryb });
   if (!n) return;
   const pozycje = w.pozycje.slice(); pozycje[idx] = n;
   popraw(w, { pozycje, roboczy: { ...w.roboczy, edycja: {} } });

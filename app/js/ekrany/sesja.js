@@ -8,6 +8,7 @@ import { liczba, mmss, przerwaTxt, zakres, wielka, mala } from '../logika/tekst.
 import { nazwa, nazwaWariantu, NAZWY, maMaszyne, WOLNE_WSTAWANIE_516, krokiWariantu, zNazwami } from '../logika/nazwy.js';
 import { komunikatCwiczenia, sprzetPrzedSeria, bezpieczenstwoPrzedTreningiem, wstawanieDomowe } from '../logika/dom14.js';
 import { planowa } from '../logika/zamienniki.js';
+import { krokProgresji } from '../logika/progresja.js';
 import { nazwaSesji } from '../logika/plan516.js';
 import { ikona } from '../komponenty/ikony.js';
 import { cel, maszyna } from '../komponenty/wspolne.js';
@@ -35,7 +36,7 @@ function bieznia(w) {
     <div class="timer"><div class="ring"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44" stroke-dasharray=${OBWOD} stroke-dashoffset=${OBWOD * (1 - Math.min(1, sek / (r.minuty[1] * 60)))}/></svg>
       <div class="ring-in"><span class="tval num" data-fit>${mmss(sek)}</span><span class="tsub">cel: ${zakres(r.minuty)} min</span></div></div></div>
     ${pierwszyRaz ? html`<div class="hint first">${ikona('cam')}<span>Zadanie zero: po bieżni obejdź strefę maszyn. Przy każdym ćwiczeniu przypomnę o zdjęciu maszyny i zapisaniu ustawienia.</span></div>` : nothing}
-    <div class="hint">${ikona('warn')}<span>${walking ? 'Na koniec zwolnij na 1–2 min, zamiast schodzić od razu.' : w.schlodzenie ? 'Zwolnij do marszu na ' + W.schlodzenieMin(w) + ' min, zamiast schodzić od razu.' : b.poBiezni} ${b.bieznia}</span></div>
+    <div class="hint">${ikona('warn')}<span>${walking ? 'Na koniec zwolnij na ' + W.schlodzenieMin(w) + ' min, zamiast schodzić od razu.' : w.schlodzenie ? 'Zwolnij do marszu na ' + W.schlodzenieMin(w) + ' min, zamiast schodzić od razu.' : b.poBiezni} ${b.bieznia}</span></div>
     ${sprzet.length ? html`<div class="hint sprzet">${ikona('info')}<span>${sprzet.join(' ')}</span></div>` : nothing}
     <button class="btn btn-primary" @click=${() => W.biezniaZrobiona()}>${walking ? 'Walking pad zrobiony' : 'Bieżnia zrobiona'}</button>
     <button class="btn-quiet" @click=${() => W.bieznieOdNowa()}>${ikona('timer', 18)}<u>Dopiero zaczynam: licz od teraz</u></button>
@@ -73,19 +74,9 @@ function rirBlok(w) {
   return html`<div class="rir"><span class="t-label">Ile zostało w zapasie?${inne ? ' Ostatnia seria: ' + mala(nazwa({ id: s.cwiczenie, wariant: s.wariant })) + '.' : ''}</span>
     <div class="rir-opts">${[1, 2, 3, 4, 5].map((n) => html`<button class="num" aria-pressed=${s.rir === n} aria-label=${'RIR ' + n + (n === 5 ? ' lub więcej' : '')} @click=${() => W.ustawRir(n)}>${n}${n === 5 ? '+' : ''}</button>`)}</div></div>`;
 }
-/** Co zrobić po osiągnięciu górnej granicy we wszystkich seriach. Na siłowni ciężar idzie poziom wyżej. W domu kolejność
- *  kroków podaje dokument wersji domowych: w planie 1–4 każda pozycja ma własną (pierwszy krok, powtórzenia, jest już
- *  zrobiony), w planie 5–16 obowiązuje kolejność ogólna (decyzja 3 dokumentu). */
-function progresja(w, c) {
-  const od = 'od ' + (c.czas ? c.czas[0] + ' s' : c.powt[0] + ' powtórzeń');
-  if (c.dom && c.progresja) {
-    const kroki = c.progresja.split('→').map((x) => zNazwami(x.trim())).filter(Boolean);
-    if (kroki.length < 2) return 'Z planu: ' + kroki.join('') + '.';
-    return 'Kolejny krok z planu: ' + kroki[1] + (kroki.length > 2 ? ' (potem: ' + kroki.slice(2).join(', ') + ')' : '') + '.';
-  }
-  const wDomu = c.slot && w.miejsce === 'dom' && stan.plan.dom ? stan.plan.dom.progresja : null;
-  return wDomu ? 'W domu plan podaje kolejność: ' + wDomu.slice(1, 4).join('; potem ') + '.' : 'Dziś ciężar o jeden poziom wyżej, ' + od + '.';
-}
+/** Zdanie po osiągnięciu górnej granicy we wszystkich seriach: na siłowni ciężar poziom wyżej, w domu kroki z dokumentu
+ *  wersji domowych (reguła i jej warianty w `krokProgresji`). */
+function progresja(w, c) { return krokProgresji(c, w.miejsce, stan.plan.dom ? stan.plan.dom.progresja : null).tekst; }
 function kontrolkaSerii(w, c, v) {
   const idx = W.biezacyIdx(w), zrobione = W.seriePozycji(w, idx).length, ost = w.roboczy.ost;
   if (zrobione >= c.serie) {

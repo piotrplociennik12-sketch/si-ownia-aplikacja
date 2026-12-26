@@ -6,6 +6,8 @@
 // Punktem odniesienia jest ostatnia wizyta tej samej sesji (Sesja A z Sesją A, wizyta L1 z L1): to samo ćwiczenie w wizycie
 // lekkiej ma mniej serii i większy zapas, więc porównanie między nimi wyciszałoby podpowiedź (ustalenie recenzji 2A).
 
+import { zNazwami } from './nazwy.js';
+
 /** Serie ćwiczenia w wariancie z ostatniej wizyty przed podaną (albo z ostatniej w ogóle), w kolejności wykonania.
  *  `opcje.sesja` zawęża szukanie do wizyt tej samej sesji (np. tylko Sesja A): wizyta lekka z tym samym ćwiczeniem ma mniej
  *  serii i inny zapas, więc nie jest dobrym punktem odniesienia dla ciężkiej sesji.
@@ -36,18 +38,46 @@ export function punktOdniesienia(dane, id, wariant, wizyta) {
 /** Czy ostatnim razem spełniony był warunek podniesienia ciężaru z planu: we wszystkich seriach, które były wtedy w planie,
  *  górna granica powtórzeń (albo sekund) i zapas nie mniejszy niż zadany RIR. Brak wpisanego RIR nie blokuje podpowiedzi.
  *  Ćwiczenia bez dokładanego ciężaru nie mają czego podnosić, chyba że plan podaje dla pozycji własne kroki progresji
- *  (wersje domowe: pauza, trudniejszy wariant). Wynik z innej sesji (np. wizyty lekkiej) się nie liczy. */
+ *  (wersje domowe: pauza, trudniejszy wariant). Wynik z innej sesji (np. wizyty lekkiej) się nie liczy.
+ *  W domu zakres bez rozpiętości (Pallof press z gumą: 10 na stronę, spacer z kettlebellem: 30 s) nie ma górnej granicy
+ *  do osiągnięcia: warunek byłby spełniony przy każdej sesji, więc go nie ma. */
 export function warunekProgresji(c, ostatnie) {
   if (!ostatnie || !ostatnie.serie.length || (c.bezObc && !c.progresja) || ostatnie.taSamaSesja === false) return false;
-  const gora = c.czas ? c.czas[1] : c.powt ? c.powt[1] : null;
+  const gora = c.czas ? c.czas[1] : c.powt ? c.powt[1] : null, dol = c.czas ? c.czas[0] : c.powt ? c.powt[0] : null;
+  if ((c.dom || c.miejsce === 'dom') && gora === dol) return false;
   const wPlanie = ostatnie.zaplanowane != null ? ostatnie.zaplanowane : c.serie, rir = ostatnie.rirPlan !== undefined && ostatnie.zaplanowane != null ? ostatnie.rirPlan : c.rir;
   if (gora == null || ostatnie.serie.length < wPlanie) return false;
   return ostatnie.serie.every((s) => (c.czas ? s.sekundy : s.powtorzenia) >= gora && (rir == null || s.rir == null || s.rir >= rir));
 }
 
+/** Kroki progresji z wiersza tabeli wersji domowych („powtórzenia → ciężar (do 18 kg) → pauza 2 s”), z nazwami ćwiczeń
+ *  zamiast kodów. Pozycja bez własnych kroków: pusta lista. */
+function krokiZPlanu(c) { return c.progresja ? c.progresja.split('→').map((x) => zNazwami(x.trim())).filter(Boolean) : []; }
+/** Pozycja domowa planu 1–4 w wersji głównej z własnymi krokami progresji (zamiennik ich nie dziedziczy). */
+const zWlasnymiKrokami = (c) => !!c.dom && !!c.progresja && c.glowna !== false;
+
+/** Co plan mówi po osiągnięciu górnej granicy we wszystkich seriach i czy następna seria ma startować od dolnej granicy
+ *  zakresu. Wynik: { tekst, odDolu }.
+ *  Siłownia: ciężar o poziom wyżej, od dołu zakresu (podwójna progresja z planu).
+ *  Dom, plan 1–4, wersja główna: kroki z wiersza tabeli autora planu. Gdy pierwszym krokiem są powtórzenia, następny jest
+ *  drugi; inaczej aplikacja nie wie, na którym kroku jest właściciel, i podaje całą kolejność jako informację.
+ *  Dom, zamiennik planu 1–4 i plan 5–16: kolejność ogólna z dokumentu wersji domowych (`ogolna`, czyli `plan.dom.progresja`).
+ *  Licznik wraca na dół zakresu tylko wtedy, gdy kolejnym krokiem jest większy ciężar. */
+export function krokProgresji(c, miejsce, ogolna) {
+  const od = c.czas ? 'od ' + c.czas[0] + ' s' : c.powt ? 'od ' + c.powt[0] + ' powtórzeń' : 'od dolnej granicy zakresu';
+  if (zWlasnymiKrokami(c)) {
+    const kroki = krokiZPlanu(c);
+    if (kroki.length < 2) return { tekst: 'Z planu: ' + kroki.join('') + '.', odDolu: false };
+    if (!/^powtórzenia/.test(kroki[0])) return { tekst: 'Z planu, kolejne kroki: ' + kroki.join('; ') + '.', odDolu: false };
+    return { tekst: 'Kolejny krok z planu: ' + kroki[1] + (kroki.length > 2 ? ' (potem: ' + kroki.slice(2).join(', ') + ')' : '') + '.', odDolu: /^ciężar/.test(kroki[1]) && !c.bezObc };
+  }
+  if ((c.dom || miejsce === 'dom') && ogolna && ogolna.length > 1) return { tekst: 'W domu plan podaje kolejność: ' + ogolna.slice(1, 4).join('; potem ') + '.', odDolu: !c.bezObc };
+  return { tekst: 'Dziś ciężar o jeden poziom wyżej, ' + od + '.', odDolu: true };
+}
+
 /** Wartości wyjściowe serii o numerze `nr` (od 0): obciążenie i powtórzenia podpowiadane na start.
  *  Ciężar zostaje z ostatniego razu; liczba powtórzeń to ostatni wynik tej serii, a po spełnionym warunku progresji
- *  dolna granica zakresu (bo ciężar ma pójść w górę). */
+ *  dolna granica zakresu, o ile kolejnym krokiem jest większy ciężar (`krokProgresji`). */
 export function wartosciStartowe(c, ostatnie, nr) {
   const dol = c.czas ? c.czas[0] : c.powt ? c.powt[0] : 1, podnies = warunekProgresji(c, ostatnie);
   const poprzednia = ostatnie && ostatnie.serie[nr] ? ostatnie.serie[nr] : null, pierwsza = ostatnie ? ostatnie.serie[0] : null;
@@ -55,7 +85,8 @@ export function wartosciStartowe(c, ostatnie, nr) {
   return {
     obciazenie: c.bezObc ? null : (pierwsza ? pierwsza.obciazenie : null),
     jednostka: c.bezObc ? 'brak' : (pierwsza ? pierwsza.jednostka : 'kg'),
-    ile: podnies || ile == null ? dol : ile,
+    // Bez listy kroków ogólnych wynik `odDolu` jest ten sam: zależy od pozycji, nie od brzmienia zdania.
+    ile: (podnies && krokProgresji(c, c.miejsce, ['', '']).odDolu) || ile == null ? dol : ile,
     podnies,
   };
 }

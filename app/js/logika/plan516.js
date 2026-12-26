@@ -141,7 +141,8 @@ export function pozycje516(p516, plan, sesja, kiedy, miejsce, pamiec = {}) {
     // Ćwiczenie, któremu dokument wersji domowych podaje własny zakres (podciąganie 3–10, negatywy 3–5 opuszczeń),
     // bierze go także tutaj: ogólny zakres domowy 8–30 jest dla niego nie do zrobienia. Negatywy nie mają RIR, tylko
     // warunek końca serii.
-    const wlasna = miejsce === 'dom' && !k.wg ? opcjaDomowa(plan, w.id, w.wariant) : null, zWlasnym = wlasna && wlasna.wlasnyZakres ? wlasna : null;
+    // Dotyczy też wariantu domowego wziętego na siłowni: zakres należy do ćwiczenia, a nie do miejsca.
+    const wlasna = (miejsce === 'dom' || w.miejsce === 'dom') && !k.wg ? opcjaDomowa(plan, w.id, w.wariant) : null, zWlasnym = wlasna && wlasna.wlasnyZakres ? wlasna : null;
     if (zWlasnym) { powt = zWlasnym.powt || null; czas = zWlasnym.czasSek || null; }
     const bezObc = bezObciazenia(w.id, w.wariant), rir = k.rir && !czas && !(zWlasnym && zWlasnym.koniec) ? k.rir[t] : null;
     // W domu ćwiczenia, w których upadek grozi utratą techniki albo kontroli ciężaru, nigdy nie idą do upadku
@@ -174,14 +175,18 @@ export function pozycje516(p516, plan, sesja, kiedy, miejsce, pamiec = {}) {
 }
 
 /** Pozycja po zamianie wariantu w slocie (gdy sprzęt jest zajęty albo właściciel woli inny wariant).
- *  Nowe ćwiczenie bierze własny zakres, stronność i uwagę, a liczbę serii i RIR zostawia z bieżącej wizyty (mogły być
- *  zmniejszone korektą z oceny porannej). Zwraca null, gdy wariant nie należy do slotu w tym miejscu albo jest już wybrany. */
-export function pozycjaWariantu(p516, plan, sesja, kiedy, miejsce, obecna, klucz) {
+ *  Nowe ćwiczenie bierze własny zakres, stronność, uwagę i zapas z planu tego tygodnia (ćwiczenie na czas i negatywy
+ *  go nie mają, ćwiczenie „bez upadku” nie ma dopisku o ostatniej serii), a liczbę serii zostawia z bieżącej wizyty.
+ *  `opcje.tryb` to tryb wizyty: po korekcie z oceny porannej („mniej”) zapas jest o 1 większy i znika dopisek
+ *  o ostatniej serii, w wersji skróconej znika sam dopisek; tak samo jak w `mniejSerii` i `wersjaSkrocona`.
+ *  Zwraca null, gdy wariant nie należy do slotu w tym miejscu albo jest już wybrany. */
+export function pozycjaWariantu(p516, plan, sesja, kiedy, miejsce, obecna, klucz, opcje = {}) {
   if (!obecna || !obecna.slot || obecna.id + ':' + obecna.wariant === klucz) return null;
   if (!wariantySlotu(p516, obecna.slot, miejsce).some((w) => w.id + ':' + w.wariant === klucz)) return null;
   const nowa = pozycje516(p516, plan, sesja, kiedy, miejsce, { [obecna.slot]: klucz }).find((c) => c.slot === obecna.slot);
   if (!nowa) return null;
-  return { ...nowa, serie: obecna.serie, rir: nowa.czas ? null : obecna.rir, rirTxt: nowa.czas ? null : obecna.rirTxt };
+  const lzej = opcje.tryb === 'mniej', rir = nowa.rir == null ? null : nowa.rir + (lzej ? 1 : 0), ostatnia = lzej || opcje.tryb === 'skrot' ? null : nowa.ostatniaSeria;
+  return { ...nowa, serie: obecna.serie, rir, rirTxt: rir == null ? null : String(rir) + (ostatnia ? ', w ostatniej serii ' + ostatnia : ''), ostatniaSeria: ostatnia || null };
 }
 
 /** Superseria: dokąd przejść po zapisaniu serii pozycji `idx` i ile trwa przerwa przed serią drugiego ćwiczenia pary.

@@ -201,7 +201,7 @@ test('„Dom D” jako krótka sesja na dzień bez czasu: dzień zaliczony, a Se
   assert.equal(await wybrana(arkusz), 'Dom D, krótka sesja');
   assert.match(norm(await arkusz.locator('.opt[data-co="domd"]').innerText()), /Ok\. 30 min w domu, na dzień bez czasu\. Sesja A zostaje następna w kolejce\./);
   assert.equal(await arkusz.locator('.seg').count(), 0, '„Dom D” jest zawsze w domu, więc nie ma wyboru miejsca');
-  assert.match(await arkusz.innerText(), /W domu zamiast Sesji A: 8 ćwiczeń, 16 serii, ok\. 30 min\. Krótka sesja na dzień bez czasu: dzień zaliczony\. Sesja A zostaje następna w kolejce, a Dom D nie liczy się do poziomu planu\./);
+  assert.match(await arkusz.innerText(), /W domu zamiast Sesji A: 8 ćwiczeń, 16 serii, ok\. 30 min\. Krótka sesja na dzień bez czasu: dzień zaliczony\. Sesja A zostaje następna w kolejce, a Dom D nie liczy się do poziomu planu ani do ciężkich sesji tygodnia\./);
   await dobryUklad(strona, 'arkusz planu z krótką sesją Dom D');
   await gotowe(strona, arkusz);
   assert.equal(await h1(strona), 'Dom D');
@@ -860,6 +860,26 @@ test('baza + 2 w dniu ciężkim: plan z harmonogramu ma o serię mniej, a na li�
   await wpiszDoBazy(strona, { ustawienia: { 'wybor:2026-12-23': { co: 'rdzen', gdzie: 'silownia' } } });
   await naDzis(strona);
   assert.match(await tekst(strona, '.hero'), /6 ćwiczeń, 12 serii/);
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('baza + 2 w domu: zamiennik wzięty w trakcie wizyty zostaje przy zapasie o 1 większym', async () => {
+  // Reguła oceny porannej zmniejsza dziś trening: o serię mniej i RIR o 1 wyżej. Zamiana ćwiczenia nie może tego cofnąć.
+  const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-23T18:00:00+01:00' });
+  await wpiszDoBazy(strona, { ustawienia: { miejsce: 'dom' }, oceny: oceny('2026-12-23', 4) });
+  await naDzis(strona);
+  assert.equal(await h1(strona), 'Sesja A');
+  await strona.getByRole('button', { name: /^Zaczynam/ }).click(); await naEkran(strona, 'sesja');
+  await minelo(strona, 11 * 60);
+  await strona.getByRole('button', { name: /zrobion[ay]$/ }).filter({ hasText: /Walking pad/ }).click();
+  await strona.locator('.sess-head .prog-bars').first().waitFor();
+  const etykieta = async () => (await strona.locator('.target-top .t-label').innerText()).replace(/\s+/g, ' ').trim();
+  assert.equal(await etykieta(), 'Seria 1 z 1, cel 10–20 powt., RIR 4');
+  await strona.locator('.chips .chip', { hasText: 'Zamień' }).click();
+  const zamiana = strona.locator('.sheet[data-typ="zamien"]'); await zamiana.waitFor();
+  await zamiana.locator('.opt', { hasText: 'nogi na krześle' }).click(); await zamiana.waitFor({ state: 'detached' });
+  assert.equal((await strona.locator('.ex-title h1').innerText()).trim(), 'Spięcia brzucha, nogi na krześle');
+  assert.equal(await etykieta(), 'Seria 1 z 1, cel 10–20 powt., RIR 4', 'zamiennik bierze zapas dzisiejszej wizyty, a nie pełnej sesji');
   bezBledow(bledy); await kontekst.close();
 });
 

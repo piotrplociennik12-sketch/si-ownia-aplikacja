@@ -89,8 +89,13 @@ export function pomiaryTygodnia(ustawienia, dane, tydzien) {
   return wynik;
 }
 
-/** Dopisek „(w domu: 2)” przy liczbie ciężkich sesji albo pusty tekst. */
-export function wDomuDopisek(ciezkie) { return ciezkie && ciezkie.wDomu ? ' (w domu: ' + ciezkie.wDomu + ')' : ''; }
+/** Dopisek przy liczbie ciężkich sesji: „(w domu: 2)”, a gdy w tygodniu była krótka sesja „Dom D” zamiast ciężkiej,
+ *  także „do tego krótka sesja „Dom D”: 1” (nie liczy się do ciężkich sesji, ale autor planu ma o niej wiedzieć).
+ *  Bez żadnej z tych rzeczy: pusty tekst. */
+export function wDomuDopisek(ciezkie) {
+  const czesci = [ciezkie && ciezkie.wDomu ? 'w domu: ' + ciezkie.wDomu : null, ciezkie && ciezkie.awaryjne ? 'do tego krótka sesja „Dom D”: ' + ciezkie.awaryjne : null].filter(Boolean);
+  return czesci.length ? ' (' + czesci.join('; ') + ')' : '';
+}
 
 /** Ostatni wynik spięć brzucha w tygodniu. Na siłowni to T09, w domu jego wersja domowa (spięcia z obciążeniem): liczy
  *  się ćwiczenie z miejsca, które obowiązywało na koniec tygodnia, a gdy go w tym tygodniu nie było, to z drugiego
@@ -115,7 +120,7 @@ function spieciaBrzucha(plan, dane, od, do_, miejsce) {
 
 /** Liczby tygodnia, które check-in pokazuje i kopiuje. `tydzien` to poniedziałek, `dzis` bieżący dzień planu.
  *  Wynik: { numer, od, do, plan516, stan, odDnia, masa: { srednia, pomiary }, wizyty: { zaliczone, planowe },
- *  ciezkie: { zrobione, plan, wDomu? }, ocena: { najwyzsza, baza, flagi }, t09 }.
+ *  ciezkie: { zrobione, plan, wDomu?, awaryjne? }, ocena: { najwyzsza, baza, flagi }, t09 }.
  *  - `wizyty` to ten sam licznik zaliczonych dni co w karcie Regularność;
  *  - `ciezkie.zrobione` liczy się jak do tygodnia ukończonego (sesja z kolejki zrobiona co najmniej w połowie, także
  *    pełna wizyta dopisana wstecznie w dniu ciężkim), po datach, więc mówi o obecności; awans poziomu ma własne,
@@ -141,6 +146,8 @@ export function liczbyTygodnia(plan, ustawienia, dane, tydzien, dzis, pierwszyDz
   // Ile z nich było w domu: tekst check-inu trafia do autora planu, więc nie może przemilczać miejsca. Pole jest tylko
   // wtedy, gdy liczba jest większa od zera.
   const ciezkieWDomu = new Set(ciezkieWizyty.filter((w) => w.miejsce === 'dom').map((w) => w.dzien)).size;
+  // Krótka sesja „Dom D” wybrana zamiast ciężkiej: dzień zaliczony, ale ciężką sesją nie jest.
+  const awaryjne = (dane.wizyty || []).filter((w) => w.dzien >= od && w.dzien <= do_ && w.awaryjna === true).length;
   const ciezkiePlan = plan516 ? Object.values(opcje.p516.modes[trybDnia(u, do_)].dni).filter((s) => RDZEN.includes(s)).length : ciezkieWTygodniu(plan, u.wariant);
   const dzisWTygodniu = dni.find((x) => x.dzien === dzis), liczone = dni.filter((x) => x.kod !== 'pre');
   return {
@@ -149,7 +156,7 @@ export function liczbyTygodnia(plan, ustawienia, dane, tydzien, dzis, pierwszyDz
     odDnia: liczone.length < dni.length && pierwszyDzien <= do_ ? pierwszyDzien : null,
     masa: { srednia: masy.length ? Math.round((masy.reduce((a, b) => a + b, 0) / masy.length) * 10) / 10 : null, pomiary: masy.length },
     wizyty: licznikTygodnia(liczone),
-    ciezkie: { zrobione: ciezkieDni.size, plan: ciezkiePlan, ...(ciezkieWDomu ? { wDomu: ciezkieWDomu } : {}) },
+    ciezkie: { zrobione: ciezkieDni.size, plan: ciezkiePlan, ...(ciezkieWDomu ? { wDomu: ciezkieWDomu } : {}), ...(awaryjne ? { awaryjne } : {}) },
     ocena: { najwyzsza: zOcena.length ? Math.max(...zOcena.map((o) => o.ocena)) : null, baza: zOcena.length ? bazaOceny(plan, dane).wartosc : null, flagi: oceny.filter((o) => o.flaga === true).length },
     t09: spieciaBrzucha(plan, dane, od, do_, miejsceZ(u)),
   };

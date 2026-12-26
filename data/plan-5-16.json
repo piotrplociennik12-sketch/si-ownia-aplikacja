@@ -1450,8 +1450,7 @@
     "dom": "T31:wyciskanie"
    },
    "PL_VERT": {
-    "silownia": "T03:talerze",
-    "dom": "T16:hantel"
+    "silownia": "T03:talerze"
    }
   }
  },

@@ -9,12 +9,12 @@ import { historiaPoZmianie } from '../../app/js/logika/historia.js';
 import { mniejSerii, wersjaSkrocona } from '../../app/js/logika/sesja.js';
 import { planWizyty, sesjaPoId, pozycjeSesji } from '../../app/js/logika/sesja.js';
 import { opcjeDnia, skutekPlanu } from '../../app/js/logika/wybor.js';
-import { literaSesji, wierszDomowy, opcjeDomowe, pozycjaZamiennikaDomowego, kluczPamieci, odpowiednikDomowy, bezpieczenstwoDomowe, komunikatCwiczenia, sprzetPrzedSeria, bezpieczenstwoPrzedTreningiem, wstawanieDomowe } from '../../app/js/logika/dom14.js';
+import { literaSesji, wierszDomowy, opcjeDomowe, pozycjaZamiennikaDomowego, kluczPamieci, odpowiednikDomowy, bezpieczenstwoDomowe, komunikatCwiczenia, sprzetPrzedSeria, bezpieczenstwoPrzedTreningiem, wstawanieDomowe, daSieZapamietac } from '../../app/js/logika/dom14.js';
 import { kluczoweDla, KLUCZOWE, historiaCwiczenia } from '../../app/js/logika/wykresy.js';
-import { przyrostPowtorzenOdStartu, przyrostOdStartu, warunekProgresji, dowodPostepu, maHistorie, serieHistorii } from '../../app/js/logika/progresja.js';
+import { przyrostPowtorzenOdStartu, przyrostOdStartu, warunekProgresji, wartosciStartowe, krokProgresji, dowodPostepu, maHistorie, serieHistorii } from '../../app/js/logika/progresja.js';
 import { liczbyTygodnia, tekstCheckinu } from '../../app/js/logika/checkin.js';
 import { przegladOkresu } from '../../app/js/logika/przeglad.js';
-import { pozycje516, wariantySlotu } from '../../app/js/logika/plan516.js';
+import { pozycje516, wariantySlotu, pozycjaWariantu } from '../../app/js/logika/plan516.js';
 import { bezObciazenia, wykluczone, wariantyRazem, maMaszyne, nazwa, NAZWY } from '../../app/js/logika/nazwy.js';
 import { pozycjaWKolejce, kolejka as kolejkaSesji } from '../../app/js/logika/harmonogram.js';
 import { kodWizyty, ciezkaDoProgu } from '../../app/js/logika/regularnosc.js';
@@ -535,4 +535,130 @@ test('ćwiczenia kluczowe w domu idą po zapamiętanym zamienniku: z negatywami 
   // Zapamiętany klucz, którego wiersz nie zna (np. z innej wersji danych), nie zmienia listy.
   assert.deepEqual(ids({ ...puste(), ustawienia: { 'wdom:A:T03': 'T99:nic', 'wdom:B:T04': 'T16:hantel' } }), ['T15:podloga', 'T32:podchwyt', 'T16:hantel', 'T25:hantel']);
   assert.deepEqual(odpowiednikDomowy(plan, 'T03', { 'A:T03': 'T33:drazek' }), { id: 'T33', wariant: 'drazek' });
+});
+
+test('podpowiedź po górnej granicy w domu: cytuje plan pozycji, nie gubi pierwszego kroku, a licznik wraca na dół zakresu tylko przed większym ciężarem', () => {
+  const a = planWizyty(plan, wDomu, puste(), PON, {}).pozycje, b = planWizyty(plan, wDomu, poPoniedzialku(), SR, {}).pozycje, l1 = planWizyty(plan, wDomu, puste(), WT, {}).pozycje;
+  const po = (lista, id) => lista.find((c) => c.id === id), ogolna = plan.dom.progresja;
+  // Spięcia z obciążeniem: po powtórzeniach idzie ciężar, więc następna seria startuje od dołu zakresu.
+  assert.deepEqual(krokProgresji(po(a, 'T25'), 'dom', ogolna), { tekst: 'Kolejny krok z planu: ciężar (do 18 kg) (potem: ciężar wyżej nad klatką na prostych rękach, pauza 2 s).', odDolu: true });
+  // Pompki: kolejny krok to pauza, nie ciężar. Licznik zostaje przy ostatnim wyniku.
+  assert.deepEqual(krokProgresji(po(a, 'T15'), 'dom', ogolna), { tekst: 'Kolejny krok z planu: pauza 1 s na dole (potem: nogi na krześle, wolne opuszczanie 3 s).', odDolu: false });
+  // Podciąganie: plan zaczyna od negatywów, a nie od „powtórzeń”, więc aplikacja nie zgaduje, który krok jest następny.
+  assert.deepEqual(krokProgresji(po(a, 'T32'), 'dom', ogolna), { tekst: 'Z planu, kolejne kroki: negatywy; 1–3 pełne powtórzenia + negatywy; pełne serie; nachwyt; wolne opuszczanie 3 s.', odDolu: false });
+  assert.equal(krokProgresji(po(b, 'T40'), 'dom', ogolna).tekst, 'Z planu, kolejne kroki: obie nogi; wolny powrót 3 s; jednonóż.');
+  // Wizyta lekka: plan podaje jedno zdanie; licznik zostaje.
+  assert.deepEqual(krokProgresji(po(l1, 'T06'), 'dom', ogolna), { tekst: 'Z planu: bez progresji w L (progresja w sesji A).', odDolu: false });
+  assert.deepEqual(krokProgresji(po(l1, 'T25'), 'dom', ogolna), { tekst: 'Z planu: powtórzenia (ciężar jak w A minus 1 krok).', odDolu: false });
+  assert.equal(krokProgresji(po(l1, 'T19'), 'dom', ogolna).tekst, 'Z planu, kolejne kroki: dłuższe utrzymanie; noga górna uniesiona.');
+  // Zamiennik nie dziedziczy kroków wersji głównej (pompki z pauzą nie mają „ciężaru”): dostaje kolejność ogólną z dokumentu.
+  const OGOLNE = 'W domu plan podaje kolejność: większy ciężar, jeśli sprzęt pozwala (hantle do 10 kg, kettlebell do 18 kg); potem tempo 3 s w dół i pauza 1–2 s w najtrudniejszym punkcie; potem trudniejszy wariant (dłuższa dźwignia, jednorącz lub jednonóż, podwyższenie).';
+  assert.deepEqual(krokProgresji(pozycjaZamiennikaDomowego(plan, po(b, 'T31'), 'T15:pauza-2s', 1), 'dom', ogolna), { tekst: OGOLNE, odDolu: false });
+  assert.deepEqual(krokProgresji(pozycjaZamiennikaDomowego(plan, po(b, 'T16'), 'T16:hantel', 1), 'dom', ogolna), { tekst: OGOLNE, odDolu: true });
+  // Plan 5–16 w domu: ta sama kolejność ogólna; ćwiczenie z ciężarem startuje od dołu zakresu.
+  const p516 = pozycje516(plan516, plan, 'A', { blok: 1, tb: 1 }, 'dom');
+  assert.deepEqual(krokProgresji(p516.find((c) => !c.bezObc && c.powt), 'dom', ogolna), { tekst: OGOLNE, odDolu: true });
+  // Siłownia bez zmian.
+  const wyciskanie = planWizyty(plan, codzienny, puste(), PON, {}).pozycje.find((c) => c.id === 'T01');
+  assert.deepEqual(krokProgresji(wyciskanie, 'silownia', ogolna), { tekst: 'Dziś ciężar o jeden poziom wyżej, od ' + wyciskanie.powt[0] + ' powtórzeń.', odDolu: true });
+
+  // Zakres bez rozpiętości w domu (Pallof press z gumą: 10 na stronę; spacer z kettlebellem: 30 s): „górna granica” jest
+  // spełniona zawsze, więc podpowiedź wracałaby przy każdej sesji. Nie ma jej wcale.
+  const pallof = po(b, 'T11'), dziesiec = { serie: [{ powtorzenia: 10, rir: 3 }, { powtorzenia: 10, rir: 3 }], zaplanowane: 2, rirPlan: 3, taSamaSesja: true };
+  assert.deepEqual(pallof.powt, [10, 10]);
+  assert.equal(warunekProgresji(pallof, dziesiec), false);
+  const spacer = pozycjaZamiennikaDomowego(plan, pallof, 'T37:kettlebell', 1);
+  assert.equal(warunekProgresji(spacer, { serie: [{ sekundy: 30, rir: null }, { sekundy: 30, rir: null }], zaplanowane: 2, rirPlan: null, taSamaSesja: true }), false);
+
+  // Licznik powtórzeń na start serii po spełnionym warunku.
+  const dwadziescia = (obciazenie, rir) => ({ serie: [{ powtorzenia: 20, rir, obciazenie, jednostka: obciazenie == null ? 'brak' : 'kg' }, { powtorzenia: 20, rir, obciazenie, jednostka: obciazenie == null ? 'brak' : 'kg' }], zaplanowane: 2, rirPlan: rir, taSamaSesja: true });
+  assert.deepEqual([wartosciStartowe(po(a, 'T25'), dwadziescia(8, 3), 0).podnies, wartosciStartowe(po(a, 'T25'), dwadziescia(8, 3), 0).ile], [true, 10], 'przed większym ciężarem od dołu zakresu');
+  assert.deepEqual([wartosciStartowe(po(a, 'T15'), dwadziescia(null, 4), 0).podnies, wartosciStartowe(po(a, 'T15'), dwadziescia(null, 4), 0).ile], [true, 20], 'przed pauzą licznik zostaje');
+  assert.deepEqual([wartosciStartowe(po(l1, 'T06'), dwadziescia(4, 3), 0).podnies, wartosciStartowe(po(l1, 'T06'), dwadziescia(4, 3), 0).ile], [true, 20], 'w wizycie lekkiej plan nie przewiduje progresji');
+});
+
+test('plan 5–16 w domu: zamiana wariantu w trakcie wizyty przelicza zapas i dopiski dla nowego ćwiczenia', () => {
+  const k1 = { blok: 1, tb: 1 }, a = pozycje516(plan516, plan, 'A', k1, 'dom'), podciaganie = a.find((c) => c.slot === 'PL_VERT');
+  assert.deepEqual([podciaganie.id, podciaganie.powt], ['T32', [3, 10]]);
+  assert.ok(podciaganie.rir != null);
+  // Podciąganie → negatywy: negatywy nie mają RIR, tylko tempo i warunek końca serii.
+  const negatywy = pozycjaWariantu(plan516, plan, 'A', k1, 'dom', podciaganie, 'T33:drazek');
+  assert.deepEqual([negatywy.id, negatywy.powt, negatywy.rir, negatywy.rirTxt, negatywy.tempo, negatywy.serie], ['T33', [3, 5], null, null, '5 s opuszczania', podciaganie.serie]);
+  assert.ok(negatywy.koniec);
+  // I z powrotem: podciąganie odzyskuje RIR z planu tego tygodnia.
+  const zPowrotem = pozycjaWariantu(plan516, plan, 'A', k1, 'dom', negatywy, 'T32:podchwyt');
+  assert.deepEqual([zPowrotem.rir, zPowrotem.rirTxt, zPowrotem.koniec], [podciaganie.rir, podciaganie.rirTxt, null]);
+  // Po korekcie „o serię mniej” zapas jest o 1 większy także po zamianie przez ćwiczenie bez RIR.
+  const mniej = mniejSerii(a).find((c) => c.slot === 'PL_VERT'), negMniej = pozycjaWariantu(plan516, plan, 'A', k1, 'dom', mniej, 'T33:drazek', { tryb: 'mniej' });
+  assert.deepEqual([negMniej.serie, negMniej.rir], [mniej.serie, null]);
+  assert.equal(pozycjaWariantu(plan516, plan, 'A', k1, 'dom', negMniej, 'T32:podchwyt', { tryb: 'mniej' }).rir, podciaganie.rir + 1);
+  // Blok 3, tydzień 3: plan dopuszcza ostatnią serię bliżej upadku. Ćwiczenie z listy „bez upadku” nie dostaje tego dopisku
+  // także wtedy, gdy wchodzi przez zamianę (wyciskanie kettlebella jednorącz, prostowanie ramion leżąc).
+  const k3 = { blok: 3, tb: 3 }, c3 = pozycje516(plan516, plan, 'C', k3, 'dom');
+  for (const [slot, klucz] of [['BARK_PRESS', 'T41:kettlebell'], ['TRICEPS', 'T35:hantle'], ['TRICEPS', 'T17:hantel'], ['TRICEPS', 'T34:porecze']]) {
+    const obecna = c3.find((c) => c.slot === slot);
+    if (!obecna || obecna.id + ':' + obecna.wariant === klucz) continue;
+    const n = pozycjaWariantu(plan516, plan, 'C', k3, 'dom', obecna, klucz);
+    assert.ok(n, 'zamiana na ' + klucz);
+    assert.deepEqual([n.bezUpadku, n.ostatniaSeria], [true, null], klucz);
+    assert.doesNotMatch(n.rirTxt || '', /ostatniej serii/, klucz + ': „bez upadku” nie ma dopisku o ostatniej serii');
+  }
+  // W drugą stronę: ćwiczenie, które wolno doprowadzić bliżej upadku, dostaje dopisek po zamianie z ćwiczenia „bez upadku”.
+  const triceps = c3.find((c) => c.slot === 'TRICEPS'), pompki = pozycjaWariantu(plan516, plan, 'C', k3, 'dom', triceps, 'T26:podloga');
+  if (pompki) assert.equal(pompki.bezUpadku, false);
+  // Na siłowni podciąganie i negatywy wzięte jako wariant domowy mają własny zakres z dokumentu, a nie ogólne 8–30.
+  const naSilowni = pozycje516(plan516, plan, 'A', k1, 'silownia').find((c) => c.slot === 'PL_VERT');
+  assert.deepEqual(pozycjaWariantu(plan516, plan, 'A', k1, 'silownia', naSilowni, 'T32:podchwyt').powt, [3, 10]);
+  const negNaSilowni = pozycjaWariantu(plan516, plan, 'A', k1, 'silownia', naSilowni, 'T33:drazek');
+  assert.deepEqual([negNaSilowni.powt, negNaSilowni.rir, negNaSilowni.tempo], [[3, 5], null, '5 s opuszczania']);
+  // Wersja skrócona: bez dopisku o ostatniej serii, zapas z planu.
+  const bark = c3.find((c) => c.slot === 'BARK_BOK');
+  if (bark && bark.ostatniaSeria) {
+    const inny = wariantySlotu(plan516, 'BARK_BOK', 'dom').find((w) => w.id + ':' + w.wariant !== bark.id + ':' + bark.wariant);
+    const skrot = pozycjaWariantu(plan516, plan, 'C', k3, 'dom', bark, inny.id + ':' + inny.wariant, { tryb: 'skrot' });
+    assert.deepEqual([skrot.ostatniaSeria, skrot.rirTxt], [null, String(skrot.rir)]);
+  }
+});
+
+test('krótka sesja „Dom D” w check-inie i w opisie wyboru: autor planu widzi, że była, a właściciel, czego nie zastępuje', () => {
+  const ND = dodajDni(PON, 6), a = ciezka(PON, 0, { miejsce: 'dom' }), domD = { ...lekka(SR, 'DOM_D', { miejsce: 'dom' }), rodzaj: 'dom', nazwa: 'Dom D', awaryjna: true, zaplanowana: 'CODZ_B' };
+  const dane = { ...puste(), wizyty: [a, domD] };
+  const l = liczbyTygodnia(plan, wDomu, dane, PON, ND, PON);
+  assert.deepEqual(l.ciezkie, { zrobione: 1, plan: 3, wDomu: 1, awaryjne: 1 });
+  assert.match(tekstCheckinu(l, {}), /ciężkie sesje: 1 z 3 \(w domu: 1; do tego krótka sesja „Dom D”: 1\)/);
+  // Bez sesji awaryjnej pola nie ma, a dopisek zostaje jak był.
+  const bez = liczbyTygodnia(plan, wDomu, { ...puste(), wizyty: [a] }, PON, ND, PON);
+  assert.deepEqual(bez.ciezkie, { zrobione: 1, plan: 3, wDomu: 1 });
+  assert.match(tekstCheckinu(bez, {}), /ciężkie sesje: 1 z 3 \(w domu: 1\)/);
+  // Na siłowni: sam dopisek o krótkiej sesji.
+  const naSilowni = liczbyTygodnia(plan, codzienny, { ...puste(), wizyty: [ciezka(PON, 0), domD] }, PON, ND, PON);
+  assert.match(tekstCheckinu(naSilowni, {}), /ciężkie sesje: 1 z 3 \(do tego krótka sesja „Dom D”: 1\)/);
+  // Opis wyboru w arkuszu „Plan na dziś”.
+  const o = opcjeDnia(plan, wDomu, puste(), PON, {});
+  assert.match(skutekPlanu(o.plan('domd', 'dom'), o.rezerwa), /Sesja A zostaje następna w kolejce, a Dom D nie liczy się do poziomu planu ani do ciężkich sesji tygodnia\./);
+});
+
+test('zapamiętać da się tylko opcję z wiersza planu: dead bug z wersji skróconej wizyty lekkiej działa na jeden dzień', () => {
+  const l1 = planWizyty(plan, wDomu, puste(), WT, {}).pozycje, spiecia = l1[0];
+  assert.equal(daSieZapamietac(plan, spiecia), true, 'wersja z planu');
+  assert.equal(daSieZapamietac(plan, pozycjaZamiennikaDomowego(plan, spiecia, 'T25:nogi-krzeslo', 1)), true, 'zamiennik z wiersza');
+  const deadBug = pozycjaZamiennikaDomowego(plan, spiecia, 'T18:mata', 1, { tryb: 'skrot', skroconaL: true });
+  assert.equal(deadBug.id, 'T18');
+  assert.equal(daSieZapamietac(plan, deadBug), false, 'dead bug nie jest opcją wiersza, więc następna wizyta i tak zaczęłaby od wersji z planu');
+  assert.equal(daSieZapamietac(plan, planWizyty(plan, codzienny, puste(), WT, {}).pozycje[0]), false, 'pozycja siłowniana');
+});
+
+test('dane planu 5–16: domyślny wariant sesji istnieje na liście swojego slotu, także po podmianie list domowych', () => {
+  // Sesja C miała w domu własny wariant domyślny (wiosłowanie hantlem), którego nowa lista slotu „najszerszy” nie zawiera.
+  // Wpis, którego lista nie zna, nie działa, a sesja po cichu bierze co innego, niż zapisano; narzędzie ma go usuwać.
+  const braki = [];
+  for (const [sesja, sloty] of Object.entries(plan516.domyslne)) for (const [slot, miejsca] of Object.entries(sloty)) for (const [miejsce, klucz] of Object.entries(miejsca)) {
+    if (!wariantySlotu(plan516, slot, miejsce).some((w) => w.id + ':' + w.wariant === klucz)) braki.push([sesja, slot, miejsce, klucz].join(' / '));
+  }
+  assert.deepEqual(braki, []);
+  // Sesja C w domu: klatka ma inne ćwiczenie niż w A (ustalenie właściciela z 23.12.2026), najszerszy pierwszy wariant listy.
+  const c = pozycje516(plan516, plan, 'C', { blok: 1, tb: 1 }, 'dom'), a = pozycje516(plan516, plan, 'A', { blok: 1, tb: 1 }, 'dom');
+  assert.equal(c.find((x) => x.slot === 'KL_PRESS').id, 'T31');
+  assert.equal(a.find((x) => x.slot === 'KL_PRESS').id, 'T15');
+  assert.equal(c.find((x) => x.slot === 'PL_VERT').id, 'T32');
 });

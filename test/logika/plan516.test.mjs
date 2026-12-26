@@ -309,7 +309,7 @@ test('zamiana wariantu w slocie: nowe ćwiczenie bierze własny zakres, a liczb�
   const skos = pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'silownia', klatka, 'T29:lawka-skos');
   assert.deepEqual([skos.id, skos.wariant, skos.slot, skos.serie, skos.rir, skos.powt, skos.przerwa, skos.rozgrzewkowa, skos.miejsce], ['T29', 'lawka-skos', 'KL_PRESS', 3, 2, [8, 12], 120, true, 'silownia']);
   // Wizyta po korekcie „o serię mniej”: zamiennik zostaje przy zmniejszonej liczbie serii i RIR + 1.
-  const mniej = mniejSerii(a).find((c) => c.slot === 'KL_PRESS'), poKorekcie = pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'silownia', mniej, 'T29:lawka-skos');
+  const mniej = mniejSerii(a).find((c) => c.slot === 'KL_PRESS'), poKorekcie = pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'silownia', mniej, 'T29:lawka-skos', { tryb: 'mniej' });
   assert.deepEqual([poKorekcie.serie, poKorekcie.rir, poKorekcie.rirTxt], [2, 3, '3']);
   // Na siłowni wolno wziąć wariant domowy slotu. Ćwiczenie bez ciężaru (pompki) nie ma czym dobrać obciążenia, więc dostaje
   // zakres domowy do 30 i nie ma serii rozgrzewkowej; wariant domowy z hantlem zostaje przy zakresie siłownianym.

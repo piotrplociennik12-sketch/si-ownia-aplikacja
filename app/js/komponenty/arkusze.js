@@ -6,7 +6,7 @@ import * as W from '../wizyta.js';
 import * as M from '../maszyny.js';
 import { ile, odm, SERIA, liczba, wielka, mala } from '../logika/tekst.js';
 import { nazwa, nazwaWariantu, NAZWY, maMaszyne, klucz, krokiWariantu, notatkiWariantu, zNazwami } from '../logika/nazwy.js';
-import { opcjeDomowe, pozycjaZamiennikaDomowego, bezpieczenstwoDomowe } from '../logika/dom14.js';
+import { opcjeDomowe, pozycjaZamiennikaDomowego, bezpieczenstwoDomowe, daSieZapamietac } from '../logika/dom14.js';
 import { zamienniki, pozycjaZamiennika, planowa } from '../logika/zamienniki.js';
 import { ikona } from './ikony.js';
 import { cel, opisPozycji, film, adresYouTube, przyciskFilmu, maszyna, zdjecieUrl, glowaArkusza } from './wspolne.js';
@@ -82,7 +82,7 @@ function arkuszWariantow(w, c) {
   const niezrobione = w.kolej.filter((i) => !W.zrobiona(w, i)).length, ostatnie = niezrobione < 2;
   const zapamietany = ustawienie(W.kluczWariantu(w, c), null) === tu, slot = p516.slots[c.slot];
   const opcja = (v) => {
-    const k = v.id + ':' + v.wariant, n = k === tu ? null : pozycjaWariantu(p516, stan.plan, w.sesja516, { blok: w.blok, tb: w.tydzienBloku }, w.miejsce, c, k);
+    const k = v.id + ':' + v.wariant, n = k === tu ? null : pozycjaWariantu(p516, stan.plan, w.sesja516, { blok: w.blok, tb: w.tydzienBloku }, w.miejsce, c, k, { tryb: w.tryb });
     if (!n) return nothing;
     const opis = [nazwaWariantu(stan.plan, v.id, v.wariant), opisPozycji(n), v.miejsce === 'dom' && !wDomu ? 'wariant domowy' : ''].filter(Boolean).join(', ');
     return html`<button class="opt" @click=${() => W.zamienWariant(k)}><span class="grow"><b>${nazwa(v)}</b><small>${opis}</small></span>${ikona('swap')}</button>`;
@@ -102,7 +102,11 @@ function arkuszWariantow(w, c) {
 function arkuszDomowy(w, c) {
   const tu = klucz(c), o = { tryb: w.tryb, skroconaL: W.skroconaLekka(w) }, lista = opcjeDomowe(stan.plan, c, o);
   const niezrobione = w.kolej.filter((i) => !W.zrobiona(w, i)).length, ostatnie = niezrobione < 2;
-  const zapis = ustawienie(W.kluczDomowy(c), null), zapamietany = zapis === tu, zPlanu = lista.length > 0 && lista[0].id + ':' + lista[0].wariant === tu;
+  // Zapamiętać da się tylko opcję z wiersza planu; zapis, którego wiersz nie zna (dead bug z wersji skróconej), nie działa
+  // i nie daje przełącznika.
+  const zWiersza = opcjeDomowe(stan.plan, c).map((x) => x.id + ':' + x.wariant), doZapamietania = daSieZapamietac(stan.plan, c);
+  const zapisany = ustawienie(W.kluczDomowy(c), null), zapis = zWiersza.includes(zapisany) ? zapisany : null;
+  const zapamietany = zapis === tu, zPlanu = lista.length > 0 && lista[0].id + ':' + lista[0].wariant === tu;
   const opcja = (x, i) => {
     const k = x.id + ':' + x.wariant, n = k === tu ? null : pozycjaZamiennikaDomowego(stan.plan, c, k, w.poziom, o);
     if (!n) return nothing;
@@ -114,9 +118,10 @@ function arkuszDomowy(w, c) {
       <button class="opt first" ?disabled=${ostatnie} @click=${() => W.zrobPozniej()}><span class="grow"><b>Zrób później</b><small>${ostatnie ? 'To ostatnie ćwiczenie wizyty, więc nie ma czego przesuwać.' : 'Przesuwa to ćwiczenie na koniec wizyty. Nic nie przepada.'}</small></span>${ikona('right')}</button>
       ${lista.map(opcja)}
     </div>
-    ${zPlanu && !zapis ? nothing : html`<button class="toggle zwykly" aria-pressed=${zapamietany} @click=${() => W.zapamietajDomowy(!zapamietany)}><span>${zPlanu ? 'Od następnej takiej sesji znów wersja z planu' : 'Zapamiętaj to ćwiczenie dla tej sesji w domu'}</span><i class="sw"></i></button>`}
+    ${!doZapamietania || (zPlanu && !zapis) ? nothing : html`<button class="toggle zwykly" aria-pressed=${zapamietany} @click=${() => W.zapamietajDomowy(!zapamietany)}><span>${zPlanu ? 'Od następnej takiej sesji znów wersja z planu' : 'Zapamiętaj to ćwiczenie dla tej sesji w domu'}</span><i class="sw"></i></button>`}
     <p class="t-cap">${zPlanu ? 'To jest wersja z planu domowego. Zamiennik ma tę samą liczbę serii i przerwę; zamiana działa dziś, a zapamiętany zamiennik wraca przy następnej takiej sesji.'
-      : 'To jest zamiennik z planu domowego: ta sama liczba serii i przerwa. Bez zapamiętania następnym razem wraca wersja z planu.'}</p>`;
+      : !doZapamietania ? nazwa(c) + ' jest zamiennikiem tylko w wersji skróconej wizyty lekkiej: działa dziś, a następnym razem wraca wersja z planu.'
+        : 'To jest zamiennik z planu domowego: ta sama liczba serii i przerwa. Bez zapamiętania następnym razem wraca wersja z planu.'}</p>`;
 }
 function arkuszZamiany(w) {
   const c = W.biezaca(w), wariantPlanu = W.ustawieniaPlanu().wariant;

@@ -390,12 +390,24 @@ def main(zrodlo, plik_planu, plik_dom, plik_516):
     }
     for slot, lista in sloty.items():
         p516["slots"][slot]["dom"] = lista
+    # Domyślny wariant domowy sesji (np. „w C inne ćwiczenie niż w A”) musi istnieć na nowej liście slotu. Gdy go na niej
+    # nie ma, wpis znika i sesja bierze pierwszy wariant listy. Skrypt mówi o tym wprost, bo to zmiana ustalenia sprzed
+    # dokumentu wersji domowych i trzeba ją odnotować w docs/DECYZJE.md.
+    nieaktualne = []
+    for sesja, slots in p516.get("domyslne", {}).items():
+        for slot, miejsca in slots.items():
+            klucz = miejsca.get("dom")
+            if klucz and not any(w["id"] + ":" + w["wariant"] == klucz for w in p516["slots"][slot]["dom"]):
+                nieaktualne.append("%s/%s: %s" % (sesja, slot, klucz))
+                del miejsca["dom"]
     p516["meta"]["wersjeDomowe"] = {"zrodlo": "PLAN_wersje_domowe.md", "sha256": skrot}
     # Ten sam zapis co w tools/plan-5-16-z-dokumentu.py, żeby różnica w pliku planu 5–16 obejmowała tylko zmienione sloty.
     for plik, dane in ((plik_dom, dom), (plik_516, p516)):
         json.dump(dane, open(plik, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("wersje domowe: %s | ćwiczenia bez upadku: %s" % (", ".join("%s %d" % (s, len(l)) for s, l in sesje.items()), ", ".join(sorted(bez_upadku))))
     print("sloty planu 5–16 z wariantami domowymi: %d" % len(sloty))
+    if nieaktualne:
+        print("usunięte domyślne warianty domowe, których nie ma na nowych listach: " + ", ".join(nieaktualne))
 
 
 if __name__ == "__main__":

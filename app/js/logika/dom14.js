@@ -97,6 +97,11 @@ export function opcjeDomowe(plan, c, opcje = {}) {
   const lista = wiersz.opcje.filter((o) => !wykluczone(o.id)), db = opcje.skroconaL ? deadBug(plan) : null;
   return db && !lista.some((o) => o.id === db.id) ? [...lista, db] : lista;
 }
+/** Czy bieżące ćwiczenie pozycji da się zapamiętać dla tej sesji w domu: tylko opcja z wiersza planu. Dead bug dokładany
+ *  w wersji skróconej wizyty lekkiej nią nie jest: następna wizyta i tak zaczęłaby od wersji z planu. */
+export function daSieZapamietac(plan, c) {
+  return opcjeDomowe(plan, c).some((o) => o.id === c.id && o.wariant === c.wariant);
+}
 /** Pozycja po zamianie na inną opcję tego samego wiersza („T33:drazek”); liczba serii i przerwa zostają. Zwraca null, gdy
  *  klucz nie jest inną opcją tej pozycji. `opcje.tryb` to tryb wizyty, `opcje.skroconaL` jak w `opcjeDomowe`. */
 export function pozycjaZamiennikaDomowego(plan, c, klucz, poziom, opcje = {}) {
