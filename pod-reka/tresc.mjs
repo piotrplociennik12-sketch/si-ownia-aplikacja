@@ -47,13 +47,16 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
     : o.rirZakres ? zakres(o.rirZakres) + ', bez upadku' : o.koniec ? e(o.koniec.replace(' < ', ' krótsze niż ')) : 'bez RIR, ćwiczenie na czas');
   const sesjaDom = (litera, tytul) => `<details class="zwin"><summary>${tytul}</summary><div class="srodek">${karty(plan.dom.sesje[litera].map((w) => [
     'Zamiast: ' + e(NAZWY[w.zamiast].toLowerCase()) + '<br>' + zOpisem(w.opcje[0]),
-    [['Serie na poziomach 1 / 2 / 3 / 4', w.serie.join(' / ')], ['Cel serii', celDom(w.opcje[0])], ['Zapas (RIR) na poziomach 1 / 2 / 3 / 4', rirDom(w.opcje[0])],
-      ['Pod przyciskiem „Zamień”', zOpisem(w.opcje[1]) + (w.opcje[1].uwaga ? ', ' + e(zNazwami(w.opcje[1].uwaga)) : '')], ['Sprzęt', e(w.sprzet)]]]))}</div></details>`;
+    [['Serie', w.serie.join(' / ')], ['Cel serii', celDom(w.opcje[0])], ['Zapas (RIR)', rirDom(w.opcje[0])],
+      ['Zamiennik', zOpisem(w.opcje[1]) + (w.opcje[1].uwaga ? ', ' + e(zNazwami(w.opcje[1].uwaga)) : '')], ['Sprzęt', e(w.sprzet)]]]))}</div></details>`;
   // Filmy dobrane do ćwiczeń domowych (bez oglądania treści): wpisy z dopiskiem o źródle doboru.
-  const filmyDomowe = tab(['Ćwiczenie', 'Film', 'Kanał', 'Na ile pasuje'], Object.entries(filmy).filter(([, f]) => f.zrodlo).map(([k, f]) => {
+  const dobrane = Object.entries(filmy).filter(([, f]) => f.zrodlo);
+  const listaFilmow = (pewne) => '<ul>' + dobrane.filter(([, f]) => (f.pewnosc === 'wysoka') === pewne).map(([k, f]) => {
     const [id, wariant] = k.split(':');
-    return [e(nazwa({ id, wariant })), `<a href="https://youtu.be/${f.videoId}">${e(f.title)}</a>`, e(f.kanal), f.pewnosc === 'wysoka' ? 'tytuł i kanał pasują dokładnie' : 'pasuje ruch, wątpliwość co do sprzętu albo długości'];
-  }));
+    return `<li><b>${e(nazwa({ id, wariant }))}</b>: <a href="https://youtu.be/${f.videoId}">${e(f.title)}</a>, kanał ${e(f.kanal)}${f.short ? ' (krótki film)' : ''}</li>`;
+  }).join('') + '</ul>';
+  const filmyDomowe = `<p><b>Tytuł i kanał pasują do ćwiczenia (${dobrane.filter(([, f]) => f.pewnosc === 'wysoka').length}):</b></p>${listaFilmow(true)}
+    <p><b>Ruch pasuje, ale mam wątpliwość co do sprzętu, kanału albo długości (${dobrane.filter(([, f]) => f.pewnosc !== 'wysoka').length}):</b></p>${listaFilmow(false)}`;
   const wariant = (w) => e(nazwa(w)) + (nazwaWariantu(spis, w.id, w.wariant) ? ' <span class="maly">(' + e(nazwaWariantu(spis, w.id, w.wariant)) + ')</span>' : '');
   const tryby = tab(['Tryb', ...DNI.map((d) => d[1])], Object.entries(plan516.modes).map(([k, m]) => [TRYB[k], ...DNI.map((d) => m.dni[d[0]] || '–')]), 'ciasna');
   const bloki = tab(['Blok', 'Tygodnie', 'Deload', 'Co się zmienia'], plan516.blocks.map((b) => ['Blok ' + b.nr, zakres(b.tygodnie), 'tydzień ' + b.deload, e(b.zmiana)]));
@@ -221,7 +224,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
     wydanie: '26.12.2026',
     stanNa: 'Trzynaste wydanie, z 26 grudnia 2026 wieczorem. Aplikacja w wersji ' + wersja.wersja + '.',
     skrot: [
-      '<b>W domu aplikacja prowadzi teraz te same sesje co na siłowni</b> (A, B, L1, L2), z ćwiczeniami z dokumentu autora planu: ta sama kolejka, poziom, liczba serii i przerwy. Dzisiejsza sobota to wizyta L1 w wersji domowej.',
+      '<b>W domu aplikacja prowadzi teraz te same sesje co na siłowni</b> (A, B, L1, L2), z ćwiczeniami z dokumentu autora planu: ta sama kolejka, poziom, liczba serii i przerwy. W sobotę z harmonogramu wypada wizyta L1: w domu to walking pad i trzy ćwiczenia.',
       '<b>Przycisk „Zamień” przy ćwiczeniu</b> podaje zamiennik z planu domowego i pozwala go zapamiętać, na przykład negatywne podciąganie, dopóki zwykłe nie wychodzi na trzy powtórzenia. „Dom D” został krótką sesją na dzień bez czasu.',
       '<b>Jedenaście nowych ćwiczeń ma karty z dokumentu i filmy</b>, które dobrałem po tytule i kanale, bez oglądania treści. Jeśli któryś nie pasuje do Twojego sprzętu, ustawisz własny w karcie ćwiczenia.',
       '<b>Na telefonie:</b> włącz nową wersję. Przy pierwszej sesji A i B sprawdź trzy rzeczy (ile podciągnięć, czy wieża ma oparcie, czy podłoga jest gładka); na każdą aplikacja ma gotowy zamiennik.',
@@ -233,12 +236,12 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
       grupy: [
         { tytul: 'Trzy nowe pytania', wstep: 'Wszystkie wynikają z dokumentu autora planu. Dwa pierwsze autor sam oznaczył jako „do potwierdzenia”; trzecie to moje założenie w miejscu, o którym dokument milczy. Żadne nie zmienia dzisiejszego treningu.', pozycje: [
           { id: 'dom-zapas-od-poziomu-3', rodzaj: 'decyzja', tytul: 'Mniejszy zapas w domu od trzeciego poziomu planu', skrot: 'zapas w domu od poziomu 3',
-            opis: '<p>Na poziomach 1 i 2 zapas (RIR) jest w domu taki sam jak na siłowni. Od poziomu 3, czyli najwcześniej od 4 stycznia, tabela autora planu obniża go w ćwiczeniach bezpiecznych w pojedynkę: brzuch, pompki, wiosłowanie, rozpiętki, wznosy i uginanie ramion mają zapas 1–2, a ostatnia seria idzie do upadku. Podciąganie idzie do upadku dopiero na poziomie 4. Przysiad, prostowanie ramion leżąc, przysiad sissy, ślizgowe uginanie nóg i negatywy nigdy. Wizyty lekkie zostają z zapasem 3. Pełna tabela jest w dziale „Trening w domu”.</p><p>26 grudnia sam o to prosiłeś („robimy większość albo wszystko do upadku”), a autor planu zawęził to do ostatniej serii bezpiecznych ćwiczeń i prosi o potwierdzenie. Źródła, na których się oparł, są w dziale „Trening w domu”.</p>',
+            opis: '<p>Na poziomach 1 i 2 zapas (RIR) jest w domu taki sam jak na siłowni. Od poziomu 3 (najwcześniej w trzecim tygodniu planu, po dwóch tygodniach z kompletem ciężkich sesji) tabela autora planu obniża go w ćwiczeniach bezpiecznych w pojedynkę: brzuch, pompki, wiosłowanie, rozpiętki, wznosy i uginanie ramion mają zapas 1–2, a ostatnia seria idzie do upadku. Podciąganie idzie do upadku dopiero na poziomie 4. Przysiad, prostowanie ramion leżąc, przysiad sissy, ślizgowe uginanie nóg, Pallof press i negatywy nigdy. Wizyty lekkie zostają z zapasem 3–4. Pełna tabela jest w dziale „Trening w domu”, a swój poziom zobaczysz po dotknięciu daty na górze ekranu Dziś. Ta sama zasada ma objąć tygodnie 5–16; tam aplikacja czeka jeszcze na liczby od autora planu.</p><p>26 grudnia sam o to prosiłeś („robimy większość albo wszystko do upadku”), a autor planu zawęził to do ostatniej serii bezpiecznych ćwiczeń i prosi o potwierdzenie. Źródła, na których się oparł, są w dziale „Trening w domu”.</p>',
             opcje: [
               { k: 'A', rekomendacja: true, nazwa: 'Zostaje jak w tabeli autora planu', opis: 'Od poziomu 3 mniejszy zapas i ostatnia seria do upadku tam, gdzie tabela to przewiduje. Reguła oceny porannej nadal ma pierwszeństwo: w gorszy dzień seria do upadku znika.' },
               { k: 'B', nazwa: 'Zapas jak na siłowni, bez serii do upadku', opis: 'Na poziomach 3 i 4 w domu zostają liczby z siłowni (zapas 2–3). Lekki sprzęt będzie wtedy dawał słabszy bodziec przy długich seriach.' },
             ],
-            dlaczego: 'To Twoje własne życzenie w węższej, ostrożniejszej wersji, z liczbami od autora planu, a nie ode mnie. Badania nie pokazują przewagi upadku w każdej serii nad zatrzymaniem się tuż przed nim, a pokazują koszt w regeneracji, więc jedna seria na ćwiczenie to rozsądny środek.',
+            dlaczego: 'To Twoje własne życzenie w węższej, ostrożniejszej wersji, z liczbami od autora planu, a nie ode mnie. Według PubMed metaanaliza 15 badań nie wykazała przewagi upadku nad seriami kończonymi tuż przed nim (<a href="https://doi.org/10.1007/s40279-022-01784-y">Refalo i in., 2023</a>), a serie do upadku wydłużały regenerację do 24–48 godzin (<a href="https://doi.org/10.1007/s00421-017-3725-7">Morán-Navarro i in., 2017</a>; 10 wytrenowanych mężczyzn, ciężkie ćwiczenia). Jedna seria do upadku na ćwiczenie mieści się między tymi wynikami; to moje wnioskowanie, a nie wynik badania Twojego układu treningu.',
             bezOdpowiedzi: 'Zostaje jak w tabeli autora planu.' },
           { id: 'dom-kolejnosc-progresji', rodzaj: 'decyzja', tytul: 'Co robić w domu, gdy dojdziesz do górnej granicy powtórzeń', skrot: 'kolejność progresji w domu',
             opis: '<p>Gdy we wszystkich seriach zrobisz górną liczbę powtórzeń z zapasem z planu, aplikacja podpowiada następny krok. Autor planu zmienił kolejność, bo masz kettlebell do 18 kg i dopuszczasz zmianę ciężaru między ćwiczeniami: najpierw większy ciężar (jeśli sprzęt pozwala), potem wolniejsze tempo i pauza, potem trudniejszy wariant, na końcu wyższy zakres powtórzeń, do 30. Poprzednio ciężar był na końcu.</p>',
@@ -306,9 +309,9 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
           { id: 'wymiary-ekranu', rodzaj: 'tekst', wielowierszowe: true, tytul: 'Wymiary ekranu z aplikacji', skrot: 'wymiary ekranu', podpowiedz: 'Ekran: ekran 440×956, okno …',
             jak: 'W aplikacji: ikona ustawień, dział „Aplikacja”, wiersz „Ekran”, przycisk „Kopiuj”. Wklej tutaj albo od razu w rozmowie.',
             poCo: 'Te liczby mówią, czy telefon oddaje aplikacji cały ekran.' },
-          { id: 'po-pierwszej-sesji-w-domu', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Po pierwszych sesjach w domu: co nie pasowało', skrot: 'uwagi po sesjach w domu', podpowiedz: 'np. podciąganie: 2 powtórzenia; wieża bez oparcia; film do przysiadu sissy pokazuje co innego',
-            opis: '<p>Pole nieobowiązkowe. Autor planu nie znał trzech rzeczy (ile razy się podciągniesz, czy wieża ma oparcie i podpórki, czy podłoga jest gładka), a ja nie oglądałem filmów, które dobrałem. Aplikacja poradzi sobie bez tej odpowiedzi, bo na każdą z tych rzeczy ma „Zamień”.</p>',
-            jak: 'Wpisz to, co zauważyłeś: liczby, sprzęt, numer ćwiczenia z filmem, który nie pasuje.',
+          { id: 'po-pierwszej-sesji-w-domu', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Po pierwszych sesjach w domu: co nie pasowało', skrot: 'uwagi po sesjach w domu', podpowiedz: 'np. podciąganie: 2 powtórzenia; wieża bez oparcia; kettlebell ma stopnie 4, 6, 8 … 18 kg; film do przysiadu sissy pokazuje co innego',
+            opis: '<p>Pole nieobowiązkowe. Autor planu nie znał czterech rzeczy: ile razy się podciągniesz, czy wieża ma oparcie i podpórki, czy podłoga jest gładka i jakie stopnie ciężaru ma Twój kettlebell. Ja z kolei nie oglądałem filmów, które dobrałem. Aplikacja poradzi sobie bez tej odpowiedzi, bo na trzy pierwsze rzeczy ma „Zamień”, a ciężar wpisujesz sam.</p>',
+            jak: 'Wpisz to, co zauważyłeś: liczby, sprzęt, nazwę ćwiczenia z filmem, który nie pasuje.',
             poCo: 'Z tego poprawię filmy i przekażę autorowi planu to, co dotyczy doboru ćwiczeń.' },
           { id: 'pomiar-ramienia-i-klatki', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Jak mierzysz ramię i klatkę', skrot: 'sposób pomiaru ramienia i klatki', podpowiedz: 'np. ramię: prawe, napięte, w najszerszym miejscu; klatka: na wysokości sutków, na wydechu',
             opis: '<p>Plan mówi, jak mierzyć talię (na wysokości pępka, na wydechu, rano), ale o ramieniu i klatce mówi tylko „co 4 tygodnie”. Arkusz check-inu podpowiada więc jedynie: „mierz zawsze w tym samym miejscu i o tej samej porze dnia”.</p>',
@@ -433,7 +436,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
           <li><b>„Zamień”</b> przy każdym ćwiczeniu podaje zamiennik z tej samej tabeli, z tą samą liczbą serii i przerwą. Przełącznik „Zapamiętaj to ćwiczenie dla tej sesji w domu” robi z zamiany stały wybór.</li>
           <li><b>„Dom D”</b> jest teraz w „Inny plan na dziś” jako krótka sesja na dzień bez czasu: dzień jest zaliczony, ale sesja A albo B zostaje następna w kolejce (pytanie na górze pliku).</li>
           <li><b>Komunikaty z planu:</b> sprawdzenie wieży na ekranie rozgrzewki, hantle i kettlebell przy pierwszym ćwiczeniu, które ich używa, a przy ćwiczeniu jego własna uwaga, na przykład „Wchodź na drążek ze stopnia, nie skacz”. Te same uwagi są w karcie ćwiczenia.</li>
-          <li><b>Od trzeciego poziomu planu</b> (najwcześniej 4 stycznia) część ćwiczeń ma w domu mniejszy zapas i ostatnią serię do upadku; ekran pisze to wprost, na przykład „RIR 1, w ostatniej serii 0”. W dzień, w którym ocena poranna zmniejsza trening, seria do upadku znika.</li>
+          <li><b>Od trzeciego poziomu planu</b> (najwcześniej w trzecim tygodniu, po dwóch tygodniach z kompletem ciężkich sesji) część ćwiczeń ma w domu mniejszy zapas i ostatnią serię do upadku; ekran pisze to wprost, na przykład „RIR 1, w ostatniej serii 0”. W dzień, w którym ocena poranna zmniejsza trening, seria do upadku znika.</li>
           <li><b>Po górnej granicy powtórzeń</b> aplikacja podaje w domu kolejny krok z planu danego ćwiczenia, na przykład przy pompkach „pauza 1 s na dole”, zamiast ogólnego „ciężar o poziom wyżej”.</li>
           <li><b>Postęp i Regularność:</b> wykresy i dowody postępu idą teraz po pompkach, podciąganiu, wiosłowaniu kettlebellem i spięciach z obciążeniem; pompki i podciąganie mają dowód w powtórzeniach. Ćwiczenia z siłowni zostają na liście, jeśli mają zapisane serie. Check-in podaje wynik spięć z obciążeniem.</li>
           <li><b>Plan 5–16 w domu</b> ma nowe listy wariantów pod Twój sprzęt (drążek, poręcze, kettlebell, krótkie gumy). Zapas zostaje tam na razie taki jak na siłowni.</li>
@@ -619,7 +622,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
         ])}
         <p>Sposób, który wybrałem, to przełącznik wewnątrz ćwiczenia, tak jak w planie 5–16. Sesje, kolejka, poziomy, passa i wykresy zostają te same, a każda pozycja ma wersję na siłownię i do domu. Autor planu potwierdził ten układ w swoim dokumencie.</p>
         <h3>Twoje sesje w domu, pozycja po pozycji</h3>
-        <p>Liczby pochodzą wprost z danych aplikacji, czyli z tabeli autora planu. Poziom planu to tydzień 1, 2, 3 albo 4, o ile poprzedni tydzień miał komplet ciężkich sesji. Dziś jesteś na poziomie 1.</p>
+        <p>Liczby pochodzą wprost z danych aplikacji, czyli z tabeli autora planu. Tam, gdzie są cztery liczby, dotyczą kolejno poziomu planu 1, 2, 3 i 4. Poziom rośnie co tydzień, o ile poprzedni tydzień miał komplet ciężkich sesji; swój zobaczysz po dotknięciu daty na górze ekranu Dziś.</p>
         ${sesjaDom('A', 'Sesja A: brzuch, klatka, najszerszy, bok barków, triceps, nogi')}
         ${sesjaDom('B', 'Sesja B: brzuch, klatka, plecy, tył barków, biceps, nogi')}
         ${sesjaDom('L1', 'Wizyta L1 (po walking padzie 20–25 min)')}
@@ -634,7 +637,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
         <h3>Co zostało otwarte</h3>
         <ul>
           <li><b>Do Ciebie:</b> trzy pytania na górze pliku (zapas od trzeciego poziomu, kolejność progresji, „Dom D” a kolejka). Bez odpowiedzi zostaje tak, jak jest.</li>
-          <li><b>Do autora planu:</b> siedem pytań, na które dokument nie odpowiada liczbą. Najważniejsze: zapas w tygodniach 5–16 w domu. Dokument mówi „od tygodnia 5 zasady obowiązują we wszystkich tygodniach roboczych”, ale nie podaje liczb dla poszczególnych ćwiczeń, więc aplikacja zostawia tam zapas z siłowni. Reszta to drobiazgi: odwrotne rozpiętki jednorącz czy oburącz, zakres dla dipów, „Dom D” w planie 5–16. Nic z tego nie zmienia treningu przed końcem tygodnia 4.</li>
+          <li><b>Do autora planu:</b> osiem pytań, na które dokument nie odpowiada liczbą. Najważniejsze: zapas w tygodniach 5–16 w domu. Dokument mówi „od tygodnia 5 zasady obowiązują we wszystkich tygodniach roboczych”, ale nie podaje liczb dla poszczególnych ćwiczeń, więc aplikacja zostawia tam zapas z siłowni. Reszta to drobiazgi: odwrotne rozpiętki jednorącz czy oburącz, zakres dla dipów, „Dom D” w planie 5–16. Nic z tego nie zmienia treningu przed końcem tygodnia 4.</li>
           <li><b>Zakupy:</b> średnica otworu talerzy do Twoich hantli i to, czy wyciąg da się zamocować do drążka wieży. Autor planu zostawił to otwarte, ja też tego nie sprawdzałem; cen nikt nie sprawdzał.</li>
           <li><b>Podciąganie z odciążeniem długą gumą</b> autor wymienił jako opcję do Twojej decyzji. Nie dodałem go, bo 23 grudnia napisałeś „żadnych asyst”. Jeśli tu chcesz inaczej, napisz.</li>
         </ul>
@@ -660,7 +663,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
           ['1. Dodatkowe talerze do hantli', [['Co dają', 'dłuższy postęp ciężarem w wiosłowaniu hantlem, uginaniu i prostowaniu ramion, wyciskaniu nad głowę, przysiadzie bułgarskim i martwym ciągu, oraz drobniejsze kroki we wznosach bokiem'], ['Zanim kupisz', 'zmierz średnicę gryfu swoich hantli: talerze muszą do niego pasować']]],
           ['2. Długie gumy oporowe', [['Co dają', 'ruchy „wyciągowe”: Pallof press w pełnym zakresie, przyciąganie do twarzy, prostowanie ramion, rozpiętki i uginanie nóg z gumą; zbliżają dom do siłowni w pięciu pozycjach przy małym koszcie']]],
           ['3. Ławka regulowana', [['Co daje', 'wyciskanie hantli płasko i na skosie, rozpiętki w pełnym zakresie, wiosłowanie z podparciem klatki'], ['Kiedy', 'ma sens dopiero z talerzami: przy 10 kg na hantel pompki dają więcej niż wyciskanie']]],
-          ['4. Wyciąg mocowany do drążka', [['Co daje', 'pełne odpowiedniki ściągania drążka, prostowania ramion, spięć klęcząc, Pallof pressa, wiosłowania siedząc'], ['Zanim kupisz', 'sprawdź, czy mocowanie pasuje do drążka Twojej wieży; wymaga talerzy na trzpień']]],
+          ['4. Wyciąg mocowany do drążka', [['Co daje', 'pełne odpowiedniki ściągania drążka, prostowania ramion, spięć klęcząc, Pallof pressa, przyciągania liny do twarzy i wiosłowania siedząc'], ['Zanim kupisz', 'sprawdź, czy mocowanie pasuje do drążka Twojej wieży; wymaga talerzy na trzpień']]],
           ['5. Uchwyty do pompek', [['Co dają', 'większy zakres ruchu w pompkach i mniejszy nacisk na nadgarstki; mała zmiana']]],
         ])}
         <p>W poprzednim wydaniu stawiałem wyciąg albo długie gumy na pierwszym miejscu, a talerze na trzecim. Kolejność autora jest lepiej uzasadniona: talerze są najtańsze i przedłużają postęp ciężarem w sześciu pozycjach planu, a wyciąg ma dwa warunki, których nikt jeszcze nie sprawdził. Sztangi autor planu nie wymienia.</p>
