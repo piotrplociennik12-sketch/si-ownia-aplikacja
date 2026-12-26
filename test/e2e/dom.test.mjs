@@ -91,6 +91,8 @@ test('ekran Dziś w domu: wieczorem odliczanie do startu i lista rzeczy ze sprz�
   assert.match(f[1], /^Koniec ok\. 22:\d\d$/);
   assert.deepEqual(await rzeczy(strona), ['Woda', 'Słuchawki', 'Ręcznik', 'Sprzęt']);
   const sprzet = strona.locator('.checks .check', { hasText: 'Sprzęt' });
+  // Przed zaznaczeniem pozycja ma własną ikonę (po zaznaczeniu zastępuje ją znak „zrobione”).
+  assert.ok(await sprzet.locator('svg > *').count() > 0, 'pozycja „Sprzęt” ma narysowaną ikonę');
   await sprzet.click();
   assert.equal(await sprzet.getAttribute('aria-pressed'), 'true');
   assert.doesNotMatch(await tekst(strona), /wyjści|Wyjście|Torba/);
@@ -101,7 +103,6 @@ test('ekran Dziś w domu: wieczorem odliczanie do startu i lista rzeczy ze sprz�
   assert.equal(norm(await strona.locator('.leave .pre-count').innerText()), '21:50 czas zaczynać');
   await ustawCzas(strona, '2026-12-21T23:00:00+01:00'); await naDzis(strona);
   assert.equal(norm(await strona.locator('.leave .pre-count').innerText()), '21:50 planowa godzina startu');
-  assert.ok(await strona.locator('.checks .check', { hasText: 'Sprzęt' }).locator('svg > *').count() > 0, 'pozycja „Sprzęt” ma narysowaną ikonę');
   // Rano: same godziny.
   await ustawCzas(strona, '2026-12-22T09:00:00+01:00'); await naDzis(strona);
   assert.equal(await strona.locator('.leave').count(), 0);

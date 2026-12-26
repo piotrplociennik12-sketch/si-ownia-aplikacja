@@ -125,7 +125,8 @@
       b.addEventListener('click', function () {
         var cel = document.getElementById(b.getAttribute('data-kopiuj')); if (!cel) return;
         var stary = b.textContent;
-        var recznie = function () { try { var z = window.getSelection(); z.removeAllRanges(); var r = document.createRange(); r.selectNodeContents(cel); z.addRange(r); } catch (e) { /* brak zaznaczania */ } b.textContent = 'Zaznaczone'; };
+        // Gdy schowek odmawia, tekst zostaje zaznaczony do skopiowania ręcznie; zwinięty blok trzeba najpierw rozwinąć.
+        var recznie = function () { try { var zw = cel.closest('details'); if (zw) zw.open = true; var z = window.getSelection(); z.removeAllRanges(); var r = document.createRange(); r.selectNodeContents(cel); z.addRange(r); } catch (e) { /* brak zaznaczania */ } b.textContent = 'Zaznaczone'; };
         try { navigator.clipboard.writeText(cel.textContent).then(function () { b.textContent = 'Skopiowano'; setTimeout(function () { b.textContent = stary; }, 1800); }, recznie); } catch (e) { recznie(); }
       });
     });

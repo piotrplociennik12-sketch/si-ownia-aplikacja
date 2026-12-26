@@ -270,4 +270,31 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   await zrzut(strona, 'arkusz-przeglad-reguly', 956 - gora, gora);
   await kontekst.close();
 }
+// 9. Trening w domu jako miejsce domyślne (decyzja właściciela z 26.12.2026): Ustawienia z przełącznikiem „Gdzie
+//    trenujesz”, ekran Dziś w domu wieczorem, arkusz „Plan na dziś” z zaznaczonym domem oraz karta Regularność
+//    z kratką sesji zrobionej w domu i kratką walking padu.
+{
+  const { strona, kontekst } = await otworzCiemny('2026-12-21T21:15:00+01:00');
+  await strona.getByRole('button', { name: 'Ustawienia' }).click(); await naEkran(strona, 'ustawienia');
+  await strona.locator('[role="group"][aria-label="Gdzie trenujesz"]').getByRole('button', { name: /^Dom/ }).click();
+  await zrzut(strona, 'ustawienia-gdzie-trenujesz', 560);
+  await strona.getByRole('button', { name: 'Wróć do ekranu Dziś' }).click(); await naEkran(strona, 'dzis');
+  await zrzut(strona, 'dzis-w-domu', 956);
+  await strona.getByRole('button', { name: 'Inny plan na dziś' }).click();
+  const arkusz = strona.locator('.sheet[data-typ="plan"]'); await arkusz.waitFor();
+  const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
+  await zrzut(strona, 'arkusz-plan-w-domu', 956 - gora, gora);
+  await kontekst.close();
+}
+{
+  const { strona, kontekst } = await otworzCiemny('2026-12-23T18:00:00+01:00');
+  await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-21', miejsce: 'dom', 'nowosci:regularnosc': { ukryte: true } }, wizyty: [
+    gotowaWizyta('2026-12-21', { sesja: 'DOM_D', nazwa: 'Dom D', rodzaj: 'dom', miejsce: 'dom', zamiast: 'Sesja A', kolejka: 0, zr: 16, ws: 16 }),
+    gotowaWizyta('2026-12-22', { sesja: 'DOM_L', nazwa: 'Walking pad i dead bug', rodzaj: 'dom', miejsce: 'dom', zamiast: 'Wizyta L1', kolejka: null, zr: 1, ws: 1 }),
+  ] });
+  await naEkran(strona, 'dzis');
+  await strona.getByRole('link', { name: 'Regularność', exact: true }).click(); await naEkran(strona, 'regularnosc');
+  await zrzut(strona, 'regularnosc-w-domu', 560);
+  await kontekst.close();
+}
 await zamknijSrodowisko();
