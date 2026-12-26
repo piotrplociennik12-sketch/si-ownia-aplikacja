@@ -341,6 +341,10 @@ test('sesja w domu: wersje domowe ćwiczeń, zamiennik z planu i jego zapamięta
   await wpiszCiezar(strona, '8');
   await strona.getByRole('button', { name: 'Zapisz serię' }).click();
   assert.equal(await strona.locator('.hint.bezp').count(), 0, 'po pierwszej serii komunikat znika');
+  // Także po przerwie, przed drugą serią tego samego ćwiczenia: komunikat sprzętu jest raz na wizytę.
+  await pomin(strona);
+  assert.equal(await etykieta(), 'Seria 2 z 2, cel 10–20 powt., RIR 3');
+  assert.equal(await strona.locator('.hint.bezp').count(), 0, 'przed drugą serią komunikatu już nie ma');
   // Pompki: bez dokładanego ciężaru, bez komunikatu sprzętu; po nich podciąganie na drążku wieży.
   await doCwiczenia(strona, 'Pompki na podłodze');
   assert.equal(await etykieta(), 'Seria 1 z 2, cel 6–20 powt., RIR 4');
@@ -364,6 +368,7 @@ test('sesja w domu: wersje domowe ćwiczeń, zamiennik z planu i jego zapamięta
   assert.equal(await etykieta(), 'Seria 1 z 2, cel 3–5 powt.', 'negatywy nie mają RIR, tylko warunek końca serii');
   assert.match(await tekst(strona), /Z planu: każde powtórzenie to 5 s opuszczania; koniec, gdy opuszczanie krótsze niż 3 s\./);
   assert.doesNotMatch(await tekst(strona), /Bez upadku: zostaw zapas/);
+  assert.doesNotMatch(await tekst(strona), /mniej niż 3 powtórzenia/, 'warunek zamiennika jest w arkuszu zamiany, a nie na ekranie ćwiczenia');
   // Zapamiętanie: negatywy zostają dla tej pozycji sesji A w domu, dopóki właściciel tego nie cofnie.
   await strona.locator('.chips .chip', { hasText: 'Zamień' }).click();
   await zamiana.waitFor();
@@ -502,6 +507,32 @@ test('plan 1–4 w domu po górnej granicy powtórzeń: podpowiedź podaje kolej
   await doCwiczenia(strona, 'Pompki na podłodze');
   t = await tekst(strona);
   assert.match(t, /Ostatnio górna granica we wszystkich seriach\. Kolejny krok z planu: pauza 1 s na dole \(potem: nogi na krześle, wolne opuszczanie 3 s\)\./);
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('wizyta lekka w domu po górnej granicy powtórzeń: podpowiedź powtarza zdanie z planu tej pozycji, bez „ciężaru o poziom wyżej”', async () => {
+  // Wtorkowa wizyta L1 w domu: spięcia 1 × 20 z kettlebellem 6 kg, z zapasem z planu. W sobotę znowu wizyta L1.
+  // Plan podaje dla tej pozycji jedno zdanie („powtórzenia (ciężar jak w A minus 1 krok)”), a nie listę kroków.
+  const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-26T18:00:00+01:00' });
+  const poz = { id: 'T25', wariant: 'hantel', modul: 'M6', serie: 1, powt: [10, 20], czas: null, rir: 3, rirTxt: '3', przerwa: 90, naStrone: false, bezObc: false, opcja: false, rozgrzewkowa: false, plan: null, dom: { sesja: 'L1', zamiast: 'T09' }, miejsce: 'dom' };
+  const poprzednia = gotowaWizyta('2026-12-22', { sesja: 'CODZ_L1', nazwa: 'Wizyta L1', rodzaj: 'lekka', kolejka: null, miejsce: 'dom', plan: '1-4', pozycje: [poz], kolej: [0], zr: 1, ws: 1 });
+  await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-21', miejsce: 'dom' }, wizyty: [poprzednia,
+    gotowaWizyta('2026-12-21', { sesja: 'CODZ_A', nazwa: 'Sesja A', kolejka: 0, miejsce: 'dom', plan: '1-4' }),
+    gotowaWizyta('2026-12-23', { sesja: 'CODZ_B', nazwa: 'Sesja B', kolejka: 1, miejsce: 'dom', plan: '1-4' }),
+    gotowaWizyta('2026-12-25', { sesja: 'CODZ_A', nazwa: 'Sesja A', kolejka: 2, miejsce: 'dom', plan: '1-4' })],
+    serie: [{ id: 'ser-T25-L1', wizytaId: poprzednia.id, dzien: '2026-12-22', sesja: 'CODZ_L1', pozycja: 0, cwiczenie: 'T25', wariant: 'hantel', nr: 1,
+      obciazenie: 6, jednostka: 'kg', powtorzenia: 20, sekundy: null, rir: 3, rirWpisany: true, czas: poprzednia.start + 120000 }] });
+  await naDzis(strona);
+  assert.equal(await h1(strona), 'Wizyta L1');
+  await strona.getByRole('button', { name: 'Zaczynam', exact: true }).click(); await naEkran(strona, 'sesja');
+  await minelo(strona, 21 * 60);
+  await strona.getByRole('button', { name: /zrobion[ay]$/ }).filter({ hasText: /Walking pad/ }).click();
+  await strona.locator('.sess-head .prog-bars').first().waitFor();
+  assert.equal(norm(await strona.locator('.ex-title h1').innerText()), 'Spięcia brzucha z obciążeniem');
+  const t = await tekst(strona);
+  assert.match(t, /Ostatnio górna granica we wszystkich seriach\. Z planu: powtórzenia \(ciężar jak w A minus 1 krok\)\./);
+  assert.doesNotMatch(t, /ciężar o jeden poziom wyżej/);
+  assert.match(t, /Ostatnio: 6 kg × 20/);
   bezBledow(bledy); await kontekst.close();
 });
 
