@@ -7,6 +7,7 @@ import { otworz, zamknijSrodowisko, ustawCzas, minelo, zrobione, dokonczSerie, c
 after(zamknijSrodowisko);
 
 const tekst = (strona, sel = '.scr') => strona.locator(sel).innerText();
+const norm = (t) => t.replace(/\s+/g, ' ').trim();
 const bezBledow = (bledy) => assert.deepEqual(bledy, [], 'konsola przeglądarki bez błędów');
 async function dobryUklad(strona, gdzie) {
   const u = await uklad(strona);
@@ -118,7 +119,7 @@ const oceny = (dzis, wartosc) => ['2026-12-17', '2026-12-18', '2026-12-19', '202
 const naDzis = async (strona) => { await strona.evaluate(() => { location.hash = '#/dzis'; }); await naEkran(strona, 'dzis'); };
 const kratkaDnia = (strona, n) => strona.locator('.weekstrip .wday').nth(n).locator('.cell').getAttribute('class');
 
-test('dzień lekki: wybór domu jednym arkuszem, lekki zamiennik domowy daje kratkę walking padu, „Jak w planie” cofa wybór', async () => {
+test('dzień lekki: wybór domu jednym arkuszem daje wizytę L1 w wersji domowej z kratką wizyty, „Jak w planie” cofa wybór', async () => {
   const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-22T18:00:00+01:00' });
   assert.equal(await h1(strona), 'Wizyta L1');
   const arkusz = await otworzWybor(strona);
@@ -128,39 +129,38 @@ test('dzień lekki: wybór domu jednym arkuszem, lekki zamiennik domowy daje kra
   assert.equal(await miejsce(arkusz, 'Siłownia').getAttribute('aria-pressed'), 'true');
   assert.equal(await arkusz.getByRole('button', { name: 'Jak w planie' }).count(), 0, 'nie ma czego cofać');
   await dobryUklad(strona, 'arkusz planu na dziś');
-  // Dom: plan podaje walking pad i dead bug jako zamiennik wizyty L.
+  // Dom: ta sama wizyta L1 na sprzęcie domowym (dokument autora planu z 26.12.2026).
   await miejsce(arkusz, 'Dom').click();
   assert.equal(await miejsce(arkusz, 'Dom').getAttribute('aria-pressed'), 'true');
-  assert.match(await arkusz.innerText(), /W domu zamiast wizyty L1: walking pad 20–40 min, potem 1 ćwiczenie, 1 seria/);
-  assert.match(await arkusz.innerText(), /Dead bug/);
-  // Zdania w opisie wyboru są rozdzielone kropką, a po skrócie dnia nie ma drugiej kropki.
-  assert.match(await arkusz.innerText(), /Ok\. 30 min\. Dzień zaliczony; w siatce ma kratkę walking padu\./);
+  assert.match(await arkusz.innerText(), /Dzień lekki z planu, w domu: 3 ćwiczenia, 4 serie, ok\. 55 min\. Ciężkie sesje są w pon\., śr\. i pt\./);
+  assert.match(await arkusz.innerText(), /Spięcia brzucha z obciążeniem, Deska bokiem, Wznosy bokiem z hantlami\./);
   assert.match(await arkusz.innerText(), /Ciężkie sesje w tym planie: pon\., śr\. i pt\. Wybór możesz zmieniać do startu wizyty\./);
   assert.doesNotMatch(await arkusz.innerText(), /\.\./);
-  assert.equal(await h1(strona), 'Walking pad i dead bug');
+  assert.equal(await h1(strona), 'Wizyta L1');
   // „Jak w planie” wraca do wizyty z harmonogramu; drugi wybór zostaje.
   await arkusz.getByRole('button', { name: 'Jak w planie' }).click();
-  assert.equal(await h1(strona), 'Wizyta L1');
   assert.equal(await miejsce(arkusz, 'Siłownia').getAttribute('aria-pressed'), 'true');
   await miejsce(arkusz, 'Dom').click();
   await dobryUklad(strona, 'arkusz planu po wyborze domu');
   await gotowe(strona, arkusz);
-  assert.equal(await h1(strona), 'Walking pad i dead bug');
-  assert.match(await tekst(strona), /W domu zamiast wizyty L1/);
-  assert.match(await tekst(strona, '.hero'), /Twój wybór na dziś \(plan z harmonogramu: Wizyta L1\)/);
+  assert.equal(await h1(strona), 'Wizyta L1');
+  assert.match(await tekst(strona, '.hero'), /Dzień lekki z planu, w domu/);
+  assert.match(await tekst(strona, '.hero'), /Twój wybór na dziś \(plan z harmonogramu: Wizyta L1 na siłowni\)/);
   assert.doesNotMatch(await tekst(strona, '.hero'), /do wyjścia|Wyjście/, 'wizyta w domu nie ma odliczania do wyjścia');
   assert.match(await tekst(strona, '.hero'), /start w domu, za 3 h 50 min/, 'w domu jest godzina startu (bez dojścia)');
   assert.match(await tekst(strona, '.hero'), /Koniec ok\./);
-  assert.deepEqual(await strona.locator('.exlist .exrow-t b').allInnerTexts(), ['Dead bug']);
+  assert.deepEqual(await strona.locator('.exlist .exrow-t b').allInnerTexts(), ['Spięcia brzucha z obciążeniem', 'Deska bokiem', 'Wznosy bokiem z hantlami']);
   await dobryUklad(strona, 'Dziś po wyborze domu');
-  // Wizyta: walking pad, jedna seria dead buga, koniec.
+  // Wizyta: walking pad i trzy ćwiczenia; zapis to wizyta L1 zrobiona w domu.
   await calaWizyta(strona);
   const b = await zBazy(strona), w = b.wizyty[0];
-  assert.deepEqual([w.sesja, w.nazwa, w.rodzaj, w.miejsce, w.zamiast, w.kolejka, w.stan, w.plan, w.zr, w.ws], ['DOM_L', 'Walking pad i dead bug', 'dom', 'dom', 'Wizyta L1', null, 'pelna', '1-4', 1, 1]);
+  assert.deepEqual([w.sesja, w.nazwa, w.rodzaj, w.miejsce, w.zamiast, w.kolejka, w.stan, w.plan, w.zr, w.ws], ['CODZ_L1', 'Wizyta L1', 'lekka', 'dom', null, null, 'pelna', '1-4', 4, 4]);
   assert.deepEqual(b.ustawienia.find((x) => x.klucz === 'wybor:2026-12-22').wartosc, { co: 'plan', gdzie: 'dom' });
   assert.equal(w.zaplanowana, 'CODZ_L1', 'zapis pamięta sesję z harmonogramu');
+  assert.deepEqual([...new Set(b.serie.map((s) => s.cwiczenie + ':' + s.wariant))].sort(), ['T06:hantle', 'T19:mata', 'T25:hantel']);
+  assert.equal(b.serie.length, 4);
   await strona.getByRole('button', { name: 'Zobacz regularność' }).click(); await naEkran(strona, 'regularnosc');
-  assert.match(await kratkaDnia(strona, 1), /s-W/);
+  assert.match(await kratkaDnia(strona, 1), /s-F/, 'wizyta lekka zrobiona w domu ma kratkę wizyty');
   // Po wizycie wyboru już nie ma: działa do startu.
   await karta(strona, 'Dziś');
   assert.equal(await strona.getByRole('button', { name: 'Inny plan na dziś' }).count(), 0);
@@ -170,23 +170,53 @@ test('dzień lekki: wybór domu jednym arkuszem, lekki zamiennik domowy daje kra
   bezBledow(bledy); await kontekst.close();
 });
 
-test('dzień ciężki w domu: Dom D zamiast Sesji A liczy się jak sesja z kolejki', async () => {
+test('dzień ciężki w domu: ta sama Sesja A w wersji domowej liczy się jak sesja z kolejki', async () => {
   const { strona, kontekst, bledy } = await otworz();
   const arkusz = await otworzWybor(strona);
-  assert.deepEqual(await opcje(arkusz), ['Sesja A', 'Wersja skrócona']);
+  assert.deepEqual(await opcje(arkusz), ['Sesja A', 'Dom D, krótka sesja', 'Wersja skrócona']);
   await miejsce(arkusz, 'Dom').click();
-  assert.match(await arkusz.innerText(), /W domu zamiast Sesji A: 8 ćwiczeń, 16 serii, ok\. 30 min/);
-  assert.match(await arkusz.innerText(), /liczy się jak sesja z kolejki/);
+  assert.match(await arkusz.innerText(), /W domu: 6 ćwiczeń, 12 serii, ok\. 65 min\. To ta sama sesja w wersji domowej: ta sama liczba serii i przerwy, ćwiczenia i zakresy z planu domowego\./);
   await gotowe(strona, arkusz);
-  assert.equal(await h1(strona), 'Dom D');
-  assert.equal(await strona.locator('.exlist .exrow-t b').first().innerText(), 'Dead bug');
+  assert.equal(await h1(strona), 'Sesja A');
+  assert.deepEqual(await strona.locator('.exlist .exrow-t b').allInnerTexts(), ['Spięcia brzucha z obciążeniem', 'Pompki na podłodze', 'Podciąganie na drążku', 'Wznosy bokiem z hantlami', 'Prostowanie ramion leżąc', 'Przysiad z kettlebellem']);
   assert.doesNotMatch(await tekst(strona), /zadanie zero/);
   await calaWizyta(strona, { ciezar: '8' });
   const b = await zBazy(strona), w = b.wizyty[0];
-  assert.deepEqual([w.sesja, w.rodzaj, w.miejsce, w.zamiast, w.kolejka, w.stan, w.zr, w.ws, w.zaplanowana], ['DOM_D', 'dom', 'dom', 'Sesja A', 0, 'pelna', 16, 16, 'CODZ_A']);
+  assert.deepEqual([w.sesja, w.rodzaj, w.miejsce, w.zamiast, w.kolejka, w.stan, w.zr, w.ws, w.zaplanowana, w.awaryjna], ['CODZ_A', 'ciezka', 'dom', null, 0, 'pelna', 12, 12, 'CODZ_A', undefined]);
+  // Ćwiczenia z masą ciała zapisują same powtórzenia, pozostałe ciężar w kilogramach.
+  const seria = (id) => b.serie.find((s) => s.cwiczenie === id);
+  assert.deepEqual([seria('T15').jednostka, seria('T32').jednostka, seria('T25').jednostka, seria('T25').obciazenie, seria('T20').wariant], ['brak', 'brak', 'kg', 8, 'kettlebell']);
+  await strona.getByRole('button', { name: 'Zobacz regularność' }).click(); await naEkran(strona, 'regularnosc');
+  assert.match(await kratkaDnia(strona, 0), /s-F/);
   // Środa: kolejka poszła dalej.
   await ustawCzas(strona, '2026-12-23T18:00:00+01:00'); await naDzis(strona);
   assert.equal(await h1(strona), 'Sesja B');
+  bezBledow(bledy); await kontekst.close();
+});
+
+test('„Dom D” jako krótka sesja na dzień bez czasu: dzień zaliczony, a Sesja A zostaje następna w kolejce', async () => {
+  const { strona, kontekst, bledy } = await otworz();
+  const arkusz = await otworzWybor(strona);
+  await arkusz.locator('.opt[data-co="domd"]').click();
+  assert.equal(await wybrana(arkusz), 'Dom D, krótka sesja');
+  assert.match(norm(await arkusz.locator('.opt[data-co="domd"]').innerText()), /Ok\. 30 min w domu, na dzień bez czasu\. Sesja A zostaje następna w kolejce\./);
+  assert.equal(await arkusz.locator('.seg').count(), 0, '„Dom D” jest zawsze w domu, więc nie ma wyboru miejsca');
+  assert.match(await arkusz.innerText(), /W domu zamiast Sesji A: 8 ćwiczeń, 16 serii, ok\. 30 min\. Krótka sesja na dzień bez czasu: dzień zaliczony\. Sesja A zostaje następna w kolejce, a Dom D nie liczy się do poziomu planu\./);
+  await dobryUklad(strona, 'arkusz planu z krótką sesją Dom D');
+  await gotowe(strona, arkusz);
+  assert.equal(await h1(strona), 'Dom D');
+  assert.equal(await strona.locator('.exlist .exrow-t b').first().innerText(), 'Dead bug');
+  assert.match(await tekst(strona, '.hero'), /Twój wybór na dziś \(plan z harmonogramu: Sesja A\)/);
+  assert.doesNotMatch(await tekst(strona, '.hero'), /do wyjścia|Wyjście/);
+  await calaWizyta(strona, { ciezar: '8' });
+  assert.match(await tekst(strona), /Sesja A wraca do kolejki na środę\./);
+  const b = await zBazy(strona), w = b.wizyty[0];
+  assert.deepEqual([w.sesja, w.rodzaj, w.miejsce, w.zamiast, w.kolejka, w.awaryjna, w.stan, w.zr, w.ws, w.zaplanowana], ['DOM_D', 'dom', 'dom', 'Sesja A', null, true, 'pelna', 16, 16, 'CODZ_A']);
+  await strona.getByRole('button', { name: 'Zobacz regularność' }).click(); await naEkran(strona, 'regularnosc');
+  assert.match(await kratkaDnia(strona, 0), /s-F/, 'dzień jest zaliczony');
+  // Środa: Sesja A nadal jest następna.
+  await ustawCzas(strona, '2026-12-23T18:00:00+01:00'); await naDzis(strona);
+  assert.equal(await h1(strona), 'Sesja A');
   bezBledow(bledy); await kontekst.close();
 });
 
@@ -335,21 +365,25 @@ test('plan 5–16 w domu: warianty domowe, zamiana wariantu w slocie i zapamięt
   assert.match(await arkusz.innerText(), /ta sama sesja z wariantami domowymi/);
   await gotowe(strona, arkusz);
   assert.equal(await h1(strona), 'Sesja A');
-  assert.deepEqual(await strona.locator('.exlist .exrow-t b').allInnerTexts(), ['Spięcia brzucha z hantlem', 'Pompki na podłodze', 'Pullover z hantlem', 'Wznosy bokiem', 'Prostowanie ramienia nad głową', 'Przysiad z hantlem']);
+  assert.deepEqual(await strona.locator('.exlist .exrow-t b').allInnerTexts(), ['Spięcia brzucha z obciążeniem', 'Pompki na podłodze', 'Podciąganie na drążku', 'Wznosy bokiem z hantlami', 'Prostowanie ramion leżąc', 'Przysiad z kettlebellem']);
+  // Podciąganie ma własny zakres z dokumentu wersji domowych, a nie ogólny zakres domowy 8–30.
+  assert.match(await strona.locator('.exlist .exrow').nth(2).innerText(), /3 serie, 3–10 powt\., RIR 2/);
   assert.match(await strona.locator('.exlist .exrow').nth(1).innerText(), /3 serie, 8–30 powt\., RIR 2/);
   await strona.getByRole('button', { name: 'Zaczynam' }).click(); await naEkran(strona, 'sesja');
   assert.doesNotMatch(await tekst(strona), /Zadanie zero/, 'w domu nie ma maszyn do sfotografowania');
   await minelo(strona, 11 * 60); await strona.getByRole('button', { name: 'Walking pad zrobiony' }).click();
   // Ćwiczenie w leżeniu z planu 5–16 też ma przypomnienie o powolnym wstawaniu.
-  assert.equal(await strona.locator('.ex-title h1').innerText(), 'Spięcia brzucha z hantlem');
+  assert.equal(await strona.locator('.ex-title h1').innerText(), 'Spięcia brzucha z obciążeniem');
   assert.match(await tekst(strona), /wstawaj powoli/);
+  assert.match(await tekst(strona), /Kettlebell: przed każdą serią sprawdź blokadę talerzy/);
   for (let i = 0; i < 3; i++) { await zrobione(strona, '6'); if (await strona.getByRole('button', { name: 'Pomiń' }).count()) await pomin(strona); }
   assert.equal(await strona.locator('.ex-title h1').innerText(), 'Pompki na podłodze');
-  assert.match(await tekst(strona), /potem nogi na podwyższeniu/);
+  assert.match(await tekst(strona), /nogi na krześle, gdy wychodzi ponad 20 powtórzeń/);
   // Inny wariant ze slotu: wyciskanie hantli na podłodze. Zostaje liczba serii i RIR, zakres do 30.
   await strona.getByRole('button', { name: 'Inny wariant' }).click();
   const zamiana = strona.locator('.sheet[data-typ="zamien"]'); await zamiana.waitFor();
-  assert.deepEqual(await zamiana.locator('.opt b').allInnerTexts(), ['Zrób później', 'Wyciskanie hantli na podłodze']);
+  assert.deepEqual(await zamiana.locator('.opt b').allInnerTexts(), ['Zrób później', 'Dipy na poręczach', 'Wyciskanie hantli na podłodze']);
+  assert.match(norm(await zamiana.locator('.opt', { hasText: 'Dipy na poręczach' }).innerText()), /poręcze wieży/);
   await dobryUklad(strona, 'arkusz wariantów slotu');
   await zamiana.locator('.opt', { hasText: 'Wyciskanie hantli na podłodze' }).click();
   assert.equal(await strona.locator('.ex-title h1').innerText(), 'Wyciskanie hantli na podłodze');
@@ -430,7 +464,7 @@ test('plan 5–16 na siłowni: „Zajęta?” pokazuje warianty slotu, najpierw 
   assert.doesNotMatch(await tekst(strona), /Z planu: domyślnie/, 'sama informacja o wariancie domyślnym nie jest wskazówką');
   await strona.getByRole('button', { name: 'Zajęta?' }).click();
   const zamiana = strona.locator('.sheet[data-typ="zamien"]'); await zamiana.waitFor();
-  assert.deepEqual(await zamiana.locator('.opt b').allInnerTexts(), ['Zrób później', 'Wyciskanie hantli na skosie', 'Wyciskanie na maszynie na talerze', 'Pompki na podłodze', 'Wyciskanie hantli na podłodze']);
+  assert.deepEqual(await zamiana.locator('.opt b').allInnerTexts(), ['Zrób później', 'Wyciskanie hantli na skosie', 'Wyciskanie na maszynie na talerze', 'Pompki na podłodze', 'Dipy na poręczach', 'Wyciskanie hantli na podłodze']);
   assert.match(await zamiana.locator('.opt', { hasText: 'Pompki na podłodze' }).innerText(), /wariant domowy/);
   // Uwaga z planu mówi nazwą ćwiczenia, nie numerem karty.
   assert.match(await zamiana.innerText(), /Uwaga z planu: domyślnie wyciskanie na maszynie\./);
@@ -495,14 +529,14 @@ test('dzień ciężki skrócony przez ocenę poranną: arkusz i pasek oceny mów
   const arkusz = await otworzWybor(strona);
   await miejsce(arkusz, 'Dom').click();
   const t = await arkusz.innerText();
-  assert.match(t, /Zamiast Sesji A: walking pad 15–20 min i 1 seria, dead bug\. Ok\. 25 min\. Sesja A wraca do kolejki, dzień zaliczony\./);
-  assert.doesNotMatch(t, /liczy się jak sesja z kolejki|Rezerwa/);
+  assert.match(t, /Zamiast Sesji A: walking pad 15–20 min i 1 seria, spięcia brzucha z obciążeniem\. Ok\. 25 min\. Sesja A wraca do kolejki, dzień zaliczony\./);
+  assert.doesNotMatch(t, /ta sama sesja w wersji domowej|Rezerwa|Dom D/);
   await gotowe(strona, arkusz);
   await calaWizyta(strona);
   assert.match(await tekst(strona), /Sesja A wraca do kolejki na piątek\./);
   assert.doesNotMatch(await tekst(strona), /Rezerwa na ten tydzień/, 'wersja skrócona z reguły nie zużywa rezerwy i nie pokazuje jej stanu');
   const w = (await zBazy(strona)).wizyty[0];
-  assert.deepEqual([w.sesja, w.zaplanowana, w.kolejka, w.stan, w.zReguly, w.naZadanie], ['DOM_D', 'CODZ_A', null, 'skrocona', true, false]);
+  assert.deepEqual([w.sesja, w.zaplanowana, w.kolejka, w.stan, w.zReguly, w.naZadanie], ['CODZ_A', 'CODZ_A', null, 'skrocona', true, false]);
   bezBledow(bledy); await kontekst.close();
 });
 
@@ -572,7 +606,7 @@ test('rozpiętki na podłodze mają własne punkty kluczowe, a blok 3 pokazuje w
   bezBledow(bledy); await kontekst.close();
 });
 
-test('w domu po górnej granicy powtórzeń aplikacja podpowiada trudniejszy wariant, nie większy ciężar', async () => {
+test('plan 5–16 w domu po górnej granicy powtórzeń: aplikacja podaje kolejność kroków z planu domowego, a nie „ciężar o poziom wyżej”', async () => {
   // Poprzednia sesja A w domu: spięcia brzucha z hantlem 3 × 30 z zapasem 2. Potem B i C, więc dziś znowu A.
   const { strona, kontekst, bledy } = await otworz({ czas: '2027-01-25T18:00:00+01:00' });
   const poprzednia = gotowaWizyta('2027-01-18', { plan: '5-16', sesja: '516_A', kolejka: 0, miejsce: 'dom',
@@ -586,9 +620,9 @@ test('w domu po górnej granicy powtórzeń aplikacja podpowiada trudniejszy war
   assert.equal(await h1(strona), 'Sesja A');
   await strona.getByRole('button', { name: 'Zaczynam' }).click(); await naEkran(strona, 'sesja');
   await minelo(strona, 11 * 60); await strona.getByRole('button', { name: 'Walking pad zrobiony' }).click();
-  assert.equal(await strona.locator('.ex-title h1').innerText(), 'Spięcia brzucha z hantlem');
-  const t = await tekst(strona);
-  assert.match(t, /Ostatnio górna granica we wszystkich seriach\. W domu plan każe wtedy wziąć trudniejszy wariant zamiast większej liczby powtórzeń: tempo 3 s w dół/);
+  assert.equal(await strona.locator('.ex-title h1').innerText(), 'Spięcia brzucha z obciążeniem');
+  const t = norm(await tekst(strona));
+  assert.match(t, /Ostatnio górna granica we wszystkich seriach\. W domu plan podaje kolejność: większy ciężar, jeśli sprzęt pozwala \(hantle do 10 kg, kettlebell do 18 kg\); potem tempo 3 s w dół i pauza 1–2 s w najtrudniejszym punkcie; potem trudniejszy wariant \(dłuższa dźwignia, jednorącz lub jednonóż, podwyższenie\)\./);
   assert.doesNotMatch(t, /ciężar o jeden poziom wyżej/);
   bezBledow(bledy); await kontekst.close();
 });
@@ -675,14 +709,21 @@ test('dzień po sesji zrobionej dzień wcześniej: w arkuszu jest „Dzień bez 
 
 test('żadnych ćwiczeń z asystą: dipów nie ma w zamiennikach, w karcie ani w bibliotece, a zamiennikiem tricepsa jest hantel', async () => {
   const { strona, kontekst, bledy } = await otworz();
-  // Biblioteka: 30 kart, bez dipów z asystą; karta prostowania ramion nie ma uwagi „Zamiennik”.
+  // Biblioteka: 41 kart, bez dipów z asystą; dipy na poręczach bez asysty (wersje domowe) to inne ćwiczenie i są.
+  // Karta prostowania ramion nie ma uwagi „Zamiennik”.
   await karta(strona, 'Ćwiczenia');
-  assert.equal(await strona.locator('.exlist .exrow').count(), 30);
-  assert.doesNotMatch(await tekst(strona), /Dipy/);
+  assert.equal(await strona.locator('.exlist .exrow').count(), 41);
+  assert.doesNotMatch(await tekst(strona), /Dipy z asystą/);
+  assert.match(await tekst(strona), /Dipy na poręczach/);
   await strona.evaluate(() => { location.hash = '#/cwiczenia/T07'; });
   await strona.locator('.pagehead .t-sub', { hasText: 'T07' }).waitFor();
   assert.equal(await strona.locator('.kv .t-label', { hasText: 'Zamiennik' }).count(), 0);
   assert.doesNotMatch(await tekst(strona), /Dipy|T22/);
+  // Karta dipów bez asysty nie mówi o asyście jako o sposobie wykonania.
+  await strona.evaluate(() => { location.hash = '#/cwiczenia/T34'; });
+  await strona.locator('.pagehead .t-sub', { hasText: 'T34' }).waitFor();
+  assert.match(await tekst(strona), /Bezpieczeństwo \(sprzęt domowy\)/);
+  assert.match(await tekst(strona), /Bez upadku\. Zakres do granicy komfortu barków/);
   // Sesja A planu 1–4: przy prostowaniu ramion „Zajęta?” podaje prostowanie ramienia nad głową z hantlem (decyzja
   // właściciela z 23.12.2026), a nie dipy z asystą.
   await karta(strona, 'Dziś');
@@ -808,7 +849,7 @@ test('baza + 2 w dniu ciężkim: plan z harmonogramu ma o serię mniej, a na li�
   assert.equal(await h1(strona), 'Sesja A');
   assert.match(await strona.locator('.status').innerText(), /o 1 serię mniej w każdym ćwiczeniu, RIR \+1/);
   const arkusz = await otworzWybor(strona);
-  assert.deepEqual(await opcje(arkusz), ['Sesja A', 'Sesja A w całości', 'Wersja skrócona']);
+  assert.deepEqual(await opcje(arkusz), ['Sesja A', 'Sesja A w całości', 'Dom D, krótka sesja', 'Wersja skrócona']);
   assert.match(await arkusz.locator('.opt[data-co="plan"]').innerText(), /Z harmonogramu, o serię mniej po ocenie porannej\./);
   await arkusz.locator('.opt[data-co="ciezka"]').click();
   assert.equal(await wybrana(arkusz), 'Sesja A w całości');

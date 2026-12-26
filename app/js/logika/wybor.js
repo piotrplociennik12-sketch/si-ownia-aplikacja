@@ -44,7 +44,7 @@ export function skutekPlanu(p, rezerwa, jutro = null) {
   } else if (p.tryb === 'pelna' || p.tryb === 'mniej') {
     if (p.awaryjna) {
       // „Dom D” jako krótka sesja awaryjna: dzień jest zaliczony, ale ciężka sesja z kolejki nie jest zrobiona.
-      zdania.push('Krótka sesja na dzień bez czasu: dzień zaliczony', p.zamiast + ' zostaje następna w kolejce i nie liczy się do poziomu planu');
+      zdania.push('Krótka sesja na dzień bez czasu: dzień zaliczony', p.zamiast + ' zostaje następna w kolejce, a ' + p.nazwa + ' nie liczy się do poziomu planu');
     } else if (p.generacja === '1-4' && p.miejsce === 'dom' && p.kolejka != null) {
       zdania.push('To ta sama sesja w wersji domowej: ta sama liczba serii i przerwy, ćwiczenia i zakresy z planu domowego');
     } else if (p.generacja === '5-16') {

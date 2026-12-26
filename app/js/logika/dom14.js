@@ -37,8 +37,9 @@ function zOpcji(wiersz, o, wzor, poziom, litera, tryb = 'pelna') {
     powt: czas ? null : o.powt, czas, rir, rirTxt, przerwa: wzor.przerwa,
     naStrone: !!o.naStrone || NA_STRONE.has(o.id + ':' + o.wariant), bezObc: bezObciazenia(o.id, o.wariant), opcja: false,
     rozgrzewkowa: false, plan: null,
-    // Którą pozycję siłownianą zastępuje: po tym aplikacja znajduje zamiennik domowy i zapamiętany wybór.
-    dom: { sesja: litera, zamiast: wiersz.zamiast }, miejsce: 'dom',
+    // Którą pozycję siłownianą zastępuje: po tym aplikacja znajduje zamiennik domowy i zapamiętany wybór. `glowna` mówi,
+    // że to wersja z planu, a nie zamiennik (uwaga zamiennika jest warunkiem wyboru i stoi w arkuszu zamiany).
+    dom: { sesja: litera, zamiast: wiersz.zamiast }, miejsce: 'dom', glowna: wiersz.opcje[0] === o,
     ostatniaSeria: ostatnia || null, bezUpadku: !!o.bezUpadku, uwagaWariantu: o.uwaga || null,
     tempo: o.tempo || null, koniec: o.koniec || null, progresja: wiersz.progresja || null,
   };
@@ -94,20 +95,38 @@ export function pozycjaZamiennikaDomowego(plan, c, klucz, poziom, opcje = {}) {
   return { ...n, rozgrzewkowa: !!c.rozgrzewkowa && !n.bezObc };
 }
 
+/** Nazwy sprzętu domowego do komunikatów bezpieczeństwa. */
+const SPRZET = { hantle: 'Hantle', kettlebell: 'Kettlebell', wieza: 'Wieża', guma: 'Guma' };
 /** Komunikaty bezpieczeństwa z dokumentu wersji domowych dla ćwiczenia w wariancie domowym: tekst dla samego ćwiczenia
  *  (albo null) i teksty dla sprzętu, którego ten wariant używa (hantle na zakrętki, kettlebell, wieża, krótka guma).
+ *  Komunikat sprzętu zaczyna się od jego nazwy (ćwiczenie „kettlebell lub hantel” pokazuje dwa) i ma pole `kiedy`:
+ *  'trening' dla sprawdzenia przed treningiem (wieża), 'seria' dla sprawdzenia przed serią.
  *  Wariant, którego dokument nie zna, nie ma komunikatów (null). */
 export function bezpieczenstwoDomowe(plan, id, wariant) {
   const d = plan.dom, tagi = d && d.sprzet ? d.sprzet[id + ':' + wariant] : null;
   if (!tagi) return null;
-  return { cwiczenie: d.bezpieczenstwo.cwiczenia[id] || null, sprzet: tagi.map((t) => ({ id: t, tekst: d.bezpieczenstwo.sprzet[t] })).filter((x) => x.tekst) };
+  const sprzet = tagi.filter((t) => d.bezpieczenstwo.sprzet[t]).map((t) => {
+    const tekst = d.bezpieczenstwo.sprzet[t];
+    return { id: t, kiedy: /^Przed treningiem/.test(tekst) ? 'trening' : 'seria', tekst: SPRZET[t] + ': ' + tekst.charAt(0).toLowerCase() + tekst.slice(1) };
+  });
+  return { cwiczenie: d.bezpieczenstwo.cwiczenia[id] || null, sprzet };
 }
-/** Co pokazać przed pierwszą serią pozycji `idx` wizyty w domu: komunikat ćwiczenia zawsze, a komunikat sprzętu tylko
- *  przy pierwszym ćwiczeniu wizyty (w kolejności wykonywania), które tego sprzętu używa. Lista zdań, może być pusta. */
+/** Co pokazać przed pierwszą serią pozycji `idx` wizyty w domu: komunikat ćwiczenia zawsze, a komunikat sprzętu
+ *  sprawdzanego przed serią tylko przy pierwszym ćwiczeniu wizyty (w kolejności wykonywania), które tego sprzętu używa.
+ *  Lista zdań, może być pusta. */
 export function bezpieczenstwoPrzedSeria(plan, pozycje, kolej, idx) {
   const b = bezpieczenstwoDomowe(plan, pozycje[idx].id, pozycje[idx].wariant);
   if (!b) return [];
   const uzywa = (i, tag) => { const x = bezpieczenstwoDomowe(plan, pozycje[i].id, pozycje[i].wariant); return !!x && x.sprzet.some((s) => s.id === tag); };
   const pierwszy = (tag) => kolej.find((i) => uzywa(i, tag)) === idx;
-  return [b.cwiczenie, ...b.sprzet.filter((s) => pierwszy(s.id)).map((s) => s.tekst)].filter(Boolean);
+  return [b.cwiczenie, ...b.sprzet.filter((s) => s.kiedy === 'seria' && pierwszy(s.id)).map((s) => s.tekst)].filter(Boolean);
+}
+/** Sprzęt do sprawdzenia przed treningiem (wieża), jeśli któreś ćwiczenie wizyty go używa: lista zdań na ekran rozgrzewki. */
+export function bezpieczenstwoPrzedTreningiem(plan, pozycje) {
+  const zdania = [];
+  for (const c of pozycje) {
+    const b = bezpieczenstwoDomowe(plan, c.id, c.wariant);
+    for (const s of b ? b.sprzet : []) if (s.kiedy === 'trening' && !zdania.includes(s.tekst)) zdania.push(s.tekst);
+  }
+  return zdania;
 }

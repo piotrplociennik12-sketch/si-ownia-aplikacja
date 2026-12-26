@@ -101,12 +101,12 @@ function sekcjaPartii() {
   const poprzedni = maPoprzedni && stan.ui.partie === 'poprzedni', tydz = dodajDni(ten, poprzedni ? -7 : 0);
   const wiersze = serieNaPartie(stan.plan, u, dane, tydz, opcje), uTygodnia = ustawieniaDnia(u, dodajDni(tydz, 6)), numer = C.numer(tydz);
   const nowy = !!stan.plan516 && aktywny516(uTygodnia, tydz);
-  // W tygodniu, w którym miejscem treningu był dom, plan 1–4 liczy zamienniki domowe, i podpis to mówi.
+  // W domu to te same sesje w wersjach domowych, z tą samą liczbą serii na partię; podpis mówi, że plan jest ten sam.
   const gdzie = nowy ? 'silownia' : miejsceTygodnia(u, tydz, pierwszy), codzienny = uTygodnia.wariant === 'codzienny';
+  const zHarmonogramu = codzienny ? 'ciężkie sesje i wizyty lekkie z harmonogramu' : 'ciężkie sesje z harmonogramu';
   const skad = nowy ? 'objętość z planu na tygodnie 5–16'
-    : gdzie === 'dom' ? (codzienny ? 'Dom D oraz walking pad i dead bug z harmonogramu (wersja domowa)' : 'Dom D z harmonogramu (wersja domowa)')
-      : gdzie === 'oba' ? 'sesje z harmonogramu, każdego dnia w miejscu, w którym wtedy trenowałeś'
-        : codzienny ? 'ciężkie sesje i wizyty lekkie z harmonogramu' : 'ciężkie sesje z harmonogramu';
+    : gdzie === 'dom' ? zHarmonogramu + ', w wersji domowej (tyle samo serii co na siłowni)'
+      : gdzie === 'oba' ? zHarmonogramu + '; wersja domowa ma tyle samo serii co siłowniana' : zHarmonogramu;
   // Plan 1–4 liczy się od dnia instalacji; tabela objętości planu 5–16 jest na cały tydzień, więc tam dopisku nie ma.
   const odInstalacji = !nowy && pierwszy && pierwszy > tydz && pierwszy <= dodajDni(tydz, 6) ? ' od dnia instalacji aplikacji (' + dzienSlownie(pierwszy) + ')' : '';
   const wybor = (klucz, etykieta) => html`<button aria-pressed=${poprzedni === (klucz === 'poprzedni')} @click=${() => ustawUi({ partie: klucz })}>${etykieta}</button>`;

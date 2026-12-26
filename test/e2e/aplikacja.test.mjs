@@ -147,13 +147,13 @@ test('film jednym dotknięciem z listy; bez sieci zostają punkty kluczowe (cel 
   bezBledow(bledy); await kontekst.close();
 });
 
-test('30 kart ćwiczeń w bibliotece (bez wykluczonych dipów z asystą): każda ma punkty kluczowe i pełny opis, film mają wszystkie poza pięcioma do ustalenia; własny film da się wskazać i cofnąć (kryterium 7)', async () => {
+test('41 kart ćwiczeń w bibliotece (bez wykluczonych dipów z asystą): każda ma punkty kluczowe, pełny opis i film; własny film da się wskazać i cofnąć (kryterium 7)', async () => {
   const { strona, kontekst, bledy } = await otworz();
   await karta(strona, 'Ćwiczenia');
-  assert.equal(await strona.locator('.exlist .exrow').count(), 30);
-  // Plan 5–16 zostawia film do ustalenia przy pięciu nowych kartach; reszta ma film jednym dotknięciem.
-  const bezFilmu = new Set(['T23', 'T24', 'T25', 'T26', 'T31']);
-  for (let i = 1; i <= 31; i++) {
+  assert.equal(await strona.locator('.exlist .exrow').count(), 41);
+  // Karty T23–T26 i T31 dostały film razem z kartami wersji domowych T32–T42 (dobór z 26.12.2026); żadna nie zostaje bez filmu.
+  const bezFilmu = new Set();
+  for (let i = 1; i <= 42; i++) {
     const id = 'T' + String(i).padStart(2, '0');
     if (id === 'T22') continue;      // dipy z asystą: wykluczone decyzją właściciela z 23.12.2026
     await strona.evaluate((x) => { location.hash = '#/cwiczenia/' + x; }, id);
@@ -473,7 +473,7 @@ test('aplikacja działa bez sieci po pierwszym otwarciu (kryterium 1) i nie odwo
   await strona.getByRole('button', { name: 'Wróć do ekranu Dziś' }).click();
   await naEkran(strona, 'dzis');
   await karta(strona, 'Ćwiczenia');
-  assert.equal(await strona.locator('.exlist .exrow').count(), 30);
+  assert.equal(await strona.locator('.exlist .exrow').count(), 41);
   assert.deepEqual(obce, []);
   bezBledow(bledy); await kontekst.close();
 });

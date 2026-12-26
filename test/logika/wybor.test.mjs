@@ -312,7 +312,7 @@ test('skutek wyboru mówi prawdę także wtedy, gdy reguła oceny porannej już 
   const domowa = planWizyty(plan, codzienny, puste(), sr, { wybor: { co: 'plan', gdzie: 'dom' } });
   assert.match(skutekPlanu(domowa, R0), /^To ta sama sesja w wersji domowej/);
   assert.equal(skutekPlanu(planWizyty(plan, codzienny, puste(), sr, { wybor: { co: 'domd', gdzie: 'dom' } }), R0),
-    'Krótka sesja na dzień bez czasu: dzień zaliczony. Sesja A zostaje następna w kolejce i nie liczy się do poziomu planu.');
+    'Krótka sesja na dzień bez czasu: dzień zaliczony. Sesja A zostaje następna w kolejce, a Dom D nie liczy się do poziomu planu.');
   // Baza + 3 i dom: reguła daje wersję skróconą, więc sesja A wraca do kolejki; opis nie obiecuje sesji z kolejki ani nie liczy rezerwy.
   const zReguly = planWizyty(plan, codzienny, zOcena(sr, 5), sr, { wybor: { co: 'plan', gdzie: 'dom' } });
   assert.deepEqual([zReguly.tryb, zReguly.zReguly], ['skrot', true]);

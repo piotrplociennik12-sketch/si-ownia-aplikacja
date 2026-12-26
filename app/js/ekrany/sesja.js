@@ -6,7 +6,7 @@ import { dane } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
 import { liczba, mmss, przerwaTxt, zakres, wielka, mala } from '../logika/tekst.js';
 import { nazwa, nazwaWariantu, NAZWY, maMaszyne, WOLNE_WSTAWANIE_516, krokiWariantu, zNazwami } from '../logika/nazwy.js';
-import { bezpieczenstwoPrzedSeria } from '../logika/dom14.js';
+import { bezpieczenstwoPrzedSeria, bezpieczenstwoPrzedTreningiem } from '../logika/dom14.js';
 import { planowa } from '../logika/zamienniki.js';
 import { nazwaSesji } from '../logika/plan516.js';
 import { ikona } from '../komponenty/ikony.js';
@@ -28,12 +28,15 @@ function bieznia(w) {
   const r = w.rozgrzewka, sek = Math.max(0, (teraz() - r.start) / 1000), walking = r.co === 'Walking pad', b = stan.plan.bezpieczenstwo;
   // Zadanie zero (zdjęcia i ustawienia maszyn) dotyczy siłowni; w domu nie ma czego fotografować.
   const pierwszyRaz = !dane.maszyny.length && w.pozycje.length > 0 && w.miejsce !== 'dom' && w.rodzaj !== 'dom';
+  // W domu: sprzęt, który dokument wersji domowych każe sprawdzić przed treningiem (wieża), o ile dzisiejsze ćwiczenia go używają.
+  const sprzet = w.miejsce === 'dom' && stan.plan.dom ? bezpieczenstwoPrzedTreningiem(stan.plan, w.kolej.map((i) => w.pozycje[i])) : [];
   return html`<section class="view view-sesja">${naglowekSesji(w, false)}
     <div class="ex-title"><h1 class="t-h2">${r.co}</h1><p class="t-sub">${zakres(r.minuty)} min${r.predkosc ? ', ' + liczba(r.predkosc[0]) + '–' + liczba(r.predkosc[1]) + ' km/h' : ''}. Tempo, przy którym możesz swobodnie rozmawiać.</p></div>
     <div class="timer"><div class="ring"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44" stroke-dasharray=${OBWOD} stroke-dashoffset=${OBWOD * (1 - Math.min(1, sek / (r.minuty[1] * 60)))}/></svg>
       <div class="ring-in"><span class="tval num" data-fit>${mmss(sek)}</span><span class="tsub">cel: ${zakres(r.minuty)} min</span></div></div></div>
     ${pierwszyRaz ? html`<div class="hint first">${ikona('cam')}<span>Zadanie zero: po bieżni obejdź strefę maszyn. Przy każdym ćwiczeniu przypomnę o zdjęciu maszyny i zapisaniu ustawienia.</span></div>` : nothing}
     <div class="hint">${ikona('warn')}<span>${walking ? 'Na koniec zwolnij na 1–2 min, zamiast schodzić od razu.' : w.schlodzenie ? 'Zwolnij do marszu na ' + W.schlodzenieMin(w) + ' min, zamiast schodzić od razu.' : b.poBiezni} ${b.bieznia}</span></div>
+    ${sprzet.length ? html`<div class="hint sprzet">${ikona('info')}<span>${sprzet.join(' ')}</span></div>` : nothing}
     <button class="btn btn-primary" @click=${() => W.biezniaZrobiona()}>${walking ? 'Walking pad zrobiony' : 'Bieżnia zrobiona'}</button>
     <button class="btn-quiet" @click=${() => W.bieznieOdNowa()}>${ikona('timer', 18)}<u>Dopiero zaczynam: licz od teraz</u></button>
     <p class="t-cap">${b.przerwijNatychmiast}</p>
@@ -145,9 +148,13 @@ function wskazowki(c, m, v, l, przerwa) {
   // Uwagi z planu 5–16: do tej pozycji sesji (np. „wariant lżejszy niż w A/C”) i do wariantu ćwiczenia („łokieć do biodra”).
   // Sama informacja o wariancie domyślnym i o superserii nie jest wskazówką: pierwszą widać po ćwiczeniu, drugą w podtytule.
   const zSesji = c.uwagaSesji && !/^superseria/.test(c.uwagaSesji) && !/^domyślnie T\d\d$/.test(c.uwagaSesji) ? c.uwagaSesji.replace(/T\d\d/g, (id) => (NAZWY[id] ? mala(NAZWY[id]) : id)) : null;
-  for (const u of [zSesji, c.uwagaWariantu ? zNazwami(c.uwagaWariantu) : null]) if (u) zdania.push('Z planu: ' + u + '.');
+  // Uwaga zamiennika domowego jest warunkiem wyboru („gdy podciąganie wychodzi na mniej niż 3 powtórzenia”) i stoi
+  // w arkuszu zamiany; tutaj idzie tylko uwaga wersji z planu, o ile nie powtarza komunikatu bezpieczeństwa.
+  const zBezp = c.id in ((stan.plan.dom && stan.plan.dom.bezpieczenstwo.cwiczenia) || {}) ? stan.plan.dom.bezpieczenstwo.cwiczenia[c.id].toLowerCase() : '';
+  const uwagaW = c.uwagaWariantu && !(domowa && (!c.glowna || zBezp.includes(c.uwagaWariantu.toLowerCase()))) ? zNazwami(c.uwagaWariantu) : null;
+  for (const u of [zSesji, uwagaW]) if (u) zdania.push('Z planu: ' + u + '.');
   // Ćwiczenie z własnym tempem albo warunkiem końca serii (negatywne podciąganie, deska bokiem w domu).
-  const jakKonczyc = [c.tempo ? 'każde powtórzenie to ' + c.tempo : null, c.koniec].filter(Boolean);
+  const jakKonczyc = [c.tempo ? 'każde powtórzenie to ' + c.tempo : null, c.koniec ? c.koniec.replace(' < ', ' krótsze niż ') : null].filter(Boolean);
   if (jakKonczyc.length) zdania.push('Z planu: ' + jakKonczyc.join('; ') + '.');
   // Wersja domowa planu 1–4 od poziomu 3: ostatnia seria do upadku tam, gdzie tabela autora planu to przewiduje.
   if (domowa && c.ostatniaSeria) zdania.push('Z planu domowego: ostatnia seria do upadku (RIR ' + c.ostatniaSeria + ')' + (c.serie > 1 ? ', wcześniejsze z zapasem ' + c.rir : '') + '.');
@@ -169,7 +176,8 @@ function wolneWstawanie(c) {
 function bezpieczenstwoDomu(w, idx, c, l, przerwa) {
   if (l.length || przerwa || w.miejsce !== 'dom' || !stan.plan.dom) return nothing;
   const zdania = bezpieczenstwoPrzedSeria(stan.plan, w.pozycje, w.kolej, idx);
-  if (c.bezUpadku && w.rodzaj !== 'lekka' && !zdania.some((z) => /^Bez upadku/.test(z))) zdania.unshift('Bez upadku: zostaw zapas.');
+  // „Bez upadku” ma sens przy serii liczonej w powtórzeniach z RIR; ćwiczenie na czas i negatywy mają własny warunek końca.
+  if (c.bezUpadku && c.rir != null && w.rodzaj !== 'lekka' && !zdania.some((z) => /^Bez upadku/.test(z))) zdania.unshift('Bez upadku: zostaw zapas.');
   return zdania.length ? html`<div class="hint bezp">${ikona('warn')}<span>${zdania.join(' ')}</span></div>` : nothing;
 }
 function cwiczenie(w) {

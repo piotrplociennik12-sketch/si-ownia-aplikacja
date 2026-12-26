@@ -96,7 +96,8 @@ export function ekranPo() {
   // Wersja skrócona zamiast sesji z kolejki: sesja wraca na najbliższy dzień, na który plan ją przewiduje.
   // O tym, czy dzień miał sesję z kolejki, mówi zapis wizyty (pole `zaplanowana`), a nie dzisiejsze ustawienia.
   const u = W.ustawieniaPlanu(), nowy = w.plan === '5-16', zKolejki14 = Object.values(stan.plan.harmonogramy).flatMap((h) => h.kolejkaStart);
-  const zamiastCiezkiej = kod === 'S' && (nowy ? RDZEN.includes(sesja516ZId(w.zaplanowana)) : zKolejki14.includes(w.zaplanowana));
+  // To samo dotyczy „Dom D” wybranego jako krótka sesja awaryjna: dzień jest zaliczony, a sesja z kolejki zostaje następna.
+  const zamiastCiezkiej = (kod === 'S' || w.awaryjna === true) && (nowy ? RDZEN.includes(sesja516ZId(w.zaplanowana)) : zKolejki14.includes(w.zaplanowana));
   const wraca = !zamiastCiezkiej ? null : !nowy ? nastepnyDzienCiezki(stan.plan, u.wariant, w.dzien)
     : stan.plan516 && aktywny516(u, w.dzien) ? nastepnyDzienRdzenia(stan.plan516, u, w.dzien) : null;
   const wracajaca = wraca ? nazwaSesji(stan.plan, stan.plan516, w.zaplanowana) || w.nazwa : null;

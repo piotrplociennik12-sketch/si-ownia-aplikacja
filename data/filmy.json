@@ -702,5 +702,530 @@
     "kanal": "KevTheTrainer"
    }
   ]
+ },
+ "T05:hantle": {
+  "videoId": "Ags9JoezCFg",
+  "start": 0,
+  "title": "Odwrotne rozpiętki z hantlami w opadzie tułowia(Bent Over Dumbbell Reverse Fly)",
+  "kanal": "Jacek Lewiński",
+  "short": true,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "kFbx_KdzUKY",
+    "title": "How To Do Dumbbell Bent Over Reverse Fly | Exercise Demo",
+    "kanal": "OriGym"
+   },
+   {
+    "videoId": "YJpjGv8O8rs",
+    "title": "Odwrotne rozpiętki w opadzie tułowia / Bent over reverse fly",
+    "kanal": "Tomasz Fiks - Longevity Performance"
+   }
+  ]
+ },
+ "T06:lezac": {
+  "videoId": "nRtVSYOMcII",
+  "start": 0,
+  "title": "How To Do: Dumbbell Raise - Lateral Floor | Shoulder Workout Exercise",
+  "kanal": "Fitway - Workout Trainer",
+  "short": false,
+  "pewnosc": "średnia",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "CnGvIAjl-Lc",
+    "title": "How To: Side Lying Dumbbell Raise",
+    "kanal": "Live Lean TV Daily Exercises"
+   },
+   {
+    "videoId": "RKL_sZtQKZQ",
+    "title": "How to perform Dumbbell Lying Lateral Raises",
+    "kanal": "Menno Henselmans"
+   }
+  ]
+ },
+ "T08:mlotkowy": {
+  "videoId": "CFBZ4jN1CMI",
+  "start": 0,
+  "title": "How to do a Dumbbell Hammer Curl",
+  "kanal": "National Academy of Sports Medicine (NASM)",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "cGCbs0PNvW0",
+    "title": "How to perform a dumbbell hammer curl",
+    "kanal": "Human Kinetics"
+   },
+   {
+    "videoId": "i_bbQJI7Y7M",
+    "title": "Naprzemienne uginanie przedramion z hantlami chwytem młotkowym stojąc",
+    "kanal": "budujmase.pl"
+   }
+  ]
+ },
+ "T11:guma": {
+  "videoId": "_vTSTvW_F3o",
+  "start": 0,
+  "title": "The Pallof Press is a great anti-rotation exercise & works perfectly with resistance bands!",
+  "kanal": "Clench Fitness",
+  "short": true,
+  "pewnosc": "średnia",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "N9v7kO4BXuM",
+    "title": "Pallof press",
+    "kanal": "Karta MultiSport"
+   },
+   {
+    "videoId": "0ccIHhhNYe8",
+    "title": "Pallof press",
+    "kanal": "takimalydzik"
+   }
+  ]
+ },
+ "T15:podloga": {
+  "videoId": "WDIpL0pjun0",
+  "start": 0,
+  "title": "How to do a Push-Up | Proper Form & Technique | NASM",
+  "kanal": "National Academy of Sports Medicine (NASM)",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "ba8tr1NzwXU",
+    "title": "The Perfect Push Up!",
+    "kanal": "SaturnoMovement"
+   },
+   {
+    "videoId": "pWnb2fIZSn0",
+    "title": "Ćwiczenie: Pompka - Atlas ćwiczeń - Michał Wrzosek by Olimp Sport Nutrition",
+    "kanal": "Olimp Sport Nutrition"
+   }
+  ]
+ },
+ "T16:kettlebell": {
+  "videoId": "61H4-MgD4XM",
+  "start": 0,
+  "title": "How To Do: Kettlebell Row - On Bench Single Arm | Back Workout Exercise",
+  "kanal": "Fitway - Workout Trainer",
+  "short": false,
+  "pewnosc": "średnia",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "mP-W9nmrtRc",
+    "title": "Trening domowy, wiosłowanie kettlem jednorącz, side split squat",
+    "kanal": "Teraz Sport"
+   },
+   {
+    "videoId": "eQLvFed1noc",
+    "title": "Single Arm Kettlebell Row Bench Supported -efitpropt",
+    "kanal": "eFitProPT"
+   }
+  ]
+ },
+ "T20:kettlebell": {
+  "videoId": "MWHIs0zxkCU",
+  "start": 0,
+  "title": "How to do a Kettlebell Goblet Squat",
+  "kanal": "National Academy of Sports Medicine (NASM)",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "7-80HiXX1K8",
+    "title": "Goblet Squat [How To]",
+    "kanal": "Le Sweat"
+   },
+   {
+    "videoId": "0eW8av1WC4g",
+    "title": "The Right Way to Do a Kettlebell Goblet Squat",
+    "kanal": "Pat Flynn"
+   }
+  ]
+ },
+ "T23": {
+  "videoId": "qALakTR1nRI",
+  "start": 0,
+  "title": "Dumbbell Pullover on Floor",
+  "kanal": "Onnit Academy",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "yDtIgObdKsU",
+    "title": "Dumbbell Floor Pullover with Straight Arm",
+    "kanal": "Margaret Martin, Physical Therapist"
+   },
+   {
+    "videoId": "k4S6iAyawpQ",
+    "title": "Przenoszenie hantla za głowę na ławce poziomej",
+    "kanal": "budujmase.pl"
+   }
+  ]
+ },
+ "T24": {
+  "videoId": "XY8KzdDcMFg",
+  "start": 0,
+  "title": "How To Do A Reverse Crunch",
+  "kanal": "PureGym",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "2BnImdntetA",
+    "title": "How To Do Reversed Crunch | Correct Form",
+    "kanal": "Calixpert"
+   },
+   {
+    "videoId": "nYcE7-Dhpzk",
+    "title": "Reverse Crunch: How To (3 steps to proper form)",
+    "kanal": "Born Fitness"
+   }
+  ]
+ },
+ "T25": {
+  "videoId": "GnOtkztXWQs",
+  "start": 0,
+  "title": "How To Do: Dumbbell Crunch - Floor | Ab Workout Exercise",
+  "kanal": "Fitway - Workout Trainer",
+  "short": false,
+  "pewnosc": "średnia",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "k016Kj01l6w",
+    "title": "Atlas ćwiczeń \"Aktywnie po Zdrowie\" - 7. Spięcia brzucha z obciążeniem.",
+    "kanal": "Piotr Suski - trener medyczny"
+   },
+   {
+    "videoId": "2k_OJw9uxBM",
+    "title": "Weighted Crunch Plate on Chest | Functional | Strength and Conditioning Exercises",
+    "kanal": "Rehab My Patient"
+   }
+  ]
+ },
+ "T26": {
+  "videoId": "K8bKxVcwjrk",
+  "start": 0,
+  "title": "How To Do A Diamond Push up",
+  "kanal": "PureGym",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "-fTwCfbBMHc",
+    "title": "How To Do Diamond Push-Ups | Correct Form",
+    "kanal": "Calixpert"
+   },
+   {
+    "videoId": "8NU0ytSKpCM",
+    "title": "Pompki diamentowe - poprawna technika - Atlas ćwiczeń",
+    "kanal": "FitRepublic"
+   }
+  ]
+ },
+ "T31": {
+  "videoId": "T0Y3OBF1bNI",
+  "start": 0,
+  "title": "How To Do A Dumbbell Floor Press",
+  "kanal": "PureGym",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "maCG2yJl34o",
+    "title": "How to PROPERLY Dumbbell Floor Press #chestworkout #fitness #musclebuilding",
+    "kanal": "Colossus Fitness"
+   },
+   {
+    "videoId": "DVEU2eGSQvU",
+    "title": "Wyciskanie hantli na podłodze (Floor Press): jak poprawnie wykonać ćwiczenie?",
+    "kanal": "4F official"
+   }
+  ]
+ },
+ "T31:rozpietki": {
+  "videoId": "bgC53-J-6gA",
+  "start": 0,
+  "title": "How To Do A Dumbbell Floor Fly",
+  "kanal": "PureGym",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "fUWA_KAXKyQ",
+    "title": "How to Dumbbell Floor Fly",
+    "kanal": "Total Body Training"
+   },
+   {
+    "videoId": "LPxiXYW7kmo",
+    "title": "How To: Dumbbell Fly On Floor",
+    "kanal": "Live Lean TV Daily Exercises"
+   }
+  ]
+ },
+ "T32": {
+  "videoId": "Q23-_Zv5uN4",
+  "start": 0,
+  "title": "Podciąganie na drążku podchwytem",
+  "kanal": "budujmase.pl",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "eeEf3LKchrY",
+    "title": "Podciąganie na drążku podchwytem",
+    "kanal": "Inżynier Ciała"
+   },
+   {
+    "videoId": "TUPvXqv0Mt8",
+    "title": "How to do Chin-Ups",
+    "kanal": "REP"
+   }
+  ]
+ },
+ "T33": {
+  "videoId": "yT5AnS9OwAw",
+  "start": 0,
+  "title": "Pull Ups For Beginners [3 of 6] Negative Pull Ups",
+  "kanal": "Unity Gym",
+  "short": true,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "Jc9uFexxJ-I",
+    "title": "Jumping Chin-Up Negatives | Exercise Technique Library",
+    "kanal": "Dr. Jacob Goodin"
+   },
+   {
+    "videoId": "m9fdEVQtqSE",
+    "title": "JAK ROBIĆ NEGATYWY NA DRĄŻKU #podciąganie #shorts #kalistenika",
+    "kanal": "Cezary Dymkowski"
+   }
+  ]
+ },
+ "T34": {
+  "videoId": "mxOHx4_LUuI",
+  "start": 0,
+  "title": "Pompki na poręczach klatka piersiowa",
+  "kanal": "budujmase.pl",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "sO2fIy44OUk",
+    "title": "How To Do Dips | Correct Form",
+    "kanal": "Calixpert"
+   },
+   {
+    "videoId": "yN6Q1UI_xkE",
+    "title": "How To Do Dips For A Bigger Chest and Shoulders (Fix Mistakes!)",
+    "kanal": "Jeff Nippard"
+   }
+  ]
+ },
+ "T35": {
+  "videoId": "2XDPNh7a8p8",
+  "start": 0,
+  "title": "How To Do A FLOOR LYING DUMBBELL TRICEP EXTENSION | Exercise Demonstration Video and Guide",
+  "kanal": "Live Lean TV Daily Exercises",
+  "short": false,
+  "pewnosc": "średnia",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "uHxMt78puXI",
+    "title": "Jednoczesne prostowanie przedramion z hantlami leżąc tyłem na ławce poziomej",
+    "kanal": "budujmase.pl"
+   },
+   {
+    "videoId": "O5-9vxVwiC4",
+    "title": "Floor Tricep Extensions",
+    "kanal": "Fitness Pros LLC"
+   }
+  ]
+ },
+ "T36": {
+  "videoId": "O7iDA3ory-w",
+  "start": 0,
+  "title": "How To Do Hanging Knee Raises",
+  "kanal": "PureGym",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "IHOFHNWn0_M",
+    "title": "How To Do Hanging Knee Raises | Correct Form",
+    "kanal": "Calixpert"
+   },
+   {
+    "videoId": "GQL5JLk1iJI",
+    "title": "Unoszenie kolan w zwisie na drążku Ćwiczenie na brzuch",
+    "kanal": "Fitomento"
+   }
+  ]
+ },
+ "T37": {
+  "videoId": "iq5D5SU2Oq4",
+  "start": 0,
+  "title": "How To Do Kettlebell Suitcase Carry | Exercise Demo",
+  "kanal": "OriGym",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "r4FYVpGdVyk",
+    "title": "Single Arm Kettlebell Suitcase Carry",
+    "kanal": "Physical Therapy First"
+   },
+   {
+    "videoId": "uyLb4RaOh_M",
+    "title": "Spacer farmera jednorącz z kettlebell / Kettlebell one arm side carry",
+    "kanal": "Body Condition Center - Trening Personalny"
+   }
+  ]
+ },
+ "T38": {
+  "videoId": "MpyEGXCLS8M",
+  "start": 0,
+  "title": "Band Pull-Apart",
+  "kanal": "Testosterone Nation",
+  "short": true,
+  "pewnosc": "średnia",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "smSSXITNpCI",
+    "title": "How To Do Band Pull Aparts",
+    "kanal": "Rogue Fitness"
+   },
+   {
+    "videoId": "U2aKexwAWfM",
+    "title": "How to Do Band Pull-Aparts | Posture & Shoulder Strength Exercise",
+    "kanal": "Spine Body Collective"
+   }
+  ]
+ },
+ "T39": {
+  "videoId": "A0Vt-TcdwF8",
+  "start": 0,
+  "title": "Hand Supported Sissy Squats",
+  "kanal": "The Barbell Physio",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "NPZavjAY_pI",
+    "title": "Assisted & Unassisted Sissy Squat",
+    "kanal": "Lima Wellness Pros"
+   },
+   {
+    "videoId": "27h1Ew5GWgM",
+    "title": "Assisted Sissy Squat Exercise Demo",
+    "kanal": "Annie Miller"
+   }
+  ]
+ },
+ "T40": {
+  "videoId": "TtCGepVWDQc",
+  "start": 0,
+  "title": "Towel Hamstring Curl",
+  "kanal": "Girls Gone Strong | Women's Health & Fitness",
+  "short": true,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "IjFnVz0nR5s",
+    "title": "FPFL Bodyweight: Slider Hamstring Curls",
+    "kanal": "David William Rosales"
+   },
+   {
+    "videoId": "cWSsWpuxmYM",
+    "title": "Towel Hamstring Curls",
+    "kanal": "Nick Brattain"
+   }
+  ]
+ },
+ "T41": {
+  "videoId": "gjr-QAdsq4o",
+  "start": 0,
+  "title": "Single Arm Kettlebell Press Exercise | Onnit Tutorial",
+  "kanal": "Onnit",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "CAx-Goxg6OI",
+    "title": "Single Arm Kettlebell Overhead Press",
+    "kanal": "Tyler McAloon"
+   },
+   {
+    "videoId": "X-uFqWtjpGI",
+    "title": "How to do a Kettlebell Overhead Press",
+    "kanal": "National Academy of Sports Medicine (NASM)"
+   }
+  ]
+ },
+ "T42": {
+  "videoId": "0v7_3kAvyyE",
+  "start": 0,
+  "title": "Martwy ciąg na jednej nodze z kettlem",
+  "kanal": "Any Fitness Coach",
+  "short": true,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "-w3gokw_s7w",
+    "title": "Kettlebell Single Leg Single Arm Romanian Deadlift - OPEX Exercise Library",
+    "kanal": "OPEX Fitness"
+   },
+   {
+    "videoId": "6pEL3KxnlEo",
+    "title": "How to do a Single-Leg Romanian Deadlift",
+    "kanal": "National Academy of Sports Medicine (NASM)"
+   }
+  ]
+ },
+ "T15:pauza-2s": {
+  "videoId": "WDIpL0pjun0",
+  "start": 0,
+  "title": "How to do a Push-Up | Proper Form & Technique | NASM",
+  "kanal": "National Academy of Sports Medicine (NASM)",
+  "short": false,
+  "pewnosc": "wysoka",
+  "zrodlo": "dobór z 26.12.2026 po tytule i kanale; treść filmu nieoglądana",
+  "alternatywy": [
+   {
+    "videoId": "ba8tr1NzwXU",
+    "title": "The Perfect Push Up!",
+    "kanal": "SaturnoMovement"
+   },
+   {
+    "videoId": "pWnb2fIZSn0",
+    "title": "Ćwiczenie: Pompka - Atlas ćwiczeń - Michał Wrzosek by Olimp Sport Nutrition",
+    "kanal": "Olimp Sport Nutrition"
+   }
+  ]
  }
 }
