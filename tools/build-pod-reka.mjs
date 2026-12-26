@@ -109,7 +109,7 @@ const kroje = czytaj('app/css/kroje.css').replace(/url\("\.\.\/kroje\/([^"]+)"\)
 
 const dzialy = [
   { id: 'odpowiedz', tytul: 'Odpowiedz', html: `<p class="wstep">${t.odpowiedz.wstep}</p><div class="stos">
-      <div class="rzad"><button class="btn maly" type="button" data-rekomendacje>Zaznacz rekomendacje</button><button class="btn maly" type="button" data-wyczysc>Wyczyść odpowiedzi</button></div>
+      <div class="rzad">${pozycje.some((p) => p.rodzaj === 'decyzja') ? '<button class="btn maly" type="button" data-rekomendacje>Zaznacz rekomendacje</button>' : ''}<button class="btn maly" type="button" data-wyczysc>Wyczyść odpowiedzi</button></div>
       ${t.odpowiedz.grupy.map(grupa).join('\n')}
       <div class="gotowa"><h3><label for="gotowa-odpowiedz">Gotowa odpowiedź</label></h3>
         <textarea id="gotowa-odpowiedz" readonly spellcheck="false"></textarea>

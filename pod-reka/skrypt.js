@@ -70,7 +70,8 @@
     var zrobione = wymagane.filter(function (p) { return !!stan.o[id(p)]; }).length;
     pozycje().forEach(function (p) { p.classList.toggle('brak', rodzaj(p) !== 'sprawdzenie' && p.getAttribute('data-opcjonalne') === null && !stan.o[id(p)]); });
     var pole = $('#gotowa-odpowiedz'); if (pole) pole.value = tekstOdpowiedzi();
-    $$('[data-ile]').forEach(function (el) { el.textContent = zrobione + ' z ' + wymagane.length; });
+    // Gdy żadna pozycja nie jest obowiązkowa, „0 z 0” nic nie mówi: pasek pisze wprost, że nic nie czeka.
+    $$('[data-ile]').forEach(function (el) { el.textContent = wymagane.length ? zrobione + ' z ' + wymagane.length : 'nic nie czeka'; });
     var spr = pozycje().filter(function (p) { return rodzaj(p) === 'sprawdzenie'; });
     $$('[data-ile-spr]').forEach(function (el) { el.textContent = spr.filter(function (p) { return !!stan.o[id(p)]; }).length + ' z ' + spr.length; });
   }

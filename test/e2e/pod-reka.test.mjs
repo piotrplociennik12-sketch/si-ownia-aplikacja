@@ -38,29 +38,33 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   const odpowiedz = () => strona.locator('#gotowa-odpowiedz').inputValue();
   const ile = () => strona.locator('.pasek [data-ile]').innerText();
   assert.equal(await strona.locator('h1').innerText(), 'Pod ręką');
-  // Wydanie 13 z 26.12.2026: 8 decyzji (3 nowe o treningu w domu, 5 starszych) i 2 wymagane informacje z telefonu.
-  assert.equal(await ile(), '0 z 10');
-  assert.match(await odpowiedz(), /^Odpowiedź do pliku „Pod ręką”, wydanie \d\d\.\d\d\.\d{4}( \(\d\))?\nBez odpowiedzi: D1, D2, D3, D4, D5, D6, D7, D8, I1, I2$/);
+  // Wydanie 14 z nocy 26/27.12.2026: właściciel rozstrzygnął wszystkie osiem pytań, więc w pliku nie ma żadnej decyzji
+  // ani pozycji obowiązkowej. Pasek na dole mówi to wprost, a przycisku rekomendacji nie ma, bo nie miałby czego zaznaczać.
+  assert.equal(await ile(), 'nic nie czeka');
+  assert.match(await odpowiedz(), /^Odpowiedź do pliku „Pod ręką”, wydanie \d\d\.\d\d\.\d{4}( \(\d\))?$/);
+  assert.equal(await strona.locator('[data-poz][data-rodzaj="decyzja"]').count(), 0, 'żadna decyzja nie czeka');
+  assert.equal(await strona.getByRole('button', { name: 'Zaznacz rekomendacje' }).count(), 0);
+  assert.equal(await strona.locator('#wersja-ios-pole').count(), 0, 'wersja iOS jest już podana');
+  // Nowe działy: weryfikacja po okresie bez zmian oraz drugie urządzenie i synchronizacja.
+  const dzial = async (id) => (await strona.locator('#' + id).innerText()).replace(/\s+/g, ' ');
+  assert.match(await dzial('weryfikacja'), /na razie zostawiamy w spokoju[\s\S]+3 stycznia[\s\S]+10 stycznia[\s\S]+RIR 1[\s\S]+Co wtedy rozstrzygamy/);
+  assert.match(await dzial('urzadzenia'), /Dane się nie synchronizują[\s\S]+zastępuje[\s\S]+Czego wymagałaby synchronizacja[\s\S]+99 USD/);
+  assert.match(await dzial('co-nowego'), /Twoje odpowiedzi z 26 grudnia[\s\S]+B: zostają zaplanowane godziny[\s\S]+27\.2\.1/);
+  assert.doesNotMatch(await strona.locator('body').innerText(), /Trzy nowe pytania|Pięć starszych pytań|pytanie na górze pliku|pierwsze pytanie w tym pliku/);
 
-  // Jedna odpowiedź ręcznie, reszta decyzji przyciskiem rekomendacji; ręczny wybór zostaje.
-  await strona.locator('label.opcja', { has: strona.locator('#koniec-od-biezacej-chwili-B') }).click();
-  assert.match(await odpowiedz(), /D7 \(godzina końca przy późniejszym wyjściu\): B/);
-  await strona.getByRole('button', { name: 'Zaznacz rekomendacje' }).click();
-  const poRek = await odpowiedz();
-  assert.match(poRek, /D1 \(zapas w domu od poziomu 3\): A\nD2 \(kolejność progresji w domu\): A\nD3 \(„Dom D” a kolejka\): A\nD4 \(reguła o talii w przeglądzie\): A\nD5 \(trening bez telefonu a awans\): A\nD6 \(wieczorny przycisk powrotu\): A\nD7 \(godzina końca przy późniejszym wyjściu\): B\nD8 \(porządek na GitHubie\): A/);
-  assert.equal(await ile(), '8 z 10');
-
-  await strona.locator('#wersja-ios-pole').fill('26.2');
-  assert.match(await odpowiedz(), /I1 \(wersja iOS\): 26\.2/);
-  assert.match(await odpowiedz(), /Bez odpowiedzi: I2$/);
-  // Pola nieobowiązkowe (uwagi po sesjach w domu, poprawki własnymi słowami) nie są na liście braków, ale wpisane
-  // trafiają do odpowiedzi.
+  // Pola nieobowiązkowe nie są na liście braków, ale wpisane trafiają do odpowiedzi, w kolejności z pliku.
+  await strona.locator('#uwagi-z-praktyki-pole').fill('za dużo dotknięć przy zapisie serii');
+  assert.match(await odpowiedz(), /I1 \(uwagi z praktyki\): za dużo dotknięć przy zapisie serii/);
   await strona.locator('#po-pierwszej-sesji-w-domu-pole').fill('podciąganie: 2 powtórzenia');
-  assert.match(await odpowiedz(), /I3 \(uwagi po sesjach w domu\): podciąganie: 2 powtórzenia/);
-  await strona.locator('#uwagi-pole').fill('Z12: w seriach przed ostatnią RIR 2');
-  assert.match(await odpowiedz(), /I5 \(poprawki\): Z12: w seriach przed ostatnią RIR 2/);
+  assert.match(await odpowiedz(), /I2 \(uwagi po sesjach w domu\): podciąganie: 2 powtórzenia/);
+  await strona.locator('#wiersz-ekran-pole').fill('Ekran: ekran 440×956');
+  assert.match(await odpowiedz(), /I3 \(wiersz „Ekran”\): Ekran: ekran 440×956/);
   await strona.locator('#pomiar-ramienia-i-klatki-pole').fill('ramię prawe, napięte');
   assert.match(await odpowiedz(), /I4 \(sposób pomiaru ramienia i klatki\): ramię prawe, napięte/);
+  await strona.locator('#uwagi-pole').fill('Z12: w seriach przed ostatnią RIR 2');
+  assert.match(await odpowiedz(), /I5 \(poprawki\): Z12: w seriach przed ostatnią RIR 2/);
+  assert.doesNotMatch(await odpowiedz(), /Bez odpowiedzi/);
+  assert.equal(await ile(), 'nic nie czeka');
 
   // Raport z telefonu: dwa punkty ręcznie, reszta jednym przyciskiem.
   await strona.locator('details.zwin:has([data-poz]) > summary').click();
@@ -68,7 +72,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   await strona.locator('label', { has: strona.locator('#odbior-ustawienia-516-zle') }).click();
   assert.match(await odpowiedz(), /Raport z telefonu: działa 18; nie działa 20; bez odpowiedzi 1–17, 19, 21–37/);
   await strona.getByRole('button', { name: 'Zaznacz „działa” w pozostałych' }).click();
-  assert.match(await odpowiedz(), /Raport z telefonu: działa 1–19, 21–37; nie działa 20\n/);
+  assert.match(await odpowiedz(), /Raport z telefonu: działa 1–19, 21–37; nie działa 20$/);
   assert.equal(await strona.locator('summary [data-ile-spr]').innerText(), '37 z 37');
 
   // Kopiowanie z paska na dole.
@@ -92,7 +96,7 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   const przed = await odpowiedz();
   await strona.reload();
   assert.equal(await odpowiedz(), przed);
-  assert.equal(await strona.locator('#koniec-od-biezacej-chwili-B').isChecked(), true);
+  assert.equal(await strona.locator('#uwagi-z-praktyki-pole').inputValue(), 'za dużo dotknięć przy zapisie serii');
 
   // Układ na telefonie: bez przewijania w poziomie, cele dotyku co najmniej 44 px.
   const uklad = await strona.evaluate(() => {
@@ -106,7 +110,8 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   assert.equal(uklad.poziom, false, 'strona nie przewija się w poziomie');
 
   await strona.getByRole('button', { name: 'Wyczyść odpowiedzi' }).click();
-  assert.equal(await ile(), '0 z 10');
+  assert.equal(await ile(), 'nic nie czeka');
+  assert.match(await odpowiedz(), /^Odpowiedź do pliku „Pod ręką”, wydanie [^\n]+$/);
   assert.deepEqual(bledy, [], 'konsola bez błędów');
   await kontekst.close();
 });

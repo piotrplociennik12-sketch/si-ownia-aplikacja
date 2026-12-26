@@ -114,9 +114,9 @@ Wygląd i sposób działania ekranów opisuje kod wyboru z design mapy, ustalony
 
 ## 9. Pytania otwarte
 
-- Dokładna wersja iOS na telefonie.
 - Lista maszyn w klubie po zadaniu zero i ewentualne zmiany zamienników.
 - Zamienniki przypisane do konkretnych ćwiczeń, a nie do całych modułów (w module „ramiona” triceps nie może zamienić się w biceps).
-- Wersje domowe: liczby RIR w domu dla tygodni 5–16, zakres powtórzeń ćwiczeń z masą ciała w tygodniach 5–16, „Dom D” w tygodniach 5–16, oznaczenie „sufit sprzętu” i kilka drobiazgów z tabeli (prośba do autora planu o doprecyzowanie: `pod-reka/prosba-doprecyzowanie.md`). Potwierdzenie właściciela dla dwóch propozycji autora (niższy RIR od poziomu 3, kolejność progresji) i dla roli „Dom D” w kolejce: pytania w pliku „Pod ręką”.
+- Wersje domowe: liczby RIR w domu dla tygodni 5–16, zakres powtórzeń ćwiczeń z masą ciała w tygodniach 5–16, „Dom D” w tygodniach 5–16, oznaczenie „sufit sprzętu” i kilka drobiazgów z tabeli (prośba do autora planu o doprecyzowanie: `pod-reka/prosba-doprecyzowanie.md`). Dwie propozycje autora (niższy RIR od poziomu 3, kolejność progresji) i rolę „Dom D” w kolejce właściciel potwierdził 26.12.2026.
+- Zapis serii do upadku jako RIR 0 (dziś najmniejsza wartość to 1): do rozstrzygnięcia przy weryfikacji po okresie bez zmian.
 - Plan na tydzień 5 i dalej.
 - Sposób wysyłania powiadomień w osobnym etapie (GitHub Pages nie uruchamia kodu po stronie serwera).

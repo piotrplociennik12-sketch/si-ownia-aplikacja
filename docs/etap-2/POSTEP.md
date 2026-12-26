@@ -30,11 +30,13 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | Niezależny przegląd kodu trybu domowego | zrobione 26.12.2026 | Bez ustaleń krytycznych; 1 ważne (ekran powrotu w domu) i kilkanaście drobnych poprawionych przed wydaniem, 5 drobnych odłożonych. Opis w `../DECYZJE.md`, dział „Trening w domu na równi z siłownią”. |
 | Domowe wersje sesji A, B, L1, L2 (pełna równoważność domu i siłowni) | zrobione 26.12.2026, wersja 2C.3 | Dokument autora planu `PLAN_wersje_domowe.md` (wgrany przez właściciela 26.12.2026, nie trafia do repozytorium). Plan `PLAN-WERSJE-DOMOWE.md`, opis niżej, założenia Z121–Z140 w `../DECYZJE.md`. Na iPhonie niesprawdzone. |
 | Niezależny przegląd kodu wersji domowych | zrobione 26.12.2026 | Bez ustaleń krytycznych; 5 ważnych i 7 mniejszych poprawionych przed wydaniem (każde z testem, który najpierw nie przechodził), 8 drobnych odłożonych. Opis w `../DECYZJE.md`, dział „Niezależny przegląd kodu wersji domowych”. |
-| C3. Recenzja i odbiór | nie zaczęty | Przesunięty za zmianę „trening w domu” (26.12.2026). |
+| Odpowiedzi właściciela na osiem pytań z pliku „Pod ręką” | zapisane 26.12.2026 | Bez zmian w kodzie: wersja zostaje 2C.3. Opis w `../DECYZJE.md`, dział „Odpowiedzi właściciela z 26.12.2026 i okres bez zmian do weryfikacji”. Gałąź `main` przesunięta za zgodą właściciela. |
+| Okres bez zmian do weryfikacji | od 26.12.2026 | Decyzja właściciela: aplikacja ma się sprawdzić w praktyce, weryfikacja za 1–2 tygodnie (około 2–10.01.2027). Do tego czasu bez nowych wersji, chyba że sam poprosi. |
+| C3. Recenzja i odbiór | nie zaczęty | Przesunięty za zmianę „trening w domu” (26.12.2026); do rozstrzygnięcia przy weryfikacji. |
 
 Krok B1 (2B.4), planowany dzień wolny (2B.5), reszta kroku B2 i krok C2 (2B.6), ciężka sesja do wyboru każdego dnia (2B.7 i 2B.8) oraz krok C1 (2C.1, zgoda właściciela z 24.12.2026: „Zacznij check-in”) są wydane. Następne: uwagi właściciela z telefonu (pierwszy check-in wypada w niedzielę 27.12.2026, pierwszy przegląd po 2 tygodniach 3.01.2027), potem krok C3 (recenzja i odbiór całości). Powiadomienia są osobnym etapem po C3. Decyzja właściciela z 25.12.2026 („Poczekaj na niedzielę”): kroku C3 nie zaczynać przed jego pierwszym check-inem w niedzielę 27.12.2026.
 
-Zmiana kierunku z 26.12.2026: właściciel przetestował aplikację w praktyce („na razie nie mam uwag”), na razie nie chodzi na siłownię i chce w domu treningu równoważnego siłowni, łącznie z ciężkimi dniami. Kolejność: (1) część niezależna od dokumentu planu, wydana jako 2C.2; (2) domowe wersje sesji z dokumentu autora planu, wydane jako 2C.3; (3) dopiero potem krok C3. Następne: uwagi właściciela po pierwszych sesjach w domu, odpowiedź autora planu na prośbę o doprecyzowanie (`pod-reka/prosba-doprecyzowanie.md`, nieobowiązkowa; po niej RIR w planie 5–16 w domu), potem krok C3.
+Zmiana kierunku z 26.12.2026: właściciel przetestował aplikację w praktyce („na razie nie mam uwag”), na razie nie chodzi na siłownię i chce w domu treningu równoważnego siłowni, łącznie z ciężkimi dniami. Kolejność: (1) część niezależna od dokumentu planu, wydana jako 2C.2; (2) domowe wersje sesji z dokumentu autora planu, wydane jako 2C.3; (3) dopiero potem krok C3. Następne: uwagi właściciela po pierwszych sesjach w domu, odpowiedź autora planu na prośbę o doprecyzowanie (`pod-reka/prosba-doprecyzowanie.md`, nieobowiązkowa; po niej RIR w planie 5–16 w domu), potem krok C3. Stan po odpowiedziach właściciela z 26.12.2026 (noc): osiem pytań rozstrzygniętych bez zmian w kodzie, gałąź główna zaktualizowana, a aplikacja zostaje w wersji 2C.3 do weryfikacji za 1–2 tygodnie (dział „Czeka na właściciela”).
 
 ## Wersja 2C.3 (26.12.2026): domowe wersje sesji z dokumentu autora planu
 
@@ -306,11 +308,12 @@ Podgląd nie zastępuje aplikacji z ikony: w ramce artefaktu nie działają osad
 
 Wszystko, na co czekamy, jest w pliku „Pod ręką” (treść w `pod-reka/tresc.mjs`); tu tylko skrót dla kolejnej sesji.
 
-1. Rzeczy otwarte w samym planie 5–16: data startu tygodnia 5 i tryb (ustawia w aplikacji).
-2. Decyzje z dokumentu wersji domowych: niższy RIR i ostatnia seria do upadku od poziomu 3 (bez odpowiedzi zostaje tabela autora), kolejność progresji w domu (bez odpowiedzi zostaje nowa), „Dom D” a kolejka i poziom (bez odpowiedzi nie zajmuje miejsca w kolejce). Starsze decyzje: reguła o talii w przeglądzie (czy aplikacja ma ją rozstrzygać sama), wpis wsteczny a awans poziomu, start wizyty z ekranu powrotu bez oceny porannej, godzina końca przy późniejszym wyjściu, gałąź główna. (Próg tygodnia przy dniach wolnych: rozstrzygnięty 23.12.2026, zostaje bez zmian.)
-3. Informacje: wersja iOS i linia „Ekran” z Ustawień aplikacji; sposób pomiaru ramienia i klatki; czy brzmienie reguły „Masa spada” odpowiada właścicielowi; uwagi po pierwszych sesjach w domu (liczba podciągnięć, oparcie wieży, podłoga, stopnie kettlebella, filmy, które nie pasują).
-4. Prośba do autora planu o doprecyzowanie (`pod-reka/prosba-doprecyzowanie.md`): właściciel wkleja ją w rozmowie z planem i wgrywa odpowiedź `PLAN_wersje_domowe_uzupelnienie.md`. Nieobowiązkowe przed końcem tygodnia 4.
-5. Raport z telefonu, opcjonalny.
+**Okres bez zmian (decyzja właściciela z 26.12.2026).** Aplikacja zostaje w wersji 2C.3 do weryfikacji, którą właściciel zapowiedział „za 1-2 tyg.” (około 2–10.01.2027). Nie wydawaj nowych wersji i nie zmieniaj `gh-pages`, dopóki sam o to nie poprosi. Jeśli zgłosi coś, co przeszkadza w treningu, popraw to jako osobne, małe wydanie.
+
+1. Weryfikacja: właściciel wraca z raportem z telefonu i uwagami (pola w pliku „Pod ręką”). Żadna decyzja nie czeka; osiem pytań rozstrzygnął 26.12.2026.
+2. Do rozstrzygnięcia przy weryfikacji, w tej kolejności: zapis serii do upadku jako RIR 0 (potrzebny od poziomu 3 planu domowego; do tego czasu seria do upadku jest zapisywana jako RIR 1), prośba do autora planu o doprecyzowanie (`pod-reka/prosba-doprecyzowanie.md`; odpowiedź `PLAN_wersje_domowe_uzupelnienie.md` powinna być przed startem tygodnia 5), data startu tygodnia 5 i tryb planu 5–16 (właściciel ustawia w aplikacji), krok C3, etap 3 (powiadomienia).
+3. Informacje nieobowiązkowe: wiersz „Ekran” z Ustawień aplikacji (tylko gdy pusty pas pod dolnym paskiem nadal widać; iOS właściciela to 27.2.1, więc aktualizacja systemu go nie usunie), sposób pomiaru ramienia i klatki, czy brzmienie reguły „Masa spada” mu odpowiada, uwagi po sesjach w domu (liczba podciągnięć, oparcie wieży, podłoga, stopnie kettlebella, filmy, które nie pasują).
+4. Synchronizacja między urządzeniami: pytanie „z ciekawości”, nie zakres. Odpowiedź i trzy możliwe drogi są w `../DECYZJE.md`.
 
 Adres e-mail w polu autora pierwszego commitu zostaje (decyzja właściciela z 18.12.2026, opis w `../DECYZJE.md`).
 

@@ -81,7 +81,7 @@ Właściciel zaakceptował `docs/etap-2/PLAN.md` słowami „Akceptuję plan”.
 | 4 | Zamienniki | Ta sama funkcja mięśnia. Serie i RIR z pozycji planu, zakres powtórzeń i przerwa z wiersza zamiennika. Suwnicę zastępuje para prostowanie i uginanie nóg po 1 serii. |
 | 5 | Nowy sprzęt domowy | Dom D zostaje jak w planie do końca 4. tygodnia. |
 | 6 | Wizyty sprzed aplikacji | Prosty wpis wsteczny: dzień i rodzaj wizyty (pełna, skrócona, opuszczona), bez serii. Ostatnie ciężary wpisuje się przy pierwszej sesji w aplikacji. |
-| 7 | Gałąź główna | Etap 1 scalony do `main` 17.12.2026. Kolejne scalenia po odbiorze punktów kontrolnych. |
+| 7 | Gałąź główna | Etap 1 scalony do `main` 17.12.2026. Kolejne scalenia po odbiorze punktów kontrolnych. Za zgodą właściciela z 26.12.2026 („Porządek na GitHubie: tak, zaktualizuj”) `main` przesunięta na stan gałęzi roboczej z wersją 2C.3; dalsze zmiany `main` nadal tylko za jego zgodą. |
 
 Założenia, którym właściciel się nie sprzeciwił: iOS 26 albo nowszy; system projektowy jako strona-galeria w repozytorium (bez osobnej kanwy w Claude Design); przewidywany czas wizyty 65 minut do czasu trzech własnych wizyt; zdanie celu i godzina wyjścia jako ustawienia; aplikacja sama pobiera nową wersję; praca na gałęzi `claude/etap-2-aplikacja`.
 
@@ -632,21 +632,50 @@ Odłożone, bez wpływu na trening w najbliższych tygodniach:
 
 Celowe usterki wprowadzane przez wykonawcę są opisane w `docs/etap-2/POSTEP.md`.
 
+## Odpowiedzi właściciela z 26.12.2026 i okres bez zmian do weryfikacji
+
+Właściciel odpowiedział na wszystkie pytania z trzynastego wydania pliku „Pod ręką” (tekst skopiowany z pliku i wklejony w rozmowie) i dopisał: „i na razie zostawiamy w spokoju - niech podziała, sprawdzi się w praktyce; za 1-2 tyg. weryfikacja”.
+
+### Osiem decyzji
+
+| Pytanie | Odpowiedź | Co to znaczy dla aplikacji | Potwierdza |
+|---|---|---|---|
+| Mniejszy zapas w domu od trzeciego poziomu planu | A: zostaje jak w tabeli autora planu | Bez zmian. Od poziomu 3 niższy RIR i ostatnia seria do upadku tam, gdzie tabela to przewiduje; reguła oceny porannej ma pierwszeństwo dla planu z harmonogramu. | Z124 |
+| Co robić w domu po dojściu do górnej granicy powtórzeń | A: nowa kolejność autora planu, najpierw ciężar | Bez zmian: powtórzenia, ciężar, tempo i pauza, trudniejszy wariant, wyższy zakres. | Z127 |
+| „Dom D” zamiast ciężkiej sesji: kolejka i poziom planu | A: „Dom D” nie zastępuje sesji z kolejki | Bez zmian: dzień zaliczony, sesja A albo B czeka, „Dom D” nie liczy się do poziomu ani do ciężkich sesji tygodnia. | Z121 |
+| Reguła o talii w przeglądzie po 2 i 4 tygodniach | A: zostaje do oceny właściciela | Bez zmian: przegląd pokazuje pomiary obok reguły, bez werdyktu. | Z90 |
+| Trening bez telefonu a awans poziomu planu | A: zostaje jak jest | Bez zmian: do awansu liczą się ciężkie sesje poprowadzone w aplikacji; wpis wsteczny zapala kratkę, ale awansu nie daje. | Z55 |
+| Wieczorny przycisk na ekranie powrotu a ocena poranna | A: jedno dotknięcie do wizyty | Bez zmian. | Z33 |
+| Godzina końca treningu przy późniejszym wyjściu | B: zostają zaplanowane godziny | Bez zmian. Właściciel odrzucił rekomendację „licz od teraz”: nie wracać do niej bez jego prośby. | brak założenia |
+| Porządek na GitHubie | A: tak, zaktualizuj | Gałąź `main` przesunięta na stan gałęzi roboczej (bez wymuszania; `main` była jej przodkiem). Strona i aplikacja na telefonie korzystają z `gh-pages`, więc nic się w nich nie zmieniło. | decyzja 7 z 17.12.2026 |
+
+Żadna odpowiedź nie zmienia kodu aplikacji: wersja zostaje 2C.3.
+
+### Dwie informacje z telefonu
+
+- **Wersja iOS: 27.2.1.** Apple opisało w informacjach o wydaniu Safari 26.1 poprawkę „Fixed a bottom gap appearing on layouts with viewport-sized fixed containers on iOS” (https://developer.apple.com/documentation/safari-release-notes/safari-26_1-release-notes). System właściciela jest nowszy, więc ma ją od dawna, a informacje o wydaniach Safari 26.2, 27.0, 27.1 i 27.2 (przeczytane 26.12.2026 w dokumentacji Apple) nie wymieniają ani podobnej poprawki, ani powrotu tego błędu. Wniosek: jeśli pusty pas pod dolnym paskiem kart nadal jest na telefonie, aktualizacja systemu go nie usunie i potrzebne będzie obejście w aplikacji. Zastrzeżenie: nie wiadomo, na jakim systemie powstał zrzut z 22.12.2026, ani czy pas jest jeszcze widoczny (właściciel po testach w praktyce nie zgłosił uwag).
+- **Wiersz „Ekran” z Ustawień aplikacji: brak.** W tym polu właściciel wpisał model telefonu (iPhone 17 Pro Max), który był już znany. Liczby są potrzebne tylko do obejścia pustego pasa, więc pozycja zostaje w pliku jako nieobowiązkowa: „tylko jeśli pas nadal widać”.
+
+### Okres bez zmian
+
+- Do weryfikacji (właściciel: „za 1-2 tyg.”, czyli mniej więcej 2–10 stycznia 2027; naturalne terminy to niedziele 3 i 10 stycznia, przy check-inie) aplikacja zostaje w wersji 2C.3. Nie wydaję nowych wersji i nie zmieniam `gh-pages`, chyba że właściciel sam o to poprosi, na przykład gdy coś przeszkodzi mu w treningu.
+- Odłożone do weryfikacji: zapis serii do upadku jako RIR 0 (plan domowy przewiduje taką serię od poziomu 3; do tego czasu właściciel zapisuje ją jako RIR 1), prośba do autora planu o doprecyzowanie (dobrze, żeby odpowiedź była przed startem tygodnia 5), krok C3 (przegląd całości i odbiór), etap 3 (powiadomienia).
+- Na weryfikację właściciel ma w pliku „Pod ręką” raport z telefonu i pola na uwagi; dział „Weryfikacja” mówi, co obserwować i co będzie wtedy do rozstrzygnięcia.
+
+### Pytanie o drugie urządzenie i synchronizację
+
+Właściciel zapytał w komentarzu do pliku, a potem w rozmowie („tak z ciekawości”), czy dane łączą się między urządzeniami i czego wymagałaby synchronizacja. To nie jest decyzja ani zakres prac; zapis jest tu po to, żeby kolejna sesja nie zaczynała tematu od zera.
+
+- Stan: dane się nie synchronizują (decyzje „bez kont, logowania i serwera” i „dane lokalnie na urządzeniu”). Przenosi je tylko plik kopii, który zastępuje wszystkie dane na urządzeniu docelowym (Z57).
+- Co byłoby potrzebne: miejsce na dane poza telefonem i sposób rozpoznania właściciela. Strona projektu (GitHub Pages) podaje wyłącznie pliki i niczego nie zapisuje, więc doszłaby osobna, mała usługa albo konto u dostawcy.
+- Trzy drogi, od najmniejszej: (1) automatyczna kopia całości w chmurze i pobieranie nowszej kopii na drugim urządzeniu, z szyfrowaniem po stronie telefonu; zmiana mała do średniej, ale naraz zapisuje jedno urządzenie; (2) łączenie rekord po rekordzie: znaczniki czasu i znaczniki usunięcia w każdym rekordzie, reguły konfliktu (na przykład dwie wizyty tego samego dnia przy zasadzie jednej wizyty dziennie), kolejka zapisów bez sieci; zmiana duża, skupiona w `baza/` i w zapisie wizyty, a reguły planu i ekrany zostają, bo regularność, poziom i wykresy liczą się z zapisanych wizyt; (3) aplikacja natywna z synchronizacją iCloud: pisanie od nowa i płatne konto deweloperskie Apple.
+- Temat wraca tylko na prośbę właściciela; wymagałby zmiany decyzji o braku kont i serwera oraz osobnego porównania usług z aktualnymi cennikami.
+
 ## Pytania, które wyszły w budowie
 
 Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
 
-Stan na 25.12.2026 po wydaniu 2C.1: osiem założeń z opcjami i pytanie o zamiennik tricepsa są rozstrzygnięte (dział „Odpowiedzi właściciela na osiem pytań”). W pliku „Pod ręką” (treść i opcje w `pod-reka/tresc.mjs`) czeka pięć decyzji; pozostałe założenia są tam do wglądu.
-
-| Pytanie | Rekomendacja | Bez odpowiedzi |
-|---|---|---|
-| Reguła o talii w przeglądzie po 2 i 4 tygodniach: czy aplikacja ma ją rozstrzygać sama | Zostawić ocenie właściciela: aplikacja pokazuje pomiary obok reguły | Zostaje jak jest |
-| Pełna wizyta wpisana wstecznie w dniu ciężkiej sesji a awans poziomu | Zostawić: do awansu liczą się sesje poprowadzone w aplikacji | Zostaje jak jest |
-| Start wizyty z ekranu powrotu wieczorem bez oceny porannej | Zostaje jedno dotknięcie (19A) | Zostaje jedno dotknięcie |
-| Godzina końca wizyty po planowej godzinie wyjścia | Liczyć od bieżącej chwili | Zostają planowe godziny |
-| Przesunięcie gałęzi głównej na aktualny stan | Zgoda | Gałąź główna bez zmian |
-
-Do tego dwie informacje z telefonu: wersja iOS i wiersz „Ekran” z Ustawień aplikacji (diagnoza pustego pasa pod dolnym paskiem). Dochodzą dwie informacje do check-inu: jak właściciel mierzy ramię i klatkę (Z94) oraz czy brzmienie „Masa spada” (Z92) mu odpowiada.
+Stan na 26.12.2026 w nocy: wszystkie pytania z pliku „Pod ręką” są rozstrzygnięte (dział „Odpowiedzi właściciela z 26.12.2026 i okres bez zmian do weryfikacji”). W pliku nie czeka żadna decyzja. Zostały informacje nieobowiązkowe: wiersz „Ekran” z Ustawień aplikacji (tylko gdy pusty pas pod dolnym paskiem nadal widać), uwagi po sesjach w domu, sposób pomiaru ramienia i klatki (Z94) oraz to, czy brzmienie „Masa spada” (Z92) odpowiada właścicielowi.
 
 ## Czeka na potwierdzenie właściciela
 

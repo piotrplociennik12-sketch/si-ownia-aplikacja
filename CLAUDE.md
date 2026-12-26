@@ -9,6 +9,7 @@ Każda sesja zaczyna od zera. Zanim cokolwiek zmienisz, przeczytaj `docs/DECYZJE
 - Cel numer jeden aplikacji: trening ma dochodzić do skutku. Funkcja, która nie zwiększa szansy na dzisiejszą wizytę, czeka.
 - Pracuj małymi, sprawdzalnymi etapami. Większa zmiana zaczyna się od planu i struktury plików. Nie buduj niczego, czego właściciel nie zaakceptował.
 - Miejsc oznaczonych w specyfikacji jako otwarte nie uzupełniaj sam: zapytaj.
+- **Okres bez zmian (decyzja właściciela z 26.12.2026).** Aplikacja ma się sprawdzić w praktyce w wersji 2C.3; weryfikację właściciel zapowiedział „za 1-2 tyg.” (około 2–10.01.2027). Do tego czasu nie wydawaj nowych wersji aplikacji i nie zmieniaj `gh-pages`, dopóki sam o to nie poprosi. Co czeka na weryfikację, mówi `docs/etap-2/POSTEP.md`, dział „Czeka na właściciela”. Po weryfikacji usuń ten punkt.
 - Każde twierdzenie z badań lub dobrych praktyk ma mieć link do źródła. Zweryfikowane źródła są w `docs/etap-1/zrodla-*.md`.
 
 ## Plik „Pod ręką”: jedno miejsce dla właściciela (zasada z 22.12.2026)

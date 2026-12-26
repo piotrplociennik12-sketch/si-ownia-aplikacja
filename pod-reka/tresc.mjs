@@ -106,7 +106,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
     ['Z30', 'Dzień bez sesji wybrany ręcznie jest w karcie Regularność dniem wolnym, a nie opuszczonym, i nie wchodzi do licznika tygodnia. Lekka wizyta z poprzedniego dnia wtedy przepada.', 'plan nie każe nadrabiać opuszczonej lekkiej wizyty'],
     ['Z31', 'Ekran powrotu pojawia się, gdy bezpośrednio przed dzisiejszym dniem wypadły co najmniej dwie wizyty z rzędu. Dni wolne z planu się nie liczą. Po jednym opuszczonym dniu ekranu nie ma. W trybach 3× i 4× planu 5–16 oznacza to dwie opuszczone sesje, czyli nawet około sześciu dni.', 'Twój zarys: „opuściłem już dwa dni”; ta sama granica co w passie'],
     ['Z32', 'Ekran powrotu pokazuje się raz dziennie. Po dotknięciu przycisku wraca dopiero następnego dnia, jeśli wizyty nadal nie było.', 'jeden wyraźny gest zamiast bramki przy każdym otwarciu'],
-    ['Z33', 'Przycisk na ekranie powrotu od razu zaczyna wizytę, gdy minęła godzina, o której zwykle jesteś na siłowni (wyjście plus dojście). Wcześniej prowadzi na ekran Dziś. Na Dziś prowadzi też w dniu wolnym, w dniu z samym opcjonalnym walking padem i wtedy, gdy ocena poranna pozwala odpocząć. Napis na przycisku mówi, co się stanie. O ocenę poranną przycisk nie pyta.', 'Twoja decyzja o ekranie powrotu; start wizyty uruchamia stoper bieżni, więc nie może ruszyć w domu (drugie pytanie w dziale „Odpowiedz”)'],
+    ['Z33', 'Przycisk na ekranie powrotu od razu zaczyna wizytę, gdy minęła godzina, o której zwykle jesteś na siłowni (wyjście plus dojście). Wcześniej prowadzi na ekran Dziś. Na Dziś prowadzi też w dniu wolnym, w dniu z samym opcjonalnym walking padem i wtedy, gdy ocena poranna pozwala odpocząć. Napis na przycisku mówi, co się stanie. O ocenę poranną przycisk nie pyta.', 'Twoja decyzja o ekranie powrotu; start wizyty uruchamia stoper bieżni, więc nie może ruszyć w domu; jedno dotknięcie do wizyty potwierdziłeś 26.12'],
     ['Z34', 'Wizyta po jednym opuszczonym dniu dostaje znacznik powrotu na kratce. Osobna linia „Powrót po przerwie” w podsumowaniu pojawia się od dwóch opuszczonych dni i podaje, ile dni kalendarzowych byłeś bez wizyty. Pierwsza kratka w siatce nie jest powrotem.', 'w planie codziennym pojedynczy dzień wypada często i zasłaniałby dowód postępu'],
     ['Z35', 'Po przerwie kafel passy nie pokazuje zera. Stoi w nim liczba zaliczonych dni od początku, która nie maleje, i zdanie, że nowa passa zaczyna się od najbliższej wizyty. Nigdzie nie ma komunikatu o stracie.', 'wniosek z badań etapu 1: nie eksponować zerwania ani zera'],
     ['Z36', 'Tydzień jest ukończony: w planie codziennym od 5 zaliczonych dni, w tym 2 ciężkich sesji; w podstawowym od 2 ciężkich sesji. Ciężka sesja liczy się, gdy zrobiłeś ją w całości albo co najmniej w połowie. Tydzień liczy się od chwili spełnienia progu, także bieżący. Wiersz rozruchu się nie liczy.', 'progi to Twoje decyzje z 15 i 18 grudnia; moment zaliczenia i rozruch to mój wybór'],
@@ -128,7 +128,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
     ['Z52', 'Ramka z nowościami stoi w karcie Regularność, a nie na ekranie Dziś, żeby nie spychać głównego przycisku ani filmu pierwszego ćwiczenia.', 'film jednym dotknięciem to jedno z głównych założeń aplikacji'],
     ['Z53', 'Do arkusza „Poziom planu” prowadzą: data i tydzień na górze ekranu Dziś oraz wiersz w karcie Regularność. Na ekranie Dziś nie ma nowego baneru.', 'ekran Dziś ma zostać bez dodatków, które spychają film pierwszego ćwiczenia'],
     ['Z54', 'Wyjaśnienie poziomu dotyczy planu na tygodnie 1–4. Plan 5–16 ma bloki, nie poziomy, więc tam nagłówek zostaje zwykłym tekstem.', 'dokument planu 5–16'],
-    ['Z55', 'Do awansu liczą się ciężkie sesje zrobione w całości i zapisane w aplikacji. Sesja przerwana i wpis wsteczny się nie liczą. To reguła sprzed tej wersji; teraz jest wypisana w arkuszu.', 'pytam o to w pierwszym pytaniu'],
+    ['Z55', 'Do awansu liczą się ciężkie sesje zrobione w całości i zapisane w aplikacji. Sesja przerwana i wpis wsteczny się nie liczą. To reguła sprzed tej wersji; teraz jest wypisana w arkuszu.', 'potwierdziłeś 26.12: zostaje jak jest'],
     ['Z56', 'Zdanie po wizycie mówi „komplet ciężkich sesji to warunek awansu”, a nie obiecuje awansu. Awans zależy jeszcze od objawów po wysiłku, a aplikacja nie powinna zachęcać do ich pomijania.', 'ton: bez obietnic bez pokrycia; reguła bezpieczeństwa z planu'],
     ['Z57', 'Przywrócenie zastępuje wszystkie dane w telefonie zawartością pliku. Kopii i telefonu nie da się połączyć.', 'dwie różne historie wizyt nie mają jednoznacznego wyniku łączenia'],
     ['Z58', 'Arkusz liczy dokładnie te wpisy z telefonu, których w kopii nie ma albo które się od niej różnią, wymienia też zmienione ustawienia (dni wolne, plan, zdanie celu) i wymaga osobnej zgody, zanim to zniknie.', 'najgroźniejsza pomyłka to wczytanie starego pliku; ustawienia doszły po przeglądzie kodu'],
@@ -163,7 +163,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
     ['Z87', '„Serie na partię” pokazuje bieżący albo poprzedni tydzień na tle planu tygodnia: ciężkie sesje po kolei z kolejki i wizyty lekkie z kalendarza (w planie podstawowym także wtorkowa sesja w domu od trzeciego poziomu), bez pozycji opcjonalnych. Ciężka sesja dołożona z własnego wyboru nie podnosi planu, więc zrobionych serii może być więcej niż planowych.', 'specyfikacja: słupki względem planu'],
     ['Z88', 'Dodatek ode mnie, ponad plan tej części: każde ćwiczenie ma wykres historii. Dotknij wiersza na liście „Ostatni wynik w każdym ćwiczeniu”.', 'uznałem, że wykres tylko dla czterech ćwiczeń byłby wersją okrojoną; jeśli wolisz bez tego, napisz'],
     ['Z89', 'Przegląd kończy się na ostatnim zakończonym tygodniu, a w niedzielę na bieżącym. Nie sięga przed tydzień 1 ani przed instalację aplikacji; gdy okres jest krótszy, arkusz to mówi. Po starcie planu 5–16 przegląd zostaje i pokazuje ostatnie tygodnie planu 1–4.', 'przegląd robi się razem z check-inem'],
-    ['Z90', 'Aplikacja sama sprawdza tylko dwie reguły przeglądu: objawy po wysiłku co najmniej raz i za mało zaliczonych dni (w planie podstawowym: ciężkich sesji) przez dwa tygodnie z rzędu. Pisze „nierozstrzygnięte”, gdy liczby nie pozwalają tego uczciwie ocenić: rozstrzyga dzisiejszy dzień, w okresie zmienił się wariant planu albo tydzień ma dni sprzed instalacji aplikacji. Reguły o masie, talii i o tym, czy ciężary rosną, oceniasz sam.', 'dokument planu: aplikacja pokazuje reguły i dane do decyzji; pierwsze pytanie w tym pliku'],
+    ['Z90', 'Aplikacja sama sprawdza tylko dwie reguły przeglądu: objawy po wysiłku co najmniej raz i za mało zaliczonych dni (w planie podstawowym: ciężkich sesji) przez dwa tygodnie z rzędu. Pisze „nierozstrzygnięte”, gdy liczby nie pozwalają tego uczciwie ocenić: rozstrzyga dzisiejszy dzień, w okresie zmienił się wariant planu albo tydzień ma dni sprzed instalacji aplikacji. Reguły o masie, talii i o tym, czy ciężary rosną, oceniasz sam.', 'dokument planu: aplikacja pokazuje reguły i dane do decyzji; 26.12 potwierdziłeś, że reguła o talii zostaje do Twojej oceny'],
     ['Z91', 'Przy regule o objawach stoi zdanie o tym, co aplikacja robi po objawach sama: wizyty lekkie skrócone przez 4 dni i powtórka poziomu.', 'reguła z dokumentu mówi „przez tydzień”; to dwie różne rzeczy i nie wolno ich pomylić'],
     ['Z92', 'Reguła o spadającej masie ma w aplikacji brzmienie krótsze o jedno słowo niż w Twoim dokumencie: „Masa spada”. Jeśli wolisz dokładne brzmienie z dokumentu, napisz.', 'kod aplikacji i ten opis leżą w publicznym miejscu, a pominięte słowo mówi o Twojej historii'],
     ['Z93', 'Reguły przeglądu po 2 i 4 tygodniach dotyczą tylko planu na tygodnie 1–4. Wykresy opisane w planie 5–16 (ciężar osobno dla domu i siłowni, porównanie końca bloków) czekają na jego start.', 'dokument planu 5–16 nie ma reguł takiego przeglądu'],
@@ -194,13 +194,13 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
     ['Z118', 'W sesji prowadzonej w domu przycisk zamiany nazywa się „Zamień”, a arkusz „Zamień ćwiczenie”. Na siłowni zostaje „Zajęta?” i „Maszyna zajęta”.', 'w domu nie ma zajętych maszyn (uwaga z przeglądu kodu)'],
     ['Z119', 'Ekran powrotu po przerwie liczy w domu godzinę startu bez dojścia. Część o nazwach dni jest nieaktualna: opuszczone dni domowe nazywa teraz nazwą sesji (Z137).', 'poprawka po przeglądzie kodu'],
     ['Z120', 'Zdania o dniu wolnym mówią „trening zrobiony dziś liczy się normalnie” zamiast „jeśli pójdziesz”.', 'w domu nigdzie się nie idzie'],
-    ['Z121', '„Dom D” wybrany jako krótka sesja na dzień bez czasu nie zajmuje miejsca w kolejce: sesja A albo B zostaje następna, a „Dom D” nie liczy się do poziomu planu ani do ciężkich sesji tygodnia. Dzień jest zaliczony.', 'dokument nazywa „Dom D” sesją awaryjną i nie mówi nic o kolejce; pytanie na górze pliku'],
+    ['Z121', '„Dom D” wybrany jako krótka sesja na dzień bez czasu nie zajmuje miejsca w kolejce: sesja A albo B zostaje następna, a „Dom D” nie liczy się do poziomu planu ani do ciężkich sesji tygodnia. Dzień jest zaliczony.', 'dokument nazywa „Dom D” sesją awaryjną i nie mówi nic o kolejce; potwierdziłeś 26.12'],
     ['Z122', 'Zamiennik, dla którego tabela autora nie podaje własnych liczb, bierze zakres powtórzeń i RIR swojej pozycji. Własne liczby mają podciąganie i negatywy, Pallof press i spacer z kettlebellem; dead bug bierze zakres z planu 1–4.', 'tabela ma jeden zakres na pozycję, a wyjątki zapisuje wprost'],
     ['Z123', 'Rozgrzewka w domu trwa tyle co w sesji (10–15 albo 20–25 minut) i idzie na walking padzie z jego prędkością z planu (4–5,5 km/h).', 'dokument mówi tylko „w domu walking pad zamiast bieżni”'],
-    ['Z124', 'Liczby z tabeli dla poziomów 3 i 4 (mniejszy zapas, ostatnia seria do upadku) działają od razu.', 'sam prosiłeś o serie bliżej upadku; tabela autora jest węższa niż ta prośba; pytanie na górze pliku'],
+    ['Z124', 'Liczby z tabeli dla poziomów 3 i 4 (mniejszy zapas, ostatnia seria do upadku) działają od razu.', 'sam prosiłeś o serie bliżej upadku; tabela autora jest węższa niż ta prośba; potwierdziłeś 26.12'],
     ['Z125', 'W planie 5–16 zapas w domu zostaje taki jak na siłowni. Ćwiczenia „bez upadku” tracą w domu tylko dopisek o ostatniej serii bliżej upadku.', 'dla tygodni 5–16 dokument podaje zasadę, a nie liczby; prośba do autora jest w dziale „Trening w domu”'],
     ['Z126', 'Podciąganie i negatywy mają w planie 5–16 w domu zakres z tabeli tygodni 1–4 (3–10 i 3–5 opuszczeń), a negatywy warunek końca serii zamiast RIR.', 'ogólny zakres domowy 8–30 jest dla nich nie do zrobienia'],
-    ['Z127', 'Po górnej granicy powtórzeń we wszystkich seriach podpowiedź w domu podaje kolejny krok z planu danej pozycji, także dla ćwiczeń bez ciężaru.', 'dokument podaje kroki progresji dla każdej pozycji'],
+    ['Z127', 'Po górnej granicy powtórzeń we wszystkich seriach podpowiedź w domu podaje kolejny krok z planu danej pozycji, także dla ćwiczeń bez ciężaru.', 'dokument podaje kroki progresji dla każdej pozycji; nową kolejność (najpierw ciężar) potwierdziłeś 26.12'],
     ['Z128', 'Oznaczania pozycji jako „sufit sprzętu” jeszcze nie ma.', 'zadziałałoby dopiero, gdy seria przekroczy 30 powtórzeń; na poziomach 1 i 2 zakresy kończą się na 20–25'],
     ['Z129', '„Dom D” jako krótka sesja jest tylko w planie 1–4.', 'dokument nie podaje dla niego liczby serii w planie 5–16'],
     ['Z130', 'Komunikaty bezpieczeństwa: sprawdzenie wieży na ekranie rozgrzewki; hantle, kettlebell i guma przy pierwszym ćwiczeniu wizyty, które ich używa; komunikat ćwiczenia przed jego pierwszą serią i w karcie. Po przysiadach przypomnienie brzmi „Po serii wstawaj powoli”.', 'dwa pełne pola przed pierwszą serią spychały główny przycisk; dokument każe pokazać komunikaty, nie mówi gdzie'],
@@ -227,107 +227,40 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
     opisDoWyszukiwania: 'Plik zbiorczy właściciela aplikacji treningowej Siłownia. W jednym miejscu są: stan projektu, decyzje do podjęcia z odpowiedzią do skopiowania, kroki do wykonania, adresy i dostępy. Jedna kolumna tekstu z kartami decyzji, zrzutami ekranu i przyciskami wyboru, w kolorach aplikacji.',
     nadtytul: 'Siłownia',
     tytul: 'Pod ręką',
-    wydanie: '26.12.2026',
-    stanNa: 'Trzynaste wydanie, z 26 grudnia 2026 wieczorem. Aplikacja w wersji ' + wersja.wersja + '.',
+    wydanie: '27.12.2026',
+    stanNa: 'Czternaste wydanie, z nocy z 26 na 27 grudnia 2026. Aplikacja w wersji ' + wersja.wersja + ', bez zmian.',
     skrot: [
-      '<b>W domu aplikacja prowadzi teraz te same sesje co na siłowni</b> (A, B, L1, L2), z ćwiczeniami z dokumentu autora planu: ta sama kolejka, poziom, liczba serii i przerwy. W sobotę z harmonogramu wypada wizyta L1: w domu to walking pad i trzy ćwiczenia.',
-      '<b>Przycisk „Zamień” przy ćwiczeniu</b> podaje zamiennik z planu domowego i pozwala go zapamiętać, na przykład negatywne podciąganie, dopóki zwykłe nie wychodzi na trzy powtórzenia. „Dom D” został krótką sesją na dzień bez czasu.',
-      '<b>Jedenaście nowych ćwiczeń ma karty z dokumentu i filmy</b>, które dobrałem po tytule i kanale, bez oglądania treści. Jeśli któryś nie pasuje do Twojego sprzętu, ustawisz własny w karcie ćwiczenia.',
-      '<b>Na telefonie:</b> włącz nową wersję. Przy pierwszej sesji A i B sprawdź trzy rzeczy (ile podciągnięć, czy wieża ma oparcie, czy podłoga jest gładka); na każdą aplikacja ma gotowy zamiennik.',
-      '<b>Trzy nowe pytania</b> (mniejszy zapas od trzeciego poziomu, kolejność progresji, „Dom D” a kolejka) i gotowa prośba o doprecyzowanie do autora planu. Pięć starszych pytań nadal czeka; żadne nie blokuje treningu.',
+      '<b>Twoje odpowiedzi z 26 grudnia są zapisane.</b> Osiem pytań jest zamkniętych. W siedmiu zostaje to, co aplikacja robi dziś, więc nie ma nowej wersji do włączenia. Ósme, porządek na GitHubie, wykonałem.',
+      '<b>Aplikacja zostaje bez zmian do weryfikacji</b>, którą zapowiedziałeś za 1–2 tygodnie. Do tego czasu niczego nie wydaję, chyba że sam napiszesz, że coś przeszkadza w treningu.',
+      '<b>Nic nie czeka na Twoją odpowiedź.</b> Trenujesz z aplikacją jak zwykle. Przydadzą się tylko dwie rzeczy, które i tak są w planie: niedzielny check-in i kopia danych raz w tygodniu.',
+      '<b>Weryfikacja:</b> naturalne terminy to niedziela 3 albo 10 stycznia, przy check-inie. Otwierasz ten plik, wpisujesz uwagi, zaznaczasz w raporcie z telefonu, co działa, i wklejasz odpowiedź w rozmowie. Dział „Weryfikacja” mówi, na co patrzeć i co wtedy rozstrzygamy.',
+      '<b>Drugie urządzenie:</b> dane się nie synchronizują. Przenosi je tylko plik kopii, który zastępuje wszystko na drugim urządzeniu. Czego wymagałaby synchronizacja, opisuje dział „Drugie urządzenie”.',
     ],
 
     odpowiedz: {
-      wstep: 'Zaznacz odpowiedzi i dotknij „Kopiuj odpowiedź” (jest też w pasku na dole ekranu), a potem wklej tekst w rozmowie. Przycisk „Zaznacz rekomendacje” zaznacza to, co sam bym wybrał. Możesz też odpowiedzieć własnymi słowami.',
+      wstep: 'Dziś nic nie czeka na odpowiedź: osiem pytań rozstrzygnąłeś 26 grudnia (zestawienie jest w dziale „Co nowego”). Ten dział przyda się przy weryfikacji. Wpisz uwagi, zaznacz raport z telefonu i dotknij „Kopiuj odpowiedź” (jest też w pasku na dole ekranu), a potem wklej tekst w rozmowie. Możesz też odpowiedzieć własnymi słowami.',
       grupy: [
-        { tytul: 'Trzy nowe pytania', wstep: 'Wszystkie wynikają z dokumentu autora planu. Dwa pierwsze autor sam oznaczył jako „do potwierdzenia”; trzecie to moje założenie w miejscu, o którym dokument milczy. Żadne nie zmienia dzisiejszego treningu.', pozycje: [
-          { id: 'dom-zapas-od-poziomu-3', rodzaj: 'decyzja', tytul: 'Mniejszy zapas w domu od trzeciego poziomu planu', skrot: 'zapas w domu od poziomu 3',
-            opis: '<p>Na poziomach 1 i 2 zapas (RIR) jest w domu taki sam jak na siłowni. Od poziomu 3 (najwcześniej w trzecim tygodniu planu, po dwóch tygodniach z kompletem ciężkich sesji) tabela autora planu obniża go w ćwiczeniach bezpiecznych w pojedynkę: brzuch, pompki, wiosłowanie, rozpiętki, wznosy i uginanie ramion mają zapas 1–2, a ostatnia seria idzie do upadku. Podciąganie idzie do upadku dopiero na poziomie 4. Przysiad, prostowanie ramion leżąc, przysiad sissy, ślizgowe uginanie nóg, Pallof press i negatywy nigdy. Wizyty lekkie zostają z zapasem 3–4. Pełna tabela jest w dziale „Trening w domu”, a swój poziom zobaczysz po dotknięciu daty na górze ekranu Dziś. Ta sama zasada ma objąć tygodnie 5–16; tam aplikacja czeka jeszcze na liczby od autora planu.</p><p>26 grudnia sam o to prosiłeś („robimy większość albo wszystko do upadku”), a autor planu zawęził to do ostatniej serii bezpiecznych ćwiczeń i prosi o potwierdzenie. Źródła, na których się oparł, są w dziale „Trening w domu”.</p>',
-            opcje: [
-              { k: 'A', rekomendacja: true, nazwa: 'Zostaje jak w tabeli autora planu', opis: 'Od poziomu 3 mniejszy zapas i ostatnia seria do upadku tam, gdzie tabela to przewiduje. Reguła oceny porannej nadal ma pierwszeństwo: w gorszy dzień plan z harmonogramu nie ma serii do upadku.' },
-              { k: 'B', nazwa: 'Zapas jak na siłowni, bez serii do upadku', opis: 'Na poziomach 3 i 4 w domu zostają liczby z siłowni (zapas 2–3). Lekki sprzęt będzie wtedy dawał słabszy bodziec przy długich seriach.' },
-            ],
-            dlaczego: 'To Twoje własne życzenie w węższej, ostrożniejszej wersji, z liczbami od autora planu, a nie ode mnie. Według PubMed metaanaliza 15 badań nie wykazała przewagi upadku nad seriami kończonymi tuż przed nim (<a href="https://doi.org/10.1007/s40279-022-01784-y">Refalo i in., 2023</a>), a serie do upadku wydłużały regenerację do 24–48 godzin (<a href="https://doi.org/10.1007/s00421-017-3725-7">Morán-Navarro i in., 2017</a>; 10 wytrenowanych mężczyzn, ciężkie ćwiczenia). Jedna seria do upadku na ćwiczenie mieści się między tymi wynikami; to moje wnioskowanie, a nie wynik badania Twojego układu treningu.',
-            bezOdpowiedzi: 'Zostaje jak w tabeli autora planu.' },
-          { id: 'dom-kolejnosc-progresji', rodzaj: 'decyzja', tytul: 'Co robić w domu, gdy dojdziesz do górnej granicy powtórzeń', skrot: 'kolejność progresji w domu',
-            opis: '<p>Gdy we wszystkich seriach zrobisz górną liczbę powtórzeń z zapasem z planu, aplikacja podpowiada następny krok. Autor planu zmienił kolejność, bo masz kettlebell do 18 kg i dopuszczasz zmianę ciężaru między ćwiczeniami: najpierw większy ciężar (jeśli sprzęt pozwala), potem wolniejsze tempo i pauza, potem trudniejszy wariant, na końcu wyższy zakres powtórzeń, do 30. Poprzednio ciężar był na końcu.</p>',
-            opcje: [
-              { k: 'A', rekomendacja: true, nazwa: 'Nowa kolejność: najpierw ciężar', opis: 'Powtórzenia, ciężar, tempo i pauza, trudniejszy wariant, wyższy zakres. Tak jest teraz w aplikacji.' },
-              { k: 'B', nazwa: 'Poprzednia kolejność: ciężar na końcu', opis: 'Powtórzenia, tempo i pauza, trudniejszy wariant, dopiero potem ciężar. Mniej przestawiania sprzętu w trakcie sesji. W planie 5–16 zmienię to od razu; w tygodniach 1–4 kolejność każdej pozycji pochodzi z tabeli autora planu, więc poproszę go o jej przepisanie.' },
-            ],
-            dlaczego: 'Dokładanie ciężaru jest najprostszą do zapisania i porównania formą postępu, a kettlebell do 18 kg daje na to miejsce w większości ćwiczeń. Sam napisałeś, że przygotowanie sprzętu nie jest problemem.',
-            bezOdpowiedzi: 'Zostaje nowa kolejność.' },
-          { id: 'dom-d-a-kolejka', rodzaj: 'decyzja', tytul: '„Dom D” zamiast ciężkiej sesji: co z kolejką i poziomem planu', skrot: '„Dom D” a kolejka',
-            opis: '<p>„Dom D” (osiem ćwiczeń, ok. 30 minut) jest teraz pozycją w „Inny plan na dziś” na dzień bez czasu. Dokument nazywa go sesją awaryjną, ale nie mówi, czy ma się liczyć jak sesja A albo B. Przyjąłem, że nie: dzień jest zaliczony i passa trwa, ale sesja z kolejki zostaje następna, a „Dom D” nie liczy się do awansu poziomu ani do ciężkich sesji tygodnia.</p>',
-            opcje: [
-              { k: 'A', rekomendacja: true, nazwa: '„Dom D” nie zastępuje sesji z kolejki', opis: 'Dzień zaliczony, sesja A albo B czeka. Do wyższego poziomu potrzebny jest komplet pełnych sesji.' },
-              { k: 'B', nazwa: '„Dom D” liczy się jak sesja A albo B', opis: 'Kolejka idzie dalej, a tydzień z „Dom D” może dać awans poziomu, czyli więcej serii w następnym tygodniu.' },
-            ],
-            dlaczego: 'Przy opcji B dałoby się dojść do najwyższego poziomu samymi 30-minutowymi sesjami, a wyższy poziom to więcej serii w pełnej sesji, do której nie było podejścia. Opcja A trzyma „Dom D” w roli, którą nadał mu autor planu: lepiej krótko niż wcale.',
-            bezOdpowiedzi: 'Zostaje opcja A.' },
-        ] },
-        { tytul: 'Pięć starszych pytań', wstep: 'Czekają od poprzednich wydań; żadne nie blokuje treningu.', pozycje: [
-          { id: 'przeglad-talia', rodzaj: 'decyzja', tytul: 'Reguła o talii w przeglądzie po 2 i 4 tygodniach', skrot: 'reguła o talii w przeglądzie',
-            opis: '<p>Twój plan ma regułę: „Talia rośnie szybciej niż 1 cm w miesiąc: korekta jedzenia przed zwiększaniem objętości”. W przeglądzie aplikacja pokazuje tę regułę, a obok pierwszy i ostatni pomiar talii z okresu, ale sama nie pisze przy niej „dotyczy”. Sama sprawdza tylko dwie reguły, w których nie ma czego interpretować: objawy po wysiłku co najmniej raz oraz za mało zaliczonych dni przez dwa tygodnie z rzędu.</p>',
-            opcje: [
-              { k: 'A', rekomendacja: true, nazwa: 'Zostaw do mojej oceny', opis: 'Przegląd pokazuje pomiary talii obok reguły, a wniosek wyciągasz sam albo w rozmowie.' },
-              { k: 'B', nazwa: 'Niech aplikacja liczy tempo', opis: 'Przy regule pojawi się „dotyczy”, gdy między pierwszym a ostatnim pomiarem, odległymi o co najmniej trzy tygodnie, talia rośnie szybciej niż 1 cm na miesiąc.' },
-            ],
-            dlaczego: 'Dwa powody. Pierwszy: 15 grudnia ustaliliśmy, że masa i obwody są w aplikacji tylko wykresami, a celem jest regularność i ciężary. Drugi: sam pomiar. Według przeglądu literatury z PubMed (<a href="https://doi.org/10.1017/S1368980012002741">Verweij i in., 2013, Public Health Nutrition</a>) błąd pomiaru obwodu talii w badaniach wynosił od 0,7 do 15 cm, a autorzy piszą, że u pojedynczej osoby trudno odróżnić istotną zmianę od błędu pomiaru; zalecają jednolity sposób mierzenia i pomiary powtarzane. To przegląd badań o bardzo różnych wynikach, ale nawet dolna granica jest bliska progowi z reguły. Automatyczne „dotyczy” po trzech tygodniach często byłoby więc samym błędem pomiaru. Opcja B ma sens, jeśli mimo to wolisz, żeby przegląd sam podsuwał ten wniosek.',
-            bezOdpowiedzi: 'Zostaje do Twojej oceny: przegląd pokazuje pomiary talii bez werdyktu.' },
-          { id: 'wpis-wsteczny-a-awans', rodzaj: 'decyzja', tytul: 'Trening bez telefonu a awans poziomu planu', skrot: 'trening bez telefonu a awans',
-            opis: '<p>Poziom planu rośnie po tygodniu, w którym aplikacja ma zapisany komplet ciężkich sesji, każdą zrobioną w całości. Jeśli jedną z nich zrobisz bez telefonu i potem dopiszesz ją przez „Uzupełnij wcześniejsze dni”, kratka w siatce się zapali, ale do awansu ta sesja się nie liczy. Tak było od początku; teraz arkusz „Poziom planu” mówi to wprost.</p><p>Skutek: tydzień, w którym jedną ciężką sesję zrobiłeś bez telefonu, powtarza poziom, czyli następny tydzień ma tyle samo serii co ten.</p>',
-            opcje: [
-              { k: 'A', rekomendacja: true, nazwa: 'Zostaw jak jest', opis: 'Do awansu liczą się tylko ciężkie sesje poprowadzone w aplikacji, seria po serii.' },
-              { k: 'B', nazwa: 'Wpis wsteczny też się liczy', opis: 'Pełna wizyta (albo wizyta w domu) dopisana wstecznie w dniu ciężkiej sesji liczy się do awansu tak jak sesja z aplikacji.' },
-            ],
-            dlaczego: 'Wyższy poziom to więcej serii, a plan podnosi go ostrożnie. Wpis wsteczny to jedno dotknięcie: aplikacja nie wie z niego, którą sesję zrobiłeś ani ile serii. Wolę, żeby awans opierał się na tym, co zostało zapisane w trakcie wizyty. Koszt jest mały: jeden powtórzony tydzień. Opcja B ma sens, jeśli często trenujesz bez telefonu.',
-            bezOdpowiedzi: 'Zostaje jak jest: wpis wsteczny zapala kratkę, ale nie liczy się do awansu.' },
-          { id: 'powrot-start-bez-oceny', rodzaj: 'decyzja', tytul: 'Wieczorny przycisk na ekranie powrotu a ocena poranna', skrot: 'wieczorny przycisk powrotu',
-            opis: '<p>Ustaliliśmy, że wieczorem przycisk na ekranie powrotu od razu zaczyna wizytę. Tak działa: od godziny, o której zwykle jesteś na siłowni (wyjście plus dojście), jedno dotknięcie uruchamia wizytę. Skutek uboczny: przycisk nie pyta o ocenę poranną. Jeśli jej tego dnia nie wpisałeś, trening nie zostanie zmniejszony, nawet gdyby ocena tego wymagała. Ocenę wpisuje się na ekranie Dziś, a wieczorem go omijasz.</p>',
-            opcje: [
-              { k: 'A', rekomendacja: true, nazwa: 'Zostaw: jedno dotknięcie do wizyty', opis: 'Tak jak ustaliliśmy. Wizytę bez oceny porannej da się zacząć także z ekranu Dziś, więc to niczego nie osłabia.' },
-              { k: 'B', nazwa: 'Najpierw ekran Dziś', opis: 'Przycisk zawsze prowadzi na ekran Dziś. Widzisz tam przypomnienie o ocenie porannej i dopiero stamtąd zaczynasz wizytę. Jedno dotknięcie więcej.' },
-            ],
-            dlaczego: 'Po przerwie liczy się to, żeby wizyta w ogóle się zaczęła, a każdy dodatkowy krok to okazja do rezygnacji. Jeśli wolisz, żeby ocena poranna zawsze miała szansę zadziałać, wybierz B.',
-            bezOdpowiedzi: 'Zostaje jedno dotknięcie do wizyty.' },
-          { id: 'koniec-od-biezacej-chwili', rodzaj: 'decyzja', tytul: 'Godzina końca treningu, gdy wychodzisz później', skrot: 'godzina końca przy późniejszym wyjściu',
-            opis: '<p>Karta na ekranie Dziś pokazuje, o której zaczniesz i o której skończysz, licząc od zaplanowanej godziny wyjścia. Gdy wyjdziesz później, pokazana godzina końca jest za wczesna.</p>',
-            opcje: [
-              { k: 'A', rekomendacja: true, nazwa: 'Licz od teraz', opis: 'Po zaplanowanej godzinie wyjścia karta pokazuje, o której skończysz, jeśli wyjdziesz w tej chwili.' },
-              { k: 'B', nazwa: 'Zostaw zaplanowane godziny' },
-            ],
-            dlaczego: 'Chciałeś widzieć, o której skończysz („skończysz ok. 22:50”). Zaplanowana godzina przestaje być prawdziwa, gdy wychodzisz później.',
-            bezOdpowiedzi: 'Zostają zaplanowane godziny.' },
-          { id: 'galaz-glowna', rodzaj: 'decyzja', tytul: 'Porządek na GitHubie', skrot: 'porządek na GitHubie',
-            opis: '<p>Kod aplikacji leży na GitHubie w kilku kopiach. Ta, którą widzi każdy, kto otworzy tam projekt, jest jeszcze sprzed budowy aplikacji. Mogę ją zaktualizować. Aplikacja na telefonie korzysta z innej kopii, więc nic się w niej nie zmieni.</p>',
-            opcje: [
-              { k: 'A', rekomendacja: true, nazwa: 'Tak, zaktualizuj' },
-              { k: 'B', nazwa: 'Później' },
-            ],
-            dlaczego: 'To sam porządek: kto otworzy projekt na GitHubie, zobaczy aktualny kod i dokumenty. Bez ryzyka dla aplikacji.',
-            bezOdpowiedzi: 'Zostaje jak jest.' },
-        ] },
-        { tytul: 'Informacje od Ciebie', pozycje: [
-          { id: 'wersja-ios', rodzaj: 'tekst', tytul: 'Wersja iOS', skrot: 'wersja iOS', podpowiedz: 'np. 26.2',
-            jak: 'Na iPhonie: Ustawienia, Ogólne, To urządzenie, wiersz „Wersja iOS”.',
-            poCo: 'Od niej zależy, czy pusty pas pod dolnym paskiem zniknie po aktualizacji systemu, czy muszę go obejść w aplikacji.' },
-          { id: 'wymiary-ekranu', rodzaj: 'tekst', wielowierszowe: true, tytul: 'Wymiary ekranu z aplikacji', skrot: 'wymiary ekranu', podpowiedz: 'Ekran: ekran 440×956, okno …',
-            jak: 'W aplikacji: ikona ustawień, dział „Aplikacja”, wiersz „Ekran”, przycisk „Kopiuj”. Wklej tutaj albo od razu w rozmowie.',
-            poCo: 'Te liczby mówią, czy telefon oddaje aplikacji cały ekran.' },
+        { tytul: 'Uwagi i informacje', wstep: 'Wszystkie pola są nieobowiązkowe. Wpisane trafiają do odpowiedzi, puste są pomijane.', pozycje: [
+          { id: 'uwagi-z-praktyki', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Po 1–2 tygodniach: co przeszkadzało, czego brakowało, co jest zbędne', skrot: 'uwagi z praktyki', podpowiedz: 'np. za dużo dotknięć przy zapisie serii; brakuje podglądu poprzedniej sesji; komunikat o hantlach jest zbędny',
+            opis: '<p>Główne pole weryfikacji. Wystarczą hasła, w dowolnej kolejności. Najważniejsze jest to, co utrudniało zaczęcie albo dokończenie treningu.</p>',
+            poCo: 'Z tego ułożę kolejność dalszej pracy: to, co przeszkadza w treningu, idzie przed wszystkim innym.' },
           { id: 'po-pierwszej-sesji-w-domu', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Po pierwszych sesjach w domu: co nie pasowało', skrot: 'uwagi po sesjach w domu', podpowiedz: 'np. podciąganie: 2 powtórzenia; wieża bez oparcia; kettlebell ma stopnie 4, 6, 8 … 18 kg; film do przysiadu sissy pokazuje co innego',
             opis: '<p>Pole nieobowiązkowe. Autor planu nie znał czterech rzeczy: ile razy się podciągniesz, czy wieża ma oparcie i podpórki, czy podłoga jest gładka i jakie stopnie ciężaru ma Twój kettlebell. Ja z kolei nie oglądałem filmów, które dobrałem. Aplikacja poradzi sobie bez tej odpowiedzi, bo na trzy pierwsze rzeczy ma „Zamień”, a ciężar wpisujesz sam.</p>',
             jak: 'Wpisz to, co zauważyłeś: liczby, sprzęt, nazwę ćwiczenia z filmem, który nie pasuje.',
             poCo: 'Z tego poprawię filmy i przekażę autorowi planu to, co dotyczy doboru ćwiczeń.' },
+          { id: 'wiersz-ekran', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Wymiary ekranu z aplikacji (tylko gdy pod dolnym paskiem nadal jest pusty pas)', skrot: 'wiersz „Ekran”', podpowiedz: 'Ekran: ekran 440×956, okno …',
+            opis: '<p>26 grudnia wpisałeś w tym miejscu model telefonu, który już znałem. Chodzi o wiersz „Ekran” z Ustawień aplikacji: kilka liczb, które kopiuje jeden przycisk. Jeśli pustego pasa pod dolnym paskiem już nie widzisz, zostaw to pole puste.</p>',
+            jak: 'W aplikacji: ikona ustawień, dział „Aplikacja”, wiersz „Ekran”, przycisk „Kopiuj”. Wklej tutaj albo od razu w rozmowie.',
+            poCo: 'Twój system (iOS 27.2.1) ma już poprawkę Apple z wydania 26.1, więc aktualizacja systemu pasa nie usunie. Jeśli nadal go widać, obejdę go w aplikacji, a te liczby mówią, o ile.' },
           { id: 'pomiar-ramienia-i-klatki', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Jak mierzysz ramię i klatkę', skrot: 'sposób pomiaru ramienia i klatki', podpowiedz: 'np. ramię: prawe, napięte, w najszerszym miejscu; klatka: na wysokości sutków, na wydechu',
             opis: '<p>Plan mówi, jak mierzyć talię (na wysokości pępka, na wydechu, rano), ale o ramieniu i klatce mówi tylko „co 4 tygodnie”. Arkusz check-inu podpowiada więc jedynie: „mierz zawsze w tym samym miejscu i o tej samej porze dnia”.</p>',
             jak: 'Jeśli masz swój sposób, wpisz go tutaj. Wstawię go jako podpowiedź pod polami, tak jak przy talii.',
             poCo: 'Wykres ma sens tylko wtedy, gdy każdy pomiar jest zrobiony tak samo. Sam sposobu nie wymyślam, bo dokumenty planu go nie podają.' },
           { id: 'uwagi', rodzaj: 'tekst', wielowierszowe: true, opcjonalne: true, tytul: 'Poprawki własnymi słowami', skrot: 'poprawki', podpowiedz: 'Co zmienić w aplikacji albo w liście moich wyborów',
-            opis: '<p>Pole nieobowiązkowe. Wszystko, czego nie ma w pytaniach wyżej: inna kolejność, inne nazwy, błąd w liczbach, numer z działu „Moje wybory”.</p>' },
+            opis: '<p>Pole nieobowiązkowe. Wszystko, czego nie ma w polach wyżej: inna kolejność, inne nazwy, błąd w liczbach, numer z działu „Moje wybory”.</p>' },
         ] },
-        { tytul: 'Raport z telefonu, opcjonalny', zwinieta: true, licznik: '<span data-ile-spr>0 z 37</span>',
-          wstep: 'Raport nie blokuje dalszej pracy. Najbardziej przydadzą mi się cztery pierwsze punkty, bo są nowe, i kolejne z poprzednich wydań. Zaznacz tylko to, co sprawdziłeś.',
+        { tytul: 'Raport z telefonu: do zaznaczenia przy weryfikacji', zwinieta: true, licznik: '<span data-ile-spr>0 z 37</span>',
+          wstep: 'Zaznacz tylko to, co sprawdziłeś; reszta zostaje jako „nie wiem”. Najbardziej przydadzą mi się cztery pierwsze punkty (trening w domu) i każdy punkt, przy którym coś nie działa.',
           przyciski: '<div class="rzad"><button class="btn maly" type="button" data-wszystko-dziala>Zaznacz „działa” w pozostałych</button></div>',
           pozycje: [
             ['odbior-sesja-w-wersji-domowej', 'Sesja w wersji domowej', 'Przy ustawieniu „Dom” ekran Dziś ma tytuł sesji z planu (dziś „Wizyta L1”, w poniedziałek „Sesja A” albo „Sesja B”) z dopiskiem o domu i listę ćwiczeń domowych. Rozgrzewka to walking pad.'],
@@ -372,9 +305,12 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
     },
 
     kroki: {
-      wstep: 'Cztery pierwsze kroki dotyczą tego wydania: aktualizacja, przełącznik „Dom” (jeśli jeszcze go nie włączyłeś), trzy rzeczy do sprawdzenia przy pierwszych sesjach i nieobowiązkowa prośba do autora planu. Piąty to niedzielny check-in. Pozostałe czekają od poprzednich wydań. Żaden nie blokuje dzisiejszego treningu.',
+      wstep: 'Do weryfikacji nie ma nic obowiązkowego. Pierwszy krok opisuje samą weryfikację. Kolejne to rzeczy, które przydadzą się po drodze: aktualizacja, jeśli jeszcze jej nie włączyłeś, trzy rzeczy do sprawdzenia przy pierwszych sesjach w domu, niedzielny check-in i kopia danych. Dalej są instrukcje do funkcji aplikacji z poprzednich wydań.',
       pozycje: [
-        { tytul: 'Włącz nową wersję aplikacji', kiedy: 'Przy najbliższym otwarciu aplikacji z włączoną siecią, najlepiej przed dzisiejszym treningiem.',
+        { tytul: 'Weryfikacja po 1–2 tygodniach', kiedy: 'Kiedy uznasz, że aplikacja już „podziałała”. Naturalne terminy: niedziela 3 stycznia (razem z przeglądem po dwóch tygodniach) albo niedziela 10 stycznia.',
+          kroki: ['Otwórz ten plik i przejdź do działu „Odpowiedz”.', 'W pierwszym polu wpisz własnymi słowami, co przeszkadzało w treningu, czego brakowało i co jest zbędne. Wystarczą hasła.', 'Rozwiń „Raport z telefonu” i zaznacz „działa” albo „nie działa” przy tym, co sprawdziłeś. Reszty nie ruszaj.', 'Dotknij „Kopiuj odpowiedź” i wklej tekst w rozmowie.', 'Jeśli chcesz, dopisz jednym zdaniem, czym mam się zająć najpierw. Lista spraw jest w dziale „Weryfikacja”.'],
+          poCo: 'Z tego ułożę kolejność dalszej pracy. Bez raportu też się da: napisz po prostu, co działa, a co nie. Jeśli coś przeszkodzi w treningu wcześniej, nie czekaj na weryfikację, tylko napisz od razu.' },
+        { tytul: 'Włącz nową wersję aplikacji', kiedy: 'Jeśli jeszcze tego nie zrobiłeś: przy najbliższym otwarciu aplikacji z włączoną siecią.',
           kroki: ['Otwórz aplikację z ikony.', 'Gdy na ekranie Dziś pojawi się pasek „Jest nowa wersja aplikacji”, dotknij go. Aplikacja uruchomi się ponownie, a dane zostają.', 'Jeśli paska nie ma: ikona ustawień w prawym górnym rogu, dział „Aplikacja”, przycisk „Sprawdź”.', 'W wierszu „Wersja” ma być ' + wersja.wersja + '.'],
           poCo: 'Ta wersja zamienia „Dom D” i „walking pad i dead bug” na domowe wersje sesji A, B, L1 i L2. Zapisane wizyty i ustawienia zostają bez zmian; wizyty „Dom D” z ostatnich dni liczą się tak jak dotąd. Jeśli w ostatnich dniach aplikacja nie zapisała dwóch wizyt z rzędu, po aktualizacji zobaczysz najpierw ekran powrotu: dotknij przycisku i przejdź dalej.' },
         { tytul: 'Przełącz aplikację na trening w domu, jeśli jeszcze tego nie zrobiłeś', kiedy: 'Raz.',
@@ -383,7 +319,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
         { tytul: 'Przy pierwszej sesji A i B sprawdź trzy rzeczy', kiedy: 'W trakcie sesji, przy danym ćwiczeniu. Nic nie trzeba przygotowywać wcześniej.',
           kroki: ['Sesja A, podciąganie na drążku: jeśli wychodzi mniej niż 3 powtórzenia, dotknij „Zamień” i wybierz „Negatywne podciąganie” (wejście ze stopnia, opuszczanie ok. 5 s).', 'Sesja B i wizyta L2, unoszenie kolan na wieży: jeśli Twoja wieża nie ma oparcia i podpórek na przedramiona, „Zamień” i „Odwrotne spięcia brzucha”.', 'Sesja B, ślizgowe uginanie nóg: jeśli podłoga nie jest gładka, „Zamień” i „Rumuński martwy ciąg”.', 'Żeby zamiennik został na stałe: dotknij „Zamień” jeszcze raz i włącz „Zapamiętaj to ćwiczenie dla tej sesji w domu”. Wyłączysz to tym samym przełącznikiem albo powrotem do wersji z planu.'],
           poCo: 'Tych trzech rzeczy autor planu nie mógł wiedzieć i sam je tak opisał. Zamiennik ma tę samą liczbę serii i przerwę, więc sesja zostaje równoważna. Na ekranie rozgrzewki jest przypomnienie, żeby przed sesją sprawdzić, czy wieża stoi stabilnie.' },
-        { tytul: 'Wklej autorowi planu prośbę o doprecyzowanie (nieobowiązkowe)', kiedy: 'Kiedy chcesz, przed końcem tygodnia 4. Do tego czasu niczego to nie blokuje.',
+        { tytul: 'Wklej autorowi planu prośbę o doprecyzowanie (nieobowiązkowe)', kiedy: 'Kiedy chcesz. Dobrze, żeby odpowiedź była przed tygodniem 5 planu (według kalendarza ' + tydzien5 + '), więc najpóźniej przy weryfikacji.',
           kroki: ['W dziale „Trening w domu” tego pliku dotknij „Kopiuj prośbę o doprecyzowanie”.', 'Otwórz w Claude projekt „Trening, glow-up i zdrowie”, rozmowę „wywiad treningowy i plan”, i wklej tekst jako wiadomość.', 'Odpowiedź ma być jednym plikiem o nazwie PLAN_wersje_domowe_uzupelnienie.md. Wgraj go w naszej rozmowie.'],
           poCo: 'Dokument autora rozstrzyga tygodnie 1–4 co do liczby. Dla tygodni 5–16 podaje zasadę o zapasie, ale nie liczby, a kilku drobiazgów nie rozstrzyga (na przykład odwrotne rozpiętki jednorącz czy oburącz). Planu nie uzupełniam sam, więc do czasu odpowiedzi plan 5–16 ma w domu zapas taki jak na siłowni.' },
         { tytul: 'Zrób pierwszy check-in w niedzielę 27 grudnia', kiedy: 'W niedzielę rano, po pomiarach. Jeśli nie zdążysz, aplikacja czeka z nim do środy, a potem check-in da się zrobić z listy tygodni.',
@@ -407,12 +343,9 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
         { tytul: 'Włącz plan 5–16, gdy zdecydujesz o dacie i trybie', kiedy: 'W dowolnej chwili przed startem tygodnia 5. Do tego czasu działa plan 1–4.',
           kroki: ['W aplikacji: ikona ustawień, dział „Plan 5–16”.', 'W polu „Poniedziałek tygodnia 5” wybierz datę. Inny dzień tygodnia zamieni się na poniedziałek tego samego tygodnia. Według kalendarza planu 1–4 tydzień 5 zaczyna się ' + tydzien5 + '.', 'Wybierz tryb tygodnia: 3×, 4× albo codzienny. Ramka nad polami powie, od kiedy plan działa.', 'Tryb możesz zmieniać w trakcie planu. „Wyłącz plan 5–16” wraca do planu 1–4.'],
           poCo: 'Dokument planu zostawia datę startu i tryb startowy otwarte, więc aplikacja nie ustawia ich za Ciebie.' },
-        { tytul: 'Skopiuj wymiary ekranu', kiedy: 'Raz, w dowolnej chwili.',
-          kroki: ['W aplikacji: ikona ustawień, dział „Aplikacja”, wiersz „Ekran”.', 'Dotknij „Kopiuj”.', 'Wklej w polu I2 w tym pliku albo od razu w rozmowie.'],
-          poCo: 'Od tych liczb zależy, jak usunę pusty pas pod dolnym paskiem.' },
-        { tytul: 'Sprawdź wersję iOS', kiedy: 'W dowolnej chwili.',
-          kroki: ['Na iPhonie: Ustawienia, Ogólne, To urządzenie, wiersz „Wersja iOS”.', 'Wpisz ją w polu I1.', 'Jeśli jest niższa niż 26.1, rozważ aktualizację: Ustawienia, Ogólne, Uaktualnienia.'],
-          poCo: 'Apple podaje w informacjach o wydaniu Safari 26.1 poprawkę: <a href="https://developer.apple.com/documentation/safari-release-notes/safari-26_1-release-notes">„Fixed a bottom gap appearing on layouts with viewport-sized fixed containers on iOS”</a>. Aplikacja ma taki układ, a pusty pas na Twoim zrzucie ma wysokość wcięcia pod zegar. To dopasowanie objawu do opisu, a nie pomiar na Twoim telefonie. Aktualizacja systemu jest Twoją decyzją; aplikacja działa także bez niej.' },
+        { tytul: 'Skopiuj wymiary ekranu, jeśli pod dolnym paskiem nadal jest pusty pas', kiedy: 'Tylko wtedy, gdy pas nadal widać. Jeśli go nie ma, pomiń ten krok.',
+          kroki: ['W aplikacji: ikona ustawień, dział „Aplikacja”, wiersz „Ekran”.', 'Dotknij „Kopiuj”.', 'Wklej w polu „Wymiary ekranu z aplikacji” w dziale „Odpowiedz” albo od razu w rozmowie.'],
+          poCo: 'Twój system (iOS 27.2.1) ma już poprawkę Apple, która w wydaniu 26.1 usuwała podobny pas, więc aktualizacja systemu niczego tu nie zmieni. Od tych liczb zależy, jak obejdę pas w aplikacji.' },
         { tytul: 'Zrób kopię danych', kiedy: 'Teraz, po włączeniu nowej wersji. Potem raz w tygodniu; po wizycie aplikacja sama o tym przypomni.',
           kroki: ['W aplikacji: ikona ustawień, „Zrób kopię danych”. Po wizycie wystarczy przycisk „Zrób kopię” na dole podsumowania.', 'W arkuszu udostępniania wybierz „Zachowaj w Plikach”.', 'Sprawdź w aplikacji Pliki, czy jest plik silownia-kopia-…json.'],
           poCo: 'Dane są tylko w telefonie. Usunięcie ikony aplikacji kasuje zapisane wizyty, a kopia jest jedynym zabezpieczeniem. Od tej wersji kopię da się wczytać z powrotem.' },
@@ -426,9 +359,54 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
     },
 
     sekcje: [
+      { id: 'weryfikacja', tytul: 'Weryfikacja', html: `
+        <p>26 grudnia napisałeś: „na razie zostawiamy w spokoju - niech podziała, sprawdzi się w praktyce; za 1-2 tyg. weryfikacja”. Do tego czasu aplikacja zostaje w wersji ${e(wersja.wersja)} i niczego w niej nie zmieniam. Jeśli coś przeszkodzi w treningu wcześniej, napisz: poprawię to od razu, osobnym małym wydaniem.</p>
+        <h3>Kiedy</h3>
+        <p>Kiedy uznasz, że wystarczy. Dwa naturalne terminy wypadają w niedziele, przy check-inie: <b>3 stycznia</b> (koniec drugiego tygodnia planu; aplikacja sama zaproponuje wtedy przegląd po dwóch tygodniach) i <b>10 stycznia</b> (dwa pełne tygodnie sesji w domu). Polecam pierwszy: to, co przeszkadza, widać już po tygodniu, a na ewentualne zmiany zostaje więcej czasu przed tygodniem 5 planu (według kalendarza ${tydzien5}). Drugi ma sens, jeśli chcesz najpierw zobaczyć dwa pełne tygodnie na wykresach.</p>
+        <h3>Na co patrzeć w trakcie</h3>
+        <ul>
+          <li><b>Czy trening dochodzi do skutku.</b> To jedyna miara, która naprawdę się liczy: zaliczone dni i passa w karcie Regularność.</li>
+          <li><b>Zapis serii:</b> czy „Zrobione” jest pod kciukiem, czy podpowiedziane liczby się zgadzają i jak często musisz coś poprawiać.</li>
+          <li><b>Ćwiczenia domowe i filmy:</b> które ćwiczenie nie pasuje do sprzętu i który film pokazuje coś innego.</li>
+          <li><b>Zakresy powtórzeń przy Twoich ciężarach:</b> gdzie od razu dochodzisz do górnej granicy, a gdzie nie sięgasz dolnej.</li>
+          <li><b>Komunikaty na ekranie ćwiczenia:</b> czy pomagają, czy tylko zajmują miejsce.</li>
+          <li><b>Check-in i wykresy:</b> czy liczby zgadzają się z tym, co pamiętasz.</li>
+          <li><b>To, czego nie mogłem sprawdzić na iPhonie:</b> lista jest w „Raporcie z telefonu” w dziale „Odpowiedz”.</li>
+        </ul>
+        <h3>Jedno ograniczenie na ten czas</h3>
+        <p>Od trzeciego poziomu planu (najwcześniej po dwóch tygodniach z kompletem ciężkich sesji) plan domowy przewiduje w części ćwiczeń ostatnią serię do upadku, a aplikacja pozwala dziś zaznaczyć najmniej RIR 1. Jeśli dojdziesz do tego poziomu przed weryfikacją, serię do upadku zapisz jako RIR 1. Trening i podpowiedzi działają normalnie; nieścisły jest tylko ten jeden zapis. Swój poziom zobaczysz po dotknięciu daty na górze ekranu Dziś.</p>
+        <h3>Co wtedy rozstrzygamy</h3>
+        <p>Niczego z tej listy nie zaczynam bez Twojego słowa. Kolejność to moja propozycja.</p>
+        ${karty([
+          ['1. Poprawki z Twoich uwag i z raportu', [['Co polecam', 'zacząć od nich'], ['Dlaczego', 'to, co przeszkadza w treningu, jest ważniejsze niż każda nowa funkcja']]],
+          ['2. Zapis serii do upadku jako RIR 0', [['Co polecam', 'dodać'], ['Dlaczego', 'plan domowy przewiduje takie serie od trzeciego poziomu, a dziś najmniejsza wartość do zaznaczenia to 1; to mała zmiana']]],
+          ['3. Prośba do autora planu o doprecyzowanie', [['Co polecam', 'wkleić ją najpóźniej wtedy (przycisk jest w dziale „Trening w domu”)'], ['Dlaczego', 'bez odpowiedzi plan 5–16 ma w domu zapas taki jak na siłowni; tydzień 5 zaczyna się według kalendarza ' + tydzien5]]],
+          ['4. Start planu 5–16: data i tryb', [['Co polecam', 'ustawić w aplikacji przed tygodniem 5'], ['Dlaczego', 'dokument planu zostawia datę i tryb Tobie; bez ustawienia aplikacja dalej prowadzi plan 1–4']]],
+          ['5. Przegląd całej aplikacji i odbiór etapu', [['Co polecam', 'po poprawkach'], ['Dlaczego', 'to ostatni krok planu budowy: niezależny przegląd kodu i lista do Twojego odbioru']]],
+          ['6. Powiadomienia', [['Co polecam', 'osobny etap, po odbiorze'], ['Dlaczego', 'wymagają nadawcy poza telefonem, czyli decyzji o usłudze i ewentualnym koszcie']]],
+          ['7. Synchronizacja między urządzeniami', [['Co polecam', 'tylko jeśli chcesz korzystać z dwóch urządzeń'], ['Dlaczego', 'zmienia ustalenie „bez kont i serwera”; opis jest w dziale „Drugie urządzenie”']]],
+        ])}` },
+
       { id: 'co-nowego', tytul: 'Co nowego', html: `
-        <p>Najpierw to, co doszło teraz. Potem check-in i wykresy, ciężka sesja z wyboru, poziom planu, kopia, dni wolne i karta Regularność z poprzednich wydań, a po rozwinięciu to, co weszło wcześniej. Zrzuty pochodzą z aplikacji uruchomionej na komputerze, w szerokości Twojego telefonu, z danymi przykładowymi (żadna liczba na nich nie jest Twoja).</p>
-        <h3>Teraz: te same sesje w domu, z ćwiczeniami od autora planu</h3>
+        <p>Najpierw Twoje odpowiedzi z 26 grudnia, potem domowe wersje sesji z tego samego wieczoru. Dalej check-in i wykresy, ciężka sesja z wyboru, poziom planu, kopia, dni wolne i karta Regularność z poprzednich wydań, a po rozwinięciu to, co weszło wcześniej. Zrzuty pochodzą z aplikacji uruchomionej na komputerze, w szerokości Twojego telefonu, z danymi przykładowymi (żadna liczba na nich nie jest Twoja).</p>
+        <h3>Teraz: Twoje odpowiedzi z 26 grudnia</h3>
+        <p>Odpowiedziałeś na wszystkie osiem pytań i dopisałeś, że aplikacja ma teraz „podziałać” i sprawdzić się w praktyce. Żadna odpowiedź nie zmienia aplikacji, więc nie ma nowej wersji do włączenia.</p>
+        ${karty([
+          ['Mniejszy zapas w domu od trzeciego poziomu planu', [['Twoja odpowiedź', 'A: zostaje jak w tabeli autora planu'], ['Co to znaczy', 'od poziomu 3 część ćwiczeń ma mniejszy zapas i ostatnią serię do upadku; w dzień, w którym ocena poranna zmniejsza trening, seria do upadku znika']]],
+          ['Co robić po dojściu do górnej granicy powtórzeń', [['Twoja odpowiedź', 'A: nowa kolejność, najpierw ciężar'], ['Co to znaczy', 'powtórzenia, potem ciężar, tempo i pauza, trudniejszy wariant, wyższy zakres']]],
+          ['„Dom D” zamiast ciężkiej sesji', [['Twoja odpowiedź', 'A: nie zastępuje sesji z kolejki'], ['Co to znaczy', 'dzień jest zaliczony, sesja A albo B czeka, a „Dom D” nie liczy się do poziomu planu']]],
+          ['Reguła o talii w przeglądzie po 2 i 4 tygodniach', [['Twoja odpowiedź', 'A: zostaje do Twojej oceny'], ['Co to znaczy', 'przegląd pokazuje pomiary obok reguły i nie wydaje werdyktu']]],
+          ['Trening bez telefonu a awans poziomu planu', [['Twoja odpowiedź', 'A: zostaje jak jest'], ['Co to znaczy', 'do awansu liczą się ciężkie sesje poprowadzone w aplikacji; dzień dopisany później zapala kratkę, ale awansu nie daje']]],
+          ['Wieczorny przycisk na ekranie powrotu', [['Twoja odpowiedź', 'A: jedno dotknięcie do wizyty'], ['Co to znaczy', 'wieczorem przycisk od razu zaczyna wizytę i nie pyta o ocenę poranną']]],
+          ['Godzina końca treningu, gdy wychodzisz później', [['Twoja odpowiedź', 'B: zostają zaplanowane godziny'], ['Co to znaczy', 'karta na ekranie Dziś liczy koniec od zaplanowanej godziny; do liczenia „od teraz” nie wracam, chyba że o to poprosisz']]],
+          ['Porządek na GitHubie', [['Twoja odpowiedź', 'A: tak, zaktualizuj'], ['Co to znaczy', 'zrobione: kto otworzy projekt na GitHubie, widzi aktualny kod i dokumenty; aplikacja na telefonie korzysta z innej kopii i nic się w niej nie zmieniło']]],
+        ])}
+        <ul>
+          <li><b>Wersja iOS: 27.2.1.</b> Apple opisało w wydaniu Safari 26.1 poprawkę <a href="https://developer.apple.com/documentation/safari-release-notes/safari-26_1-release-notes">„Fixed a bottom gap appearing on layouts with viewport-sized fixed containers on iOS”</a>. Twój system jest nowszy, więc ma ją od dawna, a w informacjach Apple o wydaniach 26.2, 27.0, 27.1 i 27.2 nie znalazłem ani podobnej poprawki, ani powrotu tego błędu. Wniosek: jeśli pusty pas pod dolnym paskiem nadal jest, aktualizacja systemu go nie usunie i obejdę go w aplikacji. Nie wiem, na jakim systemie powstał zrzut z 22 grudnia ani czy pas nadal widzisz.</li>
+          <li><b>Wymiary ekranu.</b> W tym polu wpisałeś model telefonu, który już znałem. Liczby z wiersza „Ekran” są potrzebne tylko do obejścia pustego pasa, więc pole zostało w dziale „Odpowiedz” jako nieobowiązkowe: wypełnij je tylko wtedy, gdy pas nadal widać.</li>
+          <li><b>Aplikacja na innym urządzeniu.</b> Odpowiedź na Twoje pytanie z komentarza i z rozmowy jest w dziale „Drugie urządzenie”.</li>
+        </ul>
+        <h3>26 grudnia wieczorem: te same sesje w domu, z ćwiczeniami od autora planu</h3>
         <div class="zrzuty">
           ${obraz('dzis-w-domu.jpg', 'Ekran Dziś wieczorem w domu: karta Sesja A, w domu: 6 ćwiczeń, 12 serii, ok. 65 min; odliczanie 35 min do startu o 21:50, Start 21:50, Koniec ok. 22:55; cztery pozycje do odhaczenia: Woda, Słuchawki, Ręcznik, Sprzęt; przycisk Zaczynam i odnośnik Inny plan na dziś; niżej plan wizyty: najpierw walking pad 10–15 min, potem spięcia brzucha z obciążeniem, pompki na podłodze, podciąganie na drążku, każde z przyciskiem filmu', 'Ekran Dziś w domu: Sesja A w wersji domowej.')}
           ${obraz('arkusz-plan-w-domu.jpg', 'Arkusz Plan na dziś przy ustawieniu Dom: na liście Sesja A z harmonogramu, Dom D krótka sesja ok. 30 min w domu na dzień bez czasu z dopiskiem, że Sesja A zostaje następna w kolejce, oraz Wersja skrócona; w części Gdzie zaznaczony Dom, ok. 65 min, obok Siłownia, ok. 65 min; wybrane: Sesja A, w domu 6 ćwiczeń, 12 serii, to ta sama sesja w wersji domowej, i lista sześciu ćwiczeń', '„Inny plan na dziś”: krótka sesja „Dom D” jest osobną pozycją.')}
@@ -441,7 +419,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
           <li><b>Sesja zostaje sobą.</b> Przy ustawieniu „Dom” ekran Dziś pokazuje „Sesja A”, „Sesja B”, „Wizyta L1” albo „Wizyta L2” z dopiskiem o domu. Kolejka, poziom planu, liczba serii i przerwy są takie same jak na siłowni; zmieniają się ćwiczenia, zakres powtórzeń i zapas. „Dom D” i „walking pad i dead bug” przestały zastępować sesje.</li>
           <li><b>Ćwiczenia</b> pochodzą z tabeli autora planu. Sesja A: spięcia brzucha z obciążeniem, pompki, podciąganie, wznosy bokiem z hantlami, prostowanie ramion leżąc, przysiad z kettlebellem. Sesja B: unoszenie kolan na wieży, Pallof press z gumą, rozpiętki na podłodze, wiosłowanie kettlebellem, odwrotne rozpiętki, uginanie ramion, przysiad sissy, ślizgowe uginanie nóg. Wszystkie pozycje z liczbami są w dziale „Trening w domu”.</li>
           <li><b>„Zamień”</b> przy każdym ćwiczeniu podaje zamiennik z tej samej tabeli, z tą samą liczbą serii i przerwą. Przełącznik „Zapamiętaj to ćwiczenie dla tej sesji w domu” robi z zamiany stały wybór.</li>
-          <li><b>„Dom D”</b> jest teraz w „Inny plan na dziś” jako krótka sesja na dzień bez czasu: dzień jest zaliczony, ale sesja A albo B zostaje następna w kolejce (pytanie na górze pliku).</li>
+          <li><b>„Dom D”</b> jest teraz w „Inny plan na dziś” jako krótka sesja na dzień bez czasu: dzień jest zaliczony, ale sesja A albo B zostaje następna w kolejce (potwierdziłeś to 26 grudnia).</li>
           <li><b>Komunikaty z planu:</b> sprawdzenie wieży na ekranie rozgrzewki; uwaga samego ćwiczenia nad przyciskiem „Zrobione”, na przykład „Wchodź na drążek ze stopnia, nie skacz”; hantle i kettlebell pod przyciskiem, przy pierwszym ćwiczeniu, które ich używa. Po ćwiczeniach w leżeniu i po przysiadach jest przypomnienie o powolnym wstawaniu. Te same uwagi są w karcie ćwiczenia.</li>
           <li><b>Negatywne podciąganie</b> ma na ekranie tempo i warunek końca serii z planu („każde powtórzenie to 5 s opuszczania; koniec, gdy opuszczanie krótsze niż 3 s”), także wtedy, gdy zamienisz na nie podciąganie po pierwszej serii.</li>
           <li><b>Od trzeciego poziomu planu</b> (najwcześniej w trzecim tygodniu, po dwóch tygodniach z kompletem ciężkich sesji) część ćwiczeń ma w domu mniejszy zapas i ostatnią serię do upadku; ekran pisze to wprost, na przykład „RIR 1, w ostatniej serii 0”. W dzień, w którym ocena poranna zmniejsza trening, seria do upadku znika.</li>
@@ -502,7 +480,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
         </div>
         <ul>
           <li><b>Przegląd po 2 i 4 tygodniach</b> to reguły „Decyzje po 2 i 4 tygodniach” z Twojego planu, pokazane obok liczb z okresu.</li>
-          <li><b>Aplikacja niczego nie zmienia w planie.</b> Przy dwóch regułach sama pisze „dotyczy” albo „nie dotyczy”: objawy po wysiłku co najmniej raz i za mało zaliczonych dni przez dwa tygodnie z rzędu. Gdy liczby nie pozwalają tego uczciwie ocenić (na przykład rozstrzyga dzisiejszy dzień), pisze „nierozstrzygnięte”. Pozostałe reguły oceniasz sam (pierwsze pytanie w dziale „Twoja odpowiedź” dotyczy reguły o talii).</li>
+          <li><b>Aplikacja niczego nie zmienia w planie.</b> Przy dwóch regułach sama pisze „dotyczy” albo „nie dotyczy”: objawy po wysiłku co najmniej raz i za mało zaliczonych dni przez dwa tygodnie z rzędu. Gdy liczby nie pozwalają tego uczciwie ocenić (na przykład rozstrzyga dzisiejszy dzień), pisze „nierozstrzygnięte”. Pozostałe reguły oceniasz sam (26 grudnia potwierdziłeś, że tak ma zostać także przy regule o talii).</li>
           <li><b>Kiedy:</b> przypomnienie stoi w ramce check-inu po tygodniu 2 i 4. Przycisk „Przegląd po 2 i 4 tygodniach” pod listą check-inów działa od pierwszej niedzieli planu, także po starcie planu 5–16 (pokazuje wtedy ostatnie tygodnie planu 1–4).</li>
           <li><b>Kopiuj przegląd do rozmowy</b> wkłada do schowka liczby i wynik dwóch sprawdzonych reguł.</li>
           <li><b>Jedno słowo mniej niż w Twoim dokumencie:</b> reguła o spadającej masie brzmi w aplikacji „Masa spada”. Kod aplikacji leży w publicznym miejscu, a pominięte słowo mówi o Twojej historii. Jeśli wolisz brzmienie z dokumentu, napisz.</li>
@@ -645,7 +623,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
         ])}
         <h3>Co zostało otwarte</h3>
         <ul>
-          <li><b>Do Ciebie:</b> trzy pytania na górze pliku (zapas od trzeciego poziomu, kolejność progresji, „Dom D” a kolejka). Bez odpowiedzi zostaje tak, jak jest.</li>
+          <li><b>Potwierdziłeś 26 grudnia:</b> mniejszy zapas od trzeciego poziomu, nową kolejność progresji i „Dom D” poza kolejką. Zostają tak, jak są w aplikacji.</li>
           <li><b>Do autora planu:</b> dziesięć pytań, na które dokument nie odpowiada liczbą. Najważniejsze: zapas w tygodniach 5–16 w domu. Dokument mówi „od tygodnia 5 zasady obowiązują we wszystkich tygodniach roboczych”, ale nie podaje liczb dla poszczególnych ćwiczeń, więc aplikacja zostawia tam zapas z siłowni. Reszta to drobiazgi: odwrotne rozpiętki jednorącz czy oburącz, zakres dla dipów, „Dom D” w planie 5–16, czym sesja C ma się w domu różnić od A. Nic z tego nie zmienia treningu przed końcem tygodnia 4.</li>
           <li><b>Zakupy:</b> średnica otworu talerzy do Twoich hantli i to, czy wyciąg da się zamocować do drążka wieży. Autor planu zostawił to otwarte, ja też tego nie sprawdzałem; cen nikt nie sprawdzał.</li>
           <li><b>Podciąganie z odciążeniem długą gumą</b> autor wymienił jako opcję do Twojej decyzji. Nie dodałem go, bo 23 grudnia napisałeś „żadnych asyst”. Jeśli tu chcesz inaczej, napisz.</li>
@@ -656,7 +634,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
         <p>Dokument zostawił filmy otwarte. Dobrałem je po tytule, kanale i opisie z wyszukiwarki, a każdy odnośnik sprawdziłem: film istnieje i da się osadzić w aplikacji. <b>Żadnego nie oglądałem</b>, więc może się zdarzyć film z innym sprzętem albo dłuższy, niż byś chciał. Własny film ustawisz w aplikacji: karta Ćwiczenia, wybrane ćwiczenie, „Inny film do tego ćwiczenia”.</p>
         <details class="zwin"><summary>Lista filmów</summary><div class="srodek">${filmyDomowe}</div></details>
         <h3>Serie do upadku: co postanowił autor planu i na czym się oparł</h3>
-        <p><b>Krótko:</b> na poziomach 1 i 2 zapas jak na siłowni; od poziomu 3 ostatnia seria do upadku w ćwiczeniach bezpiecznych w pojedynkę, pozostałe serie z zapasem 1; w przysiadach, martwym ciągu, dipach, negatywach i prostowaniu ramion nigdy; wizyty lekkie bez upadku. To węższa wersja Twojej prośby z 26 grudnia. Pytanie o potwierdzenie jest na górze pliku.</p>
+        <p><b>Krótko:</b> na poziomach 1 i 2 zapas jak na siłowni; od poziomu 3 ostatnia seria do upadku w ćwiczeniach bezpiecznych w pojedynkę, pozostałe serie z zapasem 1; w przysiadach, martwym ciągu, dipach, negatywach i prostowaniu ramion nigdy; wizyty lekkie bez upadku. To węższa wersja Twojej prośby z 26 grudnia; potwierdziłeś ją tego samego dnia.</p>
         <p>Pięć źródeł, według PubMed (sprawdzone 26.12.2026); te same przywołuje dokument autora:</p>
         ${karty([
           ['<a href="https://doi.org/10.1519/JSC.0000000000002200">Schoenfeld i in., 2017</a>: metaanaliza 21 badań', [['Kto i jak długo', 'dorośli bez schorzeń ograniczających trening, co najmniej 6 tygodni, wszystkie serie do upadku'], ['Wynik', 'przyrost mięśni podobny przy obciążeniu do 60% i powyżej 60% maksymalnego; siła maksymalna rosła bardziej przy dużym obciążeniu'], ['Ograniczenie', 'porównuje obciążenia, a nie upadek z zapasem']]],
@@ -704,7 +682,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
         <details class="zwin"><summary>Biblioteka ćwiczeń T01–T31</summary><div class="srodek">${biblioteka}</div></details>` },
 
       { id: 'zalozenia', tytul: 'Moje wybory', html: `
-        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Pozycje Z31–Z42 dotyczą regularności, Z43–Z52 planowanych dni wolnych, Z53–Z62 poziomu planu i kopii danych, Z63–Z72 ciężkiej sesji do wyboru każdego dnia, Z73–Z102 check-inu, wykresów i przeglądu (Z95–Z102 doszły po przeglądzie kodu), Z103–Z120 treningu w domu jako miejsca domyślnego, a Z121–Z146 domowych wersji sesji z dokumentu autora planu (Z141–Z146 doszły po przeglądzie kodu). Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
+        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia, a sześć kolejnych (Z33, Z55, Z90, Z121, Z124, Z127) 26 grudnia. Pozycje Z31–Z42 dotyczą regularności, Z43–Z52 planowanych dni wolnych, Z53–Z62 poziomu planu i kopii danych, Z63–Z72 ciężkiej sesji do wyboru każdego dnia, Z73–Z102 check-inu, wykresów i przeglądu (Z95–Z102 doszły po przeglądzie kodu), Z103–Z120 treningu w domu jako miejsca domyślnego, a Z121–Z146 domowych wersji sesji z dokumentu autora planu (Z141–Z146 doszły po przeglądzie kodu). Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
         ${tab(['Nr', 'Co wybrałem', 'Skąd'], ZALOZENIA.map((z) => [z[0], e(z[1]), e(z[2])]))}` },
 
       { id: 'stan', tytul: 'Stan projektu', html: `
@@ -721,12 +699,14 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
           <li><b>Wersja 2C.1 z 25.12</b>: niedzielny check-in, wykresy w karcie Postęp i przegląd po 2 i 4 tygodniach.</li>
           <li><b>Wersja 2C.2 z 26.12</b>: trening w domu jako miejsce domyślne, godzina startu i końca w domu, kratka sesji zrobionej w domu.</li>
           <li><b>Wersja ${e(wersja.wersja)} z 26.12 wieczorem</b>: domowe wersje sesji A, B, L1 i L2 z dokumentu autora planu, zamiennik domowy z zapamiętaniem, „Dom D” jako krótka sesja, nowe karty i filmy, wykresy i check-in po ćwiczeniach domowych.</li>
+          <li><b>26.12 w nocy</b>: Twoje odpowiedzi na osiem pytań zapisane w dzienniku decyzji, kod na GitHubie uporządkowany. Aplikacja bez zmian.</li>
         </ul>
         <h3>Następne</h3>
+        <p>Do weryfikacji nic: aplikacja zostaje w tej wersji (Twoja decyzja z 26 grudnia). Pełna lista z uzasadnieniem jest w dziale „Weryfikacja”; w skrócie:</p>
         <ul>
-          <li><b>Twoje uwagi po pierwszych sesjach w domu</b>: czy ćwiczenia i filmy pasują do sprzętu, czy ekran wizyty jest czytelny z komunikatami z planu.</li>
+          <li><b>Poprawki z Twoich uwag i z raportu z telefonu.</b></li>
+          <li><b>Zapis serii do upadku jako RIR 0.</b> Dziś najmniejsza wartość do zaznaczenia to 1, a plan domowy przewiduje serie do upadku od trzeciego poziomu.</li>
           <li><b>Odpowiedź autora planu na prośbę o doprecyzowanie</b> (nieobowiązkowa): po niej zapas w planie 5–16 w domu i kilka drobiazgów.</li>
-          <li><b>Zapis serii do upadku jako RIR 0.</b> Dziś najmniejsza wartość do zaznaczenia to 1. Zrobię to przed trzecim poziomem planu, bo dopiero od niego plan domowy przewiduje serie do upadku.</li>
           <li><b>Przegląd całości i odbiór</b> tego etapu: ostatni krok planu budowy.</li>
           <li><b>Etap 3</b>: powiadomienia.</li>
         </ul>
@@ -735,18 +715,20 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
           <li>W planie 5–16 zapas w domu jest taki jak na siłowni, bo autor planu podał dla tych tygodni zasadę, a nie liczby. Zmieni się po jego odpowiedzi.</li>
           <li>Aplikacja nie oznacza „sufitu sprzętu” (pozycji, w której ciężaru nie da się już zwiększyć, a seria przekracza 30 powtórzeń) i nie ma „Dom D” w planie 5–16.</li>
           <li>Siły gumy aplikacja nie zapisuje: przy ćwiczeniach z gumą wpisujesz same powtórzenia.</li>
-          <li>Pusty pas pod dolnym paskiem na Twoim iPhonie. Przyczyna do potwierdzenia (I1, I2).</li>
+          <li>Pusty pas pod dolnym paskiem na Twoim iPhonie (zrzut z 22 grudnia). Aktualizacja systemu go nie usunie, bo Twój iOS 27.2.1 ma już poprawkę Apple. Jeśli nadal go widać, potrzebuję wiersza „Ekran” z Ustawień aplikacji.</li>
+          <li>Dane nie synchronizują się między urządzeniami; przenosi je tylko plik kopii (dział „Drugie urządzenie”).</li>
+          <li>Godzina końca na ekranie Dziś liczy się od zaplanowanej godziny, także gdy zaczynasz później (Twoja decyzja z 26 grudnia).</li>
           <li>Jedna wizyta dziennie (Twoja decyzja B5). Dlatego wybór planu działa do startu wizyty.</li>
           <li>Dni wolnych jest najwyżej 3 w tygodniu. Tygodniowy wyjazd bez treningu zapisze się więc częściowo jako dni opuszczone, a po dwóch z rzędu zobaczysz ekran powrotu.</li>
           <li>Dzień, w którym ocena poranna pozwala odpocząć, jest zaliczony dopiero po dotknięciu „Odpoczywam dziś”. Bez tego jest opuszczony i nie da się go potem uzupełnić jako odpoczynku.</li>
           <li>Uzupełnić można najwyżej 28 ostatnich dni i tylko te, których aplikacja sama nie zapisała.</li>
-          <li>Przegląd po 2 i 4 tygodniach obejmuje tylko tygodnie planu 1–4, a reguł o masie, talii i ciężarach aplikacja nie rozstrzyga sama (pierwsze pytanie w tym pliku).</li>
+          <li>Przegląd po 2 i 4 tygodniach obejmuje tylko tygodnie planu 1–4, a reguł o masie, talii i ciężarach aplikacja nie rozstrzyga sama (reguła o talii zostaje do Twojej oceny: Twoja decyzja z 26 grudnia).</li>
           <li>Wykresów opisanych w planie 5–16 (ciężar osobno dla domu i siłowni, porównanie końca bloków) jeszcze nie ma. Zaproponuję je, gdy ustawisz start tego planu.</li>
           <li>Po 12. tygodniu siatka zaczyna się od nowa i ukończonych 12 tygodni nie da się już obejrzeć. Do tego czasu zaproponuję, gdzie je pokazać.</li>
           <li>Karta Regularność liczy tygodnie od startu planu 1–4, a ekran Dziś w planie 5–16 od startu planu 5–16. Jeśli plan 5–16 zaczniesz później niż po czterech tygodniach, numery tygodni na tych dwóch ekranach się rozjadą.</li>
         </ul>
         <h3>Odłożone drobiazgi z przeglądu kodu</h3>
-        <p class="maly">Drobne rzeczy, które zauważył niezależny sprawdzający przy kolejnych wersjach. Żadna nie zmienia treningu. Napisz numer, jeśli któraś ma wejść wcześniej. Osiem ostatnich doszło w tym wydaniu; dwie wcześniejsze (ćwiczenia z siłowni w przeglądzie tygodni domowych, wykresy tylko dla ćwiczeń z siłowni) są już poprawione.</p>
+        <p class="maly">Drobne rzeczy, które zauważył niezależny sprawdzający przy kolejnych wersjach. Żadna nie zmienia treningu. Napisz numer, jeśli któraś ma wejść wcześniej. Osiem ostatnich doszło w poprzednim wydaniu; dwie wcześniejsze (ćwiczenia z siłowni w przeglądzie tygodni domowych, wykresy tylko dla ćwiczeń z siłowni) są już poprawione.</p>
         <ol>
           <li>„Wyłącz plan 5–16” działa od razu, bez pytania o potwierdzenie. Datę i tryb da się wpisać ponownie, a wcześniejsze dni w siatce zostają bez zmian.</li>
           <li>Nie da się zapisać RIR 0: przyciski mają 1–5+. Przyda się dopiero w tygodniu 15, przy ostatniej serii 0–1.</li>
@@ -781,7 +763,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
           <li>Starsza wersja aplikacji przyjęłaby kopię danych z nowym wpisem „Walking pad” i pokazała te dni jako opuszczone. Dotyczy tylko kopii zrobionej w nowej wersji i wczytanej na urządzeniu, które jeszcze się nie zaktualizowało; u Ciebie takiej sytuacji nie ma.</li>
           <li>Starszy wpis „W domu” z uzupełniania dni ma w siatce opis „walking pad”. Arkusz uzupełniania i lista wizyt piszą przy nim „w domu albo walking pad, starszy wpis”.</li>
           <li>Opisy w galerii systemu projektowego nie mają testu.</li>
-          <li>Serii do upadku nie da się zapisać jako RIR 0: najmniejsza wartość do zaznaczenia to 1. Zrobię to przed trzecim poziomem planu, bo dopiero od niego plan domowy przewiduje serie do upadku.</li>
+          <li>Serii do upadku nie da się zapisać jako RIR 0: najmniejsza wartość do zaznaczenia to 1. Plan domowy przewiduje takie serie od trzeciego poziomu. Do rozstrzygnięcia przy weryfikacji; do tego czasu serię do upadku zapisz jako RIR 1.</li>
           <li>Narzędzie, które wczytuje dokument autora planu, po przeglądzie zatrzymuje się przy innym brzmieniu zapisu zapasu i przy zmianie sprzętu pod tym samym numerem ćwiczenia. Zostały rzadsze przypadki (listy wariantów planu 5–16, tabela komunikatów bezpieczeństwa); poprawię je przed wczytaniem uzupełnienia od autora. Obecne dane są zgodne z dokumentem.</li>
           <li>Twoje imię jest wpisane w narzędziu i w dwóch testach jako słowo, które ma nie przejść z dokumentów planu do danych aplikacji. W danych go nie ma; adres repozytorium i tak je zawiera.</li>
           <li>Karta Pallof pressa mówi o wyciągu także w wersji z gumą. Tekst karty pochodzi z dokumentu planu, więc pytam o to autora.</li>
@@ -812,6 +794,25 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
           <li>Treści czterech nowych filmów. Sprawdziłem, że istnieją i jak się nazywają; nie oglądałem ich.</li>
           <li>Samego planu 5–16 jako planu treningowego. Aplikacja wykonuje to, co jest w dokumencie, i nie ocenia doboru ćwiczeń ani objętości.</li>
         </ul>` },
+
+      { id: 'urzadzenia', tytul: 'Drugie urządzenie', html: `
+        <h3>Jak jest dziś</h3>
+        <ul>
+          <li><b>Dane się nie synchronizują.</b> Aplikacja nie ma konta ani serwera; zapis jest tylko na urządzeniu, na którym ją otwierasz. Na komputerze albo iPadzie (ten sam adres w przeglądarce) działa, ale zaczyna od pustych danych.</li>
+          <li><b>Dane przenosi tylko plik kopii.</b> Na telefonie: Ustawienia, „Zrób kopię danych”. Na drugim urządzeniu: „Mam kopię danych: przywróć” na pierwszym ekranie albo „Przywróć dane z kopii” w Ustawieniach. Po treningu to samo w drugą stronę.</li>
+          <li><b>Przywrócenie zastępuje wszystko na urządzeniu i niczego nie łączy.</b> To, co w międzyczasie zapisałeś na drugim urządzeniu, przepada. Dlatego jedno urządzenie powinno być główne.</li>
+          <li><b>Trening zrobiony gdzie indziej</b>, bez przenoszenia pliku, dopiszesz w karcie Regularność („Uzupełnij wcześniejsze dni”). Kratka i passa się liczą, ale bez serii i ciężarów, a do awansu poziomu taki wpis się nie liczy (Twoja decyzja z 26 grudnia).</li>
+          <li>Przenoszenie pliku sprawdziłem tylko w przeglądarce na komputerze, nie na iPhonie.</li>
+        </ul>
+        <h3>Czego wymagałaby synchronizacja</h3>
+        <p>Miejsca na dane poza telefonem i sposobu, żeby aplikacja rozpoznała, że to Ty. Sam hosting aplikacji już jest (strona projektu na GitHubie) i nic nie kosztuje, ale podaje on tylko pliki i niczego nie zapisuje. Doszłaby więc mała usługa w chmurze albo konto u dostawcy. Przy jednej osobie darmowe progi takich usług zwykle wystarczają; aktualnych cenników nie sprawdzałem.</p>
+        ${karty([
+          ['1. Automatyczna kopia w chmurze', [['Jak działa', 'po wizycie aplikacja wysyła zaszyfrowaną kopię całości, a drugie urządzenie przy otwarciu pobiera nowszą'], ['Zmiana w kodzie', 'mała do średniej: kopia i przywracanie już są, dochodzi wysyłka, pobieranie i hasło do szyfrowania'], ['Ograniczenie', 'naraz zapisuje jedno urządzenie; zapis z drugiego w tym samym czasie przepada albo wymaga wyboru']]],
+          ['2. Łączenie rekord po rekordzie', [['Jak działa', 'każde urządzenie zapisuje swoje, a aplikacja scala wizyty, serie i ustawienia'], ['Zmiana w kodzie', 'duża, ale skupiona w warstwie danych: data zmiany i znacznik usunięcia w każdym rekordzie, reguły konfliktu (na przykład dwie wizyty tego samego dnia), kolejka zapisów bez sieci, logowanie'], ['Co zostaje', 'reguły planu i ekrany prawie bez zmian, bo passa, poziom i wykresy liczą się z zapisanych wizyt']]],
+          ['3. Aplikacja natywna z iCloud', [['Jak działa', 'synchronizacja przez konto Apple, bez własnej usługi'], ['Zmiana w kodzie', 'pisanie aplikacji od nowa'], ['Koszt', 'konto deweloperskie Apple: <a href="https://developer.apple.com/programs/whats-included/">99 USD rocznie</a>']]],
+        ])}
+        <p>Każda z tych dróg zmienia ustalenie z początku projektu: bez kont, logowania i serwera, dane tylko na urządzeniu. W pierwszej dane mogą być szyfrowane na telefonie, więc usługa przechowuje plik, którego nie umie przeczytać.</p>
+        <p><b>Co polecam:</b> nic nie zmieniać, dopóki trenujesz z telefonem. Jeśli przy weryfikacji okaże się, że chcesz oglądać wykresy albo trenować z iPada lub komputera, wystarczy pierwsza droga. Druga ma sens dopiero wtedy, gdy naprawdę zapisujesz treningi na dwóch urządzeniach na zmianę.</p>` },
 
       { id: 'pomoc', tytul: 'Gdy coś nie działa', html: `
         <ul>
@@ -852,7 +853,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
         { nazwa: 'Design mapa z etapu 1', adres: 'https://claude.ai/artifact/4qKKyr4CdtWcQTZsXXLW2x', opis: '20 decyzji projektowych z wariantami.' },
       ] },
       { tytul: 'GitHub', pozycje: [
-        { nazwa: 'Repozytorium', adres: REPO, opis: 'Kod, dane planu i dziennik decyzji. Publiczne.' },
+        { nazwa: 'Repozytorium', adres: REPO, opis: 'Kod, dane planu i dziennik decyzji. Publiczne. Od 27.12.2026 strona główna repozytorium pokazuje aktualny stan.' },
         { nazwa: 'Ustawienia strony', adres: REPO + '/settings/pages', opis: 'Tu włączona jest strona projektu: gałąź gh-pages, katalog główny. Nie trzeba nic zmieniać.' },
         { nazwa: 'Ustawienia repozytorium', adres: REPO + '/settings', opis: 'Na dole, w „Danger Zone”, jest widoczność repozytorium. Zmiana na prywatne wyłączy stronę, a więc i aktualizacje aplikacji.' },
       ] },
@@ -869,6 +870,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
       <p>Gdy pojawi się coś do logowania albo token (możliwe przy powiadomieniach w etapie 3), trafi do tego działu z opisem: do czego służy, gdzie go wkleić i jak go wymienić. Tokenów nie zapisuję w repozytorium, bo jest publiczne; ten plik jest prywatny.</p>`,
 
     wydania: [
+      { kiedy: '26.12.2026, wydanie 13', co: 'Wersja 2C.3: domowe wersje sesji A, B, L1 i L2 z dokumentu autora planu, zamiennik domowy z zapamiętaniem, „Dom D” jako krótka sesja, karty i filmy do jedenastu nowych ćwiczeń, poprawki po niezależnym przeglądzie kodu. Doszły trzy pytania o trening w domu; razem osiem. Lista moich wyborów Z121–Z146.' },
       { kiedy: '26.12.2026, wydanie 12', co: 'Twoje „nie będę chodzić na siłownię”: przełącznik „Gdzie trenujesz”, ekran Dziś w domu z godziną startu i końca, kratka sesji zrobionej w domu, prośba do autora planu o wersje domowe, odpowiedzi o seriach do upadku i o zakupach. Lista moich wyborów Z103–Z120.' },
       { kiedy: '25.12.2026, wydanie 11', co: 'Twoje „Zacznij check-in”: niedzielny check-in tygodnia, wykresy w karcie Postęp i przegląd po 2 i 4 tygodniach. Nowe pytanie o regułę talii w przeglądzie; razem pięć. Lista moich wyborów Z73–Z102.' },
       { kiedy: '24.12.2026, wydanie 10', co: 'Poprawki po niezależnym przeglądzie kodu ciężkiej sesji z wyboru: arkusz „Poziom planu” nie pisze już, że kompletu nie będzie, gdy zamykają go tylko dni zaplanowane jako wolne; arkusz dni wolnych liczy dzień wolny z planu jako dzień, w który da się wybrać ciężką sesję; zdanie o jutrze zgadza się z tym, co aplikacja pokaże po zaznaczeniu objawów. Sześć drobiazgów odłożonych.' },
