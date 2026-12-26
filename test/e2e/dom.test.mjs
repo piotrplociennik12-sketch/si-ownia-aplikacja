@@ -36,6 +36,10 @@ test('Ustawienia „Gdzie trenujesz: Dom”: każdy dzień od razu w wersji domo
   assert.match(t, /Start treningu/);
   assert.doesNotMatch(t, /Wyjście z domu/);
   assert.match(t, /Dojście na siłownię, minuty/);
+  // Opisy wariantów planu nie mówią o siłowni, gdy miejscem treningu jest dom.
+  const warianty = async () => (await strona.locator('[role="group"][aria-label="Wariant planu"] button').allInnerTexts()).map(norm);
+  assert.deepEqual(await warianty(), ['Codzienny 7 dni, 3 ciężkie sesje', 'Podstawowy 3 sesje, poza nimi walking pad']);
+  assert.doesNotMatch(t, /byłeś już na siłowni/);
   await dobryUklad(strona, 'Ustawienia z miejscem treningu');
   const u = Object.fromEntries((await zBazy(strona)).ustawienia.map((x) => [x.klucz, x.wartosc]));
   assert.equal(u.miejsce, 'dom');
@@ -69,6 +73,7 @@ test('Ustawienia „Gdzie trenujesz: Dom”: każdy dzień od razu w wersji domo
   // Powrót na siłownię jednym dotknięciem w Ustawieniach.
   await doUstawien(strona);
   await miejsceWUstawieniach(strona).getByRole('button', { name: /^Siłownia/ }).click();
+  assert.deepEqual((await strona.locator('[role="group"][aria-label="Wariant planu"] button').allInnerTexts()).map(norm), ['Codzienny siłownia 7 dni, 3 ciężkie sesje', 'Podstawowy 3 wizyty, w domu walking pad']);
   await strona.getByRole('button', { name: 'Wróć do ekranu Dziś' }).click(); await naEkran(strona, 'dzis');
   assert.equal(await h1(strona), 'Wizyta L1');
   bezBledow(bledy); await kontekst.close();

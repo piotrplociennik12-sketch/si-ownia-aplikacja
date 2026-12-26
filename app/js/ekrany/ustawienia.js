@@ -48,18 +48,18 @@ export function polaPlanu() {
   const wyjscie = (e) => { const m = minutyZ(e.target.value); if (m == null) { e.target.value = dwa(Math.floor(minutyZ(u.godzinaWyjscia) / 60)) + ':' + dwa(minutyZ(u.godzinaWyjscia) % 60); return; } zapiszUstawienie('godzinaWyjscia', godzina(m)); zmiana(); };
   const dojscie = (e) => { const n = Math.round(Number(e.target.value)); if (!(n >= 0 && n <= 180)) { e.target.value = u.czasDojscia; return; } zapiszUstawienie('czasDojscia', n); zmiana(); };
   const cel = (e) => { zapiszUstawienie('cel', String(e.target.value || '').trim().slice(0, 160) || W.DOMYSLNE.cel); zmiana(); };
-  const wm = minutyZ(u.godzinaWyjscia) ?? 21 * 60 + 50;
+  const wm = minutyZ(u.godzinaWyjscia) ?? 21 * 60 + 50, wDomu = u.miejsce === 'dom';
   return html`
     <div class="stack" style="gap:8px"><span class="t-label">Wariant planu</span>
       <div class="seg" role="group" aria-label="Wariant planu">
-        <button aria-pressed=${u.wariant === 'codzienny'} @click=${() => wariant('codzienny')}>Codzienny<small>siłownia 7 dni, 3 ciężkie sesje</small></button>
-        <button aria-pressed=${u.wariant === 'podstawowy'} @click=${() => wariant('podstawowy')}>Podstawowy<small>3 wizyty, w domu walking pad</small></button>
+        <button aria-pressed=${u.wariant === 'codzienny'} @click=${() => wariant('codzienny')}>Codzienny<small>${wDomu ? '7 dni, 3 ciężkie sesje' : 'siłownia 7 dni, 3 ciężkie sesje'}</small></button>
+        <button aria-pressed=${u.wariant === 'podstawowy'} @click=${() => wariant('podstawowy')}>Podstawowy<small>${wDomu ? '3 sesje, poza nimi walking pad' : '3 wizyty, w domu walking pad'}</small></button>
       </div>${ustawienie('skonfigurowano', false) === true ? html`<span class="t-cap">Zmiana wariantu działa od dziś: wcześniejsze dni zostają w siatce bez zmian.</span>` : nothing}</div>
     ${kolejkaRuszyla(dane) ? nothing : html`<div class="stack" style="gap:8px"><span class="t-label">Najbliższa ciężka sesja</span>
       <div class="seg" role="group" aria-label="Najbliższa ciężka sesja">
         <button aria-pressed=${u.pierwszaCiezka !== 1} @click=${() => { zapiszUstawienie('pierwszaCiezka', 0); zmiana(); }}>Sesja A</button>
         <button aria-pressed=${u.pierwszaCiezka === 1} @click=${() => { zapiszUstawienie('pierwszaCiezka', 1); zmiana(); }}>Sesja B</button>
-      </div><span class="t-cap">Ciężkie sesje idą kolejką A, B, A… Jeśli byłeś już na siłowni bez aplikacji, wybierz tę, która jest teraz następna.</span></div>`}
+      </div><span class="t-cap">Ciężkie sesje idą kolejką A, B, A… ${wDomu ? 'Jeśli którąś zrobiłeś już bez aplikacji' : 'Jeśli byłeś już na siłowni bez aplikacji'}, wybierz tę, która jest teraz następna.</span></div>`}
     <label class="pole"><span>Poniedziałek tygodnia 1</span><input type="date" .value=${u.dataStartu} @change=${start}>
       <small>Wizyty sprzed tej daty to rozruch: zapisują się, a liczenie tygodni planu zaczyna się od tego poniedziałku.</small></label>
     <div class="usual">
