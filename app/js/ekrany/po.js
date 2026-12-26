@@ -55,9 +55,10 @@ function dowod(w, kod, przerwa) {
   if (kod === 'S') return nothing;
   const d = dowodPostepu(dane, w);
   if (d) {
-    const v = d.rodzaj === 'kg' ? '+' + liczba(d.roznica) + ' kg' : '+' + d.roznica + ' powt.';
+    // Ćwiczenie bez dokładanego ciężaru (pompki, podciąganie, deska) ma dowód w powtórzeniach albo sekundach, bez kilogramów.
+    const sek = d.rodzaj === 'sek', v = d.rodzaj === 'kg' ? '+' + liczba(d.roznica) + ' kg' : '+' + d.roznica + (sek ? ' s' : ' powt.');
     const sub = d.rodzaj === 'kg' ? nazwa(d.pozycja) + ': ' + liczba(d.dzis) + ' kg, ostatnio ' + liczba(d.ostatnio) + ' kg'
-      : nazwa(d.pozycja) + ', ' + liczba(d.dzis) + ' kg: ' + d.powtDzis.join(', ') + ' (ostatnio ' + d.powtOstatnio.join(', ') + ')';
+      : nazwa(d.pozycja) + (d.dzis != null ? ', ' + liczba(d.dzis) + ' kg' : '') + ': ' + d.powtDzis.join(', ') + (sek ? ' s' : '') + ' (ostatnio ' + d.powtOstatnio.join(', ') + ')';
     return html`<div class="proofline"><span class="t-label">Dowód postępu</span><span class="v num">${v}</span><span class="t-sub">${sub}</span></div>`;
   }
   const tekst = maHistorie(dane, w) ? 'Bez przyrostu względem ostatniego razu. Dowód pojawi się, gdy dojdzie powtórzenie albo ciężar.' : 'Od następnej wizyty z tymi ćwiczeniami zobaczysz tu różnicę względem dziś.';

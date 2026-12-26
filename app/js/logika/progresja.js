@@ -61,26 +61,40 @@ export function wartosciStartowe(c, ostatnie, nr) {
 }
 
 /** Dowód postępu po wizycie: największy przyrost względem poprzedniej wizyty z tym samym ćwiczeniem w tym samym wariancie.
- *  Wyższy ciężar liczy się bardziej niż dodatkowe powtórzenia przy tym samym ciężarze. Zamienniki nie biorą udziału,
- *  bo ich wynik nie mówi nic o ćwiczeniu z planu. Zwraca null, gdy nie ma z czym porównać albo nic nie urosło.
- *  Wynik: { rodzaj: 'kg' | 'powt', roznica, pozycja, dzis, ostatnio, powtDzis, powtOstatnio }. */
+ *  Wyższy ciężar liczy się bardziej niż dodatkowe powtórzenia przy tym samym ciężarze. Ćwiczenie bez dokładanego ciężaru
+ *  (pompki, podciąganie, deska) ma dowód w powtórzeniach albo w sekundach. Zamienniki nie biorą udziału, bo ich wynik
+ *  nie mówi nic o ćwiczeniu z planu. Zwraca null, gdy nie ma z czym porównać albo nic nie urosło.
+ *  Wynik: { rodzaj: 'kg' | 'powt' | 'sek', roznica, pozycja, dzis, ostatnio, powtDzis, powtOstatnio }; `dzis` i `ostatnio`
+ *  to ciężar w kg albo null przy ćwiczeniu bez ciężaru. */
 export function dowodPostepu(dane, wizyta) {
   let naj = null;
   for (const idx of wizyta.kolej) {
     const c = wizyta.pozycje[idx];
-    if (c.bezObc || (c.plan && (c.plan.id !== c.id || c.plan.wariant !== c.wariant))) continue;
-    const kg = (s) => s.cwiczenie === c.id && s.wariant === c.wariant && s.jednostka === 'kg' && s.obciazenie != null && s.powtorzenia != null;
-    const l = dane.serie.filter((s) => s.wizytaId === wizyta.id && s.pozycja === idx && kg(s)).sort((a, b) => a.nr - b.nr);
-    const o = punktOdniesienia(dane, c.id, c.wariant, wizyta), os = o && o.taSamaSesja ? o.serie.filter(kg) : [];
-    if (!l.length || !os.length || o.dzien > wizyta.dzien) continue;
-    const dzis = Math.max(...l.map((s) => s.obciazenie)), ostatnio = Math.max(...os.map((s) => s.obciazenie)), dw = dzis - ostatnio;
-    const n = Math.min(l.length, os.length);
-    let dr = 0;
-    for (let i = 0; i < n; i++) dr += l[i].powtorzenia - os[i].powtorzenia;
-    const k = dw > 0 ? { waga: 2, rodzaj: 'kg', roznica: dw } : dw === 0 && dr > 0 ? { waga: 1, rodzaj: 'powt', roznica: dr } : null;
-    if (k && (!naj || k.waga > naj.waga || (k.waga === naj.waga && k.roznica > naj.roznica))) {
-      naj = { ...k, pozycja: c, dzis, ostatnio, powtDzis: l.slice(0, n).map((s) => s.powtorzenia), powtOstatnio: os.slice(0, n).map((s) => s.powtorzenia) };
+    if (c.plan && (c.plan.id !== c.id || c.plan.wariant !== c.wariant)) continue;
+    const o = punktOdniesienia(dane, c.id, c.wariant, wizyta);
+    if (!o || !o.taSamaSesja || o.dzien > wizyta.dzien) continue;
+    const tu = (s) => s.cwiczenie === c.id && s.wariant === c.wariant;
+    let k = null, pola = null;
+    if (c.bezObc) {
+      // Bez ciężaru: suma różnic w kolejnych seriach, w powtórzeniach albo w sekundach utrzymania.
+      const ile = (s) => (c.czas ? s.sekundy : s.powtorzenia), wazne = (s) => tu(s) && s.obciazenie == null && ile(s) != null;
+      const l = dane.serie.filter((s) => s.wizytaId === wizyta.id && s.pozycja === idx && wazne(s)).sort((x, y) => x.nr - y.nr), os = o.serie.filter(wazne);
+      const n = Math.min(l.length, os.length);
+      let dr = 0;
+      for (let i = 0; i < n; i++) dr += ile(l[i]) - ile(os[i]);
+      if (n && dr > 0) { k = { waga: c.czas ? 0.5 : 1, rodzaj: c.czas ? 'sek' : 'powt', roznica: dr }; pola = { dzis: null, ostatnio: null, powtDzis: l.slice(0, n).map(ile), powtOstatnio: os.slice(0, n).map(ile) }; }
+    } else {
+      const kg = (s) => tu(s) && s.jednostka === 'kg' && s.obciazenie != null && s.powtorzenia != null;
+      const l = dane.serie.filter((s) => s.wizytaId === wizyta.id && s.pozycja === idx && kg(s)).sort((x, y) => x.nr - y.nr), os = o.serie.filter(kg);
+      if (!l.length || !os.length) continue;
+      const dzis = Math.max(...l.map((s) => s.obciazenie)), ostatnio = Math.max(...os.map((s) => s.obciazenie)), dw = dzis - ostatnio;
+      const n = Math.min(l.length, os.length);
+      let dr = 0;
+      for (let i = 0; i < n; i++) dr += l[i].powtorzenia - os[i].powtorzenia;
+      k = dw > 0 ? { waga: 2, rodzaj: 'kg', roznica: dw } : dw === 0 && dr > 0 ? { waga: 1, rodzaj: 'powt', roznica: dr } : null;
+      pola = { dzis, ostatnio, powtDzis: l.slice(0, n).map((s) => s.powtorzenia), powtOstatnio: os.slice(0, n).map((s) => s.powtorzenia) };
     }
+    if (k && (!naj || k.waga > naj.waga || (k.waga === naj.waga && k.roznica > naj.roznica))) naj = { ...k, pozycja: c, ...pola };
   }
   if (naj) delete naj.waga;
   return naj;
@@ -112,6 +126,18 @@ export function wariantGlowny(dane, id) {
   return wszystkie.sort((a, b) => ile(b[1]) - ile(a[1]) || (a[1].ostatni < b[1].ostatni ? 1 : -1))[0][0];
 }
 
+/** Serie ćwiczenia w podanym wariancie, po których idzie jego historia (wykres, dowód postępu, wynik w check-inie
+ *  i w przeglądzie). Gdy wariant ma zapisy z ciężkich sesji planu (A, B, sesje rdzenia), liczą się tylko one: to samo
+ *  ćwiczenie w wizycie lekkiej jest celowo lżejsze i mieszałoby wynik (w domu spięcia z obciążeniem są w sesji A
+ *  i w wizycie L1, na siłowni wznosy bokiem). Ćwiczenie, którego w ciężkich sesjach nie ma, bierze wszystkie wizyty;
+ *  starsza sesja „Dom D” i krótka sesja awaryjna do ciężkich sesji planu nie należą. */
+export function serieHistorii(dane, id, wariant) {
+  const wszystkie = (dane.serie || []).filter((s) => s.cwiczenie === id && s.wariant === wariant);
+  const ciezkie = new Set((dane.wizyty || []).filter((w) => w.rodzaj === 'ciezka').map((w) => w.id));
+  const zCiezkich = wszystkie.filter((s) => ciezkie.has(s.wizytaId));
+  return zCiezkich.length ? zCiezkich : wszystkie;
+}
+
 /** Przyrost ciężaru od pierwszej wizyty z ćwiczeniem (karta Regularność, „dowody postępu”): najwyższy ciężar w kg
  *  z pierwszego i z ostatniego dnia, w wariancie głównym ćwiczenia (warianty mają osobną historię).
  *  Zwraca { wariant, od, do, roznica, wizyt } albo null, gdy nie ma dwóch dni do porównania albo nic nie urosło. */
@@ -119,7 +145,7 @@ export function przyrostOdStartu(dane, id) {
   const kg = dane.serie.filter((s) => s.cwiczenie === id && s.jednostka === 'kg' && s.obciazenie != null);
   if (!kg.length) return null;
   const wariant = wariantGlowny({ wizyty: dane.wizyty, serie: kg }, id), dni = new Map();
-  for (const s of kg) if (s.wariant === wariant) dni.set(s.dzien, Math.max(dni.has(s.dzien) ? dni.get(s.dzien) : -Infinity, s.obciazenie));
+  for (const s of serieHistorii({ wizyty: dane.wizyty, serie: kg }, id, wariant)) dni.set(s.dzien, Math.max(dni.has(s.dzien) ? dni.get(s.dzien) : -Infinity, s.obciazenie));
   const klucze = [...dni.keys()].sort();
   if (klucze.length < 2) return null;
   const od = dni.get(klucze[0]), do_ = dni.get(klucze[klucze.length - 1]);
@@ -133,7 +159,7 @@ export function przyrostPowtorzenOdStartu(dane, id) {
   const bez = dane.serie.filter((s) => s.cwiczenie === id && s.obciazenie == null && s.powtorzenia != null);
   if (!bez.length || dane.serie.some((s) => s.cwiczenie === id && s.obciazenie != null)) return null;
   const wariant = wariantGlowny({ wizyty: dane.wizyty, serie: bez }, id), dni = new Map();
-  for (const s of bez) if (s.wariant === wariant) dni.set(s.dzien, Math.max(dni.has(s.dzien) ? dni.get(s.dzien) : -Infinity, s.powtorzenia));
+  for (const s of serieHistorii({ wizyty: dane.wizyty, serie: bez }, id, wariant)) dni.set(s.dzien, Math.max(dni.has(s.dzien) ? dni.get(s.dzien) : -Infinity, s.powtorzenia));
   const klucze = [...dni.keys()].sort();
   if (klucze.length < 2) return null;
   const od = dni.get(klucze[0]), do_ = dni.get(klucze[klucze.length - 1]);

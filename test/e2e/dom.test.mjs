@@ -4,7 +4,7 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { otworz, zamknijSrodowisko, uklad, naEkran, karta, wpiszDoBazy, gotowaWizyta, zBazy, ustawCzas, minelo, zrobione, pomin, wpiszCiezar } from './pomoc.mjs';
+import { otworz, zamknijSrodowisko, uklad, naEkran, karta, wpiszDoBazy, gotowaWizyta, zBazy, ustawCzas, minelo, zrobione, pomin, wpiszCiezar, dokonczSerie } from './pomoc.mjs';
 
 after(zamknijSrodowisko);
 
@@ -693,4 +693,40 @@ test('poziom 4 w domu, sesje A, B, L1 i L2: przycisk „Zrobione” zostaje nad 
   assert.doesNotMatch(ekran('Sesja A / Spięcia brzucha z obciążeniem / 2'), /sprawdź blokadę talerzy/);
   assert.match(ekran('Sesja B / Wiosłowanie kettlebellem / 1'), /Kettlebell: przed każdą serią sprawdź blokadę talerzy/);
   assert.match(ekran('Wizyta L1 / Spięcia brzucha z obciążeniem / 1'), /RIR 3/);
+});
+
+test('po wizycie w domu: przyrost powtórzeń w pompkach jest dowodem postępu, a nie „bez przyrostu”', async () => {
+  // Poniedziałek: Sesja A w domu, spięcia 8 kg × 12, 12 i pompki 6, 6. W piątek spięcia bez zmian, pompki 9 i 9.
+  const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-25T18:00:00+01:00' });
+  const poz = (id, wariant, zamiast, rir, powt) => ({ id, wariant, modul: 'M6', serie: 2, powt, czas: null, rir, rirTxt: String(rir), przerwa: 90, naStrone: false, bezObc: id === 'T15', opcja: false, rozgrzewkowa: false, plan: null, dom: { sesja: 'A', zamiast }, miejsce: 'dom' });
+  const poprzednia = gotowaWizyta('2026-12-21', { sesja: 'CODZ_A', nazwa: 'Sesja A', kolejka: 0, miejsce: 'dom', plan: '1-4',
+    pozycje: [poz('T25', 'hantel', 'T09', 3, [10, 20]), poz('T15', 'podloga', 'T01', 4, [6, 20])], kolej: [0, 1], zr: 4, ws: 4 });
+  const seria = (pozycja, cwiczenie, wariant, nr, obciazenie, powtorzenia) => ({ id: 'ser-' + cwiczenie + nr, wizytaId: poprzednia.id, dzien: '2026-12-21', sesja: 'CODZ_A', pozycja, cwiczenie, wariant, nr,
+    obciazenie, jednostka: obciazenie == null ? 'brak' : 'kg', powtorzenia, sekundy: null, rir: 3, rirWpisany: true, czas: poprzednia.start + (pozycja * 2 + nr) * 120000 });
+  await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-21', miejsce: 'dom' }, wizyty: [poprzednia,
+    gotowaWizyta('2026-12-23', { sesja: 'CODZ_B', nazwa: 'Sesja B', kolejka: 1, miejsce: 'dom', plan: '1-4' })],
+    serie: [seria(0, 'T25', 'hantel', 1, 8, 12), seria(0, 'T25', 'hantel', 2, 8, 12), seria(1, 'T15', 'podloga', 1, null, 6), seria(1, 'T15', 'podloga', 2, null, 6)] });
+  await naDzis(strona);
+  assert.equal(await h1(strona), 'Sesja A');
+  await strona.getByRole('button', { name: 'Zaczynam', exact: true }).click(); await naEkran(strona, 'sesja');
+  await minelo(strona, 11 * 60);
+  await strona.getByRole('button', { name: /zrobion[ay]$/ }).filter({ hasText: /Walking pad/ }).click();
+  await strona.locator('.sess-head .prog-bars').first().waitFor();
+  // Spięcia: ciężar i powtórzenia jak ostatnio.
+  await zrobione(strona); await pomin(strona);
+  await zrobione(strona); await pomin(strona);
+  await doCwiczenia(strona, 'Pompki na podłodze');
+  for (let s = 0; s < 2; s++) {
+    assert.match(await strona.locator('.steprow .stepper .val').innerText(), /^6$/, 'powtórzenia z poprzedniej sesji wstawione z góry');
+    for (let i = 0; i < 3; i++) await strona.getByRole('button', { name: 'Więcej', exact: true }).first().click();
+    await zrobione(strona);
+    if (await strona.getByRole('button', { name: 'Pomiń' }).count()) await pomin(strona);
+  }
+  await dokonczSerie(strona, { ciezar: '8' });
+  await strona.getByRole('button', { name: 'Zakończ wizytę', exact: true }).click();
+  await naEkran(strona, 'po');
+  const po = await tekst(strona);
+  assert.match(po, /Dowód postępu \+6 powt\. Pompki na podłodze: 9, 9 \(ostatnio 6, 6\)/);
+  assert.doesNotMatch(po, /Bez przyrostu/);
+  bezBledow(bledy); await kontekst.close();
 });

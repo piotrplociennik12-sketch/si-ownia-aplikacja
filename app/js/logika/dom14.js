@@ -60,10 +60,14 @@ export function pozycjeDomowe(plan, sesja, poziom, pozycjaSilowni, pamiec = {}) 
 }
 
 /** Wersja domowa ćwiczenia siłownianego: { id, wariant } z pozycji, którą to ćwiczenie zajmuje w ciężkiej sesji (A, potem B),
- *  albo null. Po niej idą w domu wykresy, dowody postępu, wynik brzucha w check-inie i lista w przeglądzie. */
-export function odpowiednikDomowy(plan, id) {
+ *  albo null. Po niej idą w domu wykresy, dowody postępu, wynik brzucha w check-inie i lista w przeglądzie.
+ *  `pamiec` to zapamiętane zamienniki domowe ({ 'A:T03': 'T33:drazek' }): mają pierwszeństwo przed wersją z planu. */
+export function odpowiednikDomowy(plan, id, pamiec = {}) {
   for (const litera of ['A', 'B']) {
-    const w = wiersze(plan, litera).find((x) => x.zamiast === id), o = w ? w.opcje.find((x) => !wykluczone(x.id)) : null;
+    const w = wiersze(plan, litera).find((x) => x.zamiast === id);
+    if (!w) continue;
+    // Zapamiętany zamiennik tej pozycji (np. negatywy zamiast podciągania) jest tym, co właściciel faktycznie ćwiczy.
+    const dozwolone = w.opcje.filter((x) => !wykluczone(x.id)), o = dozwolone.find((x) => x.id + ':' + x.wariant === pamiec[litera + ':' + id]) || dozwolone[0];
     if (o) return { id: o.id, wariant: o.wariant };
   }
   return null;

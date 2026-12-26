@@ -12,7 +12,7 @@ import { kodDnia, dzienPlanowy, licznikTygodnia, ciezkaDoProgu } from './regular
 import { ciezkieWTygodniu } from './harmonogram.js';
 import { bazaOceny } from './korekty.js';
 import { aktywny516, trybDnia, tydzien516, RDZEN } from './plan516.js';
-import { wariantGlowny } from './progresja.js';
+import { wariantGlowny, serieHistorii } from './progresja.js';
 import { nazwa, nazwaWariantu } from './nazwy.js';
 import { ustawieniaDnia, miejsceZ } from './historia.js';
 import { odpowiednikDomowy } from './dom14.js';
@@ -102,7 +102,9 @@ function spieciaBrzucha(plan, dane, od, do_, miejsce) {
   const wTygodniuDla = (id) => (dane.serie || []).filter((s) => s.cwiczenie === id && s.dzien >= od && s.dzien <= do_);
   const id = kolejnosc.filter(Boolean).find((x) => wTygodniuDla(x).length), wTygodniu = id ? wTygodniuDla(id) : [];
   if (!wTygodniu.length) return null;
-  const glowny = wariantGlowny(dane, id), zGlownego = wTygodniu.filter((s) => s.wariant === glowny), kandydaci = zGlownego.length ? zGlownego : wTygodniu;
+  // Wariant główny i jego ciężkie sesje (ta sama zasada co na wykresie); gdy w tym tygodniu ich nie było, liczy się to, co było.
+  const glowny = wariantGlowny(dane, id), historia = new Set(serieHistorii(dane, id, glowny).map((s) => s.id));
+  const zHistorii = wTygodniu.filter((s) => historia.has(s.id)), zGlownego = zHistorii.length ? zHistorii : wTygodniu.filter((s) => s.wariant === glowny), kandydaci = zGlownego.length ? zGlownego : wTygodniu;
   const ost = kandydaci.reduce((a, s) => (!a || s.dzien > a.dzien || (s.dzien === a.dzien && (s.czas || 0) > (a.czas || 0)) ? s : a), null);
   const serie = kandydaci.filter((s) => s.wizytaId === ost.wizytaId && s.wariant === ost.wariant).sort((a, b) => a.nr - b.nr);
   const obciazenia = serie.map((s) => s.obciazenie).filter((x) => x != null);

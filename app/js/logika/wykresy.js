@@ -6,7 +6,7 @@ import { dodajDni, poniedzialek, tydzienPlanu, roznicaDni } from './czas.js';
 import { ustawieniaDnia, miejsceZ } from './historia.js';
 import { bazaOceny } from './korekty.js';
 import { typDnia, pozycjaWKolejce, kolejka, poziomTygodnia, wtorekDomD } from './harmonogram.js';
-import { wariantGlowny } from './progresja.js';
+import { wariantGlowny, serieHistorii } from './progresja.js';
 import { pozycjeSesji, sesjaPoId } from './sesja.js';
 import { aktywny516, objetoscTygodnia, trybDnia, tydzien516 } from './plan516.js';
 import { nazwa, nazwaWariantu } from './nazwy.js';
@@ -18,10 +18,14 @@ import { listaCheckinow, pomiarZ, wynikSerii } from './checkin.js';
 export const KLUCZOWE = ['T01', 'T03', 'T04', 'T09'];
 /** Ćwiczenia kluczowe dla miejsca treningu: [{ id, wariant }]. Na siłowni to lista z planu (`wariant: null`, czyli wariant
  *  główny z historii). W domu to wersje domowe tych samych pozycji sesji A i B (dokument wersji domowych, 26.12.2026).
+ *  Zapamiętany zamiennik pozycji (negatywy zamiast podciągania) zastępuje na liście wersję z planu.
  *  Ćwiczenia z drugiego miejsca, które mają już zapisane serie, zostają na końcu listy, żeby ich historia nie znikała
  *  z ekranu po zmianie miejsca. `silowniane` to lista wyjściowa (przegląd dokłada do niej unoszenie kolan). */
 export function kluczoweDla(plan, miejsce, dane, silowniane = KLUCZOWE) {
-  const naSilowni = silowniane.map((id) => ({ id, wariant: null })), wDomu = silowniane.map((id) => odpowiednikDomowy(plan, id)).filter(Boolean);
+  // Zapamiętane zamienniki domowe (ustawienia „wdom:A:T03”): wykres idzie po tym, co właściciel faktycznie ćwiczy.
+  const pamiec = {};
+  for (const [k, v] of Object.entries((dane && dane.ustawienia) || {})) if (k.startsWith('wdom:') && typeof v === 'string') pamiec[k.slice(5)] = v;
+  const naSilowni = silowniane.map((id) => ({ id, wariant: null })), wDomu = silowniane.map((id) => odpowiednikDomowy(plan, id, pamiec)).filter(Boolean);
   const [glowne, drugie] = miejsce === 'dom' ? [wDomu, naSilowni] : [naSilowni, wDomu];
   const zSeriami = new Set(lista(dane, 'serie').map((s) => s.cwiczenie)), wynik = [];
   for (const c of [...glowne, ...drugie.filter((x) => zSeriami.has(x.id))]) if (!wynik.some((x) => x.id === c.id)) wynik.push(c);
@@ -85,7 +89,8 @@ export function historiaCwiczenia(plan, dane, id, od, do_, wybrany = null) {
   if (!wszystkie.length) return null;
   const wariant = wybrany != null ? wybrany : wariantGlowny({ wizyty: lista(dane, 'wizyty'), serie: wszystkie }, id);
   const wizyty = new Map(lista(dane, 'wizyty').map((w) => [w.id, w])), grupy = new Map();
-  for (const s of wszystkie) if (s.wariant === wariant) grupy.set(s.wizytaId, [...(grupy.get(s.wizytaId) || []), s]);
+  // Ćwiczenie z ciężkiej sesji i z lżejszej wizyty L pod tym samym kluczem: historia idzie po ciężkich sesjach.
+  for (const s of serieHistorii({ wizyty: lista(dane, 'wizyty'), serie: wszystkie }, id, wariant)) grupy.set(s.wizytaId, [...(grupy.get(s.wizytaId) || []), s]);
   const sesje = [...grupy.values()].map((serie) => {
     serie.sort((a, b) => a.nr - b.nr);
     const s0 = serie[0], obc = serie.map((s) => s.obciazenie).filter((x) => x != null), naCzas = serie.some((s) => s.sekundy != null);

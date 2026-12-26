@@ -10,8 +10,8 @@ import { mniejSerii, wersjaSkrocona } from '../../app/js/logika/sesja.js';
 import { planWizyty, sesjaPoId, pozycjeSesji } from '../../app/js/logika/sesja.js';
 import { opcjeDnia, skutekPlanu } from '../../app/js/logika/wybor.js';
 import { literaSesji, wierszDomowy, opcjeDomowe, pozycjaZamiennikaDomowego, kluczPamieci, odpowiednikDomowy, bezpieczenstwoDomowe, komunikatCwiczenia, sprzetPrzedSeria, bezpieczenstwoPrzedTreningiem, wstawanieDomowe } from '../../app/js/logika/dom14.js';
-import { kluczoweDla, KLUCZOWE } from '../../app/js/logika/wykresy.js';
-import { przyrostPowtorzenOdStartu, warunekProgresji } from '../../app/js/logika/progresja.js';
+import { kluczoweDla, KLUCZOWE, historiaCwiczenia } from '../../app/js/logika/wykresy.js';
+import { przyrostPowtorzenOdStartu, przyrostOdStartu, warunekProgresji, dowodPostepu, maHistorie, serieHistorii } from '../../app/js/logika/progresja.js';
 import { liczbyTygodnia, tekstCheckinu } from '../../app/js/logika/checkin.js';
 import { przegladOkresu } from '../../app/js/logika/przeglad.js';
 import { pozycje516, wariantySlotu } from '../../app/js/logika/plan516.js';
@@ -467,4 +467,72 @@ test('check-in tygodnia sprzed zmiany miejsca bierze ćwiczenie z miejsca, któr
   const u = { ...wDomu, historiaPlanu: historiaPoZmianie([], codzienny, wDomu, PON2) };
   assert.equal(liczbyTygodnia(plan, u, dane, PON, dodajDni(PON2, 1), PON).t09.id, 'T09', 'tydzień 1 był na siłowni');
   assert.equal(liczbyTygodnia(plan, wDomu, dane, PON, ND, PON).t09.id, 'T25');
+});
+
+// ---------- poprawki po niezależnym przeglądzie kodu (26.12.2026) ----------
+
+test('ćwiczenie z ciężkiej sesji i z lżejszej wizyty L (spięcia z obciążeniem w domu): wykres, dowód postępu i check-in biorą ciężkie sesje', () => {
+  // Poniedziałek Sesja A 10 kg × 14, 12; wtorek wizyta L1 8 kg × 15; piątek Sesja A 12 kg × 12, 11; sobota wizyta L1 8 kg × 16.
+  // Na siłowni te dwie wizyty miały inny sprzęt (maszyna i wyciąg); w domu to ten sam klucz, więc bez rozdzielenia wykres
+  // skakałby 10 → 8 → 12 → 8, a check-in podawał autorowi planu wynik z lżejszej wizyty.
+  const PT = dodajDni(PON, 4), SOB = dodajDni(PON, 5), ND = dodajDni(PON, 6);
+  const a1 = ciezka(PON, 0, { miejsce: 'dom' }), l1 = lekka(WT, 'CODZ_L1', { miejsce: 'dom' }), a2 = ciezka(PT, 0, { miejsce: 'dom' }), l2 = lekka(SOB, 'CODZ_L1', { miejsce: 'dom' });
+  const dane = puste();
+  dane.wizyty.push(a1, l1, a2, l2);
+  dane.serie.push(...serie(a1.id, PON, 'T25', 'hantel', [[10, 14, 3], [10, 12, 3]], 1, 'CODZ_A'), ...serie(l1.id, WT, 'T25', 'hantel', [[8, 15, 3]], 10, 'CODZ_L1'),
+    ...serie(a2.id, PT, 'T25', 'hantel', [[12, 12, 3], [12, 11, 3]], 20, 'CODZ_A'), ...serie(l2.id, SOB, 'T25', 'hantel', [[8, 16, 3]], 30, 'CODZ_L1'));
+  const zNazwami = { ...plan, warianty: wszystkieNazwyZDomem };
+  assert.deepEqual(serieHistorii(dane, 'T25', 'hantel').map((s) => s.dzien), [PON, PON, PT, PT]);
+  assert.deepEqual(historiaCwiczenia(zNazwami, dane, 'T25', PON, ND).sesje.map((s) => [s.dzien, s.obciazenie]), [[PON, 10], [PT, 12]]);
+  assert.deepEqual(przyrostOdStartu(dane, 'T25'), { wariant: 'hantel', od: 10, do: 12, roznica: 2, wizyt: 2 });
+  const l = liczbyTygodnia(zNazwami, wDomu, dane, PON, ND, PON);
+  assert.deepEqual([l.t09.obciazenie, l.t09.powtorzenia], [12, [12, 11]], 'wynik z piątkowej Sesji A, a nie z sobotniej wizyty L1');
+  // Tydzień, w którym z tego ćwiczenia była tylko wizyta L1: liczba nie znika z check-inu.
+  const tylkoL = { ...puste(), wizyty: [a1, l2], serie: [...serie(a1.id, dodajDni(PON, -7), 'T25', 'hantel', [[10, 14, 3]], 1, 'CODZ_A').map((s) => ({ ...s, dzien: dodajDni(PON, -7) })), ...serie(l2.id, SOB, 'T25', 'hantel', [[8, 16, 3]], 30, 'CODZ_L1')] };
+  assert.deepEqual(liczbyTygodnia(zNazwami, wDomu, tylkoL, PON, ND, PON).t09.powtorzenia, [16]);
+  // Ćwiczenie, którego w ciężkich sesjach planu nie ma (dead bug: wizyty L i starsza sesja „Dom D” z miejscem w kolejce),
+  // bierze wszystkie wizyty.
+  const domD = ciezka(PON, 0, { rodzaj: 'dom', sesja: 'DOM_D' }), lekkaPo = lekka(WT, 'CODZ_L1', { miejsce: 'dom' });
+  const bezCiezkich = { ...puste(), wizyty: [domD, lekkaPo], serie: [...serie(domD.id, PON, 'T18', 'mata', [[null, 8, 3]], 1, 'DOM_D'), ...serie(lekkaPo.id, WT, 'T18', 'mata', [[null, 10, 3]], 10, 'CODZ_L1')] };
+  assert.deepEqual(serieHistorii(bezCiezkich, 'T18', 'mata').map((s) => s.dzien), [PON, WT]);
+  // Wznosy bokiem z hantlami: to samo rozdzielenie (Sesja A i wizyta L1).
+  const wznosy = { ...puste(), wizyty: [a1, l1], serie: [...serie(a1.id, PON, 'T06', 'hantle', [[4, 15, 3]], 1, 'CODZ_A'), ...serie(l1.id, WT, 'T06', 'hantle', [[3, 20, 3]], 10, 'CODZ_L1')] };
+  assert.deepEqual(historiaCwiczenia(zNazwami, wznosy, 'T06', PON, ND).sesje.map((s) => s.dzien), [PON]);
+});
+
+test('dowód postępu po wizycie w domu: ćwiczenie bez ciężaru ma dowód w powtórzeniach, ciężar nadal liczy się bardziej', () => {
+  const pozycje = planWizyty(plan, wDomu, puste(), PON, {}).pozycje;        // spięcia, pompki, podciąganie, wznosy, prostowanie ramion, przysiad
+  const wizyta = (id, dzien, wyniki) => {
+    const w = { ...ciezka(dzien, 0, { miejsce: 'dom' }), id, pozycje, kolej: pozycje.map((_, i) => i) }, s = [];
+    pozycje.forEach((c, i) => { if (wyniki[c.id]) s.push(...serie(id, dzien, c.id, c.wariant, wyniki[c.id], 1, 'CODZ_A').map((x) => ({ ...x, pozycja: i, ...(c.bezObc ? { obciazenie: null, jednostka: 'brak' } : {}) }))); });
+    return { w, s };
+  };
+  const d = puste();
+  const a = wizyta('h1', PON, { T25: [[8, 12, 3], [8, 12, 3]], T15: [[null, 6, 4], [null, 6, 4]], T32: [[null, 3, 3], [null, 3, 3]] });
+  d.wizyty.push(a.w); d.serie.push(...a.s);
+  assert.equal(dowodPostepu(d, a.w), null, 'pierwsza wizyta nie ma z czym porównać');
+  // Druga Sesja A: spięcia bez zmian, pompki 9 i 9 zamiast 6 i 6, podciąganie 5 i 5 zamiast 3 i 3.
+  const b = wizyta('h2', dodajDni(PON, 4), { T25: [[8, 12, 3], [8, 12, 3]], T15: [[null, 9, 4], [null, 9, 4]], T32: [[null, 5, 3], [null, 5, 3]] });
+  d.wizyty.push(b.w); d.serie.push(...b.s);
+  const dowod = dowodPostepu(d, b.w);
+  assert.ok(dowod, 'przyrost powtórzeń w ćwiczeniu bez ciężaru jest dowodem postępu');
+  assert.deepEqual([dowod.rodzaj, dowod.roznica, dowod.pozycja.id, dowod.dzis, dowod.powtDzis, dowod.powtOstatnio], ['powt', 6, 'T15', null, [9, 9], [6, 6]]);
+  assert.equal(maHistorie(d, b.w), true);
+  // Trzecia: ciężar w spięciach z 8 na 10 kg liczy się bardziej niż kolejne powtórzenia w pompkach.
+  const c = wizyta('h3', dodajDni(PON, 9), { T25: [[10, 10, 3], [10, 10, 3]], T15: [[null, 12, 4], [null, 12, 4]], T32: [[null, 5, 3], [null, 5, 3]] });
+  d.wizyty.push(c.w); d.serie.push(...c.s);
+  assert.deepEqual([dowodPostepu(d, c.w).rodzaj, dowodPostepu(d, c.w).pozycja.id], ['kg', 'T25']);
+  // Czwarta: nic nie urosło.
+  const e = wizyta('h4', dodajDni(PON, 14), { T25: [[10, 10, 3], [10, 10, 3]], T15: [[null, 12, 4], [null, 12, 4]], T32: [[null, 5, 3], [null, 5, 3]] });
+  d.wizyty.push(e.w); d.serie.push(...e.s);
+  assert.equal(dowodPostepu(d, e.w), null);
+});
+
+test('ćwiczenia kluczowe w domu idą po zapamiętanym zamienniku: z negatywami zamiast podciągania wykres ma negatywy', () => {
+  const ids = (dane) => kluczoweDla(plan, 'dom', dane).map((x) => x.id + ':' + x.wariant);
+  assert.deepEqual(ids(puste()), ['T15:podloga', 'T32:podchwyt', 'T16:kettlebell', 'T25:hantel']);
+  assert.deepEqual(ids({ ...puste(), ustawienia: { 'wdom:A:T03': 'T33:drazek' } }), ['T15:podloga', 'T33:drazek', 'T16:kettlebell', 'T25:hantel']);
+  // Zapamiętany klucz, którego wiersz nie zna (np. z innej wersji danych), nie zmienia listy.
+  assert.deepEqual(ids({ ...puste(), ustawienia: { 'wdom:A:T03': 'T99:nic', 'wdom:B:T04': 'T16:hantel' } }), ['T15:podloga', 'T32:podchwyt', 'T16:hantel', 'T25:hantel']);
+  assert.deepEqual(odpowiednikDomowy(plan, 'T03', { 'A:T03': 'T33:drazek' }), { id: 'T33', wariant: 'drazek' });
 });
