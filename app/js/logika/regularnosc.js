@@ -38,9 +38,11 @@ export function kodWizyty(w) {
 }
 /** Sesje, których kratka to „walking pad”: sam walking pad i lekki zamiennik domowy z planu 1–4. */
 const SESJE_WALKING_PADU = new Set(['WALKING_PAD', 'DOM_L']);
-/** Stany wpisu wstecznego i ich kratki: pełna wizyta, wersja skrócona, walking pad (klucz `dom` ze starszych zapisów),
- *  dzień opuszczony. */
-export const STAN_WSTECZNY = { pelna: 'F', skrocona: 'S', dom: 'W', opuszczona: 'M' };
+/** Stany wpisu wstecznego i ich kratki: pełna wizyta, wersja skrócona, walking pad (`chod`), dzień opuszczony.
+ *  `dom` to starszy wpis „W domu” (sprzed 26.12.2026: trening w domu albo walking pad, bez rozróżnienia). Aplikacja już go
+ *  nie tworzy, ale czyta go po staremu: kratka walking padu, a w dniu ciężkim liczy się do ciężkich sesji tygodnia, żeby
+ *  zmiana nazwy niczego właścicielowi nie odebrała. Nowy wpis „Walking pad” ciężką sesją nie jest. */
+export const STAN_WSTECZNY = { pelna: 'F', skrocona: 'S', chod: 'W', dom: 'W', opuszczona: 'M' };
 const WAGA = { F: 5, W: 4, S: 3, P: 2, Z: 1, M: 0 };
 /** Wizyta, która daje dniowi kratkę (gdy danego dnia jest kilka zapisów, wygrywa pełniejszy). */
 export function wizytaDniaDoSiatki(dane, dzien) {

@@ -284,7 +284,7 @@ test('wpis wsteczny: dni sprzed aplikacji dostają kratkę, wpis da się zmieni�
   await dobryUklad(strona, 'arkusz wpisu wstecznego');
   let b = await zBazy(strona);
   const wst = b.wizyty.filter((w) => w.wsteczny).map((w) => [w.id, w.dzien, w.stan, w.kolejka, w.zr]).sort();
-  assert.deepEqual(wst, [['wst-2026-12-15', '2026-12-15', 'opuszczona', null, 0], ['wst-2026-12-16', '2026-12-16', 'pelna', null, 0], ['wst-2026-12-17', '2026-12-17', 'opuszczona', null, 0], ['wst-2026-12-18', '2026-12-18', 'dom', null, 0], ['wst-2026-12-19', '2026-12-19', 'skrocona', null, 0]]);
+  assert.deepEqual(wst, [['wst-2026-12-15', '2026-12-15', 'opuszczona', null, 0], ['wst-2026-12-16', '2026-12-16', 'pelna', null, 0], ['wst-2026-12-17', '2026-12-17', 'opuszczona', null, 0], ['wst-2026-12-18', '2026-12-18', 'chod', null, 0], ['wst-2026-12-19', '2026-12-19', 'skrocona', null, 0]]);
   // Zmiana wpisu i usunięcie: drugie dotknięcie zaznaczonej pozycji zdejmuje wpis.
   await wiersz('Czwartek, 17 grudnia').getByRole('button', { name: 'Skrócona' }).click();
   await wiersz('Sobota, 19 grudnia').getByRole('button', { name: 'Skrócona' }).click();

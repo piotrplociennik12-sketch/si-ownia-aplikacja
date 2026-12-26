@@ -10,9 +10,11 @@ import { glowaArkusza } from './wspolne.js';
 import { komorka } from '../ekrany/regularnosc.js';
 import { dataSlownie } from '../ekrany/dzis.js';
 
-// Czwarty stan to walking pad (klucz `dom` ze starszych zapisów). Trening w domu zrobiony bez telefonu to „Pełna” albo
-// „Skrócona”: sesja w domu liczy się jak wizyta (decyzja właściciela z 26.12.2026).
-const STANY = [['pelna', 'Pełna'], ['skrocona', 'Skrócona'], ['dom', 'Walking pad'], ['opuszczona', 'Nie było']];
+// Trening w domu zrobiony bez telefonu to „Pełna” albo „Skrócona”: sesja w domu liczy się jak wizyta (decyzja właściciela
+// z 26.12.2026). „Walking pad” zapisuje stan `chod`. Starszy wpis „W domu” (stan `dom`) jest pokazany pod tym samym
+// przyciskiem i schodzi jednym dotknięciem.
+const STANY = [['pelna', 'Pełna'], ['skrocona', 'Skrócona'], ['chod', 'Walking pad'], ['opuszczona', 'Nie było']];
+const tenSam = (zapisany, id) => zapisany === id || (zapisany === 'dom' && id === 'chod');
 const OPIS = { F: 'pełna wizyta', S: 'wersja skrócona', W: 'walking pad', M: 'wizyty nie było', pre: 'bez wpisu' };
 /** Podpis dnia bez wpisu: skąd się wziął na liście. */
 const BEZ_WPISU = { M: 'bez zapisu w aplikacji', U: 'zaplanowany dzień wolny', pre: 'sprzed aplikacji' };
@@ -24,7 +26,7 @@ export function arkuszWsteczny() {
     <p class="t-sub">Wpis zmienia siatkę, passę i licznik tygodnia; nie zmienia kolejki sesji ani podpowiedzi ciężaru. Drugie dotknięcie zaznaczonej pozycji zdejmuje wpis.</p>
     <div class="wst-lista">${dni.map((x) => { const s = wybrany(x), kiedy = dataSlownie(x.dzien); return html`<div class="wst-dzien">
       <div class="wst-glowa">${komorka(x.kod === 'pre' ? '' : x.kod)}<b>${kiedy}</b><small>${(x.wsteczny && OPIS[x.kod]) || BEZ_WPISU[x.kod]}</small></div>
-      <div class="seg" role="group" aria-label=${'Co było: ' + kiedy}>${STANY.filter(([id]) => !(x.wolny && id === 'opuszczona')).map(([id, etykieta]) => html`<button aria-pressed=${s === id} @click=${() => W.wpiszWstecznie(x.dzien, id)}>${etykieta}</button>`)}</div>
+      <div class="seg" role="group" aria-label=${'Co było: ' + kiedy}>${STANY.filter(([id]) => !(x.wolny && id === 'opuszczona')).map(([id, etykieta]) => html`<button aria-pressed=${tenSam(s, id)} @click=${() => W.wpiszWstecznie(x.dzien, tenSam(s, id) ? s : id)}>${etykieta}</button>`)}</div>
     </div>`; })}</div>
     <button class="btn btn-primary" @click=${zamknijArkusz}>Gotowe</button>`;
 }

@@ -142,6 +142,26 @@ test('Regularność: pełna sesja w domu to kratka pełnej wizyty; walking pad z
   const arkusz = strona.locator('.sheet[data-typ="wsteczny"]'); await arkusz.waitFor();
   assert.deepEqual((await arkusz.locator('.wst-dzien').first().locator('button').allInnerTexts()).map(norm), ['Pełna', 'Skrócona', 'Walking pad', 'Nie było']);
   await dobryUklad(strona, 'arkusz uzupełniania dni');
+  // „Walking pad” zapisuje własny stan (nie liczy się jak ciężka sesja); drugie dotknięcie zdejmuje wpis.
+  const wpisy = async () => (await zBazy(strona)).wizyty.filter((w) => w.wsteczny).map((w) => w.dzien + ':' + w.stan).sort();
+  const niedziela = arkusz.locator('.wst-dzien', { hasText: 'Niedziela, 20 grudnia' }), pad = niedziela.getByRole('button', { name: 'Walking pad' });
+  await pad.click();
+  assert.deepEqual(await wpisy(), ['2026-12-20:chod']);
+  assert.equal(await pad.getAttribute('aria-pressed'), 'true');
+  assert.match(norm(await niedziela.innerText()), /walking pad/);
+  assert.match(await tekst(strona, '.scr[data-screen="regularnosc"]'), /Walking pad, wpis wsteczny/, 'lista wizyt nazywa wpis');
+  await pad.click();
+  assert.deepEqual(await wpisy(), []);
+  // Starszy wpis „W domu” (sprzed tej zmiany) jest pokazany pod tym samym przyciskiem i schodzi jednym dotknięciem.
+  await arkusz.getByRole('button', { name: 'Gotowe' }).click(); await arkusz.waitFor({ state: 'detached' });
+  await wpiszDoBazy(strona, { wizyty: [{ id: 'wst-2026-12-19', dzien: '2026-12-19', wsteczny: true, stan: 'dom', nazwa: 'Wpis wsteczny', rodzaj: 'wsteczny', kolejka: null, plan: null, zr: 0, ws: 0, start: null, koniec: null, pozycje: [], kolej: [] }] });
+  await karta(strona, 'Regularność');
+  await strona.getByRole('button', { name: 'Uzupełnij wcześniejsze dni' }).click();
+  const drugi = strona.locator('.sheet[data-typ="wsteczny"]'); await drugi.waitFor();
+  const sobota = drugi.locator('.wst-dzien', { hasText: 'Sobota, 19 grudnia' }), padSoboty = sobota.getByRole('button', { name: 'Walking pad' });
+  assert.equal(await padSoboty.getAttribute('aria-pressed'), 'true');
+  await padSoboty.click();
+  assert.deepEqual(await wpisy(), []);
   bezBledow(bledy); await kontekst.close();
 });
 

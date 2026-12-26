@@ -26,7 +26,7 @@ function kafelPassy(p, zaliczone) {
   return html`<div class="tile"><span class="t-label">Passa</span><span class="big num">${p}<small> ${odm(p, DZIEN)}</small></span><span class="t-cap">${p ? 'znosi jedno potknięcie' : 'zaczyna się od pierwszej wizyty'}</span></div>`;
 }
 /** Nazwy stanów wpisu wstecznego na liście wizyt. */
-const WSTECZNY = { pelna: 'Pełna wizyta', skrocona: 'Wersja skrócona', dom: 'Dom albo walking pad' };
+const WSTECZNY = { pelna: 'Pełna wizyta', skrocona: 'Wersja skrócona', chod: 'Walking pad', dom: 'Dom albo walking pad' };
 
 /** Jednorazowa informacja o nowościach po aktualizacji: dwie rzeczy, które właściciel robi sam (uzupełnienie dni sprzed
  *  aplikacji i zaplanowanie dni wolnych). Stoi na górze karty Regularność, a w dolnym pasku zapowiada ją kropka przy tej

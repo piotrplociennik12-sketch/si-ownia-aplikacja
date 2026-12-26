@@ -8,7 +8,7 @@ import { dodajDni } from '../../app/js/logika/czas.js';
 import { planWizyty, pozycjeSesji, sesjaPoId } from '../../app/js/logika/sesja.js';
 import { opcjeDnia } from '../../app/js/logika/wybor.js';
 import { migawkaPlanu, historiaPoZmianie, ustawieniaDnia } from '../../app/js/logika/historia.js';
-import { kodWizyty, tydzienSiatki, licznikTygodnia, tydzienUkonczony, STAN_WSTECZNY } from '../../app/js/logika/regularnosc.js';
+import { kodWizyty, tydzienSiatki, licznikTygodnia, tydzienUkonczony, ciezkaDoProgu, STAN_WSTECZNY } from '../../app/js/logika/regularnosc.js';
 import { serieNaPartie } from '../../app/js/logika/wykresy.js';
 
 // Tydzień 1 planu: poniedziałek 21.12.2026 (ciężki), wtorek 22.12 (lekki), środa 23.12 (ciężki), czwartek 24.12 (lekki).
@@ -99,8 +99,9 @@ test('kratka: sesja z ćwiczeniami zrobiona w domu liczy się jak wizyta, własn
   // Walking pad i lekki zamiennik domowy („walking pad i dead bug”) zostają osobnym stanem.
   assert.equal(kodWizyty({ stan: 'pelna', zr: 0, ws: 0, sesja: 'WALKING_PAD', rodzaj: 'chod', miejsce: 'dom', rozgrzewka: { zrobioneMin: 30 } }), 'W');
   assert.equal(kodWizyty({ stan: 'pelna', zr: 1, ws: 1, sesja: 'DOM_L', rodzaj: 'dom', miejsce: 'dom', kolejka: null }), 'W');
-  assert.equal(kodWizyty({ wsteczny: true, stan: 'dom' }), 'W');
-  assert.equal(STAN_WSTECZNY.dom, 'W');
+  assert.equal(kodWizyty({ wsteczny: true, stan: 'chod' }), 'W');
+  assert.equal(kodWizyty({ wsteczny: true, stan: 'dom' }), 'W', 'starszy wpis „W domu” zostaje w siatce bez zmian');
+  assert.deepEqual([STAN_WSTECZNY.chod, STAN_WSTECZNY.dom], ['W', 'W']);
   // Starszy zapis sesji domowej bez identyfikatora sesji (sam rodzaj „dom”) też jest wizytą.
   assert.equal(kodWizyty({ ...pelna, rodzaj: 'dom' }), 'F');
 });
@@ -130,4 +131,18 @@ test('serie na partię: plan tygodnia bierze miejsce, które obowiązywało dane
   assert.notDeepEqual(p, caly);
   const pozniej = { ...wDomu, historiaPlanu: historiaPoZmianie([], codzienny, wDomu, '2026-12-28') };
   assert.deepEqual(Object.fromEntries(serieNaPartie(plan, pozniej, puste(), PON).map((x) => [x.id, x.plan])), caly);
+});
+
+test('wpis wsteczny w dniu ciężkim: „Pełna” liczy się do ciężkich sesji tygodnia, „Walking pad” nie, a starszy wpis „W domu” liczy się jak dotąd', () => {
+  const wpis = (stan) => ({ id: 'wst-' + PON, dzien: PON, wsteczny: true, stan, rodzaj: 'wsteczny', kolejka: null, zr: 0, ws: 0 });
+  assert.equal(ciezkaDoProgu(plan, codzienny, wpis('pelna')), true);
+  assert.equal(ciezkaDoProgu(plan, codzienny, wpis('chod')), false, 'walking pad nie jest ciężką sesją');
+  assert.equal(ciezkaDoProgu(plan, codzienny, wpis('dom')), true, 'wpis sprzed zmiany nie traci tego, co już dawał');
+  assert.equal(ciezkaDoProgu(plan, codzienny, wpis('skrocona')), false);
+  // Tydzień z samym walking padem nie jest ukończony: zaliczone dni są, ciężkich sesji nie ma.
+  const dni = [0, 1, 2, 3, 4, 5, 6].map((i) => dodajDni(PON, i));
+  const sam = (stan) => ({ ...puste(), wizyty: dni.map((d) => ({ ...wpis(stan), id: 'wst-' + d, dzien: d })) });
+  assert.equal(tydzienUkonczony(plan, codzienny, sam('chod'), 1, '2026-12-28', PON), false);
+  assert.equal(tydzienUkonczony(plan, codzienny, sam('pelna'), 1, '2026-12-28', PON), true);
+  assert.equal(licznikTygodnia(tydzienSiatki(plan, codzienny, sam('chod'), '2026-12-27', PON)).zaliczone, 7, 'walking pad jest dniem zaliczonym');
 });

@@ -205,7 +205,8 @@ export function przelaczDzienWolny(dzien) {
   if (nowa.length) zapiszUstawienie('dniWolne', nowa); else usunUstawienie('dniWolne');
   zmiana();
 }
-/** Wpis wsteczny: dzień przeszły bez zapisu z aplikacji dostaje stan (pelna, skrocona, dom, opuszczona), bez serii.
+/** Wpis wsteczny: dzień przeszły bez zapisu z aplikacji dostaje stan (pelna, skrocona, chod, opuszczona; `dom` to
+ *  starszy wpis, którego arkusz już nie tworzy, ale umie zdjąć), bez serii.
  *  Drugie wywołanie z tym samym stanem zdejmuje wpis. Wpis nie ma miejsca w kolejce, więc nie rusza kolejki ani awansu. */
 export function wpiszWstecznie(dzien, stanDnia) {
   if (!(stanDnia in STAN_WSTECZNY) || !(dzien < dzis())) return;
