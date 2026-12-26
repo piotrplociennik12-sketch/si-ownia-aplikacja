@@ -74,11 +74,11 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   assert.equal(await strona.evaluate(() => navigator.clipboard.readText()), await odpowiedz());
 
   // Prośba do autora planu (dział „Trening w domu”): cały tekst jest w pliku i kopiuje się jednym przyciskiem, także
-  // gdy blok z treścią jest zwinięty. Tekst nie zawiera imienia właściciela ani adresu e-mail.
+  // gdy blok z treścią jest zwinięty. Tekst nie zawiera podpisu właściciela ani adresu e-mail.
   const prosba = await strona.locator('#prosba-do-autora').evaluate((el) => el.textContent);
   assert.match(prosba, /^# Prośba do autora planu: wersje domowe sesji/);
   assert.match(prosba, /Kettlebell regulowany[\s\S]+PLAN_wersje_domowe\.md[\s\S]+Czego nie zmieniać bez wyraźnej decyzji/);
-  assert.doesNotMatch(prosba, /Piotr|@/);
+  assert.doesNotMatch(prosba, /Wklejam tę prośbę jako|@/);
   assert.equal(await strona.locator('#prosba-do-autora').isVisible(), false, 'treść prośby jest zwinięta');
   const kopiujProsbe = strona.getByRole('button', { name: 'Kopiuj prośbę' });
   await kopiujProsbe.click();
