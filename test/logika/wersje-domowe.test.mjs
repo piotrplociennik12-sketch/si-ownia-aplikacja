@@ -5,6 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { plan, plan516, karty, codzienny, podstawowy, puste, ciezka, lekka, serie, pelnyTydzienCodzienny } from './pomoc.mjs';
 import { dodajDni } from '../../app/js/logika/czas.js';
+import { historiaPoZmianie } from '../../app/js/logika/historia.js';
+import { mniejSerii, wersjaSkrocona } from '../../app/js/logika/sesja.js';
 import { planWizyty, sesjaPoId, pozycjeSesji } from '../../app/js/logika/sesja.js';
 import { opcjeDnia, skutekPlanu } from '../../app/js/logika/wybor.js';
 import { literaSesji, wierszDomowy, opcjeDomowe, pozycjaZamiennikaDomowego, kluczPamieci, odpowiednikDomowy, bezpieczenstwoDomowe, bezpieczenstwoPrzedSeria, bezpieczenstwoPrzedTreningiem } from '../../app/js/logika/dom14.js';
@@ -375,4 +377,63 @@ test('komunikaty bezpieczeństwa w domu: ćwiczenie zawsze, sprzęt przed serią
   assert.equal(bezpieczenstwoDomowe(plan, 'T01', 'maszyna'), null);
   // Krótka guma: komunikat sprzętu obejmuje Pallof press i rozciąganie gumy.
   assert.match(bezpieczenstwoDomowe(plan, 'T11', 'guma').sprzet[0].tekst, /^Guma: przed serią sprawdź gumę pod kątem pęknięć/);
+});
+
+// ---------- sprawdzenia dopisane po próbie celowych usterek ----------
+
+test('zamiana w wizycie po korekcie: przy „o serię mniej” zamiennik ma RIR o 1 wyżej i nie ma serii do upadku, w wersji skróconej też nie', () => {
+  // Poziom 3, Sesja A w domu: spięcia brzucha mają RIR 1 i ostatnią serię do upadku.
+  const p3 = planWizyty(plan, wDomu, poTygodniach(2), dodajDni(PON, 14), {}), brzuch = p3.pozycje[0];
+  assert.deepEqual([brzuch.rir, brzuch.ostatniaSeria, brzuch.serie], [1, '0', 3]);
+  const zwykla = pozycjaZamiennikaDomowego(plan, brzuch, 'T25:nogi-krzeslo', 3, { tryb: 'pelna' });
+  assert.deepEqual([zwykla.rir, zwykla.rirTxt, zwykla.ostatniaSeria, zwykla.serie], [1, '1, w ostatniej serii 0', '0', 3]);
+  const mniej = mniejSerii(p3.pozycje)[0], poKorekcie = pozycjaZamiennikaDomowego(plan, mniej, 'T25:nogi-krzeslo', 3, { tryb: 'mniej' });
+  assert.deepEqual([poKorekcie.serie, poKorekcie.rir, poKorekcie.rirTxt, poKorekcie.ostatniaSeria], [2, 2, '2', null]);
+  const skrot = wersjaSkrocona(p3.pozycje)[0], wSkrocie = pozycjaZamiennikaDomowego(plan, skrot, 'T25:nogi-krzeslo', 3, { tryb: 'skrot' });
+  assert.deepEqual([wSkrocie.serie, wSkrocie.rir, wSkrocie.rirTxt, wSkrocie.ostatniaSeria], [1, 1, '1', null]);
+  // Wizyta lekka z zakresem RIR 3–4 po korekcie: zamiennik ma jedną liczbę, o 1 wyżej.
+  const l1 = planWizyty(plan, wDomu, puste(), WT, {}), barki = mniejSerii(l1.pozycje)[2];
+  assert.deepEqual([pozycjaZamiennikaDomowego(plan, barki, 'T06:lezac', 1, { tryb: 'mniej' }).rirTxt, pozycjaZamiennikaDomowego(plan, l1.pozycje[2], 'T06:lezac', 1, {}).rirTxt], ['4', '3–4']);
+});
+
+test('seria rozgrzewkowa po zamianie: zostaje przy ćwiczeniu z ciężarem, znika przy ćwiczeniu bez ciężaru', () => {
+  const b = planWizyty(plan, wDomu, poPoniedzialku(), SR, {}), rozpietki = b.pozycje[2];
+  assert.deepEqual([rozpietki.id, rozpietki.rozgrzewkowa], ['T31', true]);
+  assert.equal(pozycjaZamiennikaDomowego(plan, rozpietki, 'T15:pauza-2s', 1).rozgrzewkowa, false, 'pompki nie mają ciężaru do rozgrzewki');
+  const a = planWizyty(plan, wDomu, puste(), PON, {});
+  assert.equal(pozycjaZamiennikaDomowego(plan, a.pozycje[0], 'T25:nogi-krzeslo', 1).rozgrzewkowa, true);
+  assert.equal(pozycjaZamiennikaDomowego(plan, a.pozycje[5], 'T28:dom', 1).rozgrzewkowa, true);
+  assert.equal(pozycjaZamiennikaDomowego(plan, a.pozycje[3], 'T06:lezac', 1).rozgrzewkowa, false, 'pozycja bez serii rozgrzewkowej jej nie dostaje');
+});
+
+test('plan podstawowy w domu ma te same przerwy co na siłowni, także tam, gdzie plan podaje zakres', () => {
+  for (const [dzien, dane] of [[PON, puste()], [CZW, poPoniedzialku('podstawowy')]]) {
+    const s = planWizyty(plan, podstawowy, dane, dzien, {}), d = planWizyty(plan, { ...podstawowy, miejsce: 'dom' }, dane, dzien, {});
+    assert.deepEqual(d.pozycje.map((c) => c.przerwa), s.pozycje.map((c) => c.przerwa), dzien);
+  }
+});
+
+test('plan 5–16 na siłowni: wariant domowy wzięty na siłowni zachowuje regułę planu o ostatniej serii', () => {
+  const blok3 = { blok: 3, tb: 3 };
+  const naSilowni = pozycje516(plan516, plan, 'A', blok3, 'silownia', { TRICEPS: 'T17:hantel' }).find((c) => c.slot === 'TRICEPS');
+  assert.deepEqual([naSilowni.id, naSilowni.ostatniaSeria, naSilowni.bezUpadku], ['T17', '0–1', false]);
+  const wDomuPoz = pozycje516(plan516, plan, 'A', blok3, 'dom', { TRICEPS: 'T17:hantel' }).find((c) => c.slot === 'TRICEPS');
+  assert.deepEqual([wDomuPoz.id, wDomuPoz.ostatniaSeria, wDomuPoz.bezUpadku], ['T17', null, true]);
+});
+
+test('dowód w powtórzeniach nie powstaje dla ćwiczenia, które ma też serie z ciężarem', () => {
+  const dane = puste(), a1 = ciezka(PON, 0), a2 = ciezka(dodajDni(PON, 4), 0);
+  dane.wizyty.push(a1, a2);
+  // Pierwszego dnia bez ciężaru (10 i 12 powtórzeń), drugiego z kettlebellem: przyrost powtórzeń nic by tu nie znaczył.
+  dane.serie.push(...bezCiezaru(a1.id, PON, 'T25', 'hantel', [10]), ...bezCiezaru(a1.id, dodajDni(PON, 2), 'T25', 'hantel', [12], 5), ...serie(a2.id, dodajDni(PON, 4), 'T25', 'hantel', [[8, 12, 3]], 10));
+  assert.equal(przyrostPowtorzenOdStartu(dane, 'T25'), null);
+});
+
+test('check-in tygodnia sprzed zmiany miejsca bierze ćwiczenie z miejsca, które obowiązywało w tamtym tygodniu', () => {
+  // Tydzień 1 na siłowni (maszyna i, raz, spięcia z obciążeniem), od poniedziałku tygodnia 2 dom.
+  const ND = dodajDni(PON, 6), PON2 = dodajDni(PON, 7), a = ciezka(PON, 0), b = ciezka(SR, 1);
+  const dane = { ...puste(), wizyty: [a, b], serie: [...serie(a.id, PON, 'T09', 'maszyna', [[30, 12, 3]], 1), ...serie(b.id, SR, 'T25', 'hantel', [[8, 12, 3]], 10)] };
+  const u = { ...wDomu, historiaPlanu: historiaPoZmianie([], codzienny, wDomu, PON2) };
+  assert.equal(liczbyTygodnia(plan, u, dane, PON, dodajDni(PON2, 1), PON).t09.id, 'T09', 'tydzień 1 był na siłowni');
+  assert.equal(liczbyTygodnia(plan, wDomu, dane, PON, ND, PON).t09.id, 'T25');
 });
