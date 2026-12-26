@@ -247,7 +247,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
             opis: '<p>Gdy we wszystkich seriach zrobisz górną liczbę powtórzeń z zapasem z planu, aplikacja podpowiada następny krok. Autor planu zmienił kolejność, bo masz kettlebell do 18 kg i dopuszczasz zmianę ciężaru między ćwiczeniami: najpierw większy ciężar (jeśli sprzęt pozwala), potem wolniejsze tempo i pauza, potem trudniejszy wariant, na końcu wyższy zakres powtórzeń, do 30. Poprzednio ciężar był na końcu.</p>',
             opcje: [
               { k: 'A', rekomendacja: true, nazwa: 'Nowa kolejność: najpierw ciężar', opis: 'Powtórzenia, ciężar, tempo i pauza, trudniejszy wariant, wyższy zakres. Tak jest teraz w aplikacji.' },
-              { k: 'B', nazwa: 'Poprzednia kolejność: ciężar na końcu', opis: 'Powtórzenia, tempo i pauza, trudniejszy wariant, dopiero potem ciężar. Mniej przestawiania sprzętu w trakcie sesji.' },
+              { k: 'B', nazwa: 'Poprzednia kolejność: ciężar na końcu', opis: 'Powtórzenia, tempo i pauza, trudniejszy wariant, dopiero potem ciężar. Mniej przestawiania sprzętu w trakcie sesji. W planie 5–16 zmienię to od razu; w tygodniach 1–4 kolejność każdej pozycji pochodzi z tabeli autora planu, więc poproszę go o jej przepisanie.' },
             ],
             dlaczego: 'Dokładanie ciężaru jest najprostszą do zapisania i porównania formą postępu, a kettlebell do 18 kg daje na to miejsce w większości ćwiczeń. Sam napisałeś, że przygotowanie sprzętu nie jest problemem.',
             bezOdpowiedzi: 'Zostaje nowa kolejność.' },
