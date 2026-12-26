@@ -28,7 +28,8 @@ function obraz(plik, alt, podpis) {
   return `<figure class="zrzut"><img src="data:image/jpeg;base64,${readFileSync(sciezka).toString('base64')}" alt="${e(alt)}" loading="lazy">${podpis ? `<figcaption>${podpis}</figcaption>` : ''}</figure>`;
 }
 const kontekst = {
-  plan: JSON.parse(czytaj('data/plan.json')),
+  plan: { ...JSON.parse(czytaj('data/plan.json')), dom: JSON.parse(czytaj('data/plan-dom.json')) },
+  filmy: JSON.parse(czytaj('data/filmy.json')),
   plan516: JSON.parse(czytaj('data/plan-5-16.json')),
   cwiczenia: JSON.parse(czytaj('data/cwiczenia.json')),
   wersja: JSON.parse(czytaj('app/wersja.json')),

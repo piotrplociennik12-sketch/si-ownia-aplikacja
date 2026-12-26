@@ -296,13 +296,32 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   const arkusz = strona.locator('.sheet[data-typ="plan"]'); await arkusz.waitFor();
   const gora = await goraArkusza(arkusz);
   await zrzut(strona, 'arkusz-plan-w-domu', 956 - gora, gora);
+  await arkusz.getByRole('button', { name: 'Gotowe' }).click(); await arkusz.waitFor({ state: 'detached' });
+  // Wizyta w domu (wersje domowe sesji, wersja 2C.3): rozgrzewka na walking padzie, podciąganie z komunikatem z planu
+  // i arkusz zamiany z zamiennikiem domowym.
+  await strona.getByRole('button', { name: 'Zaczynam', exact: true }).click(); await naEkran(strona, 'sesja');
+  await zrzut(strona, 'sesja-w-domu-rozgrzewka', 956);
+  await minelo(strona, 11 * 60);
+  await strona.getByRole('button', { name: /zrobion[ay]$/ }).click();
+  await strona.locator('.sess-head .prog-bars').first().waitFor();
+  for (let i = 0; i < 40; i++) {
+    const tytul = (await strona.locator('.ex-title h1').innerText()).trim(), przerwa = await strona.getByRole('button', { name: 'Pomiń' }).count();
+    if (tytul === 'Podciąganie na drążku' && !przerwa) break;
+    if (przerwa) await pomin(strona); else await zrobione(strona, '8');
+  }
+  await strona.waitForTimeout(2800);          // komunikat po zapisie serii znika sam
+  await zrzut(strona, 'sesja-w-domu-podciaganie', 956);
+  await strona.locator('.chips .chip', { hasText: 'Zamień' }).click();
+  const zamiana = strona.locator('.sheet[data-typ="zamien"]'); await zamiana.waitFor();
+  const goraZ = await goraArkusza(zamiana);
+  await zrzut(strona, 'arkusz-zamien-w-domu', 956 - goraZ, goraZ);
   await kontekst.close();
 }
 {
   const { strona, kontekst } = await otworzCiemny('2026-12-23T18:00:00+01:00');
   await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-21', miejsce: 'dom', 'nowosci:regularnosc': { ukryte: true } }, wizyty: [
-    gotowaWizyta('2026-12-21', { sesja: 'DOM_D', nazwa: 'Dom D', rodzaj: 'dom', miejsce: 'dom', zamiast: 'Sesja A', kolejka: 0, zr: 16, ws: 16 }),
-    gotowaWizyta('2026-12-22', { sesja: 'DOM_L', nazwa: 'Walking pad i dead bug', rodzaj: 'dom', miejsce: 'dom', zamiast: 'Wizyta L1', kolejka: null, zr: 1, ws: 1 }),
+    gotowaWizyta('2026-12-21', { sesja: 'CODZ_A', nazwa: 'Sesja A', rodzaj: 'ciezka', miejsce: 'dom', kolejka: 0, zr: 12, ws: 12 }),
+    gotowaWizyta('2026-12-22', { sesja: 'CODZ_L1', nazwa: 'Wizyta L1', rodzaj: 'lekka', miejsce: 'dom', kolejka: null, zr: 4, ws: 4 }),
   ] });
   await naEkran(strona, 'dzis');
   await strona.getByRole('link', { name: 'Regularność', exact: true }).click(); await naEkran(strona, 'regularnosc');
