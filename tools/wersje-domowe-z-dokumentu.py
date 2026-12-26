@@ -44,6 +44,19 @@ WIERSZE = {
     ("L2", 2): ("T19", ("T19", "mata", None, None), ("T18", "mata", None, None)),
     ("L2", 3): ("T05", ("T05", "hantle", None, None), ("T38", "guma", None, None)),
 }
+# Słowo, które musi stać w komórce dokumentu przy danym wariancie. Klucze wariantów w WIERSZE są spisane ręcznie, więc bez
+# tego zmiana w dokumencie przy tym samym numerze karty („podchwyt” na „nachwyt”, „z kettlebellem” na „z hantlem”)
+# przeszłaby niezauważona.
+SLOWA_WARIANTU = {
+    "T25:hantel": "obciążeniem", "T25:nogi-krzeslo": "krześle", "T15:podloga": "podłogi", "T31:wyciskanie": "wyciskanie",
+    "T32:podchwyt": "podchwyt", "T33:drazek": "negatywne", "T06:hantle": "z hantlami", "T06:lezac": "leżąc bokiem",
+    "T35:hantle": "z hantlami", "T17:hantel": "z hantlem", "T20:kettlebell": "kettlebellem", "T28:dom": "bułgarski",
+    "T10:wieza": "na wieży", "T24:mata": "odwrotne spięcia", "T11:guma": "gumą", "T37:kettlebell": "kettlebellem",
+    "T31:rozpietki": "rozpiętki", "T15:pauza-2s": "pauzą 2 s", "T16:kettlebell": "kettlebellem", "T16:hantel": "hantlem",
+    "T05:hantle": "z hantlami", "T38:guma": "gumy", "T08:hantle": "z hantlami", "T08:mlotkowy": "młotkowy",
+    "T39:podparcie": "podparciem", "T40:podloga": "ślizgowe", "T27:dom": "martwy ciąg", "T19:mata": "deska bokiem",
+    "T18:mata": "dead bug",
+}
 # Zamiennik, którego zakresu wiersz dokumentu nie podaje, a własny wiersz ma w planie 1–4 (dead bug zamiast deski na czas).
 ZAKRES_Z_PLANU = {"T18"}
 # Sesje planu siłownianego, z którymi skrypt porównuje serie i przerwy (kolejność wierszy = wariant codzienny).
@@ -197,6 +210,14 @@ def powtorzenia(tekst):
 
 def zapas(tekst):
     """Kolumna RIR: {rir, rirZakres, ostatnia, bezUpadku, koniec}. `ostatnia` to RIR ostatniej serii na poziomach P1–P4."""
+    # Wszystko, czego skrypt nie rozumie, zatrzymuje go: inne brzmienie dopisku („ost. 0 na P3 i P4”, „nigdy do upadku”)
+    # nie może po cichu zniknąć z danych. Rozpoznane fragmenty są zdejmowane po kolei; nic nie może zostać.
+    reszta = tekst
+    for wzor in (r"\((?:[^()]*bez upadku[^()]*|koniec, gdy [^()]*)\)", r"ost\. \d na P\d(?:[–-]P?\d)?", r"bez upadku", r"^\s*do [^,]+",
+                 r"\d/\d/\d/\d", r"\d\s*[–-]\s*\d", r"\d"):
+        reszta = re.sub(wzor, "", reszta)
+    if reszta.strip(" ,;.:"):
+        blad("w zapisie RIR „%s” zostaje nierozpoznany fragment „%s”" % (tekst, reszta.strip(" ,;.:")))
     bez = "bez upadku" in tekst
     m = re.search(r"koniec, gdy ([^)]+)", tekst)
     koniec = ("koniec, gdy " + m.group(1).strip()) if m else None
@@ -287,6 +308,11 @@ def main(zrodlo, plik_planu, plik_dom, plik_516):
                 blad("%s%d: w komórce „%s” nie ma uwagi „%s”" % (sesja, nr, komorka, fragment))
             if karta + ":" + wariant not in SPRZET:
                 blad("wariant %s:%s nie ma wpisu w SPRZET" % (karta, wariant))
+            slowo = SLOWA_WARIANTU.get(karta + ":" + wariant)
+            if not slowo:
+                blad("wariant %s:%s nie ma słowa kontrolnego w SLOWA_WARIANTU" % (karta, wariant))
+            if slowo not in czysty(komorka).lower():
+                blad("%s%d: w komórce „%s” nie ma słowa „%s”, po którym skrypt poznaje wariant %s:%s" % (sesja, nr, komorka, slowo, karta, wariant))
             o = {"id": karta, "wariant": wariant, "uwaga": uwaga or fragment}
             # Zakres podany w dokumencie osobno dla tego ćwiczenia („T32: 3–10; T33: 3–5”) należy do ćwiczenia, a nie do
             # pozycji sesji: plan 5–16 bierze go zamiast ogólnego zakresu domowego 8–30.

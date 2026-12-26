@@ -622,7 +622,7 @@ Rozstrzygnięcia w sprawach, których sprawdzający nie oceniał:
 Odłożone, bez wpływu na trening w najbliższych tygodniach:
 
 1. Przycisk RIR 0. Od poziomu 3 ostatnia seria bywa planowana do upadku, a ekran pozwala zapisać najmniej RIR 1. Do zrobienia przed poziomem 3 (najwcześniej 4.01.2027); warunek progresji musi wtedy znać plan każdej serii osobno.
-2. Narzędzie wersji domowych nie porównuje z tekstem dokumentu ręcznie spisanych map (wariant, sprzęt) i po cichu gubi inne brzmienia dopisków („ost. 0 na P3 i P4”, „nigdy do upadku”). Obecne dane są zgodne z dokumentem (sprawdzający wygenerował je od nowa); do poprawienia przed wczytaniem uzupełnienia od autora planu.
+2. Narzędzie wersji domowych: po przeglądzie zatrzymuje się przy innym brzmieniu zapisu RIR („ost. 0 na P3 i P4”, „nigdy do upadku”, „ost. 0 od P3”) i przy zmianie wariantu pod tym samym numerem karty w tabeli działu 2 (słowa kontrolne `SLOWA_WARIANTU`); sprawdzone na pięciu zmienionych kopiach dokumentu, dane bez zmian. Zostało: tagi sprzętu i warianty slotów planu 5–16 nie są porównywane z tekstem, wiersz działu 6 dla nieznanej karty jest przyjmowany, a zakres podany w dokumencie dla dead buga byłby pominięty. Do poprawienia przed wczytaniem uzupełnienia od autora planu.
 3. Imię właściciela jest literałem w narzędziu (filtr) i w dwóch testach, które pilnują, że nie trafia do danych. W danych go nie ma.
 4. Karta Pallof pressa mówi „żeby wyciąg obrócił tułów” także przy wersji z gumą (tekst karty pochodzi z dokumentu planu).
 5. Arkusz przywracania kopii nazywa zapamiętane zamienniki domowe „inne ustawienia”.

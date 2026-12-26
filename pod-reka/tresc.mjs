@@ -782,7 +782,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
           <li>Starszy wpis „W domu” z uzupełniania dni ma w siatce opis „walking pad”. Arkusz uzupełniania i lista wizyt piszą przy nim „w domu albo walking pad, starszy wpis”.</li>
           <li>Opisy w galerii systemu projektowego nie mają testu.</li>
           <li>Serii do upadku nie da się zapisać jako RIR 0: najmniejsza wartość do zaznaczenia to 1. Zrobię to przed trzecim poziomem planu, bo dopiero od niego plan domowy przewiduje serie do upadku.</li>
-          <li>Narzędzie, które wczytuje dokument autora planu, nie wyłapie każdej zmiany brzmienia w jego nowej wersji. Obecne dane są zgodne z dokumentem (sprawdzający wygenerował je od nowa); poprawię to przed wczytaniem uzupełnienia od autora.</li>
+          <li>Narzędzie, które wczytuje dokument autora planu, po przeglądzie zatrzymuje się przy innym brzmieniu zapisu zapasu i przy zmianie sprzętu pod tym samym numerem ćwiczenia. Zostały rzadsze przypadki (listy wariantów planu 5–16, tabela komunikatów bezpieczeństwa); poprawię je przed wczytaniem uzupełnienia od autora. Obecne dane są zgodne z dokumentem.</li>
           <li>Twoje imię jest wpisane w narzędziu i w dwóch testach jako słowo, które ma nie przejść z dokumentów planu do danych aplikacji. W danych go nie ma; adres repozytorium i tak je zawiera.</li>
           <li>Karta Pallof pressa mówi o wyciągu także w wersji z gumą. Tekst karty pochodzi z dokumentu planu, więc pytam o to autora.</li>
           <li>Arkusz przywracania kopii nazywa zapamiętane zamienniki domowe „inne ustawienia”.</li>
