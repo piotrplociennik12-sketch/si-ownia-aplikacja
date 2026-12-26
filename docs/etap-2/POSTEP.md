@@ -26,9 +26,30 @@ Ten plik mówi kolejnej sesji pracy, co jest zrobione, co jest w toku i jakie us
 | Niezależny przegląd kodu C1 | zrobione 24–25.12.2026 | Bez ustaleń krytycznych; 6 ważnych i kilkanaście mniejszych poprawionych przed wydaniem, 5 drobnych odłożonych. Opis w `../DECYZJE.md`, dział „Niedzielny check-in, wykresy postępu i przegląd”. |
 | C2. Kopia w obie strony | zrobione 24.12.2026, wersja 2B.6 | Za zgodą właściciela przed C1. Przywracanie z pliku, test odtworzenia na czystej instalacji (kryterium 10), przypomnienie po wizycie, instrukcja w pliku „Pod ręką”. Na iPhonie niesprawdzone. |
 | Niezależny przegląd kodu 2B.6 | zrobione 24.12.2026 | Opis w `../DECYZJE.md`, dział „Poziom planu na ekranach i przywracanie kopii”. |
-| C3. Recenzja i odbiór | nie zaczęty | |
+| Trening w domu jako miejsce domyślne (część niezależna od dokumentu planu) | zrobione 26.12.2026, wersja 2C.2 | Decyzja właściciela z 26.12.2026. Plan `PLAN-DOM.md`, opis niżej, założenia Z103–Z114 w `../DECYZJE.md`. Na iPhonie niesprawdzone. |
+| Domowe wersje sesji A, B, L1, L2 (pełna równoważność domu i siłowni) | czeka na dokument autora planu | Prośba do autora planu: `pod-reka/prosba-wersje-domowe.md` (właściciel wkleja ją w rozmowie z planem i wgrywa odpowiedź `PLAN_wersje_domowe.md`). Potem: dane wersji domowych, wykresy po sprzęcie z bieżącego miejsca, karty i filmy. |
+| C3. Recenzja i odbiór | nie zaczęty | Przesunięty za zmianę „trening w domu” (26.12.2026). |
 
-Krok B1 (2B.4), planowany dzień wolny (2B.5), reszta kroku B2 i krok C2 (2B.6), ciężka sesja do wyboru każdego dnia (2B.7 i 2B.8) oraz krok C1 (2C.1, zgoda właściciela z 24.12.2026: „Zacznij check-in”) są wydane. Następne: uwagi właściciela z telefonu (pierwszy check-in wypada w niedzielę 27.12.2026, pierwszy przegląd po 2 tygodniach 3.01.2027), potem krok C3 (recenzja i odbiór całości). Powiadomienia są osobnym etapem po C3. Decyzja właściciela z 25.12.2026 („Poczekaj na niedzielę”): kroku C3 nie zaczynać przed jego pierwszym check-inem w niedzielę 27.12.2026; do tego czasu w aplikacji nic się nie zmienia.
+Krok B1 (2B.4), planowany dzień wolny (2B.5), reszta kroku B2 i krok C2 (2B.6), ciężka sesja do wyboru każdego dnia (2B.7 i 2B.8) oraz krok C1 (2C.1, zgoda właściciela z 24.12.2026: „Zacznij check-in”) są wydane. Następne: uwagi właściciela z telefonu (pierwszy check-in wypada w niedzielę 27.12.2026, pierwszy przegląd po 2 tygodniach 3.01.2027), potem krok C3 (recenzja i odbiór całości). Powiadomienia są osobnym etapem po C3. Decyzja właściciela z 25.12.2026 („Poczekaj na niedzielę”): kroku C3 nie zaczynać przed jego pierwszym check-inem w niedzielę 27.12.2026.
+
+Zmiana kierunku z 26.12.2026: właściciel przetestował aplikację w praktyce („na razie nie mam uwag”), na razie nie chodzi na siłownię i chce w domu treningu równoważnego siłowni, łącznie z ciężkimi dniami. Kolejność: (1) część niezależna od dokumentu planu, wydana jako 2C.2; (2) po odpowiedzi autora planu domowe wersje sesji; (3) dopiero potem krok C3.
+
+## Wersja 2C.2 (26.12.2026): trening w domu jako miejsce domyślne
+
+Decyzje właściciela z 26.12.2026 i założenia Z103–Z114 są w `docs/DECYZJE.md` (dział „Trening w domu na równi z siłownią”), plan w `docs/etap-2/PLAN-DOM.md`.
+
+| Co | Gdzie | Uwagi |
+|---|---|---|
+| Ustawienie miejsca | `miejsceZ`, `migawkaPlanu` w `app/js/logika/historia.js`; `ustawieniaPlanu` w `app/js/wizyta.js`; `poleMiejsca` w `app/js/ekrany/ustawienia.js` | Ustawienie `miejsce`: `silownia` albo `dom`; brak znaczy siłownia. Należy do historii ustawień planu, więc zmienia się tylko przez `W.zmienPlan` i działa od dnia zmiany. Nowa instalacja zapisuje `silownia` wprost (pierwsze uruchomienie zapisuje wszystkie pola planu). |
+| Plan dnia | `planWizyty` w `app/js/logika/sesja.js`, `opcjeDnia` w `app/js/logika/wybor.js` | Bez wyboru na dany dzień miejsce pochodzi z ustawień. `opcjeDnia` ma pole `domyslne`, a `zmieniony` liczy się względem niego. Dostępność pozycji („walking pad zamiast Dom D” tylko we wtorek planu podstawowego od poziomu 3) nadal liczy się od planu siłownianego. |
+| Ekran Dziś w domu | `czasy`, `doStartu`, `wyjscieKarta`, `trzyGodziny`, `listaRzeczy` w `app/js/ekrany/dzis.js` | Start o godzinie z Ustawień bez dojścia, koniec, wieczorem odliczanie do startu; lista rzeczy: woda, słuchawki, ręcznik, sprzęt (ikona `hantel`). Karta jest przy każdej sesji w domu. |
+| Kratka | `kodWizyty`, `SESJE_WALKING_PADU`, `STAN_WSTECZNY` w `app/js/logika/regularnosc.js` | Sesja z ćwiczeniami w domu: F, P albo S według stanu. `W` tylko dla walking padu (`rodzaj: chod`), sesji `WALKING_PAD` i `DOM_L` oraz wpisów wstecznych `chod` i `dom`. Liczniki tygodnia, passa i tygodnie ukończone nie zależą od tej zmiany (F i W są tak samo dniem zaliczonym). |
+| Wpis wsteczny | `app/js/komponenty/arkusz-wsteczny.js`, `ciezkaDoProgu` | Przycisk „Walking pad” zapisuje stan `chod` (nie liczy się do ciężkich sesji tygodnia). Starszy stan `dom` czytany po staremu i pokazany pod tym samym przyciskiem; arkusz go nie tworzy, ale umie zdjąć. |
+| Serie na partię | `serieNaPartie` w `app/js/logika/wykresy.js` | Plan tygodnia 1–4 bierze dla każdego dnia miejsce z `ustawieniaDnia`: w domu `DOM_D` za ciężką sesję i `DOM_L` za wizytę lekką. |
+| Ustawienia i arkusze | `ekrany/ustawienia.js`, `komponenty/arkusz-planu.js`, `komponenty/arkusz-przywroc.js`, `ekrany/regularnosc.js` | Opisy wariantów i godzin zależą od miejsca; arkusz „Plan na dziś” mówi, gdzie właściciel trenuje na co dzień; arkusz przywracania nazywa różnicę „miejsce treningu”; legenda mówi „walking pad”. |
+| Testy | `test/logika/dom.test.mjs`, `test/e2e/dom.test.mjs`; zaktualizowane oczekiwania w `test/logika/{plan516,po-wizycie,regularnosc}.test.mjs` i `test/e2e/{regularnosc,wolne,wybor,pod-reka}.test.mjs` | Zrzuty do pliku „Pod ręką”: blok 9 w `tools/zrzuty-pod-reka.mjs`. |
+
+Czego ta wersja nie robi: nie zmienia ćwiczeń. W tygodniach 1–4 ciężki dzień w domu to nadal `DOM_D`, a lekki `DOM_L`, dopóki autor planu nie poda wersji domowych. Wykresy kluczowych ćwiczeń (`KLUCZOWE` w `logika/wykresy.js`) i wynik spięć brzucha w check-inie dotyczą ćwiczeń z siłowni; przejście na sprzęt z bieżącego miejsca jest częścią następnego kroku.
 
 ## Wersja 2C.1 (25.12.2026): niedzielny check-in, wykresy postępu i przegląd
 
