@@ -86,10 +86,10 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
     ['Z10', 'Superseria: 60 s przerwy po serii bicepsa, 90 s po serii tricepsa.', 'potwierdziłeś 23.12'],
     ['Z11', 'Dane planu 5–16 powstały z dokumentu, bo pliku JSON wspomnianego w dokumencie nie było wśród przysłanych. Zgodność sprawdzają tabele objętości z dokumentu: 3 tryby, 12 tygodni, 11 partii.', 'brak pliku'],
     ['Z12', 'Blok 3, tydzień 3, ćwiczenia izolowane i brzuch: serie przed ostatnią mają RIR 1, ostatnia 0–1. Przy ćwiczeniu stoi warunek z planu (tylko na maszynie lub z bezpiecznym odłożeniem ciężaru); w wersji skróconej dopisku nie ma.', 'tabela podaje tylko „0–1 w ostatniej serii”'],
-    ['Z13', 'Wizyta L w domu (plany 1–4): walking pad 20–40 min i dead bug, 1 seria teraz, 2 serie od poziomu 3.', 'potwierdziłeś 23.12'],
+    ['Z13', 'Nieaktualne od 26.12: wizyta L ma w domu wersję domową z dokumentu autora planu (Z121–Z140). Wcześniej: walking pad 20–40 min i dead bug, 1 seria, 2 serie od poziomu 3.', 'potwierdziłeś 23.12; zastąpione dokumentem autora planu'],
     ['Z14', 'Siatka: sesja rdzenia zrobiona dzień później, w dniu bez sesji, nie zostawia dnia opuszczonego.', 'plan pozwala przesuwać dni sesji'],
     ['Z15', 'Dzień po ciężkiej sesji zrobionej dzień wcześniej dostaje lekką wizytę albo dodatek z poprzedniego dnia. Możesz ją sam zamienić na dzień bez sesji albo na kolejną ciężką sesję („Inny plan na dziś”).', 'potwierdziłeś 23.12 i poprosiłeś o ręczną zmianę; ciężka sesja doszła 24.12'],
-    ['Z16', 'Sesja zrobiona w domu ma w siatce stan „dom, walking pad”, a do kolejki liczy się jak sesja ciężka.', 'tak dotąd działał Dom D'],
+    ['Z16', 'Nieaktualne od 26.12: sesja z ćwiczeniami zrobiona w domu ma kratkę wizyty (Z107), a do kolejki liczy się domowa wersja sesji A albo B (Z121). Wcześniej: stan „dom, walking pad” i miejsce w kolejce dla „Dom D”.', 'tak działał „Dom D” do 26.12'],
     ['Z17', 'Zamiana wariantu działa na bieżącą wizytę; stały wariant ustawia przełącznik.', 'potwierdziłeś 23.12'],
     ['Z18', 'Rezerwa wersji skróconej: 2 dni w tygodniu liczonym od poniedziałku; wersja skrócona z reguły oceny porannej jej nie zużywa.', 'plan etapu 2 podaje samą liczbę'],
     ['Z19', 'Nieaktualne od 24.12: sesję rdzenia możesz wybrać każdego dnia, także dzień po poprzedniej (Z63–Z67). Wcześniej było to możliwe tylko wtedy, gdy ani wczoraj, ani dziś jej nie było.', 'Twoja decyzja z 24.12 zmienia regułę z planu'],
@@ -137,7 +137,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
     ['Z61', 'Przywracanie jest wyłączone w trakcie wizyty i w podglądzie w aplikacji Claude.', 'wizyta w toku zapisuje serie'],
     ['Z62', 'Przypomnienie o kopii stoi tylko na ekranie po wizycie i pojawia się po 7 dniach bez kopii.', 'po wizycie telefon jest w ręku; ekran Dziś zostaje czysty'],
     ['Z63', 'Ciężka sesja jest na liście „Co robisz” każdego dnia, w którym plan z kalendarza sam nie jest pełną ciężką sesją: w dniu lekkim, w dniu z walking padem, w dniu wolnym z planu, dzień po ciężkiej sesji i w zaplanowanym dniu wolnym.', 'Twoje „niezależnie od dnia”'],
-    ['Z64', 'Jest to zawsze następna sesja z kolejki (teraz A albo B, w planie 5–16 A, B albo C), z seriami i zapasem powtórzeń bieżącego poziomu. W domu: Dom D, a w planie 5–16 warianty domowe. Kolejka idzie po niej dalej jak po każdej sesji.', 'kolejka jest w planie jedynym źródłem następnej sesji'],
+    ['Z64', 'Jest to zawsze następna sesja z kolejki (teraz A albo B, w planie 5–16 A, B albo C), z seriami i zapasem powtórzeń bieżącego poziomu. W domu to ta sama sesja w wersji domowej (od 26.12; wcześniej „Dom D”), a w planie 5–16 warianty domowe. Kolejka idzie po niej dalej jak po każdej sesji.', 'kolejka jest w planie jedynym źródłem następnej sesji'],
     ['Z65', 'Ocena poranna nie zmienia sesji, którą wybrałeś sam, także wtedy, gdy zaznaczysz objawy po wysiłku. Zapis wizyty pamięta, że sesja była z wyboru i co tego dnia wynikało z oceny, żeby dało się później sprawdzić, jak takie dni się kończyły.', 'Twoje „to ma być normalny, standardowy dzień ciężki”'],
     ['Z66', 'W dniu ciężkim, w którym ocena poranna zmniejsza albo skraca plan z kalendarza, na liście jest ta sama sesja z dopiskiem „w całości”.', 'Twoje „nie chcę widzieć kolejnej okrojonej wersji”'],
     ['Z67', 'Dzień po ciężkiej sesji zrobionej dzień przed terminem aplikacja domyślnie pokazuje to, co kalendarz miał poprzedniego dnia (wizytę lekką, walking pad albo dzień wolny). Ciężką możesz wtedy wybrać tak samo. Skutek uboczny: po sesji dołożonej w niedzielę poniedziałek jest domyślnie lekki.', 'sesja została przesunięta, nie dołożona; dwa ciężkie dni pod rząd są tylko z Twojego wyboru; tak już działał plan 5–16'],
@@ -180,11 +180,11 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
     ['Z104', 'Wybór miejsca w „Inny plan na dziś” dotyczy tylko jednego dnia. Następnego dnia wraca miejsce z Ustawień.', 'arkusz mówi to od początku'],
     ['Z105', 'W domu godzina z Ustawień jest godziną startu treningu (domyślnie 21:50, czyli dawna godzina wyjścia). Dojście nie jest doliczane.', 'Twoje „pasuje” z 26.12; godzinę zmienisz w Ustawieniach'],
     ['Z106', 'Lista rzeczy przed startem w domu: woda, słuchawki, ręcznik, sprzęt. Bez torby.', 'dopuściłeś kilka minut przygotowania sprzętu'],
-    ['Z107', 'Kratkę wizyty (pełna, niepełna, skrócona) dostaje każda sesja z ćwiczeniami zrobiona w domu, także ta zapisana przed tą zmianą. Własną kratkę mają sam walking pad i lekki zamiennik „walking pad i dead bug”.', 'Twoja decyzja z 26.12'],
+    ['Z107', 'Kratkę wizyty (pełna, niepełna, skrócona) dostaje każda sesja z ćwiczeniami zrobiona w domu, także ta zapisana przed tą zmianą. Własną kratkę mają sam walking pad i starsze zapisy lekkiego zamiennika „walking pad i dead bug”, którego aplikacja już nie proponuje.', 'Twoja decyzja z 26.12'],
     ['Z108', 'W uzupełnianiu dni czwarty przycisk nazywa się „Walking pad” i nie liczy się jak ciężka sesja. Trening w domu zrobiony bez telefonu wpisujesz jako „Pełna” albo „Skrócona”.', 'wynika z Z107'],
     ['Z109', '„Serie na partię” w karcie Postęp liczą plan tygodnia z miejscem, które obowiązywało danego dnia.', 'plan ma odpowiadać temu, co aplikacja wtedy proponowała'],
     ['Z110', 'Karta z godziną startu i końca jest w domu przy każdej sesji, także przy samym walking padzie.', 'przewidywana godzina końca była jedną z barier w specyfikacji'],
-    ['Z111', 'Do czasu dokumentu od autora planu ciężki dzień w domu to nadal „Dom D”, a lekki „walking pad i dead bug”.', 'planu nie zmieniam na własną rękę'],
+    ['Z111', 'Nieaktualne od 26.12 wieczorem: dokument autora planu przyszedł i aplikacja prowadzi w domu sesje A, B, L1 i L2 w wersjach domowych (Z121–Z140). Wcześniej ciężki dzień w domu to był „Dom D”, a lekki „walking pad i dead bug”.', 'planu nie zmieniam na własną rękę'],
     ['Z112', 'Starsze wpisy „W domu” z uzupełniania dni zostają bez zmian: mają kratkę walking padu, a w dniu ciężkim nadal liczą się do ciężkich sesji tygodnia.', 'nie wiem, czy to był trening, czy walking pad, więc niczego nie odbieram; poprawisz je jednym dotknięciem „Pełna”'],
     ['Z113', 'Opisy wariantów planu w Ustawieniach nie mówią o siłowni, gdy wybrany jest dom.', 'napis „siłownia 7 dni” przeczyłby wyborowi'],
     ['Z114', 'Kopia danych zrobiona przed tą wersją nie pamięta miejsca treningu. Po jej przywróceniu aplikacja układa dni na siłowni, dopóki znów nie wybierzesz „Dom”; arkusz przywracania mówi o tej różnicy.', 'tak czytane są wszystkie starsze zapisy'],
@@ -192,7 +192,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
     ['Z116', 'Karta dnia ma przy lekkim dniu w domu krótki opis („W domu zamiast wizyty L1, ok. 30 min”). Pełny opis zostaje w arkuszu „Plan na dziś”.', 'dłuższe zdanie spychało film pierwszego ćwiczenia pod dolny pasek'],
     ['Z117', 'Pozycja „Sprzęt” na liście rzeczy jest tylko przy sesji z ćwiczeniami. Sam walking pad ma wodę, słuchawki i ręcznik.', 'walking padu się nie rozkłada'],
     ['Z118', 'W sesji prowadzonej w domu przycisk zamiany nazywa się „Zamień”, a arkusz „Zamień ćwiczenie”. Na siłowni zostaje „Zajęta?” i „Maszyna zajęta”.', 'w domu nie ma zajętych maszyn (uwaga z przeglądu kodu)'],
-    ['Z119', 'Ekran powrotu po przerwie nazywa opuszczony dzień tak, jak aplikacja go wtedy proponowała (w domu „Dom D” i „walking pad i dead bug”), a godzinę startu liczy w domu bez dojścia.', 'poprawka po przeglądzie kodu'],
+    ['Z119', 'Ekran powrotu po przerwie liczy w domu godzinę startu bez dojścia. Część o nazwach dni jest nieaktualna: opuszczone dni domowe nazywa teraz nazwą sesji (Z137).', 'poprawka po przeglądzie kodu'],
     ['Z120', 'Zdania o dniu wolnym mówią „trening zrobiony dziś liczy się normalnie” zamiast „jeśli pójdziesz”.', 'w domu nigdzie się nie idzie'],
     ['Z121', '„Dom D” wybrany jako krótka sesja na dzień bez czasu nie zajmuje miejsca w kolejce: sesja A albo B zostaje następna, a „Dom D” nie liczy się do poziomu planu ani do ciężkich sesji tygodnia. Dzień jest zaliczony.', 'dokument nazywa „Dom D” sesją awaryjną i nie mówi nic o kolejce; pytanie na górze pliku'],
     ['Z122', 'Zamiennik, dla którego tabela autora nie podaje własnych liczb, bierze zakres powtórzeń i RIR swojej pozycji. Własne liczby mają podciąganie i negatywy, Pallof press i spacer z kettlebellem; dead bug bierze zakres z planu 1–4.', 'tabela ma jeden zakres na pozycję, a wyjątki zapisuje wprost'],
@@ -511,7 +511,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
           <li><b>Gorszy dzień w dniu ciężkim:</b> gdy ocena poranna zmniejsza albo skraca plan z kalendarza, na liście jest ta sama sesja z dopiskiem „w całości”.</li>
           <li><b>Plan z kalendarza się nie zmienił.</b> Kto nie dotknie „Inny plan na dziś”, dostaje to samo co dotąd, razem z korektą z oceny porannej.</li>
           <li><b>Dzień po:</b> jeśli sesję zrobisz dzień przed jej terminem, w dniu terminu aplikacja pokaże wizytę lekką z poprzedniego dnia i napisze dlaczego. Ciężką wybierzesz wtedy tak samo.</li>
-          <li><b>W domu:</b> „Dom” w części „Gdzie” daje Dom D, który liczy się jak sesja z kolejki.</li>
+          <li><b>W domu:</b> „Dom” w części „Gdzie” daje tę samą sesję w wersji domowej (od 26 grudnia; wcześniej „Dom D”).</li>
           <li><b>Poziom planu:</b> sesja z wyboru liczy się do kompletu tygodnia. Opuszczony dzień ciężki nie zamyka już awansu, dopóki do niedzieli zostają dni; arkusz „Poziom planu” mówi, ile sesji brakuje. Dzień zaznaczony jako wolny też go nie zamyka: arkusz pisze wtedy, że komplet jest możliwy, jeśli w takim dniu wybierzesz ciężką sesję.</li>
           <li><b>Bez zmian:</b> jedna wizyta dziennie, limit wersji skróconej, reguły awansu.</li>
         </ul>
@@ -592,7 +592,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
         </div>
         <ul>
           <li><b>Co robisz:</b> plan z harmonogramu, następna ciężka sesja z kolejki (od 24.12, każdego dnia) albo wersja skrócona (bieżnia 15–20 min i 1 seria brzucha). We wtorek planu podstawowego dochodzi walking pad zamiast Dom D.</li>
-          <li><b>Gdzie:</b> siłownia albo dom. W planach 1–4 dom oznacza Dom D zamiast sesji A lub B oraz walking pad z dead bugiem zamiast wizyty L. W planie 5–16 to ta sama sesja z wariantami domowymi.</li>
+          <li><b>Gdzie:</b> siłownia albo dom. Od 26 grudnia dom oznacza w obu planach tę samą sesję w wersji domowej (wcześniej w planach 1–4: „Dom D” i walking pad z dead bugiem).</li>
           <li>Wybór dotyczy tylko dzisiejszego dnia i działa do startu wizyty. „Jak w planie” cofa go jednym dotknięciem.</li>
           <li>Wersja skrócona na żądanie ma rezerwę 2 dni w tygodniu. Dzień jest zaliczony, a sesja A, B albo C wraca do kolejki.</li>
           <li>Reguła oceny porannej ma pierwszeństwo przed planem z harmonogramu i wersją skróconą. Ciężka sesja, którą wybierzesz sam, jest zawsze w całości.</li>
@@ -607,7 +607,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
           <li>Czwarty tydzień każdego bloku to deload: aplikacja sama zmniejsza liczbę serii i podaje RIR 4.</li>
           <li>„Zajęta?” pokazuje warianty tego samego slotu, na przykład hantle na skosie zamiast maszyny. Przełącznik „Zapamiętaj ten wariant” robi z zamiany stały wybór dla tej sesji.</li>
           <li>W sesji C biceps i triceps idą superserią: po serii jednego aplikacja sama przechodzi do drugiego.</li>
-          <li>Lista ćwiczeń ma 30 kart. Cztery nowe mają film z Twojego dokumentu, pięć czeka na film (pozycja I3 w dziale „Odpowiedz”).</li>
+          <li>Lista ćwiczeń ma teraz 41 kart i każda ma film. Filmów dobranych 26 grudnia nie oglądałem (dział „Trening w domu”).</li>
           <li>Tryb tygodnia możesz zmieniać w trakcie planu. Od piątego tygodnia planu 1–4 ekran Dziś przypomina o planie 5–16, dopóki go nie włączysz.</li>
         </ul>
         </div></details>` },
@@ -686,7 +686,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
         <h3>Czego plan nie rozstrzyga</h3>
         <ul>
           <li>Daty startu tygodnia 5 i trybu startowego. Ustawiasz je w aplikacji.</li>
-          <li>Filmów do pięciu nowych kart (I3).</li>
+          <li>Filmów do pięciu kart z tego planu. Dobrałem je 26 grudnia razem z filmami do ćwiczeń domowych, bez oglądania treści.</li>
           <li>Maszyny do wyciskania nad głowę: plan odsyła do zadania zero. Do tego czasu slot ma wyciskanie hantli siedząc.</li>
           <li>Marszobiegu zamiast chodu w rozgrzewce. Aplikacja zostaje przy chodzie.</li>
           <li>Planu po tygodniu 16. Aplikacja powie wtedy, że plan jest ukończony, i będzie powtarzać blok 3 razem z deloadem, dopóki nie ustalisz następnego.</li>
