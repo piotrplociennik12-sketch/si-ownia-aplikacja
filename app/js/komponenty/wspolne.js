@@ -9,7 +9,7 @@ import { ikona } from './ikony.js';
 /** Cel serii: „8–12 powt.” albo „20–40 s”. */
 export function cel(c) { return c.czas ? zakres(c.czas) + ' s' : zakres(c.powt) + ' powt.'; }
 /** „3 serie, 8–12 powt., RIR 3” (z dopiskiem „na stronę”, gdy trzeba). */
-export function opisPozycji(c) { return ile(c.serie, SERIA) + (c.naStrone ? ' na stronę' : '') + ', ' + cel(c) + (c.rirTxt ? ', RIR ' + c.rirTxt : ''); }
+export function opisPozycji(c) { return ile(c.serie, SERIA) + (c.naStrone ? ' na stronę' : '') + ', ' + cel(c) + (c.tempo ? ' po ' + c.tempo : '') + (c.rirTxt ? ', RIR ' + c.rirTxt : ''); }
 
 /** Wyciąga identyfikator filmu i sekundę startu z odnośnika YouTube. Zwraca null, gdy to nie jest taki odnośnik. */
 export function zOdnosnika(tekst) {

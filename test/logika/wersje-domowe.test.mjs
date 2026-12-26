@@ -9,7 +9,7 @@ import { historiaPoZmianie } from '../../app/js/logika/historia.js';
 import { mniejSerii, wersjaSkrocona } from '../../app/js/logika/sesja.js';
 import { planWizyty, sesjaPoId, pozycjeSesji } from '../../app/js/logika/sesja.js';
 import { opcjeDnia, skutekPlanu } from '../../app/js/logika/wybor.js';
-import { literaSesji, wierszDomowy, opcjeDomowe, pozycjaZamiennikaDomowego, kluczPamieci, odpowiednikDomowy, bezpieczenstwoDomowe, bezpieczenstwoPrzedSeria, bezpieczenstwoPrzedTreningiem } from '../../app/js/logika/dom14.js';
+import { literaSesji, wierszDomowy, opcjeDomowe, pozycjaZamiennikaDomowego, kluczPamieci, odpowiednikDomowy, bezpieczenstwoDomowe, komunikatCwiczenia, sprzetPrzedSeria, bezpieczenstwoPrzedTreningiem, wstawanieDomowe } from '../../app/js/logika/dom14.js';
 import { kluczoweDla, KLUCZOWE } from '../../app/js/logika/wykresy.js';
 import { przyrostPowtorzenOdStartu, warunekProgresji } from '../../app/js/logika/progresja.js';
 import { liczbyTygodnia, tekstCheckinu } from '../../app/js/logika/checkin.js';
@@ -361,22 +361,53 @@ test('przegląd po 2 tygodniach w domu: lista ćwiczeń to wersje domowe, a ćwi
 test('komunikaty bezpieczeństwa w domu: ćwiczenie zawsze, sprzęt przed serią raz na wizytę, wieża przed treningiem', () => {
   const p = planWizyty(plan, wDomu, puste(), PON, {}), kolej = p.pozycje.map((_, i) => i);
   // Sesja A: brzuch (kettlebell lub hantel), pompki, podciąganie (wieża), wznosy (hantle), prostowanie ramion (hantle), przysiad (kettlebell).
-  assert.deepEqual(bezpieczenstwoPrzedSeria(plan, p.pozycje, kolej, 0), ['Kettlebell: przed każdą serią sprawdź blokadę talerzy. Ćwicz z wolną przestrzenią wokół siebie.', 'Hantle: przed każdą serią sprawdź, czy zakrętki są dokręcone.']);
-  assert.deepEqual(bezpieczenstwoPrzedSeria(plan, p.pozycje, kolej, 1), []);
-  assert.deepEqual(bezpieczenstwoPrzedSeria(plan, p.pozycje, kolej, 2), ['Wchodź na drążek ze stopnia, nie skacz. Schodź kontrolowanie. W negatywach kończ, gdy nie kontrolujesz opuszczania.']);
-  assert.deepEqual(bezpieczenstwoPrzedSeria(plan, p.pozycje, kolej, 3), [], 'hantle były już przy pierwszym ćwiczeniu');
-  assert.deepEqual(bezpieczenstwoPrzedSeria(plan, p.pozycje, kolej, 4), ['Bez upadku. Hantle prowadź obok głowy, nie nad twarzą. Odkładaj hantle bokiem na podłogę.']);
-  assert.deepEqual(bezpieczenstwoPrzedSeria(plan, p.pozycje, kolej, 5), ['Bez upadku.']);
+  // Komunikat ćwiczenia i komunikat sprzętu są osobno: pierwszy stoi nad przyciskiem serii, drugi pod nim.
+  assert.equal(komunikatCwiczenia(plan, p.pozycje[0]), null);
+  assert.deepEqual(sprzetPrzedSeria(plan, p.pozycje, kolej, 0), ['Kettlebell: przed każdą serią sprawdź blokadę talerzy. Ćwicz z wolną przestrzenią wokół siebie.', 'Hantle: przed każdą serią sprawdź, czy zakrętki są dokręcone.']);
+  assert.equal(komunikatCwiczenia(plan, p.pozycje[1]), null);
+  assert.deepEqual(sprzetPrzedSeria(plan, p.pozycje, kolej, 1), []);
+  assert.equal(komunikatCwiczenia(plan, p.pozycje[2]), 'Wchodź na drążek ze stopnia, nie skacz. Schodź kontrolowanie. W negatywach kończ, gdy nie kontrolujesz opuszczania.');
+  assert.deepEqual(sprzetPrzedSeria(plan, p.pozycje, kolej, 2), [], 'wieża jest sprawdzana przed treningiem, nie przed serią');
+  assert.deepEqual(sprzetPrzedSeria(plan, p.pozycje, kolej, 3), [], 'hantle były już przy pierwszym ćwiczeniu');
+  assert.equal(komunikatCwiczenia(plan, p.pozycje[4]), 'Bez upadku. Hantle prowadź obok głowy, nie nad twarzą. Odkładaj hantle bokiem na podłogę.');
+  assert.equal(komunikatCwiczenia(plan, p.pozycje[5]), 'Bez upadku.');
+  assert.deepEqual(sprzetPrzedSeria(plan, p.pozycje, kolej, 5), [], 'kettlebell był już przy pierwszym ćwiczeniu');
   // Kolejność wykonywania decyduje, przy którym ćwiczeniu stoi komunikat sprzętu („Zrób później” przesuwa pierwsze na koniec).
-  assert.deepEqual(bezpieczenstwoPrzedSeria(plan, p.pozycje, [3, 1, 2, 4, 5, 0], 3), ['Hantle: przed każdą serią sprawdź, czy zakrętki są dokręcone.']);
+  assert.deepEqual(sprzetPrzedSeria(plan, p.pozycje, [3, 1, 2, 4, 5, 0], 3), ['Hantle: przed każdą serią sprawdź, czy zakrętki są dokręcone.']);
+  assert.deepEqual(sprzetPrzedSeria(plan, p.pozycje, [3, 1, 2, 4, 5, 0], 5), ['Kettlebell: przed każdą serią sprawdź blokadę talerzy. Ćwicz z wolną przestrzenią wokół siebie.']);
   assert.deepEqual(bezpieczenstwoPrzedTreningiem(plan, p.pozycje), ['Wieża: przed treningiem sprawdź, czy wieża stoi stabilnie i śruby są dokręcone. Maksymalne obciążenie według producenta: 300 kg.']);
   // Wizyta lekka L1 nie używa wieży; sesja na siłowni nie ma komunikatów domowych.
   assert.deepEqual(bezpieczenstwoPrzedTreningiem(plan, planWizyty(plan, wDomu, puste(), WT, {}).pozycje), []);
   const silownia = planWizyty(plan, codzienny, puste(), PON, {});
   assert.deepEqual(bezpieczenstwoPrzedTreningiem(plan, silownia.pozycje), []);
+  assert.equal(komunikatCwiczenia(plan, silownia.pozycje[0]), null);
+  assert.deepEqual(sprzetPrzedSeria(plan, silownia.pozycje, silownia.pozycje.map((_, i) => i), 0), []);
   assert.equal(bezpieczenstwoDomowe(plan, 'T01', 'maszyna'), null);
   // Krótka guma: komunikat sprzętu obejmuje Pallof press i rozciąganie gumy.
   assert.match(bezpieczenstwoDomowe(plan, 'T11', 'guma').sprzet[0].tekst, /^Guma: przed serią sprawdź gumę pod kątem pęknięć/);
+});
+
+test('powolne wstawanie w domu: po ćwiczeniach w leżeniu „najpierw usiądź”, po przysiadach samo „wstawaj powoli”', () => {
+  // Dane muszą mieć kształt, który czyta ekran: dwie listy. Lista płaska znaczyła, że przypomnienie nie pokazywało się wcale.
+  assert.deepEqual(Object.keys(plan.dom.wolneWstawanie).sort(), ['lezenie', 'przysiady']);
+  const znane = new Set(Object.keys(plan.dom.sprzet));
+  for (const lista of Object.values(plan.dom.wolneWstawanie)) {
+    assert.ok(Array.isArray(lista) && lista.length > 0);
+    for (const k of lista) assert.ok(k.includes(':') ? znane.has(k) : [...znane].some((x) => x.startsWith(k + ':')), 'pozycja listy jest ćwiczeniem domowym: ' + k);
+  }
+  assert.equal(wstawanieDomowe(plan, { id: 'T35', wariant: 'hantle' }), 'lezenie');
+  assert.equal(wstawanieDomowe(plan, { id: 'T40', wariant: 'podloga' }), 'lezenie');
+  assert.equal(wstawanieDomowe(plan, { id: 'T06', wariant: 'lezac' }), 'lezenie');
+  assert.equal(wstawanieDomowe(plan, { id: 'T06', wariant: 'hantle' }), null, 'wznosy bokiem stojąc nie są ćwiczeniem w leżeniu');
+  assert.equal(wstawanieDomowe(plan, { id: 'T20', wariant: 'kettlebell' }), 'przysiady');
+  assert.equal(wstawanieDomowe(plan, { id: 'T28', wariant: 'dom' }), 'przysiady');
+  assert.equal(wstawanieDomowe(plan, { id: 'T39', wariant: 'podparcie' }), 'przysiady');
+  assert.equal(wstawanieDomowe(plan, { id: 'T32', wariant: 'podchwyt' }), null);
+  assert.equal(wstawanieDomowe({ ...plan, dom: undefined }, { id: 'T35', wariant: 'hantle' }), null, 'plan bez wersji domowych');
+  // Każda pozycja domowych sesji A i B w leżeniu albo z przysiadem ma przypomnienie.
+  const a = planWizyty(plan, wDomu, puste(), PON, {}).pozycje, b = planWizyty(plan, wDomu, poPoniedzialku(), SR, {}).pozycje;
+  assert.deepEqual(a.filter((c) => wstawanieDomowe(plan, c)).map((c) => c.id), ['T35', 'T20']);
+  assert.deepEqual(b.filter((c) => wstawanieDomowe(plan, c)).map((c) => c.id), ['T39', 'T40']);
 });
 
 // ---------- sprawdzenia dopisane po próbie celowych usterek ----------

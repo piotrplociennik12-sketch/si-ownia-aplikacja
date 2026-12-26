@@ -120,15 +120,29 @@ export function bezpieczenstwoDomowe(plan, id, wariant) {
   });
   return { cwiczenie: d.bezpieczenstwo.cwiczenia[id] || null, sprzet };
 }
-/** Co pokazać przed pierwszą serią pozycji `idx` wizyty w domu: komunikat ćwiczenia zawsze, a komunikat sprzętu
- *  sprawdzanego przed serią tylko przy pierwszym ćwiczeniu wizyty (w kolejności wykonywania), które tego sprzętu używa.
- *  Lista zdań, może być pusta. */
-export function bezpieczenstwoPrzedSeria(plan, pozycje, kolej, idx) {
+/** Komunikat bezpieczeństwa samego ćwiczenia robionego w domu (albo null). Na ekranie stoi nad przyciskiem serii,
+ *  przed pierwszą serią tego ćwiczenia. */
+export function komunikatCwiczenia(plan, c) {
+  const b = bezpieczenstwoDomowe(plan, c.id, c.wariant);
+  return b ? b.cwiczenie : null;
+}
+/** Komunikaty sprzętu sprawdzanego przed serią (hantle, kettlebell, guma) dla pozycji `idx` wizyty w domu: tylko przy
+ *  pierwszym ćwiczeniu wizyty (w kolejności wykonywania), które tego sprzętu używa. Na ekranie stoją pod przyciskiem
+ *  serii, żeby go nie spychać. Lista zdań, może być pusta. */
+export function sprzetPrzedSeria(plan, pozycje, kolej, idx) {
   const b = bezpieczenstwoDomowe(plan, pozycje[idx].id, pozycje[idx].wariant);
   if (!b) return [];
   const uzywa = (i, tag) => { const x = bezpieczenstwoDomowe(plan, pozycje[i].id, pozycje[i].wariant); return !!x && x.sprzet.some((s) => s.id === tag); };
   const pierwszy = (tag) => kolej.find((i) => uzywa(i, tag)) === idx;
-  return [b.cwiczenie, ...b.sprzet.filter((s) => s.kiedy === 'seria' && pierwszy(s.id)).map((s) => s.tekst)].filter(Boolean);
+  return b.sprzet.filter((s) => s.kiedy === 'seria' && pierwszy(s.id)).map((s) => s.tekst);
+}
+/** Powolne wstawanie po ćwiczeniu domowym (dział 6 dokumentu wersji domowych): 'lezenie' po ćwiczeniu w leżeniu albo
+ *  klęku (najpierw usiądź), 'przysiady' po przysiadach i wykrokach (stoi się już na nogach), null w pozostałych. */
+export function wstawanieDomowe(plan, c) {
+  const w = plan.dom && plan.dom.wolneWstawanie;
+  if (!w) return null;
+  const na = (lista) => Array.isArray(lista) && (lista.includes(c.id) || lista.includes(c.id + ':' + c.wariant));
+  return na(w.lezenie) ? 'lezenie' : na(w.przysiady) ? 'przysiady' : null;
 }
 /** Sprzęt do sprawdzenia przed treningiem (wieża), jeśli któreś ćwiczenie wizyty go używa: lista zdań na ekran rozgrzewki. */
 export function bezpieczenstwoPrzedTreningiem(plan, pozycje) {

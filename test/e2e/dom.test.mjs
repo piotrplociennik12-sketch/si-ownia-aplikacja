@@ -9,6 +9,8 @@ import { otworz, zamknijSrodowisko, uklad, naEkran, karta, wpiszDoBazy, gotowaWi
 after(zamknijSrodowisko);
 
 const norm = (t) => t.replace(/\s+/g, ' ').trim();
+/** Dół głównego przycisku ma zostać nad wcięciami ekranu iPhone’a (ten sam próg co w teście pierwszej wizyty na siłowni). */
+const GRANICA = 956 - 34 - 52;
 const tekst = async (strona, sel = '.scr') => norm(await strona.locator(sel).innerText());
 const bezBledow = (bledy) => assert.deepEqual(bledy, [], 'konsola przeglądarki bez błędów');
 async function dobryUklad(strona, gdzie) {
@@ -332,23 +334,28 @@ test('sesja w domu: wersje domowe ćwiczeń, zamiennik z planu i jego zapamięta
   assert.deepEqual((await strona.locator('.chips .chip').allInnerTexts()).map(norm), ['Film', 'Zamień']);
   assert.equal(await etykieta(), 'Seria 1 z 2, cel 10–20 powt., RIR 3');
   // Pierwsze ćwiczenie z kettlebellem albo hantlem: komunikat każdego sprzętu, z jego nazwą; wieża była przy rozgrzewce.
-  const przedSeria = await tekst(strona, '.hint.bezp');
-  assert.equal(przedSeria, 'Kettlebell: przed każdą serią sprawdź blokadę talerzy. Ćwicz z wolną przestrzenią wokół siebie. Hantle: przed każdą serią sprawdź, czy zakrętki są dokręcone.');
+  // Stoi pod przyciskiem serii, żeby nie spychać go z pierwszego ekranu.
+  assert.equal(await strona.locator('.hint.bezp').count(), 0, 'spięcia brzucha nie mają własnego komunikatu');
+  assert.equal(await tekst(strona, '.hint.sprzet'), 'Kettlebell: przed każdą serią sprawdź blokadę talerzy. Ćwicz z wolną przestrzenią wokół siebie. Hantle: przed każdą serią sprawdź, czy zakrętki są dokręcone.');
+  const przyciskSerii = await strona.locator('.setbtn').boundingBox(), poleSprzetu = await strona.locator('.hint.sprzet').boundingBox();
+  assert.ok(poleSprzetu.y >= przyciskSerii.y + przyciskSerii.height, 'komunikat sprzętu jest pod przyciskiem „Zrobione”');
+  assert.ok(przyciskSerii.y + przyciskSerii.height < GRANICA, 'przycisk „Zrobione” nad wcięciami ekranu: dół ' + Math.round(przyciskSerii.y + przyciskSerii.height));
   await strona.locator('.setbtn').click();
   const korekta = strona.locator('.sheet[data-typ="korekta"]'); await korekta.waitFor();
   assert.match(norm(await korekta.innerText()), /Pierwszy raz w tym ćwiczeniu: wpisz ciężar, z którym zrobiłeś serię\./);
   assert.doesNotMatch(norm(await korekta.innerText()), /maszyn/);
   await wpiszCiezar(strona, '8');
   await strona.getByRole('button', { name: 'Zapisz serię' }).click();
-  assert.equal(await strona.locator('.hint.bezp').count(), 0, 'po pierwszej serii komunikat znika');
+  assert.equal(await strona.locator('.hint.sprzet').count(), 0, 'po pierwszej serii komunikat znika');
   // Także po przerwie, przed drugą serią tego samego ćwiczenia: komunikat sprzętu jest raz na wizytę.
   await pomin(strona);
   assert.equal(await etykieta(), 'Seria 2 z 2, cel 10–20 powt., RIR 3');
-  assert.equal(await strona.locator('.hint.bezp').count(), 0, 'przed drugą serią komunikatu już nie ma');
+  assert.equal(await strona.locator('.hint.sprzet').count(), 0, 'przed drugą serią komunikatu już nie ma');
   // Pompki: bez dokładanego ciężaru, bez komunikatu sprzętu; po nich podciąganie na drążku wieży.
   await doCwiczenia(strona, 'Pompki na podłodze');
   assert.equal(await etykieta(), 'Seria 1 z 2, cel 6–20 powt., RIR 4');
   assert.equal(await strona.locator('.hint.bezp').count(), 0);
+  assert.equal(await strona.locator('.hint.sprzet').count(), 0);
   await doCwiczenia(strona, 'Podciąganie na drążku');
   assert.equal(await etykieta(), 'Seria 1 z 2, cel 3–10 powt., RIR 3');
   assert.equal(await tekst(strona, '.hint.bezp'), 'Wchodź na drążek ze stopnia, nie skacz. Schodź kontrolowanie. W negatywach kończ, gdy nie kontrolujesz opuszczania.');
@@ -359,7 +366,7 @@ test('sesja w domu: wersje domowe ćwiczeń, zamiennik z planu i jego zapamięta
   assert.match(norm(await zamiana.innerText()), /^Zamień ćwiczenie Podciąganie na drążku /);
   assert.doesNotMatch(norm(await zamiana.innerText()), /zajęt/i);
   assert.deepEqual(await zamiana.locator('.opt b').allInnerTexts(), ['Zrób później', 'Negatywne podciąganie']);
-  assert.match(norm(await zamiana.locator('.opt', { hasText: 'Negatywne podciąganie' }).innerText()), /drążek wieży, wejście ze stopnia, 2 serie, 3–5 powt\., gdy podciąganie na drążku wychodzi na mniej niż 3 powtórzenia/);
+  assert.match(norm(await zamiana.locator('.opt', { hasText: 'Negatywne podciąganie' }).innerText()), /drążek wieży, wejście ze stopnia, 2 serie, 3–5 powt\. po 5 s opuszczania, gdy podciąganie na drążku wychodzi na mniej niż 3 powtórzenia/);
   assert.equal(await zamiana.locator('.toggle').count(), 0, 'wersji z planu nie trzeba zapamiętywać');
   await dobryUklad(strona, 'arkusz zamiany w domu');
   await zamiana.locator('.opt', { hasText: 'Negatywne podciąganie' }).click();
@@ -395,6 +402,11 @@ test('sesja w domu: wersje domowe ćwiczeń, zamiennik z planu i jego zapamięta
   await c.strona.getByRole('button', { name: /zrobion[ay]$/ }).filter({ hasText: /Walking pad/ }).click();
   await c.strona.locator('.sess-head .prog-bars').first().waitFor();
   await doCwiczenia(c.strona, 'Negatywne podciąganie');
+  await zrobione(c.strona);
+  await pomin(c.strona);
+  assert.equal(norm(await c.strona.locator('.target-top .t-label').innerText()), 'Seria 2 z 2, cel 3–5 powt.');
+  assert.match(await tekst(c.strona), /Z planu: każde powtórzenie to 5 s opuszczania; koniec, gdy opuszczanie krótsze niż 3 s\./, 'tempo zostaje przed każdą serią');
+  assert.equal(await c.strona.locator('.hint.bezp').count(), 0);
   await c.strona.locator('.chips .chip', { hasText: 'Zamień' }).click();
   const drugi = c.strona.locator('.sheet[data-typ="zamien"]'); await drugi.waitFor();
   assert.equal(await drugi.locator('.toggle').getAttribute('aria-pressed'), 'true');
@@ -407,6 +419,33 @@ test('sesja w domu: wersje domowe ćwiczeń, zamiennik z planu i jego zapamięta
   assert.equal(Object.fromEntries((await zBazy(c.strona)).ustawienia.map((x) => [x.klucz, x.wartosc]))['wdom:A:T03'], undefined);
   assert.equal(await drugi.locator('.toggle').count(), 0);
   bezBledow(c.bledy); await c.kontekst.close();
+
+  // Zamiana po pierwszej zapisanej serii (dwa podciągnięcia, więc druga seria to negatywy): tempo, warunek końca serii
+  // i komunikat ćwiczenia stoją na ekranie, choć pozycja ma już zapisaną serię.
+  const d = await otworz({ czas: '2026-12-21T21:15:00+01:00' });
+  await wpiszDoBazy(d.strona, { ustawienia: { miejsce: 'dom' } });
+  await naDzis(d.strona);
+  await d.strona.getByRole('button', { name: 'Zaczynam', exact: true }).click();
+  await naEkran(d.strona, 'sesja');
+  await minelo(d.strona, 11 * 60);
+  await d.strona.getByRole('button', { name: /zrobion[ay]$/ }).filter({ hasText: /Walking pad/ }).click();
+  await d.strona.locator('.sess-head .prog-bars').first().waitFor();
+  await doCwiczenia(d.strona, 'Podciąganie na drążku');
+  await zrobione(d.strona);
+  await pomin(d.strona);
+  assert.equal(norm(await d.strona.locator('.target-top .t-label').innerText()), 'Seria 2 z 2, cel 3–10 powt., RIR 3');
+  assert.equal(await d.strona.locator('.hint.bezp').count(), 0, 'przed drugą serią tego samego ćwiczenia komunikatu już nie ma');
+  await d.strona.locator('.chips .chip', { hasText: 'Zamień' }).click();
+  const poSerii = d.strona.locator('.sheet[data-typ="zamien"]'); await poSerii.waitFor();
+  await poSerii.locator('.opt', { hasText: 'Negatywne podciąganie' }).click();
+  await poSerii.waitFor({ state: 'detached' });
+  assert.equal(norm(await d.strona.locator('.ex-title h1').innerText()), 'Negatywne podciąganie');
+  assert.equal(norm(await d.strona.locator('.target-top .t-label').innerText()), 'Seria 2 z 2, cel 3–5 powt.');
+  assert.match(await tekst(d.strona), /Z planu: każde powtórzenie to 5 s opuszczania; koniec, gdy opuszczanie krótsze niż 3 s\./);
+  assert.equal(await tekst(d.strona, '.hint.bezp'), 'Wchodź na drążek ze stopnia, nie skacz. Schodź kontrolowanie. W negatywach kończ, gdy nie kontrolujesz opuszczania.');
+  // Tempo jest częścią ćwiczenia, więc zostaje także przed kolejną serią negatywów (tu: po cofnięciu do pierwszej nie ma
+  // drugiej, dlatego sprawdzamy na zapamiętanej wersji w następnej wizycie niżej).
+  bezBledow(d.bledy); await d.kontekst.close();
 
   // Na siłowni zostaje „Zajęta?” i „Maszyna zajęta”.
   const b = await otworz({ czas: '2026-12-21T21:15:00+01:00' });
@@ -593,12 +632,65 @@ test('poziom 3 w domu: ostatnia seria do upadku jest zapowiedziana jednym zdanie
   assert.match(t, /Seria 1 z 3, cel 10–20 powt\., RIR 1, w ostatniej serii 0/);
   assert.match(t, /Z planu domowego: ostatnia seria do upadku \(RIR 0\), wcześniejsze z zapasem 1\./);
   assert.doesNotMatch(t, /tylko w bloku 3/, 'reguła o upadku z planu 5–16 nie dotyczy planu 1–4');
-  // Główny przycisk mieści się na ekranie mimo wskazówek przed pierwszą serią.
+  // Główny przycisk mieści się nad wcięciami ekranu mimo wskazówek przed pierwszą serią.
   const przycisk = await strona.locator('.setbtn').boundingBox();
-  assert.ok(przycisk.y + przycisk.height <= 956, 'przycisk „Zrobione” jest na pierwszym ekranie: dół ' + Math.round(przycisk.y + przycisk.height));
+  assert.ok(przycisk.y + przycisk.height < GRANICA, 'przycisk „Zrobione” jest na pierwszym ekranie: dół ' + Math.round(przycisk.y + przycisk.height));
   // Przysiad z kettlebellem: zawsze z zapasem.
   await doCwiczenia(strona, 'Przysiad z kettlebellem');
   assert.match(await tekst(strona), /Seria 1 z 2, cel 10–20 powt\., RIR 3$|Seria 1 z 2, cel 10–20 powt\., RIR 3[^,]/);
   assert.equal(await tekst(strona, '.hint.bezp'), 'Bez upadku.');
   bezBledow(bledy); await kontekst.close();
+});
+
+test('poziom 4 w domu, sesje A, B, L1 i L2: przycisk „Zrobione” zostaje nad wcięciami ekranu przy każdym ćwiczeniu, a po ćwiczeniach w leżeniu i po przysiadach jest przypomnienie o powolnym wstawaniu', async () => {
+  // Trzy pełne tygodnie ciężkich sesji w domu dają poziom 4 w tygodniu od 11.01.2027: najwięcej serii i wskazówek.
+  const tydzien = (pon, pierwsza, doDnia = '9999') => [0, 2, 4].map((d, i) => { const k = (pierwsza + i) % 2, dzien = new Date(Date.parse(pon + 'T12:00:00Z') + d * 864e5).toISOString().slice(0, 10);
+    return gotowaWizyta(dzien, { sesja: k ? 'CODZ_B' : 'CODZ_A', nazwa: k ? 'Sesja B' : 'Sesja A', kolejka: k, miejsce: 'dom', plan: '1-4' }); }).filter((w) => w.dzien < doDnia);
+  const widziane = {};
+  for (const [dzien, sesja] of [['2027-01-11', 'Sesja B'], ['2027-01-12', 'Wizyta L1'], ['2027-01-13', 'Sesja A'], ['2027-01-14', 'Wizyta L2']]) {
+    const { strona, kontekst, bledy } = await otworz({ czas: dzien + 'T21:55:00+01:00' });
+    await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-21', miejsce: 'dom', ['powrot:' + dzien]: true },
+      wizyty: [...tydzien('2026-12-21', 0), ...tydzien('2026-12-28', 1), ...tydzien('2027-01-04', 0), ...tydzien('2027-01-11', 1, dzien)] });
+    await naDzis(strona);
+    assert.equal(await h1(strona), sesja);
+    await strona.getByRole('button', { name: 'Zaczynam', exact: true }).click(); await naEkran(strona, 'sesja');
+    const rozgrzewka = await strona.locator('.view-sesja .btn-primary').boundingBox();
+    assert.ok(rozgrzewka.y + rozgrzewka.height < GRANICA, sesja + ', rozgrzewka: przycisk kończy się na ' + Math.round(rozgrzewka.y + rozgrzewka.height));
+    await minelo(strona, 26 * 60);
+    await strona.getByRole('button', { name: /zrobion[ay]$/ }).filter({ hasText: /Walking pad/ }).click();
+    await strona.locator('.sess-head .prog-bars').first().waitFor();
+    // Przejście przez całą wizytę: przy każdym ćwiczeniu pomiar przed pierwszą serią i tekst ekranu przed pierwszą i drugą.
+    for (let i = 0; i < 120; i++) {
+      if (await strona.getByRole('button', { name: 'Zakończ wizytę', exact: true }).count()) break;
+      const dalej = strona.getByRole('button', { name: /^Dalej: / });
+      if (await dalej.count()) { await dalej.click(); continue; }
+      if (await strona.getByRole('button', { name: 'Pomiń' }).count()) { await pomin(strona); continue; }
+      const nazwa = norm(await strona.locator('.ex-title h1').innerText()), nr = norm(await strona.locator('.target-top .t-label').innerText()).match(/^Seria (\d+)/)[1];
+      const klucz = sesja + ' / ' + nazwa + ' / ' + nr;
+      if (!widziane[klucz]) {
+        widziane[klucz] = await tekst(strona);
+        const p = await strona.locator('.setbtn').boundingBox();
+        assert.ok(p.y + p.height < GRANICA, klucz + ': przycisk „Zrobione” kończy się na ' + Math.round(p.y + p.height) + ', próg ' + GRANICA);
+      }
+      await zrobione(strona, '8');
+    }
+    await dobryUklad(strona, sesja + ' na poziomie 4');
+    bezBledow(bledy); await kontekst.close();
+  }
+  const ekran = (klucz) => { assert.ok(widziane[klucz], 'przejście doszło do: ' + klucz); return widziane[klucz]; };
+  // Sesja A: po prostowaniu ramion leżąc „najpierw usiądź”; po przysiadzie samo „wstawaj powoli”.
+  assert.match(ekran('Sesja A / Prostowanie ramion leżąc / 1'), /Po serii wstawaj powoli: najpierw usiądź na 3–5 s\./);
+  assert.match(ekran('Sesja A / Przysiad z kettlebellem / 1'), /Wstań powoli: najpierw usiądź na 3–5 s\. Po tej serii też wstawaj powoli\./, 'właśnie wstajesz po ćwiczeniu w leżeniu');
+  assert.match(ekran('Sesja A / Przysiad z kettlebellem / 2'), /Po serii wstawaj powoli\./);
+  assert.doesNotMatch(ekran('Sesja A / Przysiad z kettlebellem / 2'), /najpierw usiądź/);
+  // Sesja B: przysiad sissy i ślizgowe uginanie nóg.
+  assert.match(ekran('Sesja B / Przysiad sissy / 1'), /Po serii wstawaj powoli\./);
+  assert.doesNotMatch(ekran('Sesja B / Przysiad sissy / 1'), /najpierw usiądź/);
+  assert.match(ekran('Sesja B / Ślizgowe uginanie nóg / 1'), /Po serii wstawaj powoli: najpierw usiądź na 3–5 s\./);
+  // Poziom 4: seria do upadku zapowiedziana przy pierwszym ćwiczeniu sesji A, a komunikat sprzętu raz na wizytę.
+  assert.match(ekran('Sesja A / Spięcia brzucha z obciążeniem / 1'), /Seria 1 z 3, cel 10–20 powt\., RIR 1, w ostatniej serii 0/);
+  assert.match(ekran('Sesja A / Spięcia brzucha z obciążeniem / 1'), /Kettlebell: przed każdą serią sprawdź blokadę talerzy/);
+  assert.doesNotMatch(ekran('Sesja A / Spięcia brzucha z obciążeniem / 2'), /sprawdź blokadę talerzy/);
+  assert.match(ekran('Sesja B / Wiosłowanie kettlebellem / 1'), /Kettlebell: przed każdą serią sprawdź blokadę talerzy/);
+  assert.match(ekran('Wizyta L1 / Spięcia brzucha z obciążeniem / 1'), /RIR 3/);
 });

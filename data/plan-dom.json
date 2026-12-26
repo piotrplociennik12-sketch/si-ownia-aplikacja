@@ -1607,12 +1607,16 @@
    "T37": "Wolna trasa, bez przeszkód na podłodze."
   }
  },
- "wolneWstawanie": [
-  "T06:lezac",
-  "T20",
-  "T28",
-  "T35",
-  "T39",
-  "T40"
- ]
+ "wolneWstawanie": {
+  "lezenie": [
+   "T06:lezac",
+   "T35",
+   "T40"
+  ],
+  "przysiady": [
+   "T20",
+   "T28",
+   "T39"
+  ]
+ }
 }
