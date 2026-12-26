@@ -14,7 +14,7 @@ import { aktywny516 } from '../logika/plan516.js';
 import { dataSlownie, tytulSkonczonej } from './dzis.js';
 import { ikona } from '../komponenty/ikony.js';
 
-const LEGENDA = [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'dom, walking pad'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona'], ['R', 'wolne z planu'], ['U', 'wolne zaplanowane']];
+const LEGENDA = [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'walking pad'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona'], ['R', 'wolne z planu'], ['U', 'wolne zaplanowane']];
 const OPIS = Object.fromEntries(LEGENDA);
 /** Ćwiczenia, których trend właściciel chce widzieć (decyzja 8 z 15.12.2026). */
 const KLUCZOWE = ['T01', 'T03', 'T04', 'T09'];

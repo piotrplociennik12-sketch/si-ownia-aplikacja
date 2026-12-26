@@ -91,7 +91,7 @@ test('po trzech dniach wolnych passa trwa i nie ma ekranu powrotu; bez zaznaczen
   const wst = a.strona.locator('.sheet[data-typ="wsteczny"]'); await wst.waitFor();
   const piatek = wst.locator('.wst-dzien', { hasText: 'Piątek, 25 grudnia' });
   assert.match(await piatek.innerText(), /zaplanowany dzień wolny/);
-  assert.deepEqual(await piatek.locator('.seg button').allInnerTexts(), ['Pełna', 'Skrócona', 'W domu']);
+  assert.deepEqual(await piatek.locator('.seg button').allInnerTexts(), ['Pełna', 'Skrócona', 'Walking pad']);
   await piatek.getByRole('button', { name: 'Pełna' }).click();
   assert.equal(await a.strona.locator('.g-stack .cell').nth(11).getAttribute('class'), 'cell s-F');
   await piatek.getByRole('button', { name: 'Pełna' }).click();

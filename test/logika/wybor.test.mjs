@@ -467,7 +467,7 @@ test('siatka: dzień bez sesji wybrany po przesuniętej sesji jest wolny, a nie 
   // Wpis dotyczący dnia, do którego lekka wizyta nie przeszła z poprzedniego dnia, niczego nie zmienia.
   const wt = dodajDni(START, 1), zwykly = { ...u516('codzienny'), dniBezSesji: [wt] };
   assert.equal(kodDnia(plan, zwykly, { ...puste(), wizyty: [wizyta516(START, 'A', 0)] }, wt, czw, null, p5), 'M');
-  // Zrobiony walking pad daje zwykłą kratkę „dom”.
+  // Zrobiony walking pad daje kratkę walking padu.
   const pad = { id: 'pad', dzien: sr, plan: '5-16', sesja: 'WALKING_PAD', rodzaj: 'chod', stan: 'pelna', zr: 0, ws: 0, rozgrzewka: { zrobioneMin: 25 } };
   assert.equal(kodDnia(plan, z, { ...dane, wizyty: [...dane.wizyty, pad] }, sr, czw, null, p5), 'W');
 });

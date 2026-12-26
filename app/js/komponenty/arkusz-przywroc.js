@@ -28,7 +28,7 @@ const WPISY = [['wizyty', WIZYTA], ['wsteczne', WSTECZNY], ['serie', SERIA], ['o
 /** Zwykłe nazwy grup ustawień, w kolejności od najważniejszych. Ustawienie spoza listy trafia do „inne ustawienia”.
  *  @type {[RegExp, string][]} */
 const GRUPY = [[/^dniWolne$/, 'zaplanowane dni wolne'], [/^(wariant|dataStartu|pierwszaCiezka|plan516Start|plan516Tryb|plan516Tryby|historiaPlanu|dniBezSesji)$/, 'ustawienia planu'],
-  [/^pierwszyDzien$/, 'dzień, od którego aplikacja liczy regularność'], [/^(godzinaWyjscia|czasDojscia)$/, 'godzina wyjścia'], [/^cel$/, 'zdanie celu'],
+  [/^pierwszyDzien$/, 'dzień, od którego aplikacja liczy regularność'], [/^(godzinaWyjscia|czasDojscia)$/, 'godzina wyjścia'], [/^miejsce$/, 'miejsce treningu'], [/^cel$/, 'zdanie celu'],
   [/^(wybor|skrot):/, 'wybór planu na dany dzień'], [/^film:/, 'Twoje odnośniki do filmów'], [/^w516:/, 'zapamiętane warianty ćwiczeń']];
 function grupyUstawien(klucze) {
   const nazwy = GRUPY.filter(([wzor]) => klucze.some((k) => wzor.test(k))).map(([, nazwa]) => nazwa);

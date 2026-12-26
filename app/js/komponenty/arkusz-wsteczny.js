@@ -10,8 +10,10 @@ import { glowaArkusza } from './wspolne.js';
 import { komorka } from '../ekrany/regularnosc.js';
 import { dataSlownie } from '../ekrany/dzis.js';
 
-const STANY = [['pelna', 'Pełna'], ['skrocona', 'Skrócona'], ['dom', 'W domu'], ['opuszczona', 'Nie było']];
-const OPIS = { F: 'pełna wizyta', S: 'wersja skrócona', W: 'dom albo walking pad', M: 'wizyty nie było', pre: 'bez wpisu' };
+// Czwarty stan to walking pad (klucz `dom` ze starszych zapisów). Trening w domu zrobiony bez telefonu to „Pełna” albo
+// „Skrócona”: sesja w domu liczy się jak wizyta (decyzja właściciela z 26.12.2026).
+const STANY = [['pelna', 'Pełna'], ['skrocona', 'Skrócona'], ['dom', 'Walking pad'], ['opuszczona', 'Nie było']];
+const OPIS = { F: 'pełna wizyta', S: 'wersja skrócona', W: 'walking pad', M: 'wizyty nie było', pre: 'bez wpisu' };
 /** Podpis dnia bez wpisu: skąd się wziął na liście. */
 const BEZ_WPISU = { M: 'bez zapisu w aplikacji', U: 'zaplanowany dzień wolny', pre: 'sprzed aplikacji' };
 

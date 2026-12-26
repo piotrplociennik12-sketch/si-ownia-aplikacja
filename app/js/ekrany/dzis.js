@@ -77,9 +77,11 @@ function ocena(p) {
 
 // ---------- wyjście z domu ----------
 const RZECZY = [['torba', 'bag', 'Torba'], ['woda', 'drop', 'Woda'], ['sluchawki', 'phones', 'Słuchawki'], ['recznik', 'towel', 'Ręcznik']];
-function listaRzeczy() {
+/** W domu nie ma torby; jest sprzęt do rozłożenia (właściciel dopuścił kilka minut przygotowania, 26.12.2026). */
+const RZECZY_DOM = [...RZECZY.slice(1), ['sprzet', 'hantel', 'Sprzęt']];
+function listaRzeczy(wDomu = false) {
   const k = 'pre:' + W.dzis(), pre = ustawienie(k, {});
-  return html`<div class="checks">${RZECZY.map(([id, ik, etykieta]) => html`<button class="check" aria-pressed=${!!pre[id]} @click=${() => { zapiszUstawienie(k, { ...pre, [id]: !pre[id] }); ustawUi({}); }}>${ikona(pre[id] ? 'check' : ik, 22)}<span>${etykieta}</span></button>`)}</div>`;
+  return html`<div class="checks">${(wDomu ? RZECZY_DOM : RZECZY).map(([id, ik, etykieta]) => html`<button class="check" aria-pressed=${!!pre[id]} @click=${() => { zapiszUstawienie(k, { ...pre, [id]: !pre[id] }); ustawUi({}); }}>${ikona(pre[id] ? 'check' : ik, 22)}<span>${etykieta}</span></button>`)}</div>`;
 }
 /** Odliczanie do wyjścia: duża liczba i jedno zdanie. Wizyta o innej porze liczy się tak samo, więc po czasie nic nie straszy. */
 export function doWyjscia(wyjscieMin, terazMin) {
@@ -88,19 +90,29 @@ export function doWyjscia(wyjscieMin, terazMin) {
   if (m > 0) return { v: m + ' min', t: 'do wyjścia o ' + g };
   return { v: g, t: m > -30 ? 'czas wychodzić' : 'planowa godzina wyjścia' };
 }
+/** To samo odliczanie w domu: do startu, bez wychodzenia. Godzina startu to godzina z Ustawień (na siłowni: wyjścia). */
+export function doStartu(startMin, terazMin) {
+  const m = startMin - terazMin, g = godzina(startMin);
+  if (m > 90) return { v: g, t: 'start w domu, za ' + Math.floor(m / 60) + ' h ' + (m % 60) + ' min' };
+  if (m > 0) return { v: m + ' min', t: 'do startu o ' + g };
+  return { v: g, t: m > -30 ? 'czas zaczynać' : 'planowa godzina startu' };
+}
 function czasy(u, p) {
   // Godziny liczą się w dobie planu (4:00–4:00): wyjście ustawione np. na 0:30 należy do końca dnia, a nie do jego początku.
-  const wyj = minutyDniaPlanu(minutyZ(u.godzinaWyjscia) ?? 21 * 60 + 50), start = wyj + u.czasDojscia;
+  // W domu dojścia nie ma: trening zaczyna się o godzinie z Ustawień.
+  const wyj = minutyDniaPlanu(minutyZ(u.godzinaWyjscia) ?? 21 * 60 + 50), start = wyj + (p.miejsce === 'dom' ? 0 : u.czasDojscia);
   return { wyj, start, koniec: start + p.czasMin };
 }
 function wyjscieKarta(u, p) {
   // Po północy trwa jeszcze poprzedni dzień planu, więc jego godzina wyjścia już minęła; karta nie odlicza do następnego wieczoru.
-  const c = czasy(u, p), w = doWyjscia(c.wyj, minutyDniaPlanu(minutyDnia(teraz())));
+  const c = czasy(u, p), wDomu = p.miejsce === 'dom', terazMin = minutyDniaPlanu(minutyDnia(teraz()));
+  const w = wDomu ? doStartu(c.start, terazMin) : doWyjscia(c.wyj, terazMin);
   return html`<div class="leave"><div class="pre-count"><span class="num" data-fit>${w.v}</span><span class="t-sub">${w.t}</span></div>
-    <dl class="facts two"><div><dt>Start</dt><dd class="num">${godzina(c.start)}</dd></div><div><dt>Koniec ok.</dt><dd class="num">${godzina(c.koniec)}</dd></div></dl></div>${listaRzeczy()}`;
+    <dl class="facts two"><div><dt>Start</dt><dd class="num">${godzina(c.start)}</dd></div><div><dt>Koniec ok.</dt><dd class="num">${godzina(c.koniec)}</dd></div></dl></div>${listaRzeczy(wDomu)}`;
 }
 function trzyGodziny(u, p) {
   const c = czasy(u, p);
+  if (p.miejsce === 'dom') return html`<dl class="facts two"><div><dt>Start</dt><dd class="num">${godzina(c.start)}</dd></div><div><dt>Koniec ok.</dt><dd class="num">${godzina(c.koniec)}</dd></div></dl>`;
   return html`<dl class="facts"><div><dt>Wyjście</dt><dd class="num">${godzina(c.wyj)}</dd></div><div><dt>Start</dt><dd class="num">${godzina(c.start)}</dd></div><div><dt>Koniec ok.</dt><dd class="num">${godzina(c.koniec)}</dd></div></dl>`;
 }
 
@@ -206,11 +218,13 @@ function kartaWizyty(u, p, o) {
     // Pierwszy tydzień bloku planu 5–16: karta mówi, co się w tym bloku zmienia (tekst z planu).
     const blok = p.generacja === '5-16' && p.tb === 1 && !p.poPlanie && p.typ === 'ciezka' && zCwiczeniami ? stan.plan516.blocks.find((x) => x.nr === p.blok) : null;
     // Gdy plan na dziś jest wyborem właściciela, karta mówi to wprost i podaje, co było w harmonogramie.
-    const zHarmonogramu = o.zmieniony ? tytulPlanu(o.plan('plan', o.miejscaDla('plan')[0])) : null;
+    // Plan z harmonogramu to plan w miejscu z Ustawień: przy domyślnym domu jednodniowa siłownia jest wyborem.
+    const zHarmonogramu = o.zmieniony ? tytulPlanu(o.plan('plan', o.domyslne)) : null;
     dodatek = html`${zHarmonogramu ? html`<p class="t-sub">Twój wybór na dziś (plan z harmonogramu: ${zHarmonogramu}).</p>` : nothing}
       ${!dane.maszyny.length && zCwiczeniami && !domowa ? html`<p class="t-sub">oraz zadanie zero: zdjęcia i ustawienia maszyn</p>` : nothing}
       ${blok ? html`<p class="t-sub">Blok ${p.blok}: ${blok.zmiana}.</p>` : nothing}`;
-    srodek = wToku || domowa ? nothing : przed ? wyjscieKarta(u, p) : trzyGodziny(u, p);
+    // Godziny są także w domu (start i koniec zamiast wyjścia): przewidywana godzina końca była jedną z barier.
+    srodek = wToku ? nothing : przed ? wyjscieKarta(u, p) : trzyGodziny(u, p);
     // Wybór innego planu działa do startu wizyty. Odnośnik jest wtedy, gdy plan daje dziś cokolwiek do wyboru.
     const jestWybor = !wToku && (o.co.length > 1 || o.miejsca.length > 1);
     przyciski = html`<button class="btn btn-primary" @click=${() => W.zacznij()}>${wToku ? 'Wracam do wizyty' : (domowa ? 'Zaczynam' : 'Zaczynam wizytę')}</button>

@@ -26,7 +26,7 @@ import { dzienPlanu, minutyDnia, minutyDniaPlanu } from './logika/czas.js';
 import { pierwszyDzienZ, przerwaPrzed, wizytaDniaDoSiatki, STAN_WSTECZNY, kodDnia, kodBezZapisu } from './logika/regularnosc.js';
 import { opisPoziomu } from './logika/poziom.js';
 import { poPrzelaczeniu } from './logika/wolne.js';
-import { historiaPoZmianie } from './logika/historia.js';
+import { historiaPoZmianie, miejsceZ } from './logika/historia.js';
 import { zapiszBlad } from './platforma/bledy.js';
 import { opcjeDnia } from './logika/wybor.js';
 import { superseriaPoSerii, pozycjaWariantu } from './logika/plan516.js';
@@ -44,6 +44,8 @@ export function ustawieniaPlanu() {
     wariant: ustawienie('wariant', DOMYSLNE.wariant), dataStartu: ustawienie('dataStartu', DOMYSLNE.dataStartu),
     godzinaWyjscia: ustawienie('godzinaWyjscia', DOMYSLNE.godzinaWyjscia), czasDojscia: ustawienie('czasDojscia', DOMYSLNE.czasDojscia),
     cel: ustawienie('cel', DOMYSLNE.cel), pierwszaCiezka: ustawienie('pierwszaCiezka', DOMYSLNE.pierwszaCiezka),
+    // Gdzie właściciel trenuje, gdy nie wybierze inaczej na jeden dzień: 'silownia' albo 'dom' (decyzja z 26.12.2026).
+    miejsce: miejsceZ({ miejsce: ustawienie('miejsce', null) }),
     // Plan 5–16 działa od poniedziałku, który właściciel ustawi jako start tygodnia 5, w wybranym trybie (3x, 4x, codzienny).
     plan516Start: ustawienie('plan516Start', null), plan516Tryb: ustawienie('plan516Tryb', null), plan516Tryby: ustawienie('plan516Tryby', null),
     // Dni, które właściciel zamienił na dzień bez sesji (plan 5–16, po sesji rdzenia zrobionej dzień wcześniej).

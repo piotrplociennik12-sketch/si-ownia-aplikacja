@@ -62,7 +62,7 @@ test('karta Regularność: stos 12 tygodni z rozruchem, zawleczka przy bieżący
   assert.deepEqual(await klasyWiersza(strona, 0), ['cell s-pre', 'cell s-pre', 'cell s-F', 'cell s-S', 'cell s-F', 'cell s-W', 'cell s-F']);
   assert.deepEqual(await klasyWiersza(strona, 1), ['cell s-F', 'cell s-F', 'cell s-P', 'cell s-M', 'cell s-W ret', 'cell s-F', 'cell s-Z']);
   assert.deepEqual(await klasyWiersza(strona, 3), ['cell is-today', 'cell', 'cell', 'cell', 'cell', 'cell', 'cell']);
-  assert.equal(await strona.locator('.g-stack .cell').nth(11).getAttribute('aria-label'), 'Tydzień 1, piątek: dom, walking pad, powrót po przerwie');
+  assert.equal(await strona.locator('.g-stack .cell').nth(11).getAttribute('aria-label'), 'Tydzień 1, piątek: walking pad, powrót po przerwie');
   assert.equal(await strona.locator('.g-stack .cell').nth(21).getAttribute('aria-label'), 'Tydzień 3, poniedziałek: przed nami, dziś');
   assert.match(await tekst(strona, '.gridwrap'), /12 tygodni planu\s+ukończone: 2, cel: 10 z 12/);
   assert.match(await tekst(strona, '.legend'), /powrót po przerwie/);
@@ -279,7 +279,7 @@ test('wpis wsteczny: dni sprzed aplikacji dostają kratkę, wpis da się zmieni�
   assert.deepEqual(await wiersz('Środa, 16 grudnia').locator('.seg button').evaluateAll((b) => b.map((x) => x.getAttribute('aria-pressed'))), ['true', 'false', 'false', 'false'], 'wybrany stan jest zaznaczony');
   await wiersz('Wtorek, 15 grudnia').getByRole('button', { name: 'Nie było' }).click();
   await wiersz('Czwartek, 17 grudnia').getByRole('button', { name: 'Nie było' }).click();
-  await wiersz('Piątek, 18 grudnia').getByRole('button', { name: 'W domu' }).click();
+  await wiersz('Piątek, 18 grudnia').getByRole('button', { name: 'Walking pad' }).click();
   await wiersz('Sobota, 19 grudnia').getByRole('button', { name: 'Skrócona' }).click();
   await dobryUklad(strona, 'arkusz wpisu wstecznego');
   let b = await zBazy(strona);

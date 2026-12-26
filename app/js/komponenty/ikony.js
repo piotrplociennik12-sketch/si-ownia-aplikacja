@@ -17,6 +17,7 @@ const SCIEZKI = {
   drop: '<path d="M12 3.5s6 6 6 10.5a6 6 0 01-12 0c0-4.5 6-10.5 6-10.5z"/>',
   phones: '<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/>',
   towel: '<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M6 15.5h12"/>',
+  hantel: '<path d="M8.5 12h7"/><rect x="5" y="7.5" width="3.5" height="9" rx="1.2"/><rect x="15.5" y="7.5" width="3.5" height="9" rx="1.2"/><path d="M3 10v4M21 10v4"/>',
   seat: '<path d="M5 7h7M17 7h2M5 17h2M12 17h7"/><circle cx="14.5" cy="7" r="2.2"/><circle cx="9.5" cy="17" r="2.2"/>',
   cam: '<path d="M4 8.5h3l1.8-2.5h6.4L17 8.5h3V19H4z"/><circle cx="12" cy="13.5" r="3.4"/>',
   warn: '<path d="M12 4l9 15.5H3L12 4z"/><path d="M12 10v4.5M12 17.4h.01"/>',

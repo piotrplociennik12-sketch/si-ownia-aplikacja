@@ -55,7 +55,8 @@ export function arkuszPlanu() {
   return html`${glowaArkusza('Plan na dziś', dataSlownie(p.dzien) + '. Wybór dotyczy tylko dzisiejszego dnia.')}
     ${regulaSkraca ? html`<div class="hint">${ikona('warn')}<span>Ocena poranna skraca dziś plan z harmonogramu. Ciężka sesja wybrana z listy jest w całości.</span></div>` : nothing}
     <div class="stack" style="gap:8px"><span class="t-label">Co robisz</span><div class="opts" role="group" aria-label="Co robisz">${o.co.map(opcja)}</div></div>
-    ${miejsca.length > 1 ? html`<div class="stack" style="gap:8px"><span class="t-label">Gdzie</span><div class="seg" role="group" aria-label="Gdzie">${miejsca.map(przyciskMiejsca)}</div></div>` : nothing}
+    ${miejsca.length > 1 ? html`<div class="stack" style="gap:8px"><span class="t-label">Gdzie</span><div class="seg" role="group" aria-label="Gdzie">${miejsca.map(przyciskMiejsca)}</div>
+      <span class="t-cap">${u.miejsce === 'dom' ? 'Na co dzień trenujesz w domu.' : 'Na co dzień trenujesz na siłowni.'} Zmienisz to w Ustawieniach.</span></div>` : nothing}
     <div class="stack wybrany-plan" style="gap:6px"><span class="t-label">Wybrane</span>
       <p><b>${tytulPlanu(p)}</b>${p.miejsce === 'dom' && miejsca.length < 2 ? ', w domu' : ''}</p>
       <p class="t-sub">${zKropka(opisPlanu(p, u))}${dodatkowo ? ' ' + dodatkowo : ''}</p>

@@ -118,7 +118,7 @@ const oceny = (dzis, wartosc) => ['2026-12-17', '2026-12-18', '2026-12-19', '202
 const naDzis = async (strona) => { await strona.evaluate(() => { location.hash = '#/dzis'; }); await naEkran(strona, 'dzis'); };
 const kratkaDnia = (strona, n) => strona.locator('.weekstrip .wday').nth(n).locator('.cell').getAttribute('class');
 
-test('dzień lekki: wybór domu jednym arkuszem, wizyta domowa daje kratkę „dom”, „Jak w planie” cofa wybór', async () => {
+test('dzień lekki: wybór domu jednym arkuszem, lekki zamiennik domowy daje kratkę walking padu, „Jak w planie” cofa wybór', async () => {
   const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-22T18:00:00+01:00' });
   assert.equal(await h1(strona), 'Wizyta L1');
   const arkusz = await otworzWybor(strona);
@@ -148,7 +148,9 @@ test('dzień lekki: wybór domu jednym arkuszem, wizyta domowa daje kratkę „d
   assert.equal(await h1(strona), 'Walking pad i dead bug');
   assert.match(await tekst(strona), /W domu zamiast wizyty L1/);
   assert.match(await tekst(strona, '.hero'), /Twój wybór na dziś \(plan z harmonogramu: Wizyta L1\)/);
-  assert.doesNotMatch(await tekst(strona, '.hero'), /do wyjścia|Koniec ok\./, 'wizyta w domu nie ma odliczania do wyjścia');
+  assert.doesNotMatch(await tekst(strona, '.hero'), /do wyjścia|Wyjście/, 'wizyta w domu nie ma odliczania do wyjścia');
+  assert.match(await tekst(strona, '.hero'), /start w domu, za 3 h 50 min/, 'w domu jest godzina startu (bez dojścia)');
+  assert.match(await tekst(strona, '.hero'), /Koniec ok\./);
   assert.deepEqual(await strona.locator('.exlist .exrow-t b').allInnerTexts(), ['Dead bug']);
   await dobryUklad(strona, 'Dziś po wyborze domu');
   // Wizyta: walking pad, jedna seria dead buga, koniec.
@@ -367,7 +369,7 @@ test('plan 5–16 w domu: warianty domowe, zamiana wariantu w slocie i zapamięt
   assert.deepEqual([w.sesja, w.rodzaj, w.miejsce, w.kolejka, w.stan, w.zr, w.ws], ['516_A', 'ciezka', 'dom', 0, 'pelna', 17, 17]);
   assert.deepEqual(b.serie.filter((s) => s.slot === 'KL_PRESS').map((s) => s.cwiczenie + ':' + s.wariant), ['T31:wyciskanie', 'T31:wyciskanie', 'T31:wyciskanie']);
   await strona.getByRole('button', { name: 'Zobacz regularność' }).click(); await naEkran(strona, 'regularnosc');
-  assert.match(await kratkaDnia(strona, 0), /s-W/);
+  assert.match(await kratkaDnia(strona, 0), /s-F/, 'sesja rdzenia zrobiona w domu ma kratkę pełnej wizyty');
   assert.match(await tekst(strona), /Tydzień jest ukończony od 2 sesji rdzenia/);
   // Za tydzień w domu ten sam wariant jest już w planie sesji A (po B i C z kolejki wypada znowu A).
   await ustawCzas(strona, '2027-01-27T18:00:00+01:00');

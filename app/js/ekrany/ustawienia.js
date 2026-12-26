@@ -21,6 +21,17 @@ const dwa = (n) => String(n).padStart(2, '0');
 function dzienSlownie(d) { const c = czesci(d); return c.dzien + ' ' + MIESIACE_D[c.miesiac - 1] + ' ' + c.rok; }
 function chwilaSlownie(ms) { const d = new Date(ms); return d.getDate() + ' ' + MIESIACE_D[d.getMonth()] + ', ' + d.getHours() + ':' + dwa(d.getMinutes()); }
 
+/** Gdzie właściciel trenuje na co dzień (decyzja z 26.12.2026). Dom: każdy dzień od razu ma wersję domową z planu, bez
+ *  wybierania w arkuszu „Plan na dziś”. Zmiana idzie przez W.zmienPlan, więc działa od dziś. */
+function poleMiejsca() {
+  const u = W.ustawieniaPlanu(), ustaw = (m) => { if (m !== u.miejsce) W.zmienPlan({ miejsce: m }); };
+  return html`<div class="stack" style="gap:8px"><span class="t-label">Gdzie trenujesz</span>
+    <div class="seg" role="group" aria-label="Gdzie trenujesz">
+      <button aria-pressed=${u.miejsce !== 'dom'} @click=${() => ustaw('silownia')}>Siłownia<small>wyjście i dojście</small></button>
+      <button aria-pressed=${u.miejsce === 'dom'} @click=${() => ustaw('dom')}>Dom<small>wersje domowe z planu</small></button>
+    </div><span class="t-cap">${u.miejsce === 'dom' ? 'Każdy dzień ma od razu wersję domową.' : 'Każdy dzień ma od razu wersję na siłownię.'} Pojedynczy dzień zmienisz w „Inny plan na dziś”. Zmiana działa od dziś.</span></div>`;
+}
+
 /** Pola planu. Każda zmiana zapisuje się od razu. */
 export function polaPlanu() {
   const u = W.ustawieniaPlanu();
@@ -52,8 +63,8 @@ export function polaPlanu() {
     <label class="pole"><span>Poniedziałek tygodnia 1</span><input type="date" .value=${u.dataStartu} @change=${start}>
       <small>Wizyty sprzed tej daty to rozruch: zapisują się, a liczenie tygodni planu zaczyna się od tego poniedziałku.</small></label>
     <div class="usual">
-      <label class="pole"><span>Wyjście z domu</span><input type="time" .value=${dwa(Math.floor(wm / 60)) + ':' + dwa(wm % 60)} @change=${wyjscie}></label>
-      <label class="pole"><span>Dojście, minuty</span><input type="number" inputmode="numeric" min="0" max="180" .value=${String(u.czasDojscia)} @change=${dojscie}></label>
+      <label class="pole"><span>${u.miejsce === 'dom' ? 'Start treningu' : 'Wyjście z domu'}</span><input type="time" .value=${dwa(Math.floor(wm / 60)) + ':' + dwa(wm % 60)} @change=${wyjscie}></label>
+      <label class="pole"><span>${u.miejsce === 'dom' ? 'Dojście na siłownię, minuty' : 'Dojście, minuty'}</span><input type="number" inputmode="numeric" min="0" max="180" .value=${String(u.czasDojscia)} @change=${dojscie}></label>
     </div>
     <label class="pole"><span>Zdanie celu</span><textarea maxlength="160" .value=${u.cel} @change=${cel}></textarea>
       <small>Zobaczysz je na ekranie powrotu, gdy opuścisz dwie wizyty z rzędu.</small></label>`;
@@ -177,7 +188,7 @@ export function ekranUstawienia() {
   return html`<section class="view">
     <header class="pagehead"><div class="stack" style="gap:2px"><h1 class="t-title">Ustawienia</h1><span class="t-sub">Dziś ${tydzienDnia}, ${dzienSlownie(W.dzis())}</span></div>
       <button class="icon-btn" aria-label="Wróć do ekranu Dziś" @click=${() => idz('dzis')}>${ikona('x')}</button></header>
-    <section class="stack" style="gap:14px"><h2 class="t-h3">Plan</h2>${polaPlanu()}</section>
+    <section class="stack" style="gap:14px"><h2 class="t-h3">Plan</h2>${poleMiejsca()}${polaPlanu()}</section>
     ${sekcjaPlanu516()}
     ${sekcjaKopii()}
     ${sekcjaBezpieczenstwa()}
