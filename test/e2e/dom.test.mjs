@@ -638,6 +638,17 @@ test('poziom 3 w domu: ostatnia seria do upadku jest zapowiedziana jednym zdanie
   // Główny przycisk mieści się nad wcięciami ekranu mimo wskazówek przed pierwszą serią.
   const przycisk = await strona.locator('.setbtn').boundingBox();
   assert.ok(przycisk.y + przycisk.height < GRANICA, 'przycisk „Zrobione” jest na pierwszym ekranie: dół ' + Math.round(przycisk.y + przycisk.height));
+  // Po pierwszej serii zamiana na zamiennik: zapowiedź serii do upadku dotyczy też nowego ćwiczenia, choć pozycja ma już
+  // zapisaną serię. Przed drugą serią tego samego ćwiczenia zapowiedź nie wraca.
+  await zrobione(strona, '8'); await pomin(strona);
+  assert.match(await tekst(strona), /Seria 2 z 3, cel 10–20 powt\., RIR 1, w ostatniej serii 0/);
+  assert.doesNotMatch(await tekst(strona), /Z planu domowego: ostatnia seria do upadku/);
+  await strona.locator('.chips .chip', { hasText: 'Zamień' }).click();
+  const zamiana = strona.locator('.sheet[data-typ="zamien"]'); await zamiana.waitFor();
+  await zamiana.locator('.opt', { hasText: 'nogi na krześle' }).click(); await zamiana.waitFor({ state: 'detached' });
+  assert.equal(norm(await strona.locator('.ex-title h1').innerText()), 'Spięcia brzucha, nogi na krześle');
+  assert.match(await tekst(strona), /Seria 2 z 3, cel 10–20 powt\., RIR 1, w ostatniej serii 0/);
+  assert.match(await tekst(strona), /Z planu domowego: ostatnia seria do upadku \(RIR 0\), wcześniejsze z zapasem 1\./, 'po zamianie w trakcie pozycji zapowiedź dotyczy nowego ćwiczenia');
   // Przysiad z kettlebellem: zawsze z zapasem.
   await doCwiczenia(strona, 'Przysiad z kettlebellem');
   assert.match(await tekst(strona), /Seria 1 z 2, cel 10–20 powt\., RIR 3$|Seria 1 z 2, cel 10–20 powt\., RIR 3[^,]/);

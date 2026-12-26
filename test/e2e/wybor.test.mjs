@@ -883,6 +883,29 @@ test('baza + 2 w domu: zamiennik wzięty w trakcie wizyty zostaje przy zapasie o
   bezBledow(bledy); await kontekst.close();
 });
 
+test('baza + 2 w planie 5–16 w domu: inny wariant wzięty w trakcie wizyty zostaje przy zapasie o 1 większym', async () => {
+  // Poniedziałek 18.01.2027, start planu 5–16, Sesja A w domu. Ocena poranna zmniejsza dziś trening: 2 serie zamiast 3
+  // i RIR 3 zamiast 2. Zamiana wariantu nie może przywrócić zapasu z pełnej sesji.
+  const { strona, kontekst, bledy } = await otworz({ czas: '2027-01-18T18:00:00+01:00' });
+  await wpiszDoBazy(strona, { ustawienia: { plan516Start: '2027-01-18', plan516Tryb: '3x', miejsce: 'dom' }, oceny: oceny('2027-01-18', 4) });
+  await naDzis(strona);
+  assert.equal(await h1(strona), 'Sesja A');
+  await strona.getByRole('button', { name: /^Zaczynam/ }).click(); await naEkran(strona, 'sesja');
+  await minelo(strona, 11 * 60);
+  await strona.getByRole('button', { name: /zrobion[ay]$/ }).filter({ hasText: /Walking pad/ }).click();
+  await strona.locator('.sess-head .prog-bars').first().waitFor();
+  const etykieta = async () => (await strona.locator('.target-top .t-label').innerText()).replace(/\s+/g, ' ').trim();
+  assert.equal((await strona.locator('.ex-title h1').innerText()).trim(), 'Spięcia brzucha z obciążeniem');
+  assert.equal(await etykieta(), 'Seria 1 z 2, cel 10–30 powt., RIR 3');
+  await strona.locator('.chips .chip', { hasText: 'Inny wariant' }).click();
+  const zamiana = strona.locator('.sheet[data-typ="zamien"]'); await zamiana.waitFor();
+  assert.match((await zamiana.locator('.opt', { hasText: 'nogi na krześle' }).innerText()).replace(/\s+/g, ' '), /2 serie, 10–30 powt\., RIR 3/, 'arkusz zapowiada ten sam zapas, który będzie po zamianie');
+  await zamiana.locator('.opt', { hasText: 'nogi na krześle' }).click(); await zamiana.waitFor({ state: 'detached' });
+  assert.equal((await strona.locator('.ex-title h1').innerText()).trim(), 'Spięcia brzucha, nogi na krześle');
+  assert.equal(await etykieta(), 'Seria 1 z 2, cel 10–30 powt., RIR 3', 'zamieniony wariant bierze zapas dzisiejszej wizyty, a nie pełnej sesji');
+  bezBledow(bledy); await kontekst.close();
+});
+
 test('plan podstawowy: dzień po ciężkiej sesji z wyboru ma walking pad albo dzień wolny z poprzedniego dnia i mówi dlaczego', async () => {
   const ciezkaP = (dzien) => gotowaWizyta(dzien, { sesja: 'PODST_A', kolejka: 0, plan: '1-4', miejsce: 'silownia', zr: 12, ws: 12 });
   // Sobota po ciężkiej sesji zrobionej w piątek (dzień walking padu): sobota bierze piątkowy walking pad. To zwykły dzień
