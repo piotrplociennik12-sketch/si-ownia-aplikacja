@@ -234,7 +234,7 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
       '<b>Aplikacja zostaje bez zmian do weryfikacji</b>, którą zapowiedziałeś za 1–2 tygodnie. Do tego czasu niczego nie wydaję, chyba że sam napiszesz, że coś przeszkadza w treningu.',
       '<b>Nic nie czeka na Twoją odpowiedź.</b> Trenujesz z aplikacją jak zwykle. Przydadzą się tylko dwie rzeczy, które i tak są w planie: niedzielny check-in i kopia danych raz w tygodniu.',
       '<b>Weryfikacja:</b> naturalne terminy to niedziela 3 albo 10 stycznia, przy check-inie. Otwierasz ten plik, wpisujesz uwagi, zaznaczasz w raporcie z telefonu, co działa, i wklejasz odpowiedź w rozmowie. Dział „Weryfikacja” mówi, na co patrzeć i co wtedy rozstrzygamy.',
-      '<b>Drugie urządzenie:</b> dane się nie synchronizują. Przenosi je tylko plik kopii, który zastępuje wszystko na drugim urządzeniu. Czego wymagałaby synchronizacja, opisuje dział „Drugie urządzenie”.',
+      '<b>Drugie urządzenie:</b> dane się nie synchronizują. Przenosi je tylko plik kopii, który zastępuje wszystko na drugim urządzeniu. Na Macu aplikacja działa pod tym samym adresem: instalację i sposób pracy „Mac w trakcie sesji, zapis na telefonie po sesji” opisuje dział „Drugie urządzenie”, razem z tym, czego wymagałaby synchronizacja.',
     ],
 
     odpowiedz: {
@@ -310,6 +310,9 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
         { tytul: 'Weryfikacja po 1–2 tygodniach', kiedy: 'Kiedy uznasz, że aplikacja już „podziałała”. Naturalne terminy: niedziela 3 stycznia (razem z przeglądem po dwóch tygodniach) albo niedziela 10 stycznia.',
           kroki: ['Otwórz ten plik i przejdź do działu „Odpowiedz”.', 'W pierwszym polu wpisz własnymi słowami, co przeszkadzało w treningu, czego brakowało i co jest zbędne. Wystarczą hasła.', 'Rozwiń „Raport z telefonu” i zaznacz „działa” albo „nie działa” przy tym, co sprawdziłeś. Reszty nie ruszaj.', 'Dotknij „Kopiuj odpowiedź” i wklej tekst w rozmowie.', 'Jeśli chcesz, dopisz jednym zdaniem, czym mam się zająć najpierw. Lista spraw jest w dziale „Weryfikacja”.'],
           poCo: 'Z tego ułożę kolejność dalszej pracy. Bez raportu też się da: napisz po prostu, co działa, a co nie. Jeśli coś przeszkodzi w treningu wcześniej, nie czekaj na weryfikację, tylko napisz od razu.' },
+        { tytul: 'Jeśli chcesz ćwiczyć z Makiem: zainstaluj aplikację i przenieś dane z telefonu', kiedy: 'Raz. Potem dane przenosisz ponownie tylko wtedy, gdy Mac pokaże co innego niż telefon.',
+          kroki: ['Na Macu otwórz w Safari adres aplikacji: ' + STRONA + 'app/ (jest też w dziale „Adresy”).', 'W menu „Plik” wybierz „Dodaj do Docka”. Aplikacja dostanie własną ikonę i okno. Ten krok możesz pominąć: aplikacja działa też w zwykłej karcie i w Chrome.', 'Na telefonie: ikona ustawień, „Zrób kopię danych”, a w arkuszu udostępniania AirDrop i Twój Mac (albo „Zachowaj w Plikach” na iCloud Drive).', 'Na Macu, na pierwszym ekranie „Ustaw plan”, przewiń na dół i wybierz „Mam kopię danych: przywróć”. Wskaż plik silownia-kopia-…json i potwierdź przyciskiem „Zastąp dane w telefonie” (tak się nazywa także na Macu).', 'Po sesji z Makiem przejdź tę samą wizytę na telefonie: „Zaczynam”, „Walking pad zrobiony”, przy każdej serii liczby z Maca, „Zrobione” i „Pomiń” przy przerwie.'],
+          poCo: 'Mac zaczyna od pustych danych, więc bez kopii nie wie, która sesja jest następna, na jakim jesteś poziomie i jakie były ostatnie ciężary. Zapisem głównym zostaje telefon. Szczegóły i ograniczenia są w dziale „Drugie urządzenie”.' },
         { tytul: 'Włącz nową wersję aplikacji', kiedy: 'Jeśli jeszcze tego nie zrobiłeś: przy najbliższym otwarciu aplikacji z włączoną siecią.',
           kroki: ['Otwórz aplikację z ikony.', 'Gdy na ekranie Dziś pojawi się pasek „Jest nowa wersja aplikacji”, dotknij go. Aplikacja uruchomi się ponownie, a dane zostają.', 'Jeśli paska nie ma: ikona ustawień w prawym górnym rogu, dział „Aplikacja”, przycisk „Sprawdź”.', 'W wierszu „Wersja” ma być ' + wersja.wersja + '.'],
           poCo: 'Ta wersja zamienia „Dom D” i „walking pad i dead bug” na domowe wersje sesji A, B, L1 i L2. Zapisane wizyty i ustawienia zostają bez zmian; wizyty „Dom D” z ostatnich dni liczą się tak jak dotąd. Jeśli w ostatnich dniach aplikacja nie zapisała dwóch wizyt z rzędu, po aktualizacji zobaczysz najpierw ekran powrotu: dotknij przycisku i przejdź dalej.' },
@@ -803,6 +806,27 @@ export default function tresc({ plan, plan516, cwiczenia, filmy, wersja, e, obra
           <li><b>Przywrócenie zastępuje wszystko na urządzeniu i niczego nie łączy.</b> To, co w międzyczasie zapisałeś na drugim urządzeniu, przepada. Dlatego jedno urządzenie powinno być główne.</li>
           <li><b>Trening zrobiony gdzie indziej</b>, bez przenoszenia pliku, dopiszesz w karcie Regularność („Uzupełnij wcześniejsze dni”). Kratka i passa się liczą, ale bez serii i ciężarów, a do awansu poziomu taki wpis się nie liczy (Twoja decyzja z 26 grudnia).</li>
           <li>Przenoszenie pliku sprawdziłem tylko w przeglądarce na komputerze, nie na iPhonie.</li>
+        </ul>
+        <h3>Aplikacja na Macu</h3>
+        <p>Adres jest ten sam co na telefonie: <a href="${STRONA}app/">${STRONA}app/</a>. Na komputerze aplikacja rusza od razu w oknie przeglądarki, jako wąska kolumna pośrodku, bez ekranu z instrukcją instalacji.</p>
+        <ol>
+          <li><b>Otwórz adres w Safari na Macu.</b></li>
+          <li><b>W menu „Plik” wybierz „Dodaj do Docka”</b> (po angielsku „Add to Dock”; działa od systemu macOS Sonoma, <a href="https://webkit.org/blog/14445/webkit-features-in-safari-17-0/">opis WebKit</a>). Aplikacja dostaje własną ikonę i okno. Możesz ten krok pominąć: działa też w zwykłej karcie i w Chrome.</li>
+          <li><b>Przenieś dane z telefonu.</b> Na telefonie: Ustawienia, „Zrób kopię danych”, w arkuszu udostępniania AirDrop i Twój Mac. Na Macu: pierwszy ekran „Ustaw plan”, na dole „Mam kopię danych: przywróć”, plik silownia-kopia-…json, „Zastąp dane w telefonie”.</li>
+        </ol>
+        <p>Bez trzeciego kroku Mac zaczyna od pustych danych: nie wie, która sesja jest następna, na jakim jesteś poziomie ani jakie były ostatnie ciężary. Dane na Macu traktuj jako pomocnicze. Safari kasuje dane strony, z której nie korzystasz przez siedem dni używania przeglądarki (<a href="https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/">WebKit</a>); czy dotyczy to także aplikacji dodanej do Docka, nie sprawdziłem. Jeśli dane znikną, przenieś kopię z telefonu jeszcze raz.</p>
+        <h3>Trening z Makiem, zapis na telefonie</h3>
+        <ol>
+          <li><b>W trakcie sesji</b> korzystasz z aplikacji na Macu: film, karta ćwiczenia, „Zrobione” po każdej serii, przerwy.</li>
+          <li><b>Po sesji, tego samego wieczoru,</b> przejdź tę samą wizytę na telefonie: „Zaczynam”, „Walking pad zrobiony”, a przy każdej serii wpisz liczby z Maca, dotknij „Zrobione” i „Pomiń” przy przerwie.</li>
+          <li><b>Gdy Mac pokaże inną sesję albo inny poziom niż telefon,</b> przenieś kopię z telefonu na Maca jeszcze raz: na Macu Ustawienia, „Przywróć dane z kopii”.</li>
+        </ol>
+        <ul>
+          <li>Kratka, passa, kolejka sesji, poziom planu i wykresy na telefonie będą takie jak po zwykłej wizycie.</li>
+          <li>Zapisany czas takiej wizyty to kilka minut. Niczego to nie psuje: do szacowania czasu treningu aplikacja bierze tylko wizyty trwające co najmniej 10 minut.</li>
+          <li>Ocenę poranną wpisujesz na telefonie, więc Mac o niej nie wie. W dzień z gorszą oceną sprawdź na telefonie, czy plan nie jest zmniejszony.</li>
+          <li>Nie zastępuj tego wpisem w „Uzupełnij wcześniejsze dni”: taki wpis nie przesuwa kolejki sesji i nie liczy się do poziomu planu.</li>
+          <li>Sprawdziłem, że aplikacja rusza i prowadzi przez plan w oknie przeglądarki Chrome na komputerze. W Safari na Macu i z AirDropem z iPhone’a jej nie sprawdzałem.</li>
         </ul>
         <h3>Czego wymagałaby synchronizacja</h3>
         <p>Miejsca na dane poza telefonem i sposobu, żeby aplikacja rozpoznała, że to Ty. Sam hosting aplikacji już jest (strona projektu na GitHubie) i nic nie kosztuje, ale podaje on tylko pliki i niczego nie zapisuje. Doszłaby więc mała usługa w chmurze albo konto u dostawcy. Przy jednej osobie darmowe progi takich usług zwykle wystarczają; aktualnych cenników nie sprawdzałem.</p>

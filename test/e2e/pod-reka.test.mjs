@@ -49,6 +49,8 @@ test('plik „Pod ręką”: odpowiedzi składają się w tekst do skopiowania i
   const dzial = async (id) => (await strona.locator('#' + id).innerText()).replace(/\s+/g, ' ');
   assert.match(await dzial('weryfikacja'), /na razie zostawiamy w spokoju[\s\S]+3 stycznia[\s\S]+10 stycznia[\s\S]+RIR 1[\s\S]+Co wtedy rozstrzygamy/);
   assert.match(await dzial('urzadzenia'), /Dane się nie synchronizują[\s\S]+zastępuje[\s\S]+Czego wymagałaby synchronizacja[\s\S]+99 USD/);
+  assert.match(await dzial('urzadzenia'), /Aplikacja na Macu[\s\S]+Dodaj do Docka[\s\S]+Mam kopię danych: przywróć[\s\S]+Trening z Makiem, zapis na telefonie[\s\S]+co najmniej 10 minut/);
+  assert.match(await dzial('kroki'), /Jeśli chcesz ćwiczyć z Makiem[\s\S]+si-ownia-aplikacja\/app\//);
   assert.match(await dzial('co-nowego'), /Twoje odpowiedzi z 26 grudnia[\s\S]+B: zostają zaplanowane godziny[\s\S]+27\.2\.1/);
   assert.doesNotMatch(await strona.locator('body').innerText(), /Trzy nowe pytania|Pięć starszych pytań|pytanie na górze pliku|pierwsze pytanie w tym pliku/);
 
