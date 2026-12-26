@@ -125,3 +125,17 @@ export function przyrostOdStartu(dane, id) {
   const od = dni.get(klucze[0]), do_ = dni.get(klucze[klucze.length - 1]);
   return do_ > od ? { wariant, od, do: do_, roznica: do_ - od, wizyt: klucze.length } : null;
 }
+
+/** To samo dla ćwiczenia bez dokładanego ciężaru (pompki, podciąganie): najlepsza seria w powtórzeniach z pierwszego
+ *  i z ostatniego dnia, w wariancie głównym. Zwraca { wariant, od, do, roznica, wizyt } albo null, gdy ćwiczenie ma
+ *  ciężar, nie ma dwóch dni do porównania albo nic nie urosło. */
+export function przyrostPowtorzenOdStartu(dane, id) {
+  const bez = dane.serie.filter((s) => s.cwiczenie === id && s.obciazenie == null && s.powtorzenia != null);
+  if (!bez.length || dane.serie.some((s) => s.cwiczenie === id && s.obciazenie != null)) return null;
+  const wariant = wariantGlowny({ wizyty: dane.wizyty, serie: bez }, id), dni = new Map();
+  for (const s of bez) if (s.wariant === wariant) dni.set(s.dzien, Math.max(dni.has(s.dzien) ? dni.get(s.dzien) : -Infinity, s.powtorzenia));
+  const klucze = [...dni.keys()].sort();
+  if (klucze.length < 2) return null;
+  const od = dni.get(klucze[0]), do_ = dni.get(klucze[klucze.length - 1]);
+  return do_ > od ? { wariant, od, do: do_, roznica: do_ - od, wizyt: klucze.length } : null;
+}

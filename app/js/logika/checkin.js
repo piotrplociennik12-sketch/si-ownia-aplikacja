@@ -14,7 +14,8 @@ import { bazaOceny } from './korekty.js';
 import { aktywny516, trybDnia, tydzien516, RDZEN } from './plan516.js';
 import { wariantGlowny } from './progresja.js';
 import { nazwa, nazwaWariantu } from './nazwy.js';
-import { ustawieniaDnia } from './historia.js';
+import { ustawieniaDnia, miejsceZ } from './historia.js';
+import { odpowiednikDomowy } from './dom14.js';
 import { ile, liczba } from './tekst.js';
 
 /** Dopuszczalne wartości pomiarów w centymetrach: szerokie, mają tylko wyłapać pomyłkę przy wpisywaniu. */
@@ -91,17 +92,21 @@ export function pomiaryTygodnia(ustawienia, dane, tydzien) {
 /** Dopisek „(w domu: 2)” przy liczbie ciężkich sesji albo pusty tekst. */
 export function wDomuDopisek(ciezkie) { return ciezkie && ciezkie.wDomu ? ' (w domu: ' + ciezkie.wDomu + ')' : ''; }
 
-/** Ostatni wynik spięć brzucha (T09) w tygodniu. Wzór check-inu pyta o wariant z ciężkiej sesji (u właściciela: maszyna),
+/** Ostatni wynik spięć brzucha w tygodniu. Na siłowni to T09, w domu jego wersja domowa (spięcia z obciążeniem): liczy
+ *  się ćwiczenie z miejsca, które obowiązywało na koniec tygodnia, a gdy go w tym tygodniu nie było, to z drugiego
+ *  miejsca (liczba nie znika po zmianie miejsca w środku tygodnia). Wzór check-inu pyta o wariant z ciężkiej sesji,
  *  więc pierwszeństwo ma wariant główny ćwiczenia, ten sam co na wykresie i w przeglądzie; gdy w tym tygodniu go nie
  *  było, liczy się inny wariant (np. wyciąg z wizyty lekkiej). */
-function spieciaBrzucha(plan, dane, od, do_) {
-  const wTygodniu = (dane.serie || []).filter((s) => s.cwiczenie === 'T09' && s.dzien >= od && s.dzien <= do_);
+function spieciaBrzucha(plan, dane, od, do_, miejsce) {
+  const domowe = odpowiednikDomowy(plan, 'T09'), kolejnosc = miejsce === 'dom' ? [domowe && domowe.id, 'T09'] : ['T09', domowe && domowe.id];
+  const wTygodniuDla = (id) => (dane.serie || []).filter((s) => s.cwiczenie === id && s.dzien >= od && s.dzien <= do_);
+  const id = kolejnosc.filter(Boolean).find((x) => wTygodniuDla(x).length), wTygodniu = id ? wTygodniuDla(id) : [];
   if (!wTygodniu.length) return null;
-  const glowny = wariantGlowny(dane, 'T09'), zGlownego = wTygodniu.filter((s) => s.wariant === glowny), kandydaci = zGlownego.length ? zGlownego : wTygodniu;
+  const glowny = wariantGlowny(dane, id), zGlownego = wTygodniu.filter((s) => s.wariant === glowny), kandydaci = zGlownego.length ? zGlownego : wTygodniu;
   const ost = kandydaci.reduce((a, s) => (!a || s.dzien > a.dzien || (s.dzien === a.dzien && (s.czas || 0) > (a.czas || 0)) ? s : a), null);
   const serie = kandydaci.filter((s) => s.wizytaId === ost.wizytaId && s.wariant === ost.wariant).sort((a, b) => a.nr - b.nr);
   const obciazenia = serie.map((s) => s.obciazenie).filter((x) => x != null);
-  return { id: 'T09', wariant: ost.wariant, nazwa: nazwa({ id: 'T09', wariant: ost.wariant }), sprzet: nazwaWariantu(plan, 'T09', ost.wariant),
+  return { id, wariant: ost.wariant, nazwa: nazwa({ id, wariant: ost.wariant }), sprzet: nazwaWariantu(plan, id, ost.wariant),
     obciazenie: obciazenia.length ? Math.max(...obciazenia) : null, jednostka: ost.jednostka || 'kg',
     powtorzenia: serie.map((s) => (s.sekundy != null ? s.sekundy : s.powtorzenia)) };
 }
@@ -144,7 +149,7 @@ export function liczbyTygodnia(plan, ustawienia, dane, tydzien, dzis, pierwszyDz
     wizyty: licznikTygodnia(liczone),
     ciezkie: { zrobione: ciezkieDni.size, plan: ciezkiePlan, ...(ciezkieWDomu ? { wDomu: ciezkieWDomu } : {}) },
     ocena: { najwyzsza: zOcena.length ? Math.max(...zOcena.map((o) => o.ocena)) : null, baza: zOcena.length ? bazaOceny(plan, dane).wartosc : null, flagi: oceny.filter((o) => o.flaga === true).length },
-    t09: spieciaBrzucha(plan, dane, od, do_),
+    t09: spieciaBrzucha(plan, dane, od, do_, miejsceZ(u)),
   };
 }
 

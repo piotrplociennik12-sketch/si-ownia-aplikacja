@@ -59,6 +59,15 @@ export function pozycjeDomowe(plan, sesja, poziom, pozycjaSilowni, pamiec = {}) 
   });
 }
 
+/** Wersja domowa ćwiczenia siłownianego: { id, wariant } z pozycji, którą to ćwiczenie zajmuje w ciężkiej sesji (A, potem B),
+ *  albo null. Po niej idą w domu wykresy, dowody postępu, wynik brzucha w check-inie i lista w przeglądzie. */
+export function odpowiednikDomowy(plan, id) {
+  for (const litera of ['A', 'B']) {
+    const w = wiersze(plan, litera).find((x) => x.zamiast === id), o = w ? w.opcje.find((x) => !wykluczone(x.id)) : null;
+    if (o) return { id: o.id, wariant: o.wariant };
+  }
+  return null;
+}
 /** Opcja wersji domowych o danym kluczu, z dowolnego wiersza: stąd plan 5–16 bierze cel ćwiczenia na czas, którego
  *  jego własna tabela nie wymienia (spacer z kettlebellem). */
 export function opcjaDomowa(plan, id, wariant) {

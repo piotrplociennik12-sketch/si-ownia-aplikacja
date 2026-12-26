@@ -8,13 +8,13 @@
 // Czyste funkcje, niczego nie zapisują.
 
 import { dodajDni, dzienTygodnia, poniedzialek, tydzienPlanu } from './czas.js';
-import { ustawieniaDnia } from './historia.js';
+import { ustawieniaDnia, miejsceZ } from './historia.js';
 import { aktywny516 } from './plan516.js';
 import { kodDnia } from './regularnosc.js';
 import { DNI_PO_FLADZE } from './korekty.js';
 import { liczbyTygodnia, checkinTygodnia, pomiarZ, tydzienCheckinu, zakresTygodnia, dzienKrotko, wDomuDopisek } from './checkin.js';
-import { historiaCwiczenia, masaTygodniowo, pomiary, wynikSesji, KLUCZOWE } from './wykresy.js';
-import { NAZWY } from './nazwy.js';
+import { historiaCwiczenia, masaTygodniowo, pomiary, wynikSesji, KLUCZOWE, kluczoweDla } from './wykresy.js';
+import { NAZWY, nazwa } from './nazwy.js';
 import { liczba, odm } from './tekst.js';
 
 /** Ćwiczenia pokazywane w przeglądzie: cztery główne i unoszenie kolan, o które pyta reguła o brzuchu. */
@@ -112,10 +112,13 @@ export function przegladOkresu(plan, ustawienia, dane, ile, dzis, pierwszyDzien,
     return { numer: l.numer, od: l.od, do: l.do, wariant: wariantDnia(l.do), odDnia: l.odDnia, wizyty: l.wizyty, ciezkie: l.ciezkie, ocena: l.ocena, masa: l.masa,
       talia: pomiarZ(checkinTygodnia(dane, t), 'talia'), wolne, otwarte };
   });
-  const cwiczenia = CWICZENIA.map((id) => {
+  // Ćwiczenia idą po miejscu treningu z końca okresu: w domu wersje domowe; ćwiczenia z drugiego miejsca zostają na
+  // liście tylko wtedy, gdy mają zapisane serie.
+  const miejsce = miejsceZ(ustawieniaDnia(ustawienia, do_ < dzis ? do_ : dzis));
+  const cwiczenia = kluczoweDla(plan, miejsce, dane, CWICZENIA).map(({ id, wariant: domyslny }) => {
     const h = historiaCwiczenia(plan, dane, id, od, do_), sesje = h ? h.sesje : [];
     const punkt = (s) => (s ? { dzien: s.dzien, wynik: wynikSesji(h, s) } : null);
-    return { id, nazwa: h ? h.nazwa : NAZWY[id], sesji: sesje.length, pierwsza: punkt(sesje[0]), ostatnia: punkt(sesje[sesje.length - 1]) };
+    return { id, nazwa: h ? h.nazwa : domyslny ? nazwa({ id, wariant: domyslny }) : NAZWY[id], sesji: sesje.length, pierwsza: punkt(sesje[0]), ostatnia: punkt(sesje[sesje.length - 1]) };
   });
   const konce = (lista, pole) => (lista.length ? { od: { tydzien: lista[0].tydzien, [pole]: lista[0][pole] }, do: { tydzien: lista[lista.length - 1].tydzien, [pole]: lista[lista.length - 1][pole] } } : null);
   const reguly = (plan.reguly.przeglad[wariant] || []).map((r) => ({ obserwacja: r.obserwacja, dzialanie: r.dzialanie, ...ocenRegule(r, tygodnie, dane, od, do_, wariant) }));

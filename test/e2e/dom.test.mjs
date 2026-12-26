@@ -504,3 +504,70 @@ test('plan 1–4 w domu po górnej granicy powtórzeń: podpowiedź podaje kolej
   assert.match(t, /Ostatnio górna granica we wszystkich seriach\. Kolejny krok z planu: pauza 1 s na dole \(potem: nogi na krześle, wolne opuszczanie 3 s\)\./);
   bezBledow(bledy); await kontekst.close();
 });
+
+test('Postęp i Regularność w domu: wykresy i dowody postępu idą po ćwiczeniach domowych, a historia z siłowni zostaje', async () => {
+  // Wtorek tygodnia 2. Poniedziałek tygodnia 1 na siłowni (wyciskanie na maszynie), potem dwa razy Sesja A w domu:
+  // podciąganie 4 i 6 powtórzeń, spięcia z kettlebellem 8 i 10 kg.
+  const { strona, kontekst, bledy } = await otworz({ czas: '2026-12-29T18:00:00+01:00' });
+  const wizyta = (dzien, miejsce, kolejka) => gotowaWizyta(dzien, { sesja: 'CODZ_A', nazwa: 'Sesja A', kolejka, miejsce, plan: '1-4', zr: 2, ws: 2 });
+  const s = wizyta('2026-12-21', 'silownia', 0), d1 = wizyta('2026-12-25', 'dom', 0), d2 = wizyta('2026-12-28', 'dom', 1);
+  let n = 0;
+  const seria = (w, cwiczenie, wariant, obciazenie, powtorzenia) => ({ id: 'ser-' + ++n, wizytaId: w.id, dzien: w.dzien, sesja: 'CODZ_A', pozycja: 0, cwiczenie, wariant, nr: 1,
+    obciazenie, jednostka: obciazenie == null ? 'brak' : 'kg', powtorzenia, sekundy: null, rir: 3, rirWpisany: true, czas: w.start + n * 60000 });
+  await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-21', miejsce: 'dom', 'powrot:2026-12-29': true, 'nowosci:regularnosc': { ukryte: true } }, wizyty: [s, d1, d2], serie: [
+    seria(s, 'T01', 'maszyna', 40, 10),
+    seria(d1, 'T32', 'podchwyt', null, 4), seria(d2, 'T32', 'podchwyt', null, 6),
+    seria(d1, 'T25', 'hantel', 8, 12), seria(d2, 'T25', 'hantel', 10, 12)] });
+  await naDzis(strona);
+  await karta(strona, 'Postęp');
+  const cw = async () => norm(await strona.locator('[data-sekcja="cwiczenia"]').innerText());
+  assert.match(await cw(), /^Główne ćwiczenia/);
+  // Wykres mają ćwiczenia domowe z dwiema wizytami; pozostałe mówią, czego brakuje; wyciskanie z siłowni zostaje na liście.
+  assert.equal(await strona.locator('[data-sekcja="cwiczenia"] [data-wykres^="cw-T32"], [data-sekcja="cwiczenia"] [data-wykres^="cw-T25"]').count(), 2);
+  assert.match(await cw(), /Pompki na podłodze brak zapisanych serii/);
+  assert.match(await cw(), /Wiosłowanie kettlebellem brak zapisanych serii/);
+  assert.match(await cw(), /Wyciskanie na maszynie jedna wizyta: 40 kg × 10/);
+  assert.doesNotMatch(await cw(), /Ściąganie drążka|Wiosłowanie siedząc/, 'ćwiczenia z siłowni bez zapisanych serii nie zajmują miejsca');
+  await dobryUklad(strona, 'Postęp w domu');
+  // Regularność: dowód w kilogramach dla spięć i w powtórzeniach dla podciągania.
+  await karta(strona, 'Regularność');
+  const dowody = norm(await strona.locator('.proofs').first().innerText());
+  assert.match(dowody, /Spięcia brzucha z obciążeniem 8 → 10 kg \+2 kg od pierwszej wizyty/);
+  assert.match(dowody, /Podciąganie na drążku 4 → 6 powt\. \+2 powt\. w najlepszej serii od pierwszej wizyty/);
+  bezBledow(bledy); await kontekst.close();
+
+  // Bez żadnych serii: w domu lista zapowiada ćwiczenia domowe, na siłowni cztery ćwiczenia z planu.
+  const pusty = await otworz({ czas: '2026-12-21T18:00:00+01:00' });
+  await wpiszDoBazy(pusty.strona, { ustawienia: { miejsce: 'dom' } });
+  await naDzis(pusty.strona);
+  await karta(pusty.strona, 'Postęp');
+  assert.match(norm(await pusty.strona.locator('[data-sekcja="cwiczenia"]').innerText()), /po drugiej wizycie z danym ćwiczeniem: Pompki na podłodze, Podciąganie na drążku, Wiosłowanie kettlebellem, Spięcia brzucha z obciążeniem\./);
+  bezBledow(pusty.bledy); await pusty.kontekst.close();
+});
+
+test('poziom 3 w domu: ostatnia seria do upadku jest zapowiedziana jednym zdaniem z planu domowego, bez reguły planu 5–16', async () => {
+  // Dwa pełne tygodnie ciężkich sesji w domu dają poziom 3 w poniedziałek 4.01.2027 (Sesja A).
+  const { strona, kontekst, bledy } = await otworz({ czas: '2027-01-04T21:55:00+01:00' });
+  const tydzien = (pon, pierwsza) => [0, 2, 4].map((d, i) => { const k = (pierwsza + i) % 2, dzien = new Date(Date.parse(pon + 'T12:00:00Z') + d * 864e5).toISOString().slice(0, 10);
+    return gotowaWizyta(dzien, { sesja: k ? 'CODZ_B' : 'CODZ_A', nazwa: k ? 'Sesja B' : 'Sesja A', kolejka: k, miejsce: 'dom', plan: '1-4' }); });
+  await wpiszDoBazy(strona, { ustawienia: { pierwszyDzien: '2026-12-21', miejsce: 'dom', 'powrot:2027-01-04': true }, wizyty: [...tydzien('2026-12-21', 0), ...tydzien('2026-12-28', 1)] });
+  await naDzis(strona);
+  assert.equal(await h1(strona), 'Sesja A');
+  assert.match(await tekst(strona), /3 serie, 10–20 powt\., RIR 1, w ostatniej serii 0/);
+  await strona.getByRole('button', { name: 'Zaczynam', exact: true }).click(); await naEkran(strona, 'sesja');
+  await minelo(strona, 11 * 60);
+  await strona.getByRole('button', { name: /zrobion[ay]$/ }).filter({ hasText: /Walking pad/ }).click();
+  await strona.locator('.sess-head .prog-bars').first().waitFor();
+  const t = await tekst(strona);
+  assert.match(t, /Seria 1 z 3, cel 10–20 powt\., RIR 1, w ostatniej serii 0/);
+  assert.match(t, /Z planu domowego: ostatnia seria do upadku \(RIR 0\), wcześniejsze z zapasem 1\./);
+  assert.doesNotMatch(t, /tylko w bloku 3/, 'reguła o upadku z planu 5–16 nie dotyczy planu 1–4');
+  // Główny przycisk mieści się na ekranie mimo wskazówek przed pierwszą serią.
+  const przycisk = await strona.locator('.setbtn').boundingBox();
+  assert.ok(przycisk.y + przycisk.height <= 956, 'przycisk „Zrobione” jest na pierwszym ekranie: dół ' + Math.round(przycisk.y + przycisk.height));
+  // Przysiad z kettlebellem: zawsze z zapasem.
+  await doCwiczenia(strona, 'Przysiad z kettlebellem');
+  assert.match(await tekst(strona), /Seria 1 z 2, cel 10–20 powt\., RIR 3$|Seria 1 z 2, cel 10–20 powt\., RIR 3[^,]/);
+  assert.equal(await tekst(strona, '.hint.bezp'), 'Bez upadku.');
+  bezBledow(bledy); await kontekst.close();
+});

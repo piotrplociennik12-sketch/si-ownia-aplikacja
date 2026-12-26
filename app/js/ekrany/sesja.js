@@ -159,7 +159,8 @@ function wskazowki(c, m, v, l, przerwa) {
   // Wersja domowa planu 1–4 od poziomu 3: ostatnia seria do upadku tam, gdzie tabela autora planu to przewiduje.
   if (domowa && c.ostatniaSeria) zdania.push('Z planu domowego: ostatnia seria do upadku (RIR ' + c.ostatniaSeria + ')' + (c.serie > 1 ? ', wcześniejsze z zapasem ' + c.rir : '') + '.');
   // Blok 3: ostatnia seria może zejść do RIR 0–1, ale tylko pod warunkiem z planu. Warunek stoi tu dosłownie.
-  const upadek = c.ostatniaSeria && stan.plan516 ? stan.plan516.rules.find((r) => r.regula === 'Upadek mięśniowy') : null;
+  // Reguła dotyczy pozycji planu 5–16 (mają slot); wersja domowa planu 1–4 ma własne zdanie wyżej.
+  const upadek = c.ostatniaSeria && c.slot && stan.plan516 ? stan.plan516.rules.find((r) => r.regula === 'Upadek mięśniowy') : null;
   if (upadek) zdania.push('Z planu: upadek mięśniowy ' + upadek.opis + '.');
   return zdania.length ? html`<div class="hint first">${ikona(pierwszyRaz ? 'cam' : 'info')}<span>${zdania.join(' ')}</span></div>` : nothing;
 }

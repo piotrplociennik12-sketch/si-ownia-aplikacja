@@ -9,15 +9,15 @@ import { DNI_KROTKIE, DNI_PELNE, ile, odm, liczba, SERIA, MINUTA, DZIEN } from '
 import { tydzienPlanu } from '../logika/czas.js';
 import { nazwa } from '../logika/nazwy.js';
 import { kodWizyty, tydzienSiatki, licznikTygodnia, siatka, ciagDni, passa, ukonczoneTygodnie, tydzienUkonczony, dniDoUzupelnienia, ZALICZONE, TYGODNI_W_STOSIE } from '../logika/regularnosc.js';
-import { przyrostOdStartu } from '../logika/progresja.js';
+import { przyrostOdStartu, przyrostPowtorzenOdStartu } from '../logika/progresja.js';
+import { kluczoweDla } from '../logika/wykresy.js';
+import { miejsceZ } from '../logika/historia.js';
 import { aktywny516 } from '../logika/plan516.js';
 import { dataSlownie, tytulSkonczonej } from './dzis.js';
 import { ikona } from '../komponenty/ikony.js';
 
 const LEGENDA = [['F', 'pełna'], ['P', 'niepełna'], ['S', 'skrócona'], ['W', 'walking pad'], ['Z', 'odpoczynek z reguły'], ['M', 'opuszczona'], ['R', 'wolne z planu'], ['U', 'wolne zaplanowane']];
 const OPIS = Object.fromEntries(LEGENDA);
-/** Ćwiczenia, których trend właściciel chce widzieć (decyzja 8 z 15.12.2026). */
-const KLUCZOWE = ['T01', 'T03', 'T04', 'T09'];
 /** Kafel passy. Po przerwie (passa przerwana, ale są już zaliczone dni) nie pokazuje zera: stoi w nim licznik zaliczonych
  *  dni od początku, który nie maleje, i zdanie, że nowa passa zaczyna się od najbliższej wizyty. Wniosek 5 z badań etapu 1
  *  (docs/etap-1/zrodla-badania.md): nie eksponować zerwania ani zera, bo to chwila największego ryzyka rezygnacji. */
@@ -88,9 +88,12 @@ function stos(s) {
 
 function dowody(uk, tydzien, zaliczone) {
   const wiersze = [];
-  for (const id of KLUCZOWE) {
-    const p = przyrostOdStartu(dane, id);
+  // Ćwiczenia główne z miejsca, w którym teraz trenujesz, i te z drugiego miejsca, które mają zapisane serie. Ćwiczenie
+  // bez dokładanego ciężaru (pompki, podciąganie) ma dowód w powtórzeniach.
+  for (const { id } of kluczoweDla(stan.plan, miejsceZ(W.ustawieniaPlanu()), dane)) {
+    const p = przyrostOdStartu(dane, id), r = p ? null : przyrostPowtorzenOdStartu(dane, id);
     if (p) wiersze.push({ t: nazwa({ id, wariant: p.wariant }), v: liczba(p.od) + ' → ' + liczba(p.do) + ' kg', d: '+' + liczba(p.roznica) + ' kg od pierwszej wizyty' });
+    else if (r) wiersze.push({ t: nazwa({ id, wariant: r.wariant }), v: r.od + ' → ' + r.do + ' powt.', d: '+' + r.roznica + ' powt. w najlepszej serii od pierwszej wizyty' });
   }
   if (tydzien >= 1) wiersze.push({ t: 'Tygodnie ukończone', v: String(uk.ukonczone), d: 'cel: ' + uk.cel + ' z ' + uk.z + ' tygodni' });
   if (zaliczone) wiersze.push({ t: 'Zaliczone dni od początku', v: String(zaliczone), d: 'ten licznik nie maleje' });

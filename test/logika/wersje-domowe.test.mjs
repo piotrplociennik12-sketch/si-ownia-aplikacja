@@ -3,11 +3,15 @@
 // Uruchomienie: node --test "test/logika/*.test.mjs"
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { plan, plan516, karty, codzienny, podstawowy, puste, ciezka, pelnyTydzienCodzienny } from './pomoc.mjs';
+import { plan, plan516, karty, codzienny, podstawowy, puste, ciezka, lekka, serie, pelnyTydzienCodzienny } from './pomoc.mjs';
 import { dodajDni } from '../../app/js/logika/czas.js';
 import { planWizyty, sesjaPoId, pozycjeSesji } from '../../app/js/logika/sesja.js';
 import { opcjeDnia, skutekPlanu } from '../../app/js/logika/wybor.js';
-import { literaSesji, wierszDomowy, opcjeDomowe, pozycjaZamiennikaDomowego, kluczPamieci } from '../../app/js/logika/dom14.js';
+import { literaSesji, wierszDomowy, opcjeDomowe, pozycjaZamiennikaDomowego, kluczPamieci, odpowiednikDomowy, bezpieczenstwoDomowe, bezpieczenstwoPrzedSeria, bezpieczenstwoPrzedTreningiem } from '../../app/js/logika/dom14.js';
+import { kluczoweDla, KLUCZOWE } from '../../app/js/logika/wykresy.js';
+import { przyrostPowtorzenOdStartu, warunekProgresji } from '../../app/js/logika/progresja.js';
+import { liczbyTygodnia, tekstCheckinu } from '../../app/js/logika/checkin.js';
+import { przegladOkresu } from '../../app/js/logika/przeglad.js';
 import { pozycje516, wariantySlotu } from '../../app/js/logika/plan516.js';
 import { bezObciazenia, wykluczone, wariantyRazem, maMaszyne, nazwa, NAZWY } from '../../app/js/logika/nazwy.js';
 import { pozycjaWKolejce, kolejka as kolejkaSesji } from '../../app/js/logika/harmonogram.js';
@@ -27,6 +31,7 @@ function poTygodniach(ile) {
   return dane;
 }
 const wszystkieNazwy = wariantyRazem(wariantyRazem(plan.warianty, plan516.warianty), plan.dom.warianty);
+const wszystkieNazwyZDomem = wariantyRazem(wariantyRazem(plan.warianty, plan516.warianty), plan.dom.warianty, true);
 const maNazwe = (id, wariant) => (wszystkieNazwy[id] || []).some((w) => w.klucz === wariant);
 const maKarte = (id) => karty.some((k) => k.id === id);
 
@@ -275,4 +280,99 @@ test('starsze zapisy: sesje „Dom D” i „walking pad i dead bug” z dni spr
   assert.equal(pozycjeSesji(plan, sesjaPoId(plan, 'DOM_D'), 1, 'codzienny').length, 8);
   assert.equal(pozycjeSesji(plan, sesjaPoId(plan, 'DOM_L'), 1, 'codzienny').length, 1);
   assert.equal(kodWizyty({ id: 'x', dzien: PON, rodzaj: 'dom', sesja: 'DOM_L', kolejka: null, stan: 'pelna', zr: 1, ws: 1 }), 'W');
+});
+
+// ---------- postęp, check-in i przegląd po sprzęcie z miejsca treningu ----------
+
+/** Seria bez dokładanego ciężaru (same powtórzenia). */
+const bezCiezaru = (wizytaId, dzien, cwiczenie, wariant, powtorzenia, czas = 1) => powtorzenia.map((p, i) => ({ id: wizytaId + ':' + cwiczenie + ':' + i, wizytaId, dzien, sesja: 'CODZ_A', cwiczenie, wariant, nr: i + 1, obciazenie: null, jednostka: 'brak', powtorzenia: p, sekundy: null, rir: 3, czas: czas + i }));
+
+test('ćwiczenia kluczowe dla miejsca: w domu wersje domowe czterech głównych; ćwiczenia z drugiego miejsca zostają, gdy mają zapisane serie', () => {
+  assert.deepEqual(odpowiednikDomowy(plan, 'T01'), { id: 'T15', wariant: 'podloga' });
+  assert.deepEqual(['T03', 'T04', 'T09', 'T10'].map((id) => odpowiednikDomowy(plan, id).id), ['T32', 'T16', 'T25', 'T10']);
+  assert.equal(odpowiednikDomowy(plan, 'T99'), null);
+  assert.deepEqual(kluczoweDla(plan, 'silownia', puste()), KLUCZOWE.map((id) => ({ id, wariant: null })));
+  assert.deepEqual(kluczoweDla(plan, 'dom', puste()), [{ id: 'T15', wariant: 'podloga' }, { id: 'T32', wariant: 'podchwyt' }, { id: 'T16', wariant: 'kettlebell' }, { id: 'T25', wariant: 'hantel' }]);
+  // Historia z siłowni nie znika po przejściu do domu, a na siłowni nie pojawiają się puste ćwiczenia domowe.
+  const dane = puste(); dane.serie.push(...serie('w1', PON, 'T01', 'maszyna', [[40, 10, 3]]));
+  assert.deepEqual(kluczoweDla(plan, 'dom', dane).map((x) => x.id), ['T15', 'T32', 'T16', 'T25', 'T01']);
+  assert.deepEqual(kluczoweDla(plan, 'silownia', dane).map((x) => x.id), ['T01', 'T03', 'T04', 'T09']);
+  dane.serie.push(...bezCiezaru('w2', WT, 'T32', 'podchwyt', [4, 3]));
+  assert.deepEqual(kluczoweDla(plan, 'silownia', dane).map((x) => x.id), ['T01', 'T03', 'T04', 'T09', 'T32']);
+  // Lista przeglądu ma też unoszenie kolan: w domu to to samo ćwiczenie na wieży, więc jest raz.
+  assert.deepEqual(kluczoweDla(plan, 'dom', puste(), [...KLUCZOWE, 'T10']).map((x) => x.id), ['T15', 'T32', 'T16', 'T25', 'T10']);
+});
+
+test('dowód postępu w powtórzeniach dla ćwiczenia bez ciężaru: najlepsza seria pierwszego i ostatniego dnia', () => {
+  const dane = puste(), a1 = ciezka(PON, 0, { miejsce: 'dom' }), a2 = ciezka(dodajDni(PON, 4), 0, { miejsce: 'dom' });
+  dane.wizyty.push(a1, a2);
+  dane.serie.push(...bezCiezaru(a1.id, PON, 'T32', 'podchwyt', [4, 3]), ...bezCiezaru(a2.id, dodajDni(PON, 4), 'T32', 'podchwyt', [6, 5], 10));
+  assert.deepEqual(przyrostPowtorzenOdStartu(dane, 'T32'), { wariant: 'podchwyt', od: 4, do: 6, roznica: 2, wizyt: 2 });
+  // Jeden dzień, brak przyrostu i ćwiczenie z ciężarem nie dają dowodu w powtórzeniach.
+  assert.equal(przyrostPowtorzenOdStartu({ ...dane, serie: dane.serie.slice(0, 2) }, 'T32'), null);
+  assert.equal(przyrostPowtorzenOdStartu({ ...dane, serie: [...bezCiezaru(a1.id, PON, 'T32', 'podchwyt', [6]), ...bezCiezaru(a2.id, dodajDni(PON, 4), 'T32', 'podchwyt', [6], 10)] }, 'T32'), null);
+  assert.equal(przyrostPowtorzenOdStartu({ ...dane, serie: serie(a1.id, PON, 'T25', 'hantel', [[8, 12, 3]]) }, 'T25'), null);
+  assert.equal(przyrostPowtorzenOdStartu(puste(), 'T32'), null);
+});
+
+test('podpowiedź po górnej granicy: ćwiczenie bez ciężaru ma ją tylko wtedy, gdy plan podaje dla pozycji kroki progresji', () => {
+  const ostatnie = { serie: [{ powtorzenia: 20, rir: 4 }, { powtorzenia: 20, rir: 4 }], zaplanowane: 2, rirPlan: 4, taSamaSesja: true };
+  const pompki = { id: 'T15', wariant: 'podloga', serie: 2, powt: [6, 20], czas: null, rir: 4, bezObc: true };
+  assert.equal(warunekProgresji(pompki, ostatnie), false);
+  assert.equal(warunekProgresji({ ...pompki, progresja: 'powtórzenia → pauza 1 s na dole' }, ostatnie), true);
+  assert.equal(warunekProgresji({ ...pompki, progresja: 'powtórzenia → pauza 1 s na dole' }, { ...ostatnie, serie: [{ powtorzenia: 20, rir: 4 }, { powtorzenia: 18, rir: 4 }] }), false);
+});
+
+test('check-in: wynik brzucha idzie po ćwiczeniu z miejsca treningu, a gdy go w tym tygodniu nie było, po drugim', () => {
+  const ND = dodajDni(PON, 6), a = ciezka(PON, 0, { miejsce: 'dom' }), dane = puste();
+  dane.wizyty.push(a);
+  dane.serie.push(...serie(a.id, PON, 'T25', 'hantel', [[8, 14, 3], [8, 12, 3]], 1, 'CODZ_A'));
+  // Aplikacja ma jeden spis nazw wariantów (plan 1–4, plan 5–16, wersje domowe); test składa go tak samo jak main.js.
+  const zNazwami = { ...plan, warianty: wszystkieNazwyZDomem };
+  const wDomuWynik = liczbyTygodnia(zNazwami, wDomu, dane, PON, ND, PON).t09;
+  assert.deepEqual(wDomuWynik, { id: 'T25', wariant: 'hantel', nazwa: 'Spięcia brzucha z obciążeniem', sprzet: 'kettlebell lub hantel na klatce', obciazenie: 8, jednostka: 'kg', powtorzenia: [14, 12] });
+  assert.match(tekstCheckinu(liczbyTygodnia(zNazwami, wDomu, dane, PON, ND, PON), {}), /Spięcia brzucha z obciążeniem \(kettlebell lub hantel na klatce\): 8 kg × 14, 12/);
+  // Tydzień ze zmianą miejsca: na siłowni była maszyna, w domu kettlebell. Liczy się ćwiczenie z miejsca na koniec tygodnia.
+  const s = ciezka(SR, 1), mieszane = { ...dane, wizyty: [a, s], serie: [...dane.serie, ...serie(s.id, SR, 'T09', 'maszyna', [[30, 12, 3]], 20)] };
+  assert.equal(liczbyTygodnia(plan, wDomu, mieszane, PON, ND, PON).t09.id, 'T25');
+  assert.equal(liczbyTygodnia(plan, codzienny, mieszane, PON, ND, PON).t09.id, 'T09');
+  // W domu bez spięć z obciążeniem w tym tygodniu zostaje wynik z maszyny (i odwrotnie): liczba nie znika.
+  const tylkoSilownia = { ...puste(), wizyty: [s], serie: serie(s.id, SR, 'T09', 'maszyna', [[30, 12, 3]], 20) };
+  assert.equal(liczbyTygodnia(plan, wDomu, tylkoSilownia, PON, ND, PON).t09.id, 'T09');
+  assert.equal(liczbyTygodnia(plan, codzienny, dane, PON, ND, PON).t09.id, 'T25');
+});
+
+test('przegląd po 2 tygodniach w domu: lista ćwiczeń to wersje domowe, a ćwiczenia z siłowni zostają tylko z zapisanymi seriami', () => {
+  const dane = poTygodniach(2), ND2 = dodajDni(PON, 13);
+  dane.wizyty = dane.wizyty.map((w) => ({ ...w, miejsce: 'dom' }));
+  const a1 = dane.wizyty[0], a2 = dane.wizyty[2];
+  dane.serie.push(...serie(a1.id, a1.dzien, 'T25', 'hantel', [[8, 12, 3]], 1, 'CODZ_A'), ...serie(a2.id, a2.dzien, 'T25', 'hantel', [[10, 12, 3]], 10, 'CODZ_A'));
+  const p = przegladOkresu(plan, wDomu, dane, 2, ND2, PON, {});
+  assert.deepEqual(p.cwiczenia.map((c) => c.id), ['T15', 'T32', 'T16', 'T25', 'T10']);
+  const brzuch = p.cwiczenia.find((c) => c.id === 'T25');
+  assert.deepEqual([brzuch.nazwa, brzuch.sesji, brzuch.pierwsza.wynik, brzuch.ostatnia.wynik], ['Spięcia brzucha z obciążeniem', 2, '8 kg × 12', '10 kg × 12']);
+  assert.equal(p.cwiczenia.find((c) => c.id === 'T15').nazwa, 'Pompki na podłodze');
+  // Na siłowni lista jest taka jak dotąd.
+  assert.deepEqual(przegladOkresu(plan, codzienny, puste(), 2, ND2, PON, {}).cwiczenia.map((c) => c.id), ['T01', 'T03', 'T04', 'T09', 'T10']);
+});
+
+test('komunikaty bezpieczeństwa w domu: ćwiczenie zawsze, sprzęt przed serią raz na wizytę, wieża przed treningiem', () => {
+  const p = planWizyty(plan, wDomu, puste(), PON, {}), kolej = p.pozycje.map((_, i) => i);
+  // Sesja A: brzuch (kettlebell lub hantel), pompki, podciąganie (wieża), wznosy (hantle), prostowanie ramion (hantle), przysiad (kettlebell).
+  assert.deepEqual(bezpieczenstwoPrzedSeria(plan, p.pozycje, kolej, 0), ['Kettlebell: przed każdą serią sprawdź blokadę talerzy. Ćwicz z wolną przestrzenią wokół siebie.', 'Hantle: przed każdą serią sprawdź, czy zakrętki są dokręcone.']);
+  assert.deepEqual(bezpieczenstwoPrzedSeria(plan, p.pozycje, kolej, 1), []);
+  assert.deepEqual(bezpieczenstwoPrzedSeria(plan, p.pozycje, kolej, 2), ['Wchodź na drążek ze stopnia, nie skacz. Schodź kontrolowanie. W negatywach kończ, gdy nie kontrolujesz opuszczania.']);
+  assert.deepEqual(bezpieczenstwoPrzedSeria(plan, p.pozycje, kolej, 3), [], 'hantle były już przy pierwszym ćwiczeniu');
+  assert.deepEqual(bezpieczenstwoPrzedSeria(plan, p.pozycje, kolej, 4), ['Bez upadku. Hantle prowadź obok głowy, nie nad twarzą. Odkładaj hantle bokiem na podłogę.']);
+  assert.deepEqual(bezpieczenstwoPrzedSeria(plan, p.pozycje, kolej, 5), ['Bez upadku.']);
+  // Kolejność wykonywania decyduje, przy którym ćwiczeniu stoi komunikat sprzętu („Zrób później” przesuwa pierwsze na koniec).
+  assert.deepEqual(bezpieczenstwoPrzedSeria(plan, p.pozycje, [3, 1, 2, 4, 5, 0], 3), ['Hantle: przed każdą serią sprawdź, czy zakrętki są dokręcone.']);
+  assert.deepEqual(bezpieczenstwoPrzedTreningiem(plan, p.pozycje), ['Wieża: przed treningiem sprawdź, czy wieża stoi stabilnie i śruby są dokręcone. Maksymalne obciążenie według producenta: 300 kg.']);
+  // Wizyta lekka L1 nie używa wieży; sesja na siłowni nie ma komunikatów domowych.
+  assert.deepEqual(bezpieczenstwoPrzedTreningiem(plan, planWizyty(plan, wDomu, puste(), WT, {}).pozycje), []);
+  const silownia = planWizyty(plan, codzienny, puste(), PON, {});
+  assert.deepEqual(bezpieczenstwoPrzedTreningiem(plan, silownia.pozycje), []);
+  assert.equal(bezpieczenstwoDomowe(plan, 'T01', 'maszyna'), null);
+  // Krótka guma: komunikat sprzętu obejmuje Pallof press i rozciąganie gumy.
+  assert.match(bezpieczenstwoDomowe(plan, 'T11', 'guma').sprzet[0].tekst, /^Guma: przed serią sprawdź gumę pod kątem pęknięć/);
 });

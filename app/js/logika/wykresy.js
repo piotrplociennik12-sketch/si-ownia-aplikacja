@@ -10,11 +10,23 @@ import { wariantGlowny } from './progresja.js';
 import { pozycjeSesji, sesjaPoId } from './sesja.js';
 import { aktywny516, objetoscTygodnia, trybDnia, tydzien516 } from './plan516.js';
 import { nazwa, nazwaWariantu } from './nazwy.js';
+import { odpowiednikDomowy } from './dom14.js';
 import { wielka } from './tekst.js';
 import { listaCheckinow, pomiarZ, wynikSerii } from './checkin.js';
 
 /** Ćwiczenia, których trend jest celem w aplikacji (decyzja 8 z 15.12.2026). */
 export const KLUCZOWE = ['T01', 'T03', 'T04', 'T09'];
+/** Ćwiczenia kluczowe dla miejsca treningu: [{ id, wariant }]. Na siłowni to lista z planu (`wariant: null`, czyli wariant
+ *  główny z historii). W domu to wersje domowe tych samych pozycji sesji A i B (dokument wersji domowych, 26.12.2026).
+ *  Ćwiczenia z drugiego miejsca, które mają już zapisane serie, zostają na końcu listy, żeby ich historia nie znikała
+ *  z ekranu po zmianie miejsca. `silowniane` to lista wyjściowa (przegląd dokłada do niej unoszenie kolan). */
+export function kluczoweDla(plan, miejsce, dane, silowniane = KLUCZOWE) {
+  const naSilowni = silowniane.map((id) => ({ id, wariant: null })), wDomu = silowniane.map((id) => odpowiednikDomowy(plan, id)).filter(Boolean);
+  const [glowne, drugie] = miejsce === 'dom' ? [wDomu, naSilowni] : [naSilowni, wDomu];
+  const zSeriami = new Set(lista(dane, 'serie').map((s) => s.cwiczenie)), wynik = [];
+  for (const c of [...glowne, ...drugie.filter((x) => zSeriami.has(x.id))]) if (!wynik.some((x) => x.id === c.id)) wynik.push(c);
+  return wynik;
+}
 export const ZAKRESY_WYKRESOW = ['4', '12', 'all'];
 
 const zaokr1 = (x) => Math.round(x * 10) / 10;

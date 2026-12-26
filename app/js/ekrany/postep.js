@@ -10,9 +10,9 @@ import { liczba } from '../logika/tekst.js';
 import { nazwa, NAZWY } from '../logika/nazwy.js';
 import { ostatnieSerie } from '../logika/progresja.js';
 import { dodajDni, poniedzialek, dzienTygodnia } from '../logika/czas.js';
-import { ustawieniaDnia } from '../logika/historia.js';
+import { ustawieniaDnia, miejsceZ } from '../logika/historia.js';
 import { aktywny516 } from '../logika/plan516.js';
-import { zakresDni, historiaCwiczenia, serieNaPartie, miejsceTygodnia, KLUCZOWE, ZAKRESY_WYKRESOW } from '../logika/wykresy.js';
+import { zakresDni, historiaCwiczenia, serieNaPartie, miejsceTygodnia, kluczoweDla, ZAKRESY_WYKRESOW } from '../logika/wykresy.js';
 import { listaCheckinow, opisPomiarow, zakresTygodnia } from '../logika/checkin.js';
 import { miary, kartaBezWykresu } from '../komponenty/wykres.js';
 import { wykresOcen, wykresMasy, wykresTalii, wykresPomiaru, punktyPomiaru, wykresCwiczenia, wynikSesji, dzienSlownie, tydzienOd } from '../komponenty/wykresy-postepu.js';
@@ -73,10 +73,14 @@ function listaCheckinowTygodni() {
 
 // ---------- ćwiczenia ----------
 function sekcjaCwiczen(z) {
-  const lista = KLUCZOWE.map((id) => ({ id, h: historiaCwiczenia(stan.plan, dane, id, z.od, z.do), calosc: historiaCwiczenia(stan.plan, dane, id, OD_POCZATKU, z.do) }));
+  // Ćwiczenia idą po miejscu treningu: w domu wersje domowe czterech głównych; ćwiczenia z drugiego miejsca zostają
+  // na liście, gdy mają zapisane serie (historia z siłowni nie znika po przejściu do domu i odwrotnie).
+  const kluczowe = kluczoweDla(stan.plan, miejsceZ(W.ustawieniaPlanu()), dane), nazwaK = (x) => (x.wariant ? nazwa(x) : NAZWY[x.id]);
+  const tytul = kluczowe.length === 4 ? 'Cztery główne ćwiczenia' : 'Główne ćwiczenia';
+  const lista = kluczowe.map((k) => ({ id: k.id, nazwa: nazwaK(k), h: historiaCwiczenia(stan.plan, dane, k.id, z.od, z.do), calosc: historiaCwiczenia(stan.plan, dane, k.id, OD_POCZATKU, z.do) }));
   if (lista.every((x) => !x.calosc)) {
-    return html`<section class="stack" style="gap:10px" data-sekcja="cwiczenia"><h2 class="t-h3">Cztery główne ćwiczenia</h2>
-      <p class="empty">Wykres ciężaru i powtórzeń pojawia się po drugiej wizycie z danym ćwiczeniem: ${KLUCZOWE.map((id) => NAZWY[id]).join(', ')}.</p></section>`;
+    return html`<section class="stack" style="gap:10px" data-sekcja="cwiczenia"><h2 class="t-h3">${tytul}</h2>
+      <p class="empty">Wykres ciężaru i powtórzeń pojawia się po drugiej wizycie z danym ćwiczeniem: ${lista.map((x) => x.nazwa).join(', ')}.</p></section>`;
   }
   const zWykresem = lista.filter((x) => x.h && x.h.sesje.length >= 2), reszta = lista.filter((x) => !zWykresem.includes(x));
   // Zdanie przy ćwiczeniu bez wykresu mówi, czego brakuje: wizyt w ogóle, wizyt w wybranym zakresie albo drugiej wizyty.
@@ -87,9 +91,9 @@ function sekcjaCwiczen(z) {
     if (x.calosc.sesje.length >= 2) return 'w tym zakresie ' + jedna + ' Szerszy zakres pokaże wykres.';
     return jedna + (x.calosc.pominiete ? ' Pozostałe wizyty są zapisane w innej jednostce.' : ' Wykres po drugiej.');
   };
-  return html`<section class="stack" style="gap:10px" data-sekcja="cwiczenia"><h2 class="t-h3">Cztery główne ćwiczenia</h2>
+  return html`<section class="stack" style="gap:10px" data-sekcja="cwiczenia"><h2 class="t-h3">${tytul}</h2>
     ${zWykresem.map((x) => wykresCwiczenia(x.h, 'cw-' + x.id))}
-    ${reszta.length ? html`<div class="proofs">${reszta.map((x) => html`<div class="proof"><span>${x.h ? x.h.nazwa : NAZWY[x.id]}</span><span class="v num"></span><small>${stanBez(x)}</small></div>`)}</div>` : nothing}
+    ${reszta.length ? html`<div class="proofs">${reszta.map((x) => html`<div class="proof"><span>${x.h ? x.h.nazwa : x.nazwa}</span><span class="v num"></span><small>${stanBez(x)}</small></div>`)}</div>` : nothing}
   </section>`;
 }
 
