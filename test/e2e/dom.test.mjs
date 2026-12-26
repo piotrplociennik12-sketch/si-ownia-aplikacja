@@ -285,6 +285,9 @@ test('dzień samego walking padu (plan podstawowy): godzina startu i końca bez 
     assert.deepEqual((await fakty(strona)).map((x) => x.replace(/\d\d:\d\d$/, '')), ['Start ', 'Koniec ok. '], miejsce);
     assert.equal((await fakty(strona))[0], 'Start 21:50', miejsce);
     assert.deepEqual(await rzeczy(strona), ['Woda', 'Słuchawki', 'Ręcznik'], 'sam walking pad nie wymaga rozkładania sprzętu');
+    // Trzy pozycje wypełniają cały wiersz (bez pustego miejsca po czwartej).
+    const wiersz = await strona.locator('.checks').boundingBox(), ostatnia = await strona.locator('.checks .check').last().boundingBox();
+    assert.ok(Math.abs((ostatnia.x + ostatnia.width) - (wiersz.x + wiersz.width)) <= 1, 'ostatnia pozycja kończy się na krawędzi wiersza');
     assert.doesNotMatch(await tekst(strona, '.hero'), /Twój wybór na dziś|wyjści|Wyjście|Torba/);
     await dobryUklad(strona, 'dzień walking padu, ' + miejsce);
     bezBledow(bledy); await kontekst.close();

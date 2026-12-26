@@ -228,4 +228,6 @@ test('która sesja z kolejki dziś wraca: po sesji z harmonogramu, a nie po nazw
   // Dzień lekki albo pusta przerwa: nic nie wraca.
   assert.equal(wracaZ(dom, { nazwa: 'Walking pad i dead bug', zamiast: 'Wizyta L1', kolejka: null }), null);
   assert.equal(wracaZ([], { nazwa: 'Sesja A', kolejka: 0 }), null);
+  // Sesja spoza kolejki (wtorkowy Dom D planu podstawowego) nie „wraca”, nawet gdy w przerwie jest dzień o tej samej nazwie.
+  assert.equal(wracaZ([{ dzien: WT, co: 'Dom D' }], { nazwa: 'Dom D', kolejka: null }), null);
 });

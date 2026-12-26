@@ -493,6 +493,40 @@ Wniosek wykonawcy przekazany właścicielowi: przy lekkim sprzęcie liczy się p
 | Z113 | Opisy wariantów planu i podpowiedź kolejki w Ustawieniach nie mówią o siłowni, gdy miejscem treningu jest dom. | Napis „siłownia 7 dni” przeczyłby wyborowi. |
 | Z114 | Nowa instalacja zapisuje miejsce „siłownia” wprost (tak jak pozostałe pola planu). Zapis bez tego pola, w tym kopia sprzed tej wersji, czyta się jako siłownia; arkusz przywracania nazywa różnicę „miejsce treningu”. | Tak czytane są wszystkie starsze zapisy. |
 
+| Z115 | Check-in i przegląd dopisują przy liczbie ciężkich sesji, ile z nich było w domu („ciężkie sesje: 3 z 3 (w domu: 2)”). Sesja dopisana wstecznie nie ma miejsca i do tego dopisku się nie liczy. | Tekst check-inu trafia do autora planu; przemilczenie miejsca sugerowałoby, że to były sesje z siłowni. Ustalenie z przeglądu kodu. |
+| Z116 | Karta dnia na ekranie Dziś ma przy lekkim zamienniku domowym krótki opis („W domu zamiast wizyty L1, ok. 30 min”); pełny opis zostaje w arkuszu „Plan na dziś”. | Dłuższe zdanie spychało film pierwszego ćwiczenia pod pasek kart (pomiar z przeglądu: 4 px). |
+| Z117 | Pozycja „Sprzęt” na liście rzeczy jest tylko przy sesji z ćwiczeniami; sam walking pad ma wodę, słuchawki i ręcznik. | Walking padu się nie rozkłada. |
+| Z118 | W sesji prowadzonej w domu przycisk zamiany nazywa się „Zamień”, arkusz „Zamień ćwiczenie”, a przy pierwszym ciężarze w ćwiczeniu bez maszyny aplikacja pisze „Pierwszy raz w tym ćwiczeniu”. Na siłowni zostaje „Zajęta?” i „Maszyna zajęta”. | W domu nie ma zajętych maszyn. Ustalenie z przeglądu kodu. |
+| Z119 | Ekran powrotu nazywa opuszczony dzień tak, jak aplikacja go wtedy proponowała (w domu: „Dom D”, „walking pad i dead bug”), a godzinę startu liczy w domu bez dojścia. | Ustalenie z przeglądu kodu (jedyne o wadze „ważne”). |
+| Z120 | Zdania o dniu wolnym nie mówią „jeśli pójdziesz”, tylko „trening zrobiony dziś liczy się normalnie”. | W domu nigdzie się nie idzie. |
+
+### Niezależny przegląd kodu (26.12.2026)
+
+Zakres: zmiany `60dec58..639cc63` (reguły, ekrany, wpis wsteczny). Werdykt: gotowe po poprawkach, bez ustaleń krytycznych. Sprawdzający uruchomił komplet testów na własnej kopii, 25 celowych usterek i własne skrypty; porównał stary i nowy kod na 400 losowych zestawach danych (0 różnic w liczbach; 2533 kratki zmieniły się z „walking pad” na „pełna”, żadna inaczej) i na 300 zestawach sprawdził, że zmiana miejsca nie rusza tygodni sprzed zmiany.
+
+| Ustalenie | Waga | Co zrobiono |
+|---|---|---|
+| Ekran powrotu w domu nazywał sesje z siłowni („Sesja A nie odbyła się”) i gubił „wraca z poniedziałku” | ważne | `coWypadlo` zwraca zamiennik domowy i sesję z harmonogramu, `wracaZ` porównuje sesję z harmonogramu; testy reguł i test w przeglądarce |
+| Ekran powrotu doliczał dojście do godziny startu także w domu | drobne | `poGodzinieStartu` liczy jak karta dnia; test w przeglądarce |
+| Wybór miejsca na jeden dzień przy tej samej nazwie sesji (plan 5–16, wersja skrócona): „Sesja A … plan z harmonogramu: Sesja A” | drobne | zdanie dopowiada miejsce („Sesja A w domu”, „Sesja A na siłowni”) |
+| Film pierwszego ćwiczenia na krawędzi paska kart w jednym stanie (dom, dzień lekki, baner dnia wolnego, dzisiejsza ocena) | drobne | krótki opis na karcie dnia (Z116); test mierzy ten stan |
+| Zdania nieprawdziwe w domu: podpis „Serie na partię”, „Jeśli pójdziesz”, „Zajęta?”, „Maszyna zajęta”, „Pierwszy raz na tej maszynie”, „Dzień zaliczony jako wizyta w domu”, podpis starszego wpisu „W domu”, galeria systemu projektowego | drobne | poprawione; każde poza galerią ma test |
+| Check-in i przegląd liczą Dom D jako ciężką sesję bez podania miejsca | drobne, decyzja o brzmieniu | dopisek „(w domu: N)” (Z115) |
+| Luki w testach: karta godzin w dniu samego walking padu, zdanie o jutrze w domu, podpisy po stronie siłowni, plan 5–16 i plan podstawowy z domyślnym domem, zbyt słaby warunek o przycisku | drobne | testy dopisane; warunek porównuje przycisk z paskiem kart |
+| Niestabilny test check-inu (czytał poprzedni komunikat) | poza zmianą | test czeka na właściwy komunikat |
+
+Odłożone, bez wpływu na trening:
+
+1. Starsza wersja aplikacji przyjmie kopię z nowym stanem wpisu wstecznego „walking pad” i pokaże te dni jako opuszczone. Dotyczy tylko kopii zrobionej w nowej wersji i wczytanej na urządzeniu, które jeszcze się nie zaktualizowało.
+2. `planWizyty` przyjęłoby pozycję „walking pad” w dniu ciężkim w domu; interfejs jej tam nie podaje (pilnuje tego `opcjeDnia`).
+3. Kratka starszego wpisu „W domu” ma w siatce opis „walking pad”; arkusz uzupełniania i lista wizyt mówią, czym ten wpis jest.
+4. Przegląd po 2 i 4 tygodniach wymienia ćwiczenia z siłowni jako „brak wizyt” w tygodniach domowych. To prawda; zmieni się z domowymi wersjami sesji.
+5. Teksty galerii systemu projektowego nie mają testu.
+
+Poza oceną sprawdzającego, do autora planu (oba pytania są w prośbie z 26.12.2026): czy Dom D ma przez tygodnie w domu przesuwać kolejkę i poziom planu tak jak sesje A i B oraz czy „ok. 30 min” dla Dom D jest realne. Do odpowiedzi zostaje tak, jak mówią dokumenty planu.
+
+Celowe usterki wprowadzane przez wykonawcę są opisane w `docs/etap-2/POSTEP.md`.
+
 Czeka na właściciela: odpowiedź projektu z planem na prośbę z 26.12.2026 (plik `PLAN_wersje_domowe.md`). Przegląd całej aplikacji przed odbiorem (krok C3) przesunięty za tę zmianę.
 
 ## Pytania, które wyszły w budowie

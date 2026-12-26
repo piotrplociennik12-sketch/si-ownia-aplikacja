@@ -20,6 +20,18 @@ async function zrzut(strona, nazwa, wys, odGory = 0) {
   await strona.screenshot({ path: join(KAT, nazwa + '.jpg'), type: 'jpeg', quality: 78, clip: { x: 0, y: odGory, width: SZER, height: wys } });
   console.log('zrzut: pod-reka/obrazy/' + nazwa + '.jpg');
 }
+/** Górna krawędź arkusza (z marginesem 12 pt) po zakończeniu wysuwania: pomiar w trakcie ruchu dawał zrzuty przycięte
+ *  raz wyżej, raz niżej. Czeka, aż dwa kolejne pomiary będą takie same. */
+async function goraArkusza(arkusz) {
+  let poprzednia = null;
+  for (let i = 0; i < 40; i++) {
+    const y = (await arkusz.boundingBox()).y;
+    if (poprzednia !== null && Math.abs(y - poprzednia) < 0.5) return Math.max(0, Math.floor(y) - 12);
+    poprzednia = y;
+    await arkusz.page().waitForTimeout(80);
+  }
+  return Math.max(0, Math.floor(poprzednia) - 12);
+}
 const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 956, skala: 2 });
 
 // 1. Dzień lekki planu 1–4: karta z odnośnikiem „Inny plan na dziś” i arkusz po wyborze domu.
@@ -29,7 +41,7 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   await strona.getByRole('button', { name: 'Inny plan na dziś' }).click();
   const arkusz = strona.locator('.sheet[data-typ="plan"]'); await arkusz.waitFor();
   await arkusz.locator('.seg button', { hasText: /^Dom/ }).click();
-  const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
+  const gora = await goraArkusza(arkusz);
   await zrzut(strona, 'arkusz-plan-dom', 956 - gora, gora);
   await kontekst.close();
 }
@@ -44,7 +56,7 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   await strona.getByRole('button', { name: 'Inny plan na dziś' }).click();
   const arkusz = strona.locator('.sheet[data-typ="plan"]'); await arkusz.waitFor();
   await arkusz.locator('.opt[data-co="wolne"]').click();
-  const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
+  const gora = await goraArkusza(arkusz);
   await zrzut(strona, 'arkusz-dzien-bez-sesji', 956 - gora, gora);
   await kontekst.close();
 }
@@ -69,7 +81,7 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   for (let i = 0; i < 3; i++) { await zrobione(strona, '30'); if (await strona.getByRole('button', { name: 'Pomiń' }).count()) await pomin(strona); }
   await strona.getByRole('button', { name: 'Zajęta?' }).click();
   const arkusz = strona.locator('.sheet[data-typ="zamien"]'); await arkusz.waitFor();
-  const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
+  const gora = await goraArkusza(arkusz);
   await zrzut(strona, 'arkusz-warianty', 956 - gora, gora);
   await kontekst.close();
 }
@@ -139,7 +151,7 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
     await wiersz('Niedziela, 20 grudnia').getByRole('button', { name: 'Walking pad' }).click();
     await wiersz('Sobota, 19 grudnia').getByRole('button', { name: 'Nie było' }).click();
     await wiersz('Piątek, 18 grudnia').getByRole('button', { name: 'Pełna' }).click();
-    const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
+    const gora = await goraArkusza(arkusz);
     await zrzut(strona, 'arkusz-wsteczny', 956 - gora, gora);
     await kontekst.close();
   }
@@ -158,7 +170,7 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   // Dotknięcie przełącznika przewija arkusz; zrzut ma pokazać jego górę: opis, licznik limitu i zdanie o tygodniu.
   await strona.evaluate(() => document.querySelectorAll('.sheet, .sheet *').forEach((el) => { if (el.scrollTop) el.scrollTop = 0; }));
   await strona.waitForTimeout(200);
-  const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
+  const gora = await goraArkusza(arkusz);
   await zrzut(strona, 'arkusz-dni-wolne', 956 - gora, gora);
   await kontekst.close();
 }
@@ -173,7 +185,7 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   await strona.getByRole('button', { name: 'Inny plan na dziś' }).click();
   const arkusz = strona.locator('.sheet[data-typ="plan"]'); await arkusz.waitFor();
   await arkusz.locator('.opt[data-co="ciezka"]').click();
-  const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
+  const gora = await goraArkusza(arkusz);
   await zrzut(strona, 'arkusz-ciezka', 956 - gora, gora);
   await arkusz.getByRole('button', { name: 'Gotowe' }).click(); await arkusz.waitFor({ state: 'detached' });
   await zrzut(strona, 'dzis-ciezka', 700);
@@ -211,7 +223,7 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   await c.strona.getByRole('button', { name: 'Ustawienia' }).click(); await naEkran(c.strona, 'ustawienia');
   await c.strona.locator('[data-plik-kopii]').setInputFiles(plik);
   const przywroc = c.strona.locator('.sheet[data-typ="przywroc"]'); await przywroc.waitFor();
-  gora = Math.max(0, Math.floor((await przywroc.boundingBox()).y) - 12);
+  gora = await goraArkusza(przywroc);
   await zrzut(c.strona, 'arkusz-przywracanie', 956 - gora, gora);
   await c.kontekst.close();
 }
@@ -256,13 +268,13 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   const arkusz = strona.locator('.sheet[data-typ="checkin"]'); await arkusz.waitFor();
   await arkusz.locator('input[name="talia"]').fill('79');
   await arkusz.locator('input[name="talia"]').blur();
-  let gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
+  let gora = await goraArkusza(arkusz);
   await zrzut(strona, 'arkusz-checkin', 1560 - gora, gora);
   await arkusz.getByRole('button', { name: 'Zamknij' }).click(); await arkusz.waitFor({ state: 'detached' });
   await strona.setViewportSize({ width: SZER, height: 956 });
   await strona.locator('[data-przeglad-karta]').getByRole('button', { name: 'Otwórz przegląd' }).click();
   const przeglad = strona.locator('.sheet[data-typ="przeglad"]'); await przeglad.waitFor();
-  gora = Math.max(0, Math.floor((await przeglad.boundingBox()).y) - 12);
+  gora = await goraArkusza(przeglad);
   await zrzut(strona, 'arkusz-przeglad', 956 - gora, gora);
   // Reguły są niżej w tym samym arkuszu.
   await przeglad.locator('.reg').first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
@@ -282,7 +294,7 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
   await zrzut(strona, 'dzis-w-domu', 956);
   await strona.getByRole('button', { name: 'Inny plan na dziś' }).click();
   const arkusz = strona.locator('.sheet[data-typ="plan"]'); await arkusz.waitFor();
-  const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);
+  const gora = await goraArkusza(arkusz);
   await zrzut(strona, 'arkusz-plan-w-domu', 956 - gora, gora);
   await kontekst.close();
 }

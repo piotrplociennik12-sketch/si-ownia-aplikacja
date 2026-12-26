@@ -167,6 +167,12 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     ['Z112', 'Starsze wpisy „W domu” z uzupełniania dni zostają bez zmian: mają kratkę walking padu, a w dniu ciężkim nadal liczą się do ciężkich sesji tygodnia.', 'nie wiem, czy to był trening, czy walking pad, więc niczego nie odbieram; poprawisz je jednym dotknięciem „Pełna”'],
     ['Z113', 'Opisy wariantów planu w Ustawieniach nie mówią o siłowni, gdy wybrany jest dom.', 'napis „siłownia 7 dni” przeczyłby wyborowi'],
     ['Z114', 'Kopia danych zrobiona przed tą wersją nie pamięta miejsca treningu. Po jej przywróceniu aplikacja układa dni na siłowni, dopóki znów nie wybierzesz „Dom”; arkusz przywracania mówi o tej różnicy.', 'tak czytane są wszystkie starsze zapisy'],
+    ['Z115', 'Check-in i przegląd dopisują przy ciężkich sesjach, ile z nich było w domu, na przykład „ciężkie sesje: 3 z 3 (w domu: 2)”. Sesja dopisana w uzupełnianiu dni nie ma miejsca i do dopisku się nie liczy.', 'tekst check-inu wklejasz autorowi planu; bez dopisku wyglądałoby to na sesje z siłowni (uwaga z przeglądu kodu)'],
+    ['Z116', 'Karta dnia ma przy lekkim dniu w domu krótki opis („W domu zamiast wizyty L1, ok. 30 min”). Pełny opis zostaje w arkuszu „Plan na dziś”.', 'dłuższe zdanie spychało film pierwszego ćwiczenia pod dolny pasek'],
+    ['Z117', 'Pozycja „Sprzęt” na liście rzeczy jest tylko przy sesji z ćwiczeniami. Sam walking pad ma wodę, słuchawki i ręcznik.', 'walking padu się nie rozkłada'],
+    ['Z118', 'W sesji prowadzonej w domu przycisk zamiany nazywa się „Zamień”, a arkusz „Zamień ćwiczenie”. Na siłowni zostaje „Zajęta?” i „Maszyna zajęta”.', 'w domu nie ma zajętych maszyn (uwaga z przeglądu kodu)'],
+    ['Z119', 'Ekran powrotu po przerwie nazywa opuszczony dzień tak, jak aplikacja go wtedy proponowała (w domu „Dom D” i „walking pad i dead bug”), a godzinę startu liczy w domu bez dojścia.', 'poprawka po przeglądzie kodu'],
+    ['Z120', 'Zdania o dniu wolnym mówią „trening zrobiony dziś liczy się normalnie” zamiast „jeśli pójdziesz”.', 'w domu nigdzie się nie idzie'],
   ];
 
   return {
@@ -187,7 +193,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
     odpowiedz: {
       wstep: 'Zaznacz odpowiedzi i dotknij „Kopiuj odpowiedź” (jest też w pasku na dole ekranu), a potem wklej tekst w rozmowie. Przycisk „Zaznacz rekomendacje” zaznacza to, co sam bym wybrał. Możesz też odpowiedzieć własnymi słowami.',
       grupy: [
-        { tytul: 'Pięć pytań', wstep: 'Żadne nie jest nowe: wszystkie czekają od poprzednich wydań. Trening w domu nie dołożył pytań; moje wybory z tej zmiany są w dziale „Moje wybory” (Z103–Z114).', pozycje: [
+        { tytul: 'Pięć pytań', wstep: 'Żadne nie jest nowe: wszystkie czekają od poprzednich wydań. Trening w domu nie dołożył pytań; moje wybory z tej zmiany są w dziale „Moje wybory” (Z103–Z120).', pozycje: [
           { id: 'przeglad-talia', rodzaj: 'decyzja', tytul: 'Reguła o talii w przeglądzie po 2 i 4 tygodniach', skrot: 'reguła o talii w przeglądzie',
             opis: '<p>Twój plan ma regułę: „Talia rośnie szybciej niż 1 cm w miesiąc: korekta jedzenia przed zwiększaniem objętości”. W przeglądzie aplikacja pokazuje tę regułę, a obok pierwszy i ostatni pomiar talii z okresu, ale sama nie pisze przy niej „dotyczy”. Sama sprawdza tylko dwie reguły, w których nie ma czego interpretować: objawy po wysiłku co najmniej raz oraz za mało zaliczonych dni przez dwa tygodnie z rzędu.</p>',
             opcje: [
@@ -353,7 +359,10 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li><b>Jeden przełącznik zamiast codziennego wyboru.</b> „Gdzie trenujesz” jest w Ustawieniach, na górze działu „Plan”. Przy „Dom” każdy dzień od razu ma wersję domową z planu. Zmiana działa od dziś, a wcześniejsze dni zostają w siatce bez zmian.</li>
           <li><b>Siłownia na jeden dzień:</b> „Inny plan na dziś”, część „Gdzie”. Karta dnia pisze wtedy, że to Twój wybór, i podaje, co wypadało z planu. Następnego dnia wraca dom.</li>
           <li><b>Godziny w domu:</b> start o godzinie z Ustawień (dotąd była to godzina wyjścia), bez doliczania dojścia, i przewidywany koniec. Wieczorem karta odlicza do startu, tak jak dotąd do wyjścia.</li>
-          <li><b>Lista rzeczy</b> w domu: woda, słuchawki, ręcznik i sprzęt zamiast torby.</li>
+          <li><b>Lista rzeczy</b> w domu: woda, słuchawki, ręcznik i sprzęt zamiast torby. W dniu samego walking padu pozycji „Sprzęt” nie ma.</li>
+          <li><b>W trakcie sesji w domu</b> przycisk zamiany ćwiczenia nazywa się „Zamień” (na siłowni „Zajęta?”), a aplikacja nie pisze o maszynie tam, gdzie jej nie ma.</li>
+          <li><b>Check-in i przegląd</b> dopisują, ile ciężkich sesji było w domu, na przykład „ciężkie sesje: 2 z 3 (w domu: 2)”. Tekst check-inu wklejasz autorowi planu, więc nie powinien udawać sesji z siłowni.</li>
+          <li><b>Ekran powrotu po przerwie</b> nazywa opuszczone dni tak, jak aplikacja je w domu proponowała, a godzinę startu liczy bez dojścia.</li>
           <li><b>Kratka:</b> sesja z ćwiczeniami zrobiona w domu ma kratkę pełnej albo niepełnej wizyty, także ta sprzed tej wersji. Osobną kratkę ma sam walking pad i lekki zamiennik „walking pad i dead bug”. Liczniki tygodnia, passa i tygodnie ukończone liczą się tak samo jak dotąd.</li>
           <li><b>Uzupełnianie dni:</b> czwarty przycisk nazywa się teraz „Walking pad”. Trening w domu zrobiony bez telefonu wpisujesz jako „Pełna” albo „Skrócona”. Starsze wpisy „W domu” zostają bez zmian.</li>
           <li><b>Czego ta wersja jeszcze nie robi:</b> nie zmienia ćwiczeń. Ciężki dzień w domu to nadal „Dom D”, a lekki „walking pad i dead bug”, dopóki autor planu nie poda domowych wersji sesji. Szczegóły i prośba do skopiowania są w dziale „Trening w domu”.</li>
@@ -581,7 +590,7 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
         <details class="zwin"><summary>Biblioteka ćwiczeń T01–T31</summary><div class="srodek">${biblioteka}</div></details>` },
 
       { id: 'zalozenia', tytul: 'Moje wybory', html: `
-        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Pozycje Z31–Z42 dotyczą regularności, Z43–Z52 planowanych dni wolnych, Z53–Z62 poziomu planu i kopii danych, Z63–Z72 ciężkiej sesji do wyboru każdego dnia, Z73–Z102 check-inu, wykresów i przeglądu (Z95–Z102 doszły po przeglądzie kodu), a Z103–Z114 treningu w domu. Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
+        <p>Lista wszystkiego, co wybrałem sam, bo dokumenty planu albo wcześniejsze decyzje tego nie rozstrzygają. Osiem pozycji potwierdziłeś 23 grudnia. Pozycje Z31–Z42 dotyczą regularności, Z43–Z52 planowanych dni wolnych, Z53–Z62 poziomu planu i kopii danych, Z63–Z72 ciężkiej sesji do wyboru każdego dnia, Z73–Z102 check-inu, wykresów i przeglądu (Z95–Z102 doszły po przeglądzie kodu), a Z103–Z120 treningu w domu (Z115–Z120 doszły po przeglądzie kodu). Jeśli coś ma działać inaczej, napisz mi numer i jak ma być.</p>
         ${tab(['Nr', 'Co wybrałem', 'Skąd'], ZALOZENIA.map((z) => [z[0], e(z[1]), e(z[2])]))}` },
 
       { id: 'stan', tytul: 'Stan projektu', html: `
@@ -652,6 +661,11 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>Szkic niezapisanego check-inu jest jeden. Wpis zaczęty w arkuszu innego tygodnia zastępuje poprzedni szkic.</li>
           <li>W planie 5–16 „Serie na partię” w tygodniu instalacji aplikacji pokazują plan na cały tydzień, a nie od dnia instalacji. Ciebie to nie dotyczy: aplikację masz od grudnia.</li>
           <li>Ciężka sesja dołożona z własnego wyboru nie podnosi planu w „Seriach na partię”, więc może tam stać na przykład „4 z 2”. Liczba jest prawdziwa.</li>
+          <li>Starsza wersja aplikacji przyjęłaby kopię danych z nowym wpisem „Walking pad” i pokazała te dni jako opuszczone. Dotyczy tylko kopii zrobionej w nowej wersji i wczytanej na urządzeniu, które jeszcze się nie zaktualizowało; u Ciebie takiej sytuacji nie ma.</li>
+          <li>Starszy wpis „W domu” z uzupełniania dni ma w siatce opis „walking pad”. Arkusz uzupełniania i lista wizyt piszą przy nim „w domu albo walking pad, starszy wpis”.</li>
+          <li>Przegląd po 2 i 4 tygodniach wymienia ćwiczenia z siłowni jako „brak wizyt” w tygodniach domowych. To prawda; zmieni się razem z domowymi wersjami sesji.</li>
+          <li>Wykresy czterech głównych ćwiczeń i wynik spięć brzucha w check-inie dotyczą ćwiczeń z siłowni. W domu check-in po prostu pomija wiersz o spięciach brzucha.</li>
+          <li>Opisy w galerii systemu projektowego nie mają testu.</li>
         </ol>
         <h3>Jak to sprawdziłem</h3>
         <ul>
@@ -659,12 +673,14 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
           <li>${e(SPRAWDZENIA.kryteria)}</li>
           <li>${e(SPRAWDZENIA.przeglad)}</li>
           ${SPRAWDZENIA.strona ? '<li>' + e(SPRAWDZENIA.strona) + '</li>' : ''}
-          <li>Nowe ekrany obejrzałem na zrzutach w trybie ciemnym i jasnym, w szerokości 440 i 375 punktów: kartę Postęp z danymi z czterech tygodni i pustą z pierwszego dnia, arkusz check-inu (także ze złym wpisem i z przywróconymi wpisami), arkusz historii ćwiczenia i arkusz przeglądu. Na zrzutach wyłapałem trzy usterki, których testy nie widziały: komunikat o złym wpisie poza ekranem, znacznik objawów wyglądający jak ocena 0 i zdublowany tytuł. Wszystkie poprawiłem przed wydaniem.</li>
-          <li>Kontrast napisów na nowych ekranach zmierzyłem w obu trybach: 1120 napisów, żaden poniżej progu czytelności.</li>
+          <li>Nowe i zmienione ekrany obejrzałem na zrzutach w trybie ciemnym i jasnym, w szerokości 440 i 375 punktów: Ustawienia z przełącznikiem, ekran Dziś w domu wieczorem i rano, dzień lekki z banerem dnia wolnego, dzień samego walking padu, arkusz „Plan na dziś”, ekran powrotu, sesję w domu z arkuszem „Zamień ćwiczenie”, kartę Regularność i arkusz uzupełniania dni. Na zrzutach wyłapałem trzy rzeczy, których testy nie widziały: opis wariantu planu „siłownia 7 dni” przy wybranym domu, puste miejsce po czwartej pozycji listy rzeczy w dniu walking padu i za ciasne tabele w tym pliku. Poprawiłem je.</li>
+          <li>Kontrast napisów na dziesięciu ekranach trybu domowego zmierzyłem w obu trybach: 822 napisy, żaden poniżej progu czytelności.</li>
         </ul>
         <h3>Czego nie zweryfikowałem</h3>
         <ul>
-          <li>Niczego na iPhonie. Z nowych rzeczy: klawiatury z przecinkiem w polach check-inu, schowka przy „Kopiuj do rozmowy”, dotykania i przeciągania palcem po wykresach, ostrości linii na Twoim ekranie. Z wcześniejszych: arkusza „Plan na dziś” z ciężką sesją, karty Regularność, ekranu powrotu, arkusza uzupełniania dni i arkusza dni wolnych w Safari, systemowego wyboru daty w Ustawieniach, wyboru pliku kopii, stuknięcia, dźwięku, niegasnącego ekranu, filmu. Testy przechodzą w przeglądarce Chromium na komputerze.</li>
+          <li>Niczego na iPhonie. Z nowych rzeczy: przełącznika „Gdzie trenujesz”, ekranu Dziś w domu (czy przycisk i film pierwszego ćwiczenia mieszczą się nad dolnym paskiem), arkusza „Zamień ćwiczenie” i kratki sesji domowej. Z wcześniejszych: check-inu z klawiaturą i schowkiem, wykresów pod palcem, arkusza „Plan na dziś” z ciężką sesją, karty Regularność, ekranu powrotu, arkusza uzupełniania dni, arkusza dni wolnych i wyboru pliku przy przywracaniu kopii.</li>
+          <li>Twojego sprzętu. Znam go z opisu i ze zdjęć ze sklepów; ocena zakupów i dobór ćwiczeń domowych wymagają oceny autora planu i Twojej próby.</li>
+          <li>Tego, czy „Dom D” (ok. 30 minut) jest dla Ciebie wystarczającym ciężkim dniem na czas czekania na odpowiedź autora planu. Aplikacja liczy go do kolejki i do poziomu planu tak, jak mówią dokumenty; o to, czy tak ma zostać, pyta prośba.</li>
           <li>Liczb check-inu na Twoich prawdziwych danych. Testy używają danych przykładowych; pierwszy check-in pokaże, czy średnia masy, zaliczone dni i ciężkie sesje zgadzają się z tym, co pamiętasz. Jeśli nie, napisz, co się różni.</li>
           <li>Tego, czy wykresy pomagają Ci w decyzjach. Ich dobór pochodzi ze specyfikacji; ocenisz go po kilku tygodniach danych.</li>
           <li>Tego, jak ekran powrotu działa na Ciebie. To, że rzeczowy ton i jeden przycisk pomagają wrócić, jest wnioskiem z badań z etapu 1, a nie pomiarem. Rozstrzygnie pierwsza prawdziwa przerwa.</li>
@@ -746,9 +762,9 @@ export default function tresc({ plan, plan516, cwiczenia, wersja, e, obraz }) {
 
 /** Zdania o tym, jak wersja została sprawdzona. Liczby uzupełnia się przy wydaniu, po ostatnim przebiegu `npm run sprawdz`. */
 const SPRAWDZENIA = {
-  testy: 'Komplet testów przechodzi: 206 testów reguł planu, 320 sprawdzeń kolorów i 137 scenariuszy w przeglądarce. Check-inu, wykresów i przeglądu pilnuje 41 testów reguł i 22 scenariusze. Testy sprawdziłem też 129 celowymi usterkami w kodzie. Pierwsze podejście wykryło 115 ze 127; do pozostałych dopisałem brakujące sprawdzenia, a w dwóch miejscach usunąłem zbędny kod. Teraz testy wykrywają każdą.',
-  kryteria: 'Kryterium ze specyfikacji „check-in zapisuje się i pojawia na wykresach masy i talii” jest testem w przeglądarce. Test kopii danych (kopia i przywrócenie na czystej instalacji) obejmuje teraz także check-iny.',
-  przeglad: 'Niezależny sprawdzający przejrzał całą tę część przed wydaniem. Nie znalazł nic krytycznego. Sześć rzeczy ważnych poprawiłem, każdą z testem, który najpierw nie przechodził: w niedzielę przed wizytą check-in podawał niedokończony tydzień jako zamknięty; wykres spięć brzucha szedł po wyciągu z wizyt lekkich zamiast po maszynie; dni sprzed instalacji aplikacji były liczone jako zaplanowane i niezrobione; liczba ciężkich sesji pomijała sesje dopisane wstecznie, a reguła o obecności mogła dać nieprawdziwy werdykt; „Kopiuj do rozmowy” było dostępne tylko od niedzieli do środy; błąd w regułach check-inu mógł odciąć ekran Dziś. Poprawiłem też kilkanaście drobniejszych, w tym niezapisany wpis, który ginął po dotknięciu tła. Pięć drobiazgów odłożyłem; są na liście wyżej. Poprawek po przeglądzie nikt niezależny już nie czytał: pilnują ich testy.',
+  testy: 'Komplet testów przechodzi: 221 testów reguł planu, 320 sprawdzeń kolorów i 149 scenariuszy w przeglądarce. Treningu w domu pilnuje 15 testów reguł i 12 scenariuszy. Testy sprawdziłem też 83 celowymi usterkami w kodzie. Pierwsze podejście wykryło 80; do dwóch dopisałem brakujące sprawdzenia, a trzecia siedzi w zabezpieczeniu, które przy obecnych planach nie może zadziałać.',
+  kryteria: 'Nowe zachowania mają testy: ustawienie miejsca i jego historia, plan dnia w obu planach, kratka sesji w domu, ekran powrotu, check-in z dopiskiem o sesjach w domu i przywrócenie kopii zrobionej przed tą wersją.',
+  przeglad: 'Niezależny sprawdzający przejrzał zmianę przed wydaniem. Nie znalazł nic krytycznego. Jedną rzecz ważną poprawiłem, z testem, który najpierw nie przechodził: ekran powrotu po przerwie nazywał w domu sesje z siłowni („Sesja A nie odbyła się”) i gubił zdanie, z którego dnia wraca sesja. Poprawiłem też kilkanaście drobnych rzeczy, głównie zdań, które w domu mówiły o maszynie, wychodzeniu albo siłowni, i dopisałem testy tam, gdzie ich brakowało. Pięć drobiazgów odłożyłem; są na końcu listy wyżej. Sprawdzający porównał stary i nowy kod na 400 losowych zestawach danych: liczniki tygodnia, passa i tygodnie ukończone wyszły identycznie, zmieniły się tylko kratki sesji domowych. Poprawek po przeglądzie nikt niezależny nie czytał drugi raz; pilnują ich testy.',
   // Uzupełnia się po publikacji, wynikiem `tools/sprawdz-publikacje.mjs` i `tools/przejdz-strone.mjs`; puste zdanie nie trafia do pliku.
-  strona: 'Strona projektu podaje wersję 2C.1: wszystkie 84 pliki aplikacji zgadzają się z wykazem, a przebieg pod prawdziwym adresem (pierwsze uruchomienie, praca bez sieci, sprawdzenie wersji, instrukcja instalacji) przeszedł 20 z 20 sprawdzeń.',
+  strona: '',
 };

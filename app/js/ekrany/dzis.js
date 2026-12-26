@@ -83,7 +83,7 @@ const SPRZET = ['sprzet', 'hantel', 'Sprzęt'];
 function listaRzeczy(wDomu = false, zCwiczeniami = true) {
   const k = 'pre:' + W.dzis(), pre = ustawienie(k, {});
   const rzeczy = !wDomu ? RZECZY : zCwiczeniami ? [...RZECZY.slice(1), SPRZET] : RZECZY.slice(1);
-  return html`<div class="checks">${rzeczy.map(([id, ik, etykieta]) => html`<button class="check" aria-pressed=${!!pre[id]} @click=${() => { zapiszUstawienie(k, { ...pre, [id]: !pre[id] }); ustawUi({}); }}>${ikona(pre[id] ? 'check' : ik, 22)}<span>${etykieta}</span></button>`)}</div>`;
+  return html`<div class="checks ${rzeczy.length === 3 ? 'trzy' : ''}">${rzeczy.map(([id, ik, etykieta]) => html`<button class="check" aria-pressed=${!!pre[id]} @click=${() => { zapiszUstawienie(k, { ...pre, [id]: !pre[id] }); ustawUi({}); }}>${ikona(pre[id] ? 'check' : ik, 22)}<span>${etykieta}</span></button>`)}</div>`;
 }
 /** Odliczanie do wyjścia: duża liczba i jedno zdanie. Wizyta o innej porze liczy się tak samo, więc po czasie nic nie straszy. */
 export function doWyjscia(wyjscieMin, terazMin) {
