@@ -136,7 +136,7 @@ const otworzCiemny = (czas) => otworz({ czas, motyw: 'dark', szer: SZER, wys: 95
     await strona.getByRole('button', { name: 'Uzupełnij wcześniejsze dni' }).click();
     const arkusz = strona.locator('.sheet[data-typ="wsteczny"]'); await arkusz.waitFor();
     const wiersz = (nazwa) => arkusz.locator('.wst-dzien', { hasText: nazwa });
-    await wiersz('Niedziela, 20 grudnia').getByRole('button', { name: 'W domu' }).click();
+    await wiersz('Niedziela, 20 grudnia').getByRole('button', { name: 'Walking pad' }).click();
     await wiersz('Sobota, 19 grudnia').getByRole('button', { name: 'Nie było' }).click();
     await wiersz('Piątek, 18 grudnia').getByRole('button', { name: 'Pełna' }).click();
     const gora = Math.max(0, Math.floor((await arkusz.boundingBox()).y) - 12);

@@ -485,10 +485,13 @@ Wniosek wykonawcy przekazany właścicielowi: przy lekkim sprzęcie liczy się p
 | Z105 | W domu ekran Dziś pokazuje „Start” i „Koniec ok.”, a wieczorem odliczanie do startu. Godzina startu to dotychczasowa godzina wyjścia; dojście nie jest doliczane. | Decyzja z 26.12; godzinę da się zmienić w Ustawieniach. |
 | Z106 | Lista rzeczy przed startem w domu: woda, słuchawki, ręcznik, sprzęt. Bez torby. | Właściciel dopuścił kilka minut przygotowania sprzętu. |
 | Z107 | Kratka: sesja z ćwiczeniami zrobiona w domu liczy się jak wizyta (pełna, niepełna, skrócona). Własny stan zostaje dla walking padu i dla lekkiego zamiennika „walking pad i dead bug”; legenda mówi „walking pad”. Dotyczy także wizyt zapisanych wcześniej. | Decyzja z 26.12. |
-| Z108 | Wpis wsteczny: czwarty stan nazywa się „Walking pad”. Trening w domu zrobiony bez telefonu wpisuje się jako „Pełna” albo „Skrócona”. | Wynika z Z107. |
+| Z108 | Wpis wsteczny: czwarty stan nazywa się „Walking pad”, ma własny zapis (`chod`) i nie liczy się do ciężkich sesji tygodnia. Trening w domu zrobiony bez telefonu wpisuje się jako „Pełna” albo „Skrócona”. | Wynika z Z107; walking pad zapisany w aplikacji w dniu ciężkim też nie jest ciężką sesją. |
 | Z109 | „Serie na partię” liczą plan tygodnia z miejscem, które obowiązywało danego dnia. | Plan ma odpowiadać temu, co aplikacja proponuje. |
 | Z110 | Karta z godzinami pojawia się przy każdej sesji w domu, także przy samym walking padzie. | Przewidywana godzina końca była jedną z barier w specyfikacji. |
 | Z111 | Do czasu dokumentu od autora planu dom w tygodniach 1–4 to nadal „Dom D” i „walking pad i dead bug”, tak jak przewidują dokumenty. | Planu nie zmienia się na własną rękę. |
+| Z112 | Starszy wpis wsteczny „W domu” (stan `dom`, sprzed 26.12) zostaje czytany po staremu: kratka walking padu, a w dniu ciężkim liczy się do ciężkich sesji tygodnia. Arkusz pokazuje go pod przyciskiem „Walking pad” i zdejmuje jednym dotknięciem. | Nie wiadomo, czy to był trening, czy walking pad; zmiana nazwy przycisku nie może niczego odebrać. |
+| Z113 | Opisy wariantów planu i podpowiedź kolejki w Ustawieniach nie mówią o siłowni, gdy miejscem treningu jest dom. | Napis „siłownia 7 dni” przeczyłby wyborowi. |
+| Z114 | Nowa instalacja zapisuje miejsce „siłownia” wprost (tak jak pozostałe pola planu). Zapis bez tego pola, w tym kopia sprzed tej wersji, czyta się jako siłownia; arkusz przywracania nazywa różnicę „miejsce treningu”. | Tak czytane są wszystkie starsze zapisy. |
 
 Czeka na właściciela: odpowiedź projektu z planem na prośbę z 26.12.2026 (plik `PLAN_wersje_domowe.md`). Przegląd całej aplikacji przed odbiorem (krok C3) przesunięty za tę zmianę.
 
