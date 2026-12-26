@@ -529,6 +529,59 @@ Celowe usterki wprowadzane przez wykonawcę są opisane w `docs/etap-2/POSTEP.md
 
 Czeka na właściciela: odpowiedź projektu z planem na prośbę z 26.12.2026 (plik `PLAN_wersje_domowe.md`). Przegląd całej aplikacji przed odbiorem (krok C3) przesunięty za tę zmianę.
 
+## Domowe wersje sesji z dokumentu autora planu (26.12.2026)
+
+Właściciel wgrał 26.12.2026 dokument autora planu `PLAN_wersje_domowe.md` (odpowiedź na prośbę z tego samego dnia) ze
+słowem „gotowe”. Dokument nie jest częścią repozytorium. Plan zmian: `docs/etap-2/PLAN-WERSJE-DOMOWE.md`. Wersja 2C.3.
+
+### Co rozstrzyga dokument
+
+| Nr | Decyzja autora planu | Stan |
+|---|---|---|
+| 1 | Tygodnie 1–4 w domu zostają z tym samym kalendarzem, poziomami i kolejką sesji; zmieniają się tylko ćwiczenia i sprzęt. W planie podstawowym te same pozycje mają te same wersje domowe, w kolejności planu podstawowego. | wdrożone |
+| 2 | Zapas a upadek: poziomy 1–2 jak na siłowni; od poziomu 3 w ćwiczeniach bezpiecznych w pojedynkę ostatnia seria do upadku, pozostałe z RIR 1; w ćwiczeniach ryzykownych nigdy upadku; wizyty lekkie bez upadku. | wdrożone według liczb z tabeli; autor prosi o potwierdzenie (pytanie w pliku „Pod ręką”) |
+| 3 | Progresja w domu: powtórzenia → ciężar → tempo i pauza → trudniejszy wariant → wyższy zakres do 30. Zakres 8–30 zostaje. | podpowiedzi wdrożone; autor prosi o potwierdzenie; oznaczanie „sufitu sprzętu” niezbudowane (Z128) |
+| 4 | „Dom D” zostaje krótką sesją awaryjną (ok. 30 min); lekki dzień w domu to domowa wersja L1 i L2; „walking pad i dead bug” zostaje tylko wersją skróconą wizyty L. | wdrożone; skutki „Dom D” dla kolejki i poziomu to założenie Z121 |
+| 5 | Bez zmian: harmonogram, kolejka, poziomy, liczba serii, przerwy, reguła oceny porannej, wersja skrócona (w domu walking pad). | pilnuje tego test równoważności na każdym dniu czterech tygodni obu wariantów |
+
+Tabela działu 2 dokumentu (20 wierszy: sesja A 6, B 8, L1 3, L2 3) jest w `data/plan-dom.json`; listy wariantów
+domowych 14 slotów planu 5–16 (dział 3) w `data/plan-5-16.json`; karty T32–T42 (dział 5) w `data/cwiczenia.json`;
+komunikaty bezpieczeństwa (dział 6) w `data/plan-dom.json`. Wszystko przenosi `tools/wersje-domowe-z-dokumentu.py`
+(karty: `tools/karty-z-planu.py`), który porównuje ręczne przypisania z tekstem dokumentu i liczby serii oraz przerwy
+z planem siłownianym.
+
+### Założenia przyjęte przy budowie, do poprawek właściciela
+
+| Nr | Założenie | Dlaczego tak |
+|---|---|---|
+| Z121 | „Dom D” wybrany jako krótka sesja awaryjna nie zajmuje miejsca w kolejce: sesja A albo B zostaje następna, a „Dom D” nie liczy się do poziomu planu ani do progu ciężkich sesji tygodnia. Dzień jest zaliczony (kratka wizyty). | Dokument nazywa „Dom D” sesją awaryjną na dni bez czasu i nie mówi nic o kolejce. Gdyby liczył się jak sesja A lub B, dało się by dojść do wyższego poziomu samymi 30-minutowymi sesjami. Starsze zapisy „Dom D” z miejscem w kolejce liczą się jak dotąd. Pytanie w pliku. |
+| Z122 | Zamiennik, dla którego tabela nie podaje własnych liczb, bierze zakres powtórzeń i RIR wiersza; własne liczby mają podciąganie i negatywy, Pallof press i spacer z kettlebellem, a dead bug bierze zakres z planu 1–4. | Tabela ma jeden zakres na wiersz i wyjątki zapisane wprost („T32: …; T33: …”). |
+| Z123 | Rozgrzewka w domu trwa tyle co w sesji (10–15 albo 20–25 min) i idzie na walking padzie z jego prędkością z planu (4–5,5 km/h), a nie z prędkością bieżni z siłowni. | Dokument mówi tylko „w domu walking pad zamiast bieżni”; tę prędkość plan podaje dla walking padu. |
+| Z124 | Liczby z tabeli dla poziomów 3–4 (niższy RIR, ostatnia seria do upadku) działają od razu. | Właściciel 26.12.2026 sam poprosił o serie bliżej upadku w domu; tabela autora jest węższa niż ta prośba. Najwcześniej dotyczy tygodnia 3 (od 4.01.2027). Pytanie o potwierdzenie w pliku. |
+| Z125 | W planie 5–16 RIR w domu zostaje taki jak na siłowni. Ćwiczenia z listy „bez upadku” tracą w domu jedynie dopisek o ostatniej serii bliżej upadku (blok 3). | Dla tygodni 5–16 dokument podaje zasadę („zasady b–d we wszystkich tygodniach roboczych”), a nie liczby, i nie rozstrzyga jej dla kilku ćwiczeń (podciąganie, pullover, wyciskanie hantli nad głowę i na podłodze). Zasada jest też wśród spraw do potwierdzenia. Prośba do autora planu jest w pliku. |
+| Z126 | Podciąganie i negatywne podciąganie mają w planie 5–16 w domu zakres z tabeli tygodni 1–4 (3–10 i 3–5 opuszczeń), a negatywy warunek końca serii zamiast RIR. | Ogólny zakres domowy 8–30 jest dla nich nie do zrobienia. |
+| Z127 | Po górnej granicy powtórzeń we wszystkich seriach podpowiedź w domu podaje kolejny krok z kolumny „Progresja” danej pozycji (plan 1–4) albo ogólną kolejność z decyzji 3 (plan 5–16). Ćwiczenie bez ciężaru też ją dostaje. | Dokument podaje kroki dla każdej pozycji; „ciężar o poziom wyżej” nie ma sensu dla pompek. |
+| Z128 | Oznaczanie pozycji jako „sufit sprzętu” nie jest zbudowane. | Zadziałałoby dopiero, gdy seria przekroczy 30 powtórzeń przy niemożliwym do zwiększenia ciężarze; na poziomach 1–2 zakresy kończą się na 20–25. |
+| Z129 | „Dom D” jako krótka sesja jest tylko w planie 1–4. | Dokument mówi „od tygodnia 5 także z kettlebellem”, ale nie podaje liczby serii w blokach planu 5–16. |
+| Z130 | Komunikaty bezpieczeństwa: sprawdzenie wieży na ekranie rozgrzewki; sprzęt sprawdzany przed serią (hantle, kettlebell, guma) przy pierwszym ćwiczeniu wizyty, które go używa; komunikat ćwiczenia przed jego pierwszą serią i w karcie. Komunikat wspólny dla kilku ćwiczeń jest zawężony do zdań o danym ćwiczeniu. Po przysiadach przypomnienie brzmi „Po serii wstawaj powoli” (bez „najpierw usiądź”). | Dwa pełne pola przed pierwszą serią spychały główny przycisk; dokument każe pokazać komunikaty, nie mówi gdzie. |
+| Z131 | Odwrotne rozpiętki w domu są zapisane jako ćwiczenie oburącz z dwoma hantlami (nowy wariant), wznosy bokiem i uginanie ramion też. Karta odwrotnych rozpiętek opisuje wersję domową jednorącz z podparciem. | Dokument mówi „z hantlami” i nie dopisuje „na stronę”, a tam, gdzie chodzi o stronę (wiosłowanie, Pallof press), pisze to wprost. Do autora planu. |
+| Z132 | Robione stroną po stronie: wiosłowanie kettlebellem i hantlem, wznosy leżąc bokiem, przysiad bułgarski, spacer z kettlebellem, Pallof press, wyciskanie kettlebella jednorącz, martwy ciąg na jednej nodze. Spacer z kettlebellem aplikacja mierzy czasem (30 s na stronę), nie metrami. | Opis ćwiczeń i zapis „20–30 m lub 30 s na stronę”. |
+| Z133 | Bez pola ciężaru (same powtórzenia): podciąganie, negatywy, dipy, unoszenie kolan w zwisie i na wieży, przysiad sissy, ślizgowe uginanie nóg, rozciąganie gumy i Pallof press z gumą. Siła gumy nie jest zapisywana. Spięcia brzucha z nogami na krześle mają pole ciężaru. | Masa ciała i guma nie mają kilogramów do wpisania; wariant spięć jest w tabeli pod „kettlebell lub hantel”. |
+| Z134 | Zapamiętany zamiennik dotyczy jednej pozycji jednej sesji w domu (np. podciąganie w sesji A) i jest osobny od wariantów zapamiętanych w planie 5–16. Powrót do wersji z planu kasuje zapamiętanie. | Tak samo działa zapamiętany wariant slotu w planie 5–16. |
+| Z135 | Wykresy, dowody postępu i lista przeglądu idą w domu po wersjach domowych czterech głównych ćwiczeń (pompki, podciąganie, wiosłowanie kettlebellem, spięcia z obciążeniem); ćwiczenia z drugiego miejsca zostają na liście, gdy mają zapisane serie. Ćwiczenie bez ciężaru ma dowód postępu w powtórzeniach najlepszej serii. | Ustalenie właściciela z 26.12.2026: „wykresy i wynik brzucha idą po sprzęcie z miejsca, w którym teraz trenujesz”. |
+| Z136 | Wynik brzucha w check-inie to ćwiczenie z miejsca, które obowiązywało na koniec tygodnia; gdy go w tym tygodniu nie było, liczy się ćwiczenie z drugiego miejsca. | Liczba nie znika po zmianie miejsca w środku tygodnia. |
+| Z137 | Plan serii na partię („Serie na partię”) jest w domu taki sam jak na siłowni; ekran powrotu nazywa opuszczone dni domowe nazwą sesji z harmonogramu („Sesja A”), także te sprzed tej wersji. | W domu to te same sesje. Zastępuje Z119 w części o nazwach. |
+| Z138 | Filmy do kart T23–T26, T31–T42 i wariantów domowych dobrano po tytule, kanale i opisie z wyszukiwarki; każdy odnośnik sprawdzono przez oEmbed i po miniaturze. Treści filmów nikt nie oglądał. Tabela: `docs/etap-2/FILMY-DOM.md`. | Dokument zostawia filmy otwarte; plan zmian zaakceptowany przez właściciela obejmuje „karty i filmy do nowych ćwiczeń”. Własny film da się wskazać w karcie ćwiczenia. |
+| Z139 | Krótkie nazwy na ekranach: „Spięcia brzucha z obciążeniem”, „Podciąganie na drążku”, „Wiosłowanie kettlebellem”, „Przysiad z kettlebellem” i pozostałe z `logika/nazwy.js`. Dipy na poręczach bez asysty zostają w bibliotece i na listach wariantów. | Nazwy kart są za długie na ekran telefonu. Decyzja „żadnych asyst” dotyczy dipów z asystą (T22). |
+| Z140 | Dane z dokumentu nie zawierają imienia właściciela (narzędzie zamienia je na „właściciela” i zatrzymuje się, gdyby zostało); dopisek o podciąganiu z odciążeniem gumą jako „opcji do decyzji” nie trafia do danych. | Repozytorium jest publiczne; decyzja „żadnych asyst”. |
+
+### Co zostaje otwarte w dokumencie (dział 7) i gdzie to jest
+
+Potwierdzenie decyzji 2 i 3, „Dom D” a kolejka: pytania w pliku „Pod ręką”. Wieża z oparciem i podpórkami, gładka
+podłoga, liczba podciągnięć: rozstrzyga pierwszy trening, a aplikacja ma do tego „Zamień” z zapamiętaniem. Stopnie
+regulacji kettlebella, średnica otworów talerzy, mocowanie wyciągu, ceny: informacje do zakupów, bez wpływu na
+aplikację. Podciąganie z odciążeniem gumą: nie (decyzja „żadnych asyst”), chyba że właściciel zdecyduje inaczej.
+
 ## Pytania, które wyszły w budowie
 
 Tu trafiają nowe reguły, których plan ani specyfikacja nie rozstrzygają. Aplikacja ma dla każdej ostrożne ustawienie domyślne, a lista idzie do właściciela przy odbiorze punktu kontrolnego. Po potwierdzeniu pytanie przechodzi do tabeli decyzji.
