@@ -193,7 +193,7 @@ Uwagi recenzenta, które da się rozstrzygnąć tylko na telefonie, są dopisane
 - Wersja 2B.1 jest na stronie od 22.12.2026; po publikacji oba sprawdzenia przeszły (67 plików zgodnych z wykazem, 20 z 20 w przeglądarce). Podgląd aplikacji w artefakcie ma tę samą wersję, a plik „Pod ręką” ma drugie wydanie.
 - Wersja 2B.2 jest na stronie od 23.12.2026; po publikacji oba sprawdzenia przeszły (67 plików zgodnych z wykazem, 20 z 20 w przeglądarce). Podgląd aplikacji w artefakcie ma tę samą wersję, a plik „Pod ręką” ma trzecie wydanie.
 - Wersja 2B.3 jest na stronie od 23.12.2026; po publikacji oba sprawdzenia przeszły (67 plików zgodnych z wykazem, 20 z 20 w przeglądarce). Podgląd aplikacji ma tę samą wersję, a plik „Pod ręką” czwarte wydanie.
-- Wersja 2C.1 jest na stronie od 25.12.2026; po publikacji oba sprawdzenia przeszły (84 pliki zgodne z wykazem, 20 z 20 w przeglądarce). Podgląd aplikacji i galeria systemu projektowego mają tę samą wersję, a plik „Pod ręką” jedenaste wydanie.
+- Wersja 2C.2 jest na stronie od 26.12.2026; po publikacji oba sprawdzenia przeszły (84 pliki zgodne z wykazem, 20 z 20 w przeglądarce). Podgląd aplikacji i galeria systemu projektowego mają tę samą wersję, a plik „Pod ręką” dwunaste wydanie (z prośbą do autora planu o wersje domowe).
 - Do rozważenia w 2B, bez decyzji: po planowej godzinie wyjścia karta nadal pokazuje planowy start i koniec. Można by wtedy liczyć koniec od bieżącej chwili („jeśli wyjdziesz teraz, skończysz ok. …”).
 
 ## Po zrzucie z telefonu (22.12.2026)
