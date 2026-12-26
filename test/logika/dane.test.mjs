@@ -7,11 +7,11 @@ import { NAZWY, nazwa } from '../../app/js/logika/nazwy.js';
 
 const wczytaj = (p) => JSON.parse(fs.readFileSync(new URL('../../data/' + p, import.meta.url), 'utf8'));
 const plan = wczytaj('plan.json'), karty = wczytaj('cwiczenia.json'), filmy = wczytaj('filmy.json');
-// T01–T22 to karty planów 1–4, T23–T31 doszły z planem 5–16.
-const ID = Array.from({ length: 31 }, (_, i) => 'T' + String(i + 1).padStart(2, '0'));
+// T01–T22 to karty planów 1–4, T23–T31 doszły z planem 5–16, T32–T42 z dokumentem wersji domowych.
+const ID = Array.from({ length: 42 }, (_, i) => 'T' + String(i + 1).padStart(2, '0'));
 const kartaPo = Object.fromEntries(karty.map((k) => [k.id, k]));
 
-test('31 kart ćwiczeń: komplet pól, z których korzysta aplikacja', () => {
+test('42 karty ćwiczeń: komplet pól, z których korzysta aplikacja', () => {
   assert.deepEqual(karty.map((k) => k.id).sort(), ID);
   for (const k of karty) {
     assert.ok(k.muscles.length && k.steps.length && k.setup && k.goodIf && k.errors.length, k.id + ': mięśnie, kroki, ustawienie, „dobrze, jeśli”, błędy');

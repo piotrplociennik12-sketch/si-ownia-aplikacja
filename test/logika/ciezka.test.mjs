@@ -35,10 +35,11 @@ test('dzień lekki: ciężką sesję z kolejki da się wybrać i jest to zwykła
     ['Sesja A', 'CODZ_A', 'ciezka', 'pelna', 0, 'silownia', '1-4', true, false, false, false, 'CODZ_L2']);
   assert.deepEqual(c.pozycje.map(poz), piatkowa.pozycje.map(poz));
   assert.deepEqual([c.czasMin, c.rozgrzewka.minuty, c.odpoczynekDozwolony], [piatkowa.czasMin, piatkowa.rozgrzewka.minuty, false]);
-  // W domu: Dom D zamiast tej sesji, z jej miejscem w kolejce.
+  // W domu: ta sama sesja w wersji domowej, z jej miejscem w kolejce.
   assert.deepEqual(o.miejscaDla('ciezka'), ['silownia', 'dom']);
   const dom = o.plan('ciezka', 'dom');
-  assert.deepEqual([dom.nazwa, dom.zamiast, dom.sesjaId, dom.typ, dom.kolejka, dom.miejsce, dom.reczna, dom.tryb], ['Dom D', 'Sesja A', 'DOM_D', 'dom', 0, 'dom', true, 'pelna']);
+  assert.deepEqual([dom.nazwa, dom.zamiast, dom.sesjaId, dom.typ, dom.kolejka, dom.miejsce, dom.reczna, dom.tryb], ['Sesja A', null, 'CODZ_A', 'ciezka', 0, 'dom', true, 'pelna']);
+  assert.deepEqual(dom.pozycje.map((x) => x.serie), c.pozycje.map((x) => x.serie));
   // Zapisany wybór: przez listę i przez plan dnia to samo.
   const zapis = opcjeDnia(plan, codzienny, dane, CZW, { wybor: { co: 'ciezka', gdzie: 'silownia' } });
   assert.deepEqual([zapis.wybrane, zapis.zmieniony], [{ co: 'ciezka', gdzie: 'silownia' }, true]);
@@ -90,7 +91,7 @@ test('ocena poranna nie zmienia ciężkiej sesji wybranej ręcznie, także przy 
     assert.deepEqual(c.pozycje.map(poz), pelna.pozycje.map(poz), 'ocena ' + dzis);
     assert.deepEqual(c.rozgrzewka, pelna.rozgrzewka, 'ocena ' + dzis);
     const dom = o.plan('ciezka', 'dom');
-    assert.deepEqual([dom.sesjaId, dom.tryb, dom.zReguly, dom.bezKorekty, dom.pozycje.map(poz)], ['DOM_D', 'pelna', false, true, pelnaDom.pozycje.map(poz)], 'dom, ocena ' + dzis);
+    assert.deepEqual([dom.sesjaId, dom.tryb, dom.zReguly, dom.bezKorekty, dom.pozycje.map(poz)], ['CODZ_A', 'pelna', false, true, pelnaDom.pozycje.map(poz)], 'dom, ocena ' + dzis);
     // Korekta, której nie zastosowano, zostaje w planie dnia: trafia do zapisu wizyty.
     assert.equal(c.korekta.rodzaj, dzis === 4 ? 'mniej' : 'skrot');
   }
@@ -98,19 +99,19 @@ test('ocena poranna nie zmienia ciężkiej sesji wybranej ręcznie, także przy 
   const pod = opcjeDnia(plan, podstawowy, zOcena(CZW, 5), CZW);
   assert.deepEqual([pod.plan('plan', 'silownia').tryb, pod.plan('ciezka', 'silownia').tryb, pod.plan('ciezka', 'silownia').miejsce, pod.plan('ciezka', 'silownia').sesjaId], ['bieznia', 'pelna', 'silownia', 'PODST_A']);
   const podDom = pod.plan('ciezka', 'dom');
-  assert.deepEqual([podDom.sesjaId, podDom.zamiast, podDom.tryb, podDom.miejsce, podDom.kolejka, podDom.zReguly], ['DOM_D', 'Sesja A', 'pelna', 'dom', 0, false]);
+  assert.deepEqual([podDom.sesjaId, podDom.zamiast, podDom.tryb, podDom.miejsce, podDom.kolejka, podDom.zReguly], ['PODST_A', null, 'pelna', 'dom', 0, false]);
 });
 
 test('dzień ciężki: bez korekty nie ma drugiej pozycji, z korektą jest ta sama sesja w całości', () => {
   // Zwykła środa: plan z harmonogramu jest pełną ciężką sesją, więc wybór „ciężka” niczego nie zmienia i nie jest zmianą.
-  assert.deepEqual(idCo(opcjeDnia(plan, codzienny, puste(), SR)), ['plan', 'skrot']);
+  assert.deepEqual(idCo(opcjeDnia(plan, codzienny, puste(), SR)), ['plan', 'domd', 'skrot']);
   const zapis = opcjeDnia(plan, codzienny, puste(), SR, { wybor: { co: 'ciezka', gdzie: 'silownia' } });
   assert.deepEqual([zapis.wybrane, zapis.zmieniony], [{ co: 'plan', gdzie: 'silownia' }, false]);
   const tak = planWizyty(plan, codzienny, puste(), SR, { wybor: { co: 'ciezka', gdzie: 'silownia' } }), bez = planWizyty(plan, codzienny, puste(), SR, {});
   assert.deepEqual([tak.reczna, tak.bezKorekty, tak.pozycje.map(poz)], [false, false, bez.pozycje.map(poz)]);
   // Baza + 2: z harmonogramu o serię mniej, z wyboru ta sama sesja w całości.
   const o2 = opcjeDnia(plan, codzienny, zOcena(SR, 4), SR), m = o2.plan('plan', 'silownia'), c = o2.plan('ciezka', 'silownia');
-  assert.deepEqual(idCo(o2), ['plan', 'ciezka', 'skrot']);
+  assert.deepEqual(idCo(o2), ['plan', 'ciezka', 'domd', 'skrot']);
   assert.deepEqual([m.tryb, m.reczna, c.tryb, c.reczna, c.bezKorekty, c.nazwa, c.kolejka, c.zaplanowana], ['mniej', false, 'pelna', true, true, 'Sesja A', 0, 'CODZ_A']);
   assert.deepEqual(c.pozycje.map(poz), bez.pozycje.map(poz));
   assert.ok(sumaSerii(c.pozycje) > sumaSerii(m.pozycje));
@@ -118,7 +119,7 @@ test('dzień ciężki: bez korekty nie ma drugiej pozycji, z korektą jest ta sa
   for (const dzis of [5, 'flaga']) {
     const o3 = opcjeDnia(plan, codzienny, zOcena(SR, dzis), SR);
     assert.deepEqual(idCo(o3), ['plan', 'ciezka'], 'ocena ' + dzis);
-    assert.deepEqual([o3.plan('plan', 'silownia').tryb, o3.plan('ciezka', 'silownia').tryb, o3.plan('ciezka', 'dom').sesjaId, o3.plan('ciezka', 'dom').tryb], ['skrot', 'pelna', 'DOM_D', 'pelna'], 'ocena ' + dzis);
+    assert.deepEqual([o3.plan('plan', 'silownia').tryb, o3.plan('ciezka', 'silownia').tryb, o3.plan('ciezka', 'dom').sesjaId, o3.plan('ciezka', 'dom').tryb], ['skrot', 'pelna', 'CODZ_A', 'pelna'], 'ocena ' + dzis);
   }
   // Zapis „ciężka” zrobiony przy gorszej ocenie przestaje być zmianą, gdy ocena wróci do zwykłej.
   const poprawiona = opcjeDnia(plan, codzienny, zOcena(SR, 2), SR, { wybor: { co: 'ciezka', gdzie: 'silownia' } });
@@ -299,7 +300,7 @@ test('skutek wyboru: co ciężka sesja z wyboru zmienia jutro i co z oceną pora
   // Czwartek przed piątkową ciężką sesją: jutro z harmonogramu wypadnie czwartkowa wizyta lekka.
   const o = opcjeDnia(plan, codzienny, poDwoch(), CZW);
   assert.equal(o.skutek('ciezka', 'silownia'), 'Jutro będzie Wizyta L2 zamiast ciężkiej sesji; ciężką możesz wtedy znów wybrać sam.');
-  assert.match(o.skutek('ciezka', 'dom'), /^Dom D liczy się jak sesja z kolejki: następna ciężka sesja będzie kolejną w kolejności\. Jutro będzie Wizyta L2 zamiast ciężkiej sesji/);
+  assert.match(o.skutek('ciezka', 'dom'), /^To ta sama sesja w wersji domowej: [^.]+\. Jutro będzie Wizyta L2 zamiast ciężkiej sesji/);
   // Sobota: niedziela nie jest dniem ciężkim, więc jutro nic się nie zmienia.
   assert.equal(opcjeDnia(plan, codzienny, poDwoch(), SOB).skutek('ciezka', 'silownia'), '');
   // Ocena poranna, która zmieniłaby sesję: jedno rzeczowe zdanie.

@@ -1,7 +1,9 @@
 // Wspólne pomocniki testów logiki: dane planu z repozytorium i małe fabryki rekordów.
 import fs from 'node:fs';
 
-export const plan = JSON.parse(fs.readFileSync(new URL('../../data/plan.json', import.meta.url), 'utf8'));
+const czytaj = (plik) => JSON.parse(fs.readFileSync(new URL('../../data/' + plik, import.meta.url), 'utf8'));
+/** Plan na tygodnie 1–4 z wersjami domowymi sesji pod kluczem `dom` (tak samo składa go tools/build-app.mjs). */
+export const plan = { ...czytaj('plan.json'), dom: czytaj('plan-dom.json') };
 /** Plan na tygodnie 5–16 (dane generowane z dokumentu planu przez tools/plan-5-16-z-dokumentu.py). */
 export const plan516 = JSON.parse(fs.readFileSync(new URL('../../data/plan-5-16.json', import.meta.url), 'utf8'));
 /** Karty techniczne ćwiczeń. */

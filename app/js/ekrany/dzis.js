@@ -173,10 +173,12 @@ export function opisPlanu(p, u, opcje = {}) {
   }
   const ileCzego = ile(p.pozycje.length, CWICZENIE) + ', ' + ile(sumaSerii(p.pozycje), SERIA) + (p.tryb === 'mniej' ? ' (o 1 mniej w każdym)' : '');
   const liczby = ileCzego + ', ok. ' + p.czasMin + ' min', nowy = p.generacja === '5-16', zdania = [];
+  // Wersja domowa sesji planu 1–4 (te same sesje co na siłowni, ćwiczenia z planu domowego).
+  const domowa14 = !nowy && p.miejsce === 'dom' && !p.zamiast && (p.typ === 'ciezka' || p.typ === 'lekka');
   if (p.miejsce === 'dom' && p.zamiast) {
-    // Zamiennik domowy z planu 1–4. Gdy główną częścią jest walking pad (zamiennik wizyty lekkiej), stoi on na początku zdania.
-    // Na karcie dnia (`opcje.krotko`) zdanie o walking padzie mieści się w jednym wierszu: szczegóły są niżej, w planie
-    // wizyty, a dłuższe zdanie spycha film pierwszego ćwiczenia pod pasek kart.
+    // Sesja domowa zamiast sesji z harmonogramu: „Dom D” jako krótka sesja awaryjna, a w starszych zapisach zamiennik
+    // domowy. Gdy główną częścią jest walking pad, stoi on na początku zdania. Na karcie dnia (`opcje.krotko`) zdanie
+    // o walking padzie mieści się w jednym wierszu: szczegóły są niżej, w planie wizyty.
     const zPadem = pad && p.rozgrzewka.minuty[1] >= 20;
     zdania.push(zPadem && opcje.krotko ? 'W domu zamiast ' + zamiast + ', ok. ' + p.czasMin + ' min'
       : 'W domu zamiast ' + zamiast + ': ' + (zPadem ? 'walking pad ' + zakres(p.rozgrzewka.minuty) + ' min, potem ' + ileCzego + '. Ok. ' + p.czasMin + ' min' : liczby));
@@ -185,9 +187,10 @@ export function opisPlanu(p, u, opcje = {}) {
   } else if (nowy && p.przesuniety && !RDZEN.includes(p.planowany)) zdania.push('Sesja rdzenia przesunięta na dziś' + (p.miejsce === 'dom' ? ', w domu' : '') + ': ' + liczby);
   else if (nowy && p.miejsce === 'dom') zdania.push('W domu: ' + liczby);
   // Wizyta lekka w dniu po ciężkiej sesji zrobionej dzień przed terminem: jedno zdanie mówi, skąd się wzięła.
-  else if (p.typ === 'lekka' && p.tryb === 'pelna' && p.poCiezkiej) zdania.push('Wizyta lekka po wczorajszej ' + (nowy ? 'sesji rdzenia' : 'ciężkiej sesji') + ': ' + liczby);
+  else if (p.typ === 'lekka' && p.tryb === 'pelna' && p.poCiezkiej) zdania.push('Wizyta lekka po wczorajszej ' + (nowy ? 'sesji rdzenia' : 'ciężkiej sesji') + (domowa14 ? ', w domu' : '') + ': ' + liczby);
   // Wizyta lekka jest krótka celowo: plan przedziela nią ciężkie sesje. Napis ma to powiedzieć, żeby krótki plan nie wyglądał na błąd.
-  else if (p.typ === 'lekka' && p.tryb === 'pelna') zdania.push('Dzień lekki z planu: ' + liczby + '. ' + (nowy ? 'Sesje rdzenia są w ' + dniRdzenia(p.trybTygodnia) : 'Ciężkie sesje są w ' + dniCiezkie(u.wariant)));
+  else if (p.typ === 'lekka' && p.tryb === 'pelna') zdania.push('Dzień lekki z planu' + (domowa14 ? ', w domu' : '') + ': ' + liczby + '. ' + (nowy ? 'Sesje rdzenia są w ' + dniRdzenia(p.trybTygodnia) : 'Ciężkie sesje są w ' + dniCiezkie(u.wariant)));
+  else if (domowa14) zdania.push('W domu: ' + liczby);
   else zdania.push(liczby);
   // Dodatek (sesja D) albo zamiennik domowy, który po ciężkiej sesji przeszedł z wczoraj: osobne zdanie.
   if (p.poCiezkiej && !(p.typ === 'lekka' && p.tryb === 'pelna')) zdania.push('Wczoraj była ' + wczorajsza + ', więc dziś wypada wczorajsza wizyta zamiast niej');

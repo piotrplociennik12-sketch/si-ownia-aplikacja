@@ -5,7 +5,8 @@ import { stan, zamknijArkusz, otworzArkusz, ustawUi, teraz } from '../stan.js';
 import * as W from '../wizyta.js';
 import * as M from '../maszyny.js';
 import { ile, odm, SERIA, liczba, wielka, mala } from '../logika/tekst.js';
-import { nazwa, nazwaWariantu, NAZWY, maMaszyne, klucz, krokiWariantu, notatkiWariantu } from '../logika/nazwy.js';
+import { nazwa, nazwaWariantu, NAZWY, maMaszyne, klucz, krokiWariantu, notatkiWariantu, zNazwami } from '../logika/nazwy.js';
+import { opcjeDomowe, pozycjaZamiennikaDomowego, bezpieczenstwoDomowe } from '../logika/dom14.js';
 import { zamienniki, pozycjaZamiennika, planowa } from '../logika/zamienniki.js';
 import { ikona } from './ikony.js';
 import { cel, opisPozycji, film, adresYouTube, przyciskFilmu, maszyna, zdjecieUrl, glowaArkusza } from './wspolne.js';
@@ -54,7 +55,13 @@ export function pelnaKarta(k, wariant = null) {
   return html`<div class="kv"><span class="t-label">Ustawienie</span><p>${wielka(k.setup)}</p></div>
     <div class="kv"><span class="t-label">Dobrze, jeśli</span><p>${wielka(k.goodIf)}</p></div>
     <div class="kv"><span class="t-label">Błąd i korekta</span><ul class="errs">${k.errors.map((e) => html`<li><b>${wielka(e.error)}</b><span>${wielka(e.fix)}</span></li>`)}</ul></div>
-    ${notatkiWariantu(k, wariant).map((n) => html`<div class="kv"><span class="t-label">${n.label}</span><p>${wielka(n.text)}</p></div>`)}`;
+    ${notatkiWariantu(k, wariant).map((n) => html`<div class="kv"><span class="t-label">${n.label}</span><p>${wielka(zNazwami(n.text))}</p></div>`)}
+    ${bezpieczenstwoKarty(k.id, wariant)}`;
+}
+/** Komunikaty bezpieczeństwa z dokumentu wersji domowych dla wariantu robionego na sprzęcie domowym. */
+function bezpieczenstwoKarty(id, wariant) {
+  const b = wariant && stan.plan.dom ? bezpieczenstwoDomowe(stan.plan, id, wariant) : null, zdania = b ? [b.cwiczenie, ...b.sprzet.map((s) => s.tekst)].filter(Boolean) : [];
+  return zdania.length ? html`<div class="kv"><span class="t-label">Bezpieczeństwo (sprzęt domowy)</span><p>${zdania.join(' ')}</p></div>` : nothing;
 }
 function arkuszFilmu(a) {
   const k = stan.karty[a.id], zFilmem = a.typ === 'film';
@@ -90,9 +97,31 @@ function arkuszWariantow(w, c) {
     ${c.uwagaSesji ? html`<p class="t-cap">Uwaga z planu: ${c.uwagaSesji.replace(/T\d\d/g, (id) => (NAZWY[id] ? mala(NAZWY[id]) : id))}.</p>` : nothing}
     ${slot.doUstalenia ? html`<p class="t-cap">Do ustalenia w planie: ${slot.doUstalenia.join('; ')}.</p>` : nothing}`;
 }
+/** Plan 1–4 w domu: wersja domowa pozycji i jej zamiennik z dokumentu autora planu. Zamiana działa na dziś; przełącznik
+ *  na dole robi z bieżącego ćwiczenia stały wybór dla tej pozycji sesji (np. negatywy, dopóki podciąganie nie wychodzi). */
+function arkuszDomowy(w, c) {
+  const tu = klucz(c), o = { tryb: w.tryb, skroconaL: W.skroconaLekka(w) }, lista = opcjeDomowe(stan.plan, c, o);
+  const niezrobione = w.kolej.filter((i) => !W.zrobiona(w, i)).length, ostatnie = niezrobione < 2;
+  const zapis = ustawienie(W.kluczDomowy(c), null), zapamietany = zapis === tu, zPlanu = lista.length > 0 && lista[0].id + ':' + lista[0].wariant === tu;
+  const opcja = (x, i) => {
+    const k = x.id + ':' + x.wariant, n = k === tu ? null : pozycjaZamiennikaDomowego(stan.plan, c, k, w.poziom, o);
+    if (!n) return nothing;
+    const opis = [i === 0 ? 'wersja z planu' : '', nazwaWariantu(stan.plan, x.id, x.wariant), opisPozycji(n), x.uwaga ? zNazwami(x.uwaga) : ''].filter(Boolean).join(', ');
+    return html`<button class="opt" @click=${() => W.zamienDomowy(k)}><span class="grow"><b>${nazwa(x)}</b><small>${opis}</small></span>${ikona(i === 0 ? 'undo' : 'swap')}</button>`;
+  };
+  return html`${glowa('Zamień ćwiczenie', nazwa(c))}
+    <div class="opts">
+      <button class="opt first" ?disabled=${ostatnie} @click=${() => W.zrobPozniej()}><span class="grow"><b>Zrób później</b><small>${ostatnie ? 'To ostatnie ćwiczenie wizyty, więc nie ma czego przesuwać.' : 'Przesuwa to ćwiczenie na koniec wizyty. Nic nie przepada.'}</small></span>${ikona('right')}</button>
+      ${lista.map(opcja)}
+    </div>
+    ${zPlanu && !zapis ? nothing : html`<button class="toggle zwykly" aria-pressed=${zapamietany} @click=${() => W.zapamietajDomowy(!zapamietany)}><span>${zPlanu ? 'Od następnej takiej sesji znów wersja z planu' : 'Zapamiętaj to ćwiczenie dla tej sesji w domu'}</span><i class="sw"></i></button>`}
+    <p class="t-cap">${zPlanu ? 'To jest wersja z planu domowego. Zamiennik ma tę samą liczbę serii i przerwę; zamiana działa dziś, a zapamiętany zamiennik wraca przy następnej takiej sesji.'
+      : 'To jest zamiennik z planu domowego: ta sama liczba serii i przerwa. Bez zapamiętania następnym razem wraca wersja z planu.'}</p>`;
+}
 function arkuszZamiany(w) {
   const c = W.biezaca(w), wariantPlanu = W.ustawieniaPlanu().wariant;
   if (c.slot && stan.plan516 && w.sesja516) return arkuszWariantow(w, c);
+  if (c.dom && stan.plan.dom) return arkuszDomowy(w, c);
   const zam = zamienniki(stan.plan, c, { obecne: w.kolej.map((i) => klucz(w.pozycje[i])), wDomu: w.rodzaj === 'dom' || w.miejsce === 'dom' });
   const niezrobione = w.kolej.filter((i) => !W.zrobiona(w, i)).length, ostatnie = niezrobione < 2;
   const opcja = (o) => {

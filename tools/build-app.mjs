@@ -32,7 +32,8 @@ function zapisz(sciezka, tresc) {
 
 // 1. dane planu
 const json = (p) => JSON.parse(readFileSync(join(REPO, p), 'utf8'));
-zapisz(join(APP, 'dane/plan.json'), JSON.stringify(json('data/plan.json')));
+// Wersje domowe sesji (data/plan-dom.json, z dokumentu autora planu) idą do aplikacji jako klucz `dom` planu 1–4.
+zapisz(join(APP, 'dane/plan.json'), JSON.stringify({ ...json('data/plan.json'), dom: json('data/plan-dom.json') }));
 zapisz(join(APP, 'dane/cwiczenia.json'), JSON.stringify(json('data/cwiczenia.json')));
 // Plan na tygodnie 5–16 jest osobnym plikiem: aplikacja używa go od dnia, który właściciel ustawi jako start tygodnia 5.
 zapisz(join(APP, 'dane/plan-5-16.json'), JSON.stringify(json('data/plan-5-16.json')));

@@ -5,7 +5,8 @@
 // Dwie generacje planu: tygodnie 1–4 (poziomy 1–4, sesje A i B, wizyty L) i tygodnie 5–16 (bloki, sesje rdzenia A, B, C,
 // dodatek D, wizyty L1–L4). Plan 5–16 obowiązuje od dnia, który właściciel ustawi jako poniedziałek tygodnia 5.
 
-import { BEZ_OBCIAZENIA, MODULY_Z_ROZGRZEWKA } from './nazwy.js';
+import { bezObciazenia, MODULY_Z_ROZGRZEWKA } from './nazwy.js';
+import { maWersjeDomowe, pozycjeDomowe } from './dom14.js';
 import { miejsceZ } from './historia.js';
 import { dzienWPlanie, pozycjaWKolejce, kolejka as kolejkaSesji } from './harmonogram.js';
 import { korektaDnia } from './korekty.js';
@@ -33,7 +34,7 @@ export function pozycja(p, poziom, wariantPlanu) {
   return {
     id: p.cwiczenie, wariant: p.wariant, modul: p.modul, serie,
     powt: p.powt || null, czas: p.czasSek || null, rir, rirTxt,
-    przerwa: p.przerwaSek[1], naStrone: !!p.naStrone, bezObc: BEZ_OBCIAZENIA.has(p.cwiczenie), opcja: !!p.opcja,
+    przerwa: p.przerwaSek[1], naStrone: !!p.naStrone, bezObc: bezObciazenia(p.cwiczenie, p.wariant), opcja: !!p.opcja,
     rozgrzewkowa: false, plan: null,
   };
 }
@@ -92,11 +93,14 @@ export function czasWizyty(sesja, pw, dane) {
 const korektaZmienia = (kor) => kor.rodzaj === 'mniej' || kor.rodzaj === 'skrot';
 
 /** Dzień planu 1–4 po wyborze właściciela: która sesja, czym ją zastąpiono i którą regułą oceny porannej idzie.
- *  W domu sesję ciężką zastępuje Dom D (zachowuje miejsce w kolejce), a wizytę lekką walking pad i dead bug.
+ *  W domu sesja z harmonogramu zostaje sobą (A, B, L1, L2: ta sama kolejka, poziom, liczba serii i przerwy), a jej pozycje
+ *  to wersje domowe z dokumentu autora planu (`plan.dom`); rozgrzewka idzie na walking padzie. `pamiecDom` to zamienniki
+ *  domowe zapamiętane przez właściciela. Wybór „domd” w dniu ciężkim daje „Dom D” jako krótką sesję awaryjną: dzień jest
+ *  wtedy w domu, a sesja z kolejki zostaje następna (`awaryjna`, bez miejsca w kolejce).
  *  We wtorek planu podstawowego od poziomu 3 zamiast Dom D można wybrać walking pad (plan: „walking pad lub Dom D”).
  *  Wybór „ciężka” (decyzja właściciela z 24.12.2026) daje następną sesję z kolejki w każdym dniu, w całości. `reczna`
  *  mówi, że ten wybór coś zmienia: dzień nie jest ciężki z harmonogramu albo ocena poranna zmieniłaby jego sesję. */
-function dzien14(plan, u, dane, dzien, co, wDomu, kor) {
+function dzien14(plan, u, dane, dzien, co, wDomu, kor, pamiecDom) {
   const d = dzienWPlanie(plan, u, dane, dzien), reczna = co === 'ciezka' && (d.typ !== 'ciezka' || korektaZmienia(kor));
   let sesja = d.sesjaId ? sesjaPoId(plan, d.sesjaId) : null, typ = d.typ, zamiast = null, kolejka = d.kolejka;
   if (reczna && typ !== 'ciezka') {
@@ -107,15 +111,20 @@ function dzien14(plan, u, dane, dzien, co, wDomu, kor) {
   // Plan podstawowy przy bazie + 3 zamienia sesję ciężką na walking pad albo odpoczynek. To już jest w domu, więc wybór
   // „dom” niczego nie zmienia i sesja z harmonogramu zostaje sobą (w zapisie to nadal Sesja A, nie Dom D).
   const samPad = !reczna && typ === 'ciezka' && kor.rodzaj === 'skrot' && u.wariant === 'podstawowy';
+  let domowa = false, awaryjna = false;
+  const domD = co === 'domd' && !reczna && typ === 'ciezka' && !samPad ? sesjaPoId(plan, 'DOM_D') : null;
   if (typ === 'dom' && co === 'chod') { typ = 'chod'; sesja = sesjaPoId(plan, 'WALKING_PAD'); }
-  else if (wDomu && sesja && !samPad && (typ === 'ciezka' || lekka)) {
-    const dom = sesjaPoId(plan, lekka ? 'DOM_L' : 'DOM_D');
-    if (dom) { zamiast = sesja.nazwa; sesja = dom; typ = 'dom'; }
-  }
+  else if (domD) { zamiast = sesja.nazwa; sesja = domD; typ = 'dom'; kolejka = null; awaryjna = true; }
+  else if (wDomu && !samPad && (typ === 'ciezka' || lekka) && maWersjeDomowe(plan, sesja)) domowa = true;
+  // Rozgrzewka w domu: ten sam czas co w sesji, na walking padzie i z jego prędkością z planu (nie bieżni z siłowni).
+  const pad = sesjaPoId(plan, 'WALKING_PAD');
+  const wDomowej = domowa && sesja.rozgrzewka ? { ...sesja, rozgrzewka: { ...sesja.rozgrzewka, co: 'Walking pad', predkoscKmh: pad && pad.predkoscKmh ? pad.predkoscKmh : sesja.rozgrzewka.predkoscKmh } } : sesja;
   return {
-    pola: { ...d, typ, sesjaId: sesja ? sesja.id : null, kolejka, generacja: '1-4', zamiast, zaplanowana: d.sesjaId },
-    sesja, lekka, miejsce: 'silownia', reczna, poCiezkiej: d.poCiezkiej,
-    pozycje: () => pozycjeSesji(plan, sesja, d.poziom, u.wariant),
+    pola: { ...d, typ, sesjaId: sesja ? sesja.id : null, kolejka, generacja: '1-4', zamiast, zaplanowana: d.sesjaId, awaryjna },
+    sesja: wDomowej, lekka, miejsce: domowa ? 'dom' : 'silownia', reczna, poCiezkiej: d.poCiezkiej,
+    pozycje: () => (domowa
+      ? oznaczRozgrzewkowe(pozycjeDomowe(plan, sesja, d.poziom, (p) => pozycja(p, d.poziom, u.wariant), pamiecDom))
+      : pozycjeSesji(plan, sesja, d.poziom, u.wariant)),
     // Baza + 3 albo objawy w dniu ciężkim: plan podstawowy podaje walking pad albo odpoczynek, plan codzienny wersję skróconą.
     ciezkaPoSkrocie: u.wariant === 'podstawowy' ? 'pad' : 'skrot',
   };
@@ -167,10 +176,12 @@ function dzien516(plan, p516, u, dane, dzien, co, wDomu, pamiec, kor) {
  *        na żądanie), 'chod' (walking pad zamiast Dom D we wtorek planu podstawowego), 'ciezka' (następna ciężka sesja
  *        z kolejki, każdego dnia i w całości: reguła oceny porannej jej nie zmienia; decyzja właściciela z 24.12.2026),
  *        'wolne' (plan 5–16: dzień bez sesji zamiast wizyty lekkiej, która przeszła z wczoraj po sesji rdzenia zrobionej
- *        dzień wcześniej; wynik ma wtedy pole `pominieta` z nazwą tej wizyty).
+ *        dzień wcześniej; wynik ma wtedy pole `pominieta` z nazwą tej wizyty), 'domd' (plan 1–4, dzień ciężki: „Dom D”
+ *        jako krótka sesja awaryjna w domu; sesja z kolejki zostaje następna, wynik ma `awaryjna: true`).
  *        Wybór, który danego dnia nie ma zastosowania, jest pomijany.
  *  opcje.p516: dane planu 5–16; bez nich każdy dzień liczy się z planu 1–4.
  *  opcje.pamiec: zapamiętane warianty slotów planu 5–16.
+ *  opcje.pamiecDom: zapamiętane zamienniki domowe planu 1–4: { 'A:T03': 'T33:drazek' }.
  *  opcje.naZadanie: starszy zapis wyboru wersji skróconej (to samo co wybor.co = 'skrot').
  *  Wynik ma m.in.: generacja ('1-4' albo '5-16'), miejsce ('silownia', 'dom' albo null w dniu wolnym), zamiast (nazwa sesji
  *  zastąpionej wersją domową), zaplanowana (sesja z harmonogramu sprzed wyboru właściciela), reczna (ciężka sesja z wyboru
@@ -183,7 +194,7 @@ export function planWizyty(plan, ustawienia, dane, dzien, opcje = {}) {
   const kor = korektaDnia(plan, dane, dzien);
   const dz = opcje.p516 && aktywny516(ustawienia, dzien)
     ? dzien516(plan, opcje.p516, ustawienia, dane, dzien, co, wDomu, opcje.pamiec, kor)
-    : dzien14(plan, ustawienia, dane, dzien, co, wDomu, kor);
+    : dzien14(plan, ustawienia, dane, dzien, co, wDomu, kor, opcje.pamiecDom);
   const sesja = dz.sesja, typ = dz.pola.typ, wDomuZTypu = typ === 'chod' || typ === 'chod-lub-wolne' || typ === 'dom';
   const reczna = dz.reczna === true;
   const wynik = {

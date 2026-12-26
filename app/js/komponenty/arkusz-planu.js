@@ -36,7 +36,9 @@ export function arkuszPlanu() {
   // Ciężka sesja z wyboru: następna z kolejki. Gdy to ta sama sesja, którą harmonogram dał na dziś (a ocena poranna ją
   // zmniejszyła albo skróciła), pozycja mówi „w całości”, żeby dwie pozycje listy nie nazywały się tak samo.
   const ciezka = jest('ciezka') ? o.plan('ciezka', 'silownia') : null, taSama = !!ciezka && ciezka.zaplanowana === ciezka.sesjaId;
-  const tytul = { plan: tytulPlanu(zPlanu), skrot: 'Wersja skrócona', chod: 'Walking pad', ciezka: ciezka ? ciezka.nazwa + (taSama ? ' w całości' : '') : '', wolne: 'Dzień bez sesji' };
+  // „Dom D”: krótka sesja awaryjna w domu zamiast dzisiejszej ciężkiej sesji (dokument wersji domowych, decyzja 4).
+  const domD = jest('domd') ? o.plan('domd', 'dom') : null;
+  const tytul = { plan: tytulPlanu(zPlanu), skrot: 'Wersja skrócona', chod: 'Walking pad', ciezka: ciezka ? ciezka.nazwa + (taSama ? ' w całości' : '') : '', wolne: 'Dzień bez sesji', domd: 'Dom D, krótka sesja' };
   const pod = {
     plan: regulaSkraca ? 'Z harmonogramu, po korekcie z oceny porannej.' : zPlanu.zReguly && zPlanu.tryb === 'mniej' ? 'Z harmonogramu, o serię mniej po ocenie porannej.'
       // Dzień po ciężkiej sesji zrobionej dzień przed terminem: kalendarz ma tu ciężką sesję, więc „z harmonogramu” myliłoby.
@@ -45,6 +47,7 @@ export function arkuszPlanu() {
     chod: jest('chod') ? zakres(o.plan('chod', 'dom').rozgrzewka.minuty) + ' min zamiast Dom D.' : '',
     ciezka: taSama ? 'Wszystkie serie z planu, bez korekty z oceny porannej.' : 'Następna ciężka sesja z kolejki, w całości.',
     wolne: bezSesji ? 'Walking pad ' + zakres(bezSesji.rozgrzewka.minuty) + ' min albo wolne, zamiast ' + wDopelniaczu(bezSesji.pominieta) + '.' : '',
+    domd: domD ? 'Ok. ' + domD.czasMin + ' min w domu, na dzień bez czasu. ' + domD.zamiast + ' zostaje następna w kolejce.' : '',
   };
   // Miejsce przechodzi na nową pozycję tylko wtedy, gdy było wybrane: walking pad jest zawsze w domu, ale sesja wybrana
   // zamiast niego zaczyna od miejsca z Ustawień.

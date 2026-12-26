@@ -1,0 +1,113 @@
+// Domowe wersje sesji planu 1–4 (dokument autora planu z 26.12.2026, dane w `plan.dom`). Zasada: sesja, kolejka, poziom,
+// liczba serii i przerwa zostają takie jak na siłowni; z dokumentu pochodzi ćwiczenie, sprzęt, zakres powtórzeń i RIR.
+// Każda pozycja ma wersję domową i zamiennik domowy; właściciel może zamiennik zapamiętać dla danej sesji.
+// Czyste funkcje: niczego do planu nie dodają.
+
+import { NA_STRONE, bezObciazenia, wykluczone } from './nazwy.js';
+
+/** Sesje planu siłownianego, które mają wersję domową, i litera, pod którą dokument je opisuje. */
+const LITERY = { CODZ_A: 'A', CODZ_B: 'B', CODZ_L1: 'L1', CODZ_L2: 'L2', PODST_A: 'A', PODST_B: 'B' };
+export function literaSesji(sesjaId) { return LITERY[sesjaId] || null; }
+
+function wiersze(plan, litera) { return (plan.dom && plan.dom.sesje && plan.dom.sesje[litera]) || []; }
+/** Wiersz dokumentu dla pozycji sesji: po ćwiczeniu, które zastępuje (w planie podstawowym kolejność jest inna). */
+export function wierszDomowy(plan, sesjaId, cwiczenie) {
+  const litera = literaSesji(sesjaId);
+  return (litera && wiersze(plan, litera).find((w) => w.zamiast === cwiczenie)) || null;
+}
+/** Czy sesja ma komplet wersji domowych (wtedy w domu zostaje sobą, zamiast ustępować „Dom D”). */
+export function maWersjeDomowe(plan, sesja) {
+  return !!sesja && !!literaSesji(sesja.id) && (sesja.pozycje || []).every((p) => wierszDomowy(plan, sesja.id, p.cwiczenie));
+}
+function wierszPozycji(plan, c) { return c && c.dom ? wiersze(plan, c.dom.sesja).find((w) => w.zamiast === c.dom.zamiast) || null : null; }
+/** Klucz zapamiętanego zamiennika: sesja i ćwiczenie siłowniane, które pozycja zastępuje („A:T03”). */
+export function kluczPamieci(c) { return c.dom.sesja + ':' + c.dom.zamiast; }
+
+/** Pozycja z jednej opcji wiersza. `wzor` niesie to, co zostaje z siłowni: moduł, liczbę serii i przerwę.
+ *  `tryb` wizyty: przy „o serię mniej” RIR jest o 1 wyżej, a w wersji skróconej i przy „o serię mniej” nie ma serii do upadku. */
+function zOpcji(wiersz, o, wzor, poziom, litera, tryb = 'pelna') {
+  const t = poziom - 1, czas = o.czasSek || null, lzej = tryb === 'mniej', bezOstatniej = lzej || tryb === 'skrot';
+  let rir = null, rirTxt = null;
+  if (!czas && o.rir) rir = o.rir[t] + (lzej ? 1 : 0);
+  else if (!czas && o.rirZakres) { rir = o.rirZakres[0] + (lzej ? 1 : 0); rirTxt = lzej ? String(rir) : o.rirZakres[0] + '–' + o.rirZakres[1]; }
+  const ostatnia = rir != null && o.ostatnia && !bezOstatniej ? o.ostatnia[t] : null;
+  if (rir != null && rirTxt == null) rirTxt = String(rir) + (ostatnia ? ', w ostatniej serii ' + ostatnia : '');
+  return {
+    id: o.id, wariant: o.wariant, modul: wzor.modul, serie: wzor.serie,
+    powt: czas ? null : o.powt, czas, rir, rirTxt, przerwa: wzor.przerwa,
+    naStrone: !!o.naStrone || NA_STRONE.has(o.id + ':' + o.wariant), bezObc: bezObciazenia(o.id, o.wariant), opcja: false,
+    rozgrzewkowa: false, plan: null,
+    // Którą pozycję siłownianą zastępuje: po tym aplikacja znajduje zamiennik domowy i zapamiętany wybór.
+    dom: { sesja: litera, zamiast: wiersz.zamiast }, miejsce: 'dom',
+    ostatniaSeria: ostatnia || null, bezUpadku: !!o.bezUpadku, uwagaWariantu: o.uwaga || null,
+    tempo: o.tempo || null, koniec: o.koniec || null, progresja: wiersz.progresja || null,
+  };
+}
+
+/** Pozycje sesji w wersji domowej dla poziomu. `pamiec`: { 'A:T03': 'T33:drazek' } to zamienniki zapamiętane przez
+ *  właściciela; wpis, którego nie ma już w danych, jest pomijany i wraca wersja z planu. Pozycja bez wiersza w dokumencie
+ *  zostaje siłowniana (dane mają komplet, pilnuje tego test). */
+export function pozycjeDomowe(plan, sesja, poziom, pozycjaSilowni, pamiec = {}) {
+  const litera = literaSesji(sesja.id);
+  return (sesja.pozycje || []).map((p) => {
+    const wzor = pozycjaSilowni(p), wiersz = wierszDomowy(plan, sesja.id, p.cwiczenie);
+    if (!wiersz) return wzor;
+    const dostepne = wiersz.opcje.filter((o) => !wykluczone(o.id)), zapamietany = pamiec[litera + ':' + wiersz.zamiast];
+    const o = dostepne.find((x) => x.id + ':' + x.wariant === zapamietany) || dostepne[0];
+    return o ? zOpcji(wiersz, o, wzor, poziom, litera) : wzor;
+  });
+}
+
+/** Opcja wersji domowych o danym kluczu, z dowolnego wiersza: stąd plan 5–16 bierze cel ćwiczenia na czas, którego
+ *  jego własna tabela nie wymienia (spacer z kettlebellem). */
+export function opcjaDomowa(plan, id, wariant) {
+  for (const lista of Object.values((plan.dom && plan.dom.sesje) || {})) for (const w of lista) {
+    const o = w.opcje.find((x) => x.id === id && x.wariant === wariant);
+    if (o) return o;
+  }
+  return null;
+}
+/** Dead bug, który plan dopuszcza zamiast pierwszego ćwiczenia w wersji skróconej wizyty L w domu. */
+function deadBug(plan) {
+  for (const lista of Object.values((plan.dom && plan.dom.sesje) || {})) for (const w of lista) {
+    const o = w.opcje.find((x) => x.id === 'T18');
+    if (o) return o;
+  }
+  return null;
+}
+/** Wersja domowa i zamienniki do wyboru dla pozycji, w kolejności z dokumentu. `opcje.skroconaL`: wersja skrócona wizyty
+ *  lekkiej, w której plan dopuszcza też dead bug. */
+export function opcjeDomowe(plan, c, opcje = {}) {
+  const wiersz = wierszPozycji(plan, c);
+  if (!wiersz) return [];
+  const lista = wiersz.opcje.filter((o) => !wykluczone(o.id)), db = opcje.skroconaL ? deadBug(plan) : null;
+  return db && !lista.some((o) => o.id === db.id) ? [...lista, db] : lista;
+}
+/** Pozycja po zamianie na inną opcję tego samego wiersza („T33:drazek”); liczba serii i przerwa zostają. Zwraca null, gdy
+ *  klucz nie jest inną opcją tej pozycji. `opcje.tryb` to tryb wizyty, `opcje.skroconaL` jak w `opcjeDomowe`. */
+export function pozycjaZamiennikaDomowego(plan, c, klucz, poziom, opcje = {}) {
+  const wiersz = wierszPozycji(plan, c);
+  if (!wiersz || c.id + ':' + c.wariant === klucz) return null;
+  const o = opcjeDomowe(plan, c, opcje).find((x) => x.id + ':' + x.wariant === klucz);
+  if (!o) return null;
+  const n = zOpcji(wiersz, o, { modul: c.modul, serie: c.serie, przerwa: c.przerwa }, poziom, c.dom.sesja, opcje.tryb);
+  return { ...n, rozgrzewkowa: !!c.rozgrzewkowa && !n.bezObc };
+}
+
+/** Komunikaty bezpieczeństwa z dokumentu wersji domowych dla ćwiczenia w wariancie domowym: tekst dla samego ćwiczenia
+ *  (albo null) i teksty dla sprzętu, którego ten wariant używa (hantle na zakrętki, kettlebell, wieża, krótka guma).
+ *  Wariant, którego dokument nie zna, nie ma komunikatów (null). */
+export function bezpieczenstwoDomowe(plan, id, wariant) {
+  const d = plan.dom, tagi = d && d.sprzet ? d.sprzet[id + ':' + wariant] : null;
+  if (!tagi) return null;
+  return { cwiczenie: d.bezpieczenstwo.cwiczenia[id] || null, sprzet: tagi.map((t) => ({ id: t, tekst: d.bezpieczenstwo.sprzet[t] })).filter((x) => x.tekst) };
+}
+/** Co pokazać przed pierwszą serią pozycji `idx` wizyty w domu: komunikat ćwiczenia zawsze, a komunikat sprzętu tylko
+ *  przy pierwszym ćwiczeniu wizyty (w kolejności wykonywania), które tego sprzętu używa. Lista zdań, może być pusta. */
+export function bezpieczenstwoPrzedSeria(plan, pozycje, kolej, idx) {
+  const b = bezpieczenstwoDomowe(plan, pozycje[idx].id, pozycje[idx].wariant);
+  if (!b) return [];
+  const uzywa = (i, tag) => { const x = bezpieczenstwoDomowe(plan, pozycje[i].id, pozycje[i].wariant); return !!x && x.sprzet.some((s) => s.id === tag); };
+  const pierwszy = (tag) => kolej.find((i) => uzywa(i, tag)) === idx;
+  return [b.cwiczenie, ...b.sprzet.filter((s) => pierwszy(s.id)).map((s) => s.tekst)].filter(Boolean);
+}

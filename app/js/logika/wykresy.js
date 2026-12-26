@@ -123,10 +123,10 @@ export function serieNaPartie(plan, ustawieniaDzis, dane, tydzien, opcje = {}) {
   for (let i = 0; i < 7; i++) {
     const d = dodajDni(tydzien, i);
     if (d < odDnia) continue;
-    const typ = typDnia(plan, wariant, d), wDomu = miejsceZ(ustawieniaDnia(ustawieniaDzis, d)) === 'dom';
-    let sesjaId = typ === 'ciezka' ? kol[poz++ % kol.length] : /_L\d$/.test(typ) ? typ : typ === 'chod' && wtorekDomD(wariant, d, poziom) ? 'DOM_D' : null;
-    // W dniu, w którym obowiązywał dom, plan to zamienniki z dokumentu: Dom D za ciężką sesję, lekki zamiennik za wizytę L.
-    if (wDomu && sesjaId && sesjaId !== 'DOM_D') sesjaId = typ === 'ciezka' ? 'DOM_D' : 'DOM_L';
+    const typ = typDnia(plan, wariant, d);
+    // W domu to te same sesje w wersjach domowych: każda pozycja ma tyle samo serii co na siłowni, więc plan serii na
+    // partię nie zależy od miejsca (dokument wersji domowych, 26.12.2026).
+    const sesjaId = typ === 'ciezka' ? kol[poz++ % kol.length] : /_L\d$/.test(typ) ? typ : typ === 'chod' && wtorekDomD(wariant, d, poziom) ? 'DOM_D' : null;
     if (!sesjaId) continue;
     for (const c of pozycjeSesji(plan, sesjaPoId(plan, sesjaId), poziom, wariant)) if (!c.opcja) planowe[c.modul] = (planowe[c.modul] || 0) + c.serie;
   }

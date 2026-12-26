@@ -11,7 +11,7 @@
 import { typDnia, typDniaPoSesji, dzienWPlanie, przesuwaKolejke } from './harmonogram.js';
 import { poniedzialek, dodajDni, roznicaDni, tydzienPlanu, poczatekTygodnia } from './czas.js';
 import { aktywny516, sesjaDnia516, rdzenDzienPozniej, zTrybu, RDZEN } from './plan516.js';
-import { ustawieniaDnia, miejsceZ } from './historia.js';
+import { ustawieniaDnia } from './historia.js';
 
 export const ZALICZONE = new Set(['F', 'P', 'S', 'W', 'Z']);
 /** Kratki dni neutralnych: wolne z planu i wolne zaplanowane przez właściciela. Nie wchodzą do passy, przerwy, znacznika
@@ -170,24 +170,21 @@ export function dniPowrotu(ciag) {
 }
 
 /** Co wypadło w opuszczonym dniu: { co } z nazwą „Sesja A”, „wizyta L1”, „walking pad”. Liczone z planu i kolejki
- *  z tamtego dnia. Gdy miejscem treningu był wtedy dom (plan 1–4), `co` to zamiennik domowy, który aplikacja proponowała
- *  („Dom D”, „walking pad i dead bug”), a `zamiast` to sesja z harmonogramu: po niej ekran powrotu poznaje, która sesja
- *  z kolejki dziś wraca. W planie 5–16 sesja nazywa się w domu tak samo jak na siłowni. */
+ *  z tamtego dnia. W domu sesja nazywa się tak samo jak na siłowni, bo jest tą samą sesją w wersji domowej (w obu
+ *  planach). Pole `zamiast` mają już tylko starsze opisy przerwy; `wracaZ` nadal je rozumie. */
 function coWypadlo(plan, ustawieniaDzis, dane, dzien, opcje) {
   const ustawienia = ustawieniaDnia(ustawieniaDzis, dzien);
   const zwykla = (n) => (/^(Sesja|Dom) /.test(n) ? n : n.charAt(0).toLowerCase() + n.slice(1));
-  let nazwa = null, domowa = null;
+  let nazwa = null;
   if (opcje.p516 && aktywny516(ustawienia, dzien)) {
     const s = sesjaDnia516(opcje.p516, ustawienia, dane, dzien);
     nazwa = s.sesjaId ? opcje.p516.sessions[s.sesjaId].nazwa : 'Walking pad';
   } else {
     const d = dzienWPlanie(plan, ustawienia, dane, dzien), ses = d.sesjaId ? plan.sesje.find((x) => x.id === d.sesjaId) : null;
+    // W domu to ta sama sesja w wersji domowej, więc nazywa się tak samo jak na siłowni.
     nazwa = ses ? ses.nazwa : null;
-    const zamiennik = ses && miejsceZ(ustawienia) === 'dom' ? (d.typ === 'ciezka' ? 'DOM_D' : d.typ === 'lekka' ? 'DOM_L' : null) : null;
-    if (zamiennik) domowa = plan.sesje.find((x) => x.id === zamiennik).nazwa;
   }
-  if (!nazwa) return { co: 'wizyta' };
-  return domowa ? { co: zwykla(domowa), zamiast: zwykla(nazwa) } : { co: zwykla(nazwa) };
+  return { co: nazwa ? zwykla(nazwa) : 'wizyta' };
 }
 
 /** Opuszczone dni bezpośrednio przed podanym dniem, od najstarszego: [{ dzien, co, zamiast? }]. Dni wolne z planu są pomijane.

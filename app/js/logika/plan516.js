@@ -6,9 +6,10 @@
 // powtórzenia, RIR i przerwę.
 
 import { DNI_KLUCZ, dzienTygodnia, dodajDni, roznicaDni } from './czas.js';
-import { BEZ_OBCIAZENIA, wykluczone } from './nazwy.js';
+import { NA_STRONE, bezObciazenia, wykluczone } from './nazwy.js';
 import { przesuwaKolejke } from './harmonogram.js';
 import { wierszPlanu } from './zamienniki.js';
+import { opcjaDomowa } from './dom14.js';
 
 export const TRYBY = ['3x', '4x', 'codzienny'];
 /** Sesje rdzenia w kolejności kolejki. */
@@ -103,9 +104,6 @@ const MODUL = { 'klatka': 'M1', 'plecy': 'M2', 'tył barków': 'M3', 'bok barkó
   'brzuch': 'M6', 'brzuch – stabilizacja': 'M6', 'nogi przód': 'M7', 'nogi tył': 'M7' };
 /** Partie, przed których pierwszym ćwiczeniem idzie seria rozgrzewkowa (jak w planie 1–4: klatka, plecy, nogi). */
 const Z_ROZGRZEWKA = { 'klatka': 'klatka', 'plecy': 'plecy', 'nogi przód': 'nogi', 'nogi tył': 'nogi' };
-/** Warianty robione stroną po stronie: zapis serii mówi wtedy „na stronę”. */
-const NA_STRONE = new Set(['T06:wyciag', 'T06:hantel-jednoracz', 'T08:hantel-jednoracz', 'T16:hantel', 'T16:oparcie-lawka', 'T05:hantel-dom',
-  'T11:wyciag', 'T18:mata', 'T19:mata', 'T28:silownia', 'T28:dom']);
 
 /** Warianty slotu do wyboru w danym miejscu, w kolejności preferencji. Na siłowni po wariantach siłownianych idą domowe
  *  (reguła równoważności: wolno wziąć wariant domowy pojedynczego slotu, gdy sprzęt jest zajęty); w domu tylko domowe. */
@@ -133,22 +131,30 @@ export function pozycje516(p516, plan, sesja, kiedy, miejsce, pamiec = {}) {
     const slot = p516.slots[p.slot], k = kat[p.kategoria], w = wariantSlotu(p516, sesja, p.slot, miejsce, pamiec), klucz = w.id + ':' + w.wariant;
     let powt = k.powt || null, czas = null, naStrone = NA_STRONE.has(klucz);
     if (k.wg) {
-      // Stabilizacja: zakres zależy od ćwiczenia. Dla ćwiczenia, którego tabela kategorii nie wymienia (dead bug),
-      // zostaje zakres z jego wiersza w planie 1–4.
-      const wg = k.wg[w.id] || wierszPlanu(plan, w.id, 'codzienny') || {};
+      // Stabilizacja: zakres zależy od ćwiczenia. Dla ćwiczenia, którego tabela kategorii nie wymienia, zostaje zakres
+      // z wersji domowych (spacer z kettlebellem) albo z jego wiersza w planie 1–4 (dead bug).
+      const wg = k.wg[w.id] || opcjaDomowa(plan, w.id, w.wariant) || wierszPlanu(plan, w.id, 'codzienny') || {};
       powt = wg.powt || null; czas = wg.czasSek || null; naStrone = naStrone || !!wg.naStrone;
     // Zakres domowy (do 30) ma sesja robiona w domu oraz wariant domowy bez dokładanego ciężaru wzięty na siłowni:
     // pompek ani odwrotnych spięć nie da się „dociążyć”, więc zakres siłowniany byłby dla nich nie do utrzymania.
-    } else if (miejsce === 'dom' || (w.miejsce === 'dom' && BEZ_OBCIAZENIA.has(w.id))) powt = [Math.max(DOM_POWT[0], powt[0]), DOM_POWT[1]];
-    const bezObc = BEZ_OBCIAZENIA.has(w.id), rir = k.rir && !czas ? k.rir[t] : null;
-    const ostatnia = k.ostatniaSeria && rir != null ? k.ostatniaSeria[t] : null;
+    } else if (miejsce === 'dom' || (w.miejsce === 'dom' && bezObciazenia(w.id, w.wariant))) powt = [Math.max(DOM_POWT[0], powt[0]), DOM_POWT[1]];
+    // Ćwiczenie, któremu dokument wersji domowych podaje własny zakres (podciąganie 3–10, negatywy 3–5 opuszczeń),
+    // bierze go także tutaj: ogólny zakres domowy 8–30 jest dla niego nie do zrobienia. Negatywy nie mają RIR, tylko
+    // warunek końca serii.
+    const wlasna = miejsce === 'dom' && !k.wg ? opcjaDomowa(plan, w.id, w.wariant) : null, zWlasnym = wlasna && wlasna.wlasnyZakres ? wlasna : null;
+    if (zWlasnym) { powt = zWlasnym.powt || null; czas = zWlasnym.czasSek || null; }
+    const bezObc = bezObciazenia(w.id, w.wariant), rir = k.rir && !czas && !(zWlasnym && zWlasnym.koniec) ? k.rir[t] : null;
+    // W domu ćwiczenia, w których upadek grozi utratą techniki albo kontroli ciężaru, nigdy nie idą do upadku
+    // (lista z dokumentu wersji domowych): znika dopisek o ostatniej serii bliżej upadku.
+    const bezUpadku = miejsce === 'dom' && !!plan.dom && plan.dom.bezUpadku.includes(w.id);
+    const ostatnia = k.ostatniaSeria && rir != null && !bezUpadku ? k.ostatniaSeria[t] : null;
     const partia = Z_ROZGRZEWKA[slot.partia] || null, pierwsza = i === 0 || (partia && !byly.has(partia));
     if (partia) byly.add(partia);
     return {
       id: w.id, wariant: w.wariant, modul: MODUL[slot.partia], serie: k.serie[t], powt, czas, rir,
       rirTxt: rir == null ? null : String(rir) + (ostatnia ? ', w ostatniej serii ' + ostatnia : ''),
       // Blok 3, tydzień 3: w ostatniej serii plan dopuszcza zejście do RIR 0–1 (pod warunkiem z reguły „Upadek mięśniowy”).
-      ostatniaSeria: ostatnia || null,
+      ostatniaSeria: ostatnia || null, bezUpadku, tempo: zWlasnym ? zWlasnym.tempo || null : null, koniec: zWlasnym ? zWlasnym.koniec || null : null,
       przerwa: k.przerwaSek[1], naStrone, bezObc, opcja: false, rozgrzewkowa: !!pierwsza && !bezObc, plan: null,
       slot: p.slot, kategoria: p.kategoria, partia: slot.partia, miejsce, uwaga: [p.uwaga, w.uwaga].filter(Boolean).join('; '),
       // Uwaga sesji dotyczy doboru wariantu („inny wariant niż w A”), uwaga wariantu samego ćwiczenia („łokieć do biodra”).

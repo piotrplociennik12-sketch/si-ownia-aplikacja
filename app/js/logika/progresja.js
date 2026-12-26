@@ -35,9 +35,10 @@ export function punktOdniesienia(dane, id, wariant, wizyta) {
 
 /** Czy ostatnim razem spełniony był warunek podniesienia ciężaru z planu: we wszystkich seriach, które były wtedy w planie,
  *  górna granica powtórzeń (albo sekund) i zapas nie mniejszy niż zadany RIR. Brak wpisanego RIR nie blokuje podpowiedzi.
- *  Ćwiczenia bez dokładanego ciężaru nie mają czego podnosić, a wynik z innej sesji (np. wizyty lekkiej) się nie liczy. */
+ *  Ćwiczenia bez dokładanego ciężaru nie mają czego podnosić, chyba że plan podaje dla pozycji własne kroki progresji
+ *  (wersje domowe: pauza, trudniejszy wariant). Wynik z innej sesji (np. wizyty lekkiej) się nie liczy. */
 export function warunekProgresji(c, ostatnie) {
-  if (!ostatnie || !ostatnie.serie.length || c.bezObc || ostatnie.taSamaSesja === false) return false;
+  if (!ostatnie || !ostatnie.serie.length || (c.bezObc && !c.progresja) || ostatnie.taSamaSesja === false) return false;
   const gora = c.czas ? c.czas[1] : c.powt ? c.powt[1] : null;
   const wPlanie = ostatnie.zaplanowane != null ? ostatnie.zaplanowane : c.serie, rir = ostatnie.rirPlan !== undefined && ostatnie.zaplanowane != null ? ostatnie.rirPlan : c.rir;
   if (gora == null || ostatnie.serie.length < wPlanie) return false;

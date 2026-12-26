@@ -3,7 +3,7 @@
 // którą zastępuje, a zakres powtórzeń i przerwę z własnego wiersza w planie. Suwnicę zastępuje para prostowanie i uginanie
 // nóg po 1 serii, tak jak w Sesji B.
 
-import { FUNKCJA, BEZ_OBCIAZENIA, wykluczone } from './nazwy.js';
+import { FUNKCJA, bezObciazenia, wykluczone } from './nazwy.js';
 
 /** Zamienniki dopisane decyzją właściciela, których plan nie podaje na siłownię. Klucz to ćwiczenie z planu.
  *  23.12.2026: po wyłączeniu dipów z asystą prostowanie ramion na wyciągu zastępuje prostowanie ramienia nad głową
@@ -41,7 +41,7 @@ export function zamienniki(plan, c, kontekst = {}) {
 export function pozycjaZamiennika(plan, c, kluczZamiennika, razem, poziom, wariantPlanu) {
   const [id, wariant] = kluczZamiennika.split(':'), b = c.plan || c, w = wierszPlanu(plan, id, wariantPlanu), t = poziom - 1;
   const pierwotna = c.plan || { id: c.id, wariant: c.wariant, modul: c.modul, serie: c.serie, rir: c.rir, rirTxt: c.rirTxt, powt: c.powt, czas: c.czas, przerwa: c.przerwa, naStrone: c.naStrone, bezObc: c.bezObc, opcja: c.opcja, rozgrzewkowa: c.rozgrzewkowa, plan: null };
-  const n = { id, wariant, modul: c.modul, serie: b.serie, rir: b.rir, rirTxt: b.rirTxt, powt: b.powt, czas: null, przerwa: b.przerwa, naStrone: false, bezObc: BEZ_OBCIAZENIA.has(id), opcja: false, rozgrzewkowa: false, plan: pierwotna };
+  const n = { id, wariant, modul: c.modul, serie: b.serie, rir: b.rir, rirTxt: b.rirTxt, powt: b.powt, czas: null, przerwa: b.przerwa, naStrone: false, bezObc: bezObciazenia(id, wariant), opcja: false, rozgrzewkowa: false, plan: pierwotna };
   if (w) {
     if (w.powt) n.powt = w.powt;
     n.czas = w.czasSek || null; n.naStrone = !!w.naStrone; n.przerwa = w.przerwaSek[1];

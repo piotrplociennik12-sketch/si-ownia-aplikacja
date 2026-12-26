@@ -5,7 +5,8 @@ import { stan, teraz, idz, otworzArkusz } from '../stan.js';
 import { dane } from '../baza/magazyn.js';
 import * as W from '../wizyta.js';
 import { liczba, mmss, przerwaTxt, zakres, wielka, mala } from '../logika/tekst.js';
-import { nazwa, nazwaWariantu, NAZWY, maMaszyne, WOLNE_WSTAWANIE_516, krokiWariantu } from '../logika/nazwy.js';
+import { nazwa, nazwaWariantu, NAZWY, maMaszyne, WOLNE_WSTAWANIE_516, krokiWariantu, zNazwami } from '../logika/nazwy.js';
+import { bezpieczenstwoPrzedSeria } from '../logika/dom14.js';
 import { planowa } from '../logika/zamienniki.js';
 import { nazwaSesji } from '../logika/plan516.js';
 import { ikona } from '../komponenty/ikony.js';
@@ -69,12 +70,18 @@ function rirBlok(w) {
   return html`<div class="rir"><span class="t-label">Ile zostało w zapasie?${inne ? ' Ostatnia seria: ' + mala(nazwa({ id: s.cwiczenie, wariant: s.wariant })) + '.' : ''}</span>
     <div class="rir-opts">${[1, 2, 3, 4, 5].map((n) => html`<button class="num" aria-pressed=${s.rir === n} aria-label=${'RIR ' + n + (n === 5 ? ' lub więcej' : '')} @click=${() => W.ustawRir(n)}>${n}${n === 5 ? '+' : ''}</button>`)}</div></div>`;
 }
-/** Co zrobić po osiągnięciu górnej granicy we wszystkich seriach. Na siłowni ciężar idzie poziom wyżej; w sesji planu 5–16
- *  robionej w domu plan każe najpierw wziąć trudniejszy wariant (reguła 4 równoważności dom ↔ siłownia). */
+/** Co zrobić po osiągnięciu górnej granicy we wszystkich seriach. Na siłowni ciężar idzie poziom wyżej. W domu kolejność
+ *  kroków podaje dokument wersji domowych: w planie 1–4 każda pozycja ma własną (pierwszy krok, powtórzenia, jest już
+ *  zrobiony), w planie 5–16 obowiązuje kolejność ogólna (decyzja 3 dokumentu). */
 function progresja(w, c) {
   const od = 'od ' + (c.czas ? c.czas[0] + ' s' : c.powt[0] + ' powtórzeń');
-  const wDomu = c.slot && w.miejsce === 'dom' && stan.plan516 ? stan.plan516.equivalence.find((r) => r.nr === 4) : null;
-  return wDomu ? 'W domu plan każe wtedy wziąć ' + wDomu.opis + '. Dziś ' + od + '.' : 'Dziś ciężar o jeden poziom wyżej, ' + od + '.';
+  if (c.dom && c.progresja) {
+    const kroki = c.progresja.split('→').map((x) => zNazwami(x.trim())).filter(Boolean);
+    if (kroki.length < 2) return 'Z planu: ' + kroki.join('') + '.';
+    return 'Kolejny krok z planu: ' + kroki[1] + (kroki.length > 2 ? ' (potem: ' + kroki.slice(2).join(', ') + ')' : '') + '.';
+  }
+  const wDomu = c.slot && w.miejsce === 'dom' && stan.plan.dom ? stan.plan.dom.progresja : null;
+  return wDomu ? 'W domu plan podaje kolejność: ' + wDomu.slice(1, 4).join('; potem ') + '.' : 'Dziś ciężar o jeden poziom wyżej, ' + od + '.';
 }
 function kontrolkaSerii(w, c, v) {
   const idx = W.biezacyIdx(w), zrobione = W.seriePozycji(w, idx).length, ost = w.roboczy.ost;
@@ -119,10 +126,12 @@ function pierscienPrzerwy(w, c) {
 /** Przypomnienie o powolnym wstawaniu: po poprzednim ćwiczeniu (właśnie z niego wstajesz), po bieżącym albo po obu.
  *  Jedno pole, żeby to samo zdanie nie stało na ekranie dwa razy. */
 function powolneWstawanie(c, poprz, l) {
-  const teraz_ = !!poprz && wolneWstawanie(poprz) && !l.length, potem = wolneWstawanie(c), tekst = stan.plan.bezpieczenstwo.wolneWstawanie.tekst;
+  // „Najpierw usiądź” dotyczy ćwiczeń w leżeniu i klęku; po przysiadach stoi się już na nogach.
+  const teraz_ = !!poprz && wolneWstawanie(poprz) && !poPrzysiadzie(poprz) && !l.length, potem = wolneWstawanie(c), tekst = stan.plan.bezpieczenstwo.wolneWstawanie.tekst;
   if (!teraz_ && !potem) return nothing;
   const zdanie = teraz_ ? tekst + (potem ? ' Tak samo po tej serii.' : '')
-    : c.id === 'T12' ? 'Po serii wstawaj powoli; po suwnicy zawroty są najbardziej prawdopodobne.' : 'Po serii wstawaj powoli: najpierw usiądź na 3–5 s.';
+    : c.id === 'T12' ? 'Po serii wstawaj powoli; po suwnicy zawroty są najbardziej prawdopodobne.'
+      : poPrzysiadzie(c) ? 'Po serii wstawaj powoli.' : 'Po serii wstawaj powoli: najpierw usiądź na 3–5 s.';
   return html`<div class="hint">${ikona('warn')}<span>${zdanie}</span></div>`;
 }
 /** Wskazówki przed pierwszą serią: zadanie zero (pierwszy raz na maszynie) i seria rozgrzewkowa. Jedno pole, żeby
@@ -130,18 +139,39 @@ function powolneWstawanie(c, poprz, l) {
 function wskazowki(c, m, v, l, przerwa) {
   if (l.length || przerwa) return nothing;
   const pierwszyRaz = !m && maMaszyne(c) && !v.ostatnie, zdania = [];
+  const domowa = !!c.dom;
   if (pierwszyRaz) zdania.push('Pierwszy raz na tej maszynie: dotknij „Ustawienie”, zrób zdjęcie z tabliczką i zapisz numer otworu.');
   if (c.rozgrzewkowa) zdania.push('Najpierw seria rozgrzewkowa z ok. połową ciężaru; jej nie zapisujesz.');
   // Uwagi z planu 5–16: do tej pozycji sesji (np. „wariant lżejszy niż w A/C”) i do wariantu ćwiczenia („łokieć do biodra”).
   // Sama informacja o wariancie domyślnym i o superserii nie jest wskazówką: pierwszą widać po ćwiczeniu, drugą w podtytule.
   const zSesji = c.uwagaSesji && !/^superseria/.test(c.uwagaSesji) && !/^domyślnie T\d\d$/.test(c.uwagaSesji) ? c.uwagaSesji.replace(/T\d\d/g, (id) => (NAZWY[id] ? mala(NAZWY[id]) : id)) : null;
-  for (const u of [zSesji, c.uwagaWariantu]) if (u) zdania.push('Z planu: ' + u + '.');
+  for (const u of [zSesji, c.uwagaWariantu ? zNazwami(c.uwagaWariantu) : null]) if (u) zdania.push('Z planu: ' + u + '.');
+  // Ćwiczenie z własnym tempem albo warunkiem końca serii (negatywne podciąganie, deska bokiem w domu).
+  const jakKonczyc = [c.tempo ? 'każde powtórzenie to ' + c.tempo : null, c.koniec].filter(Boolean);
+  if (jakKonczyc.length) zdania.push('Z planu: ' + jakKonczyc.join('; ') + '.');
+  // Wersja domowa planu 1–4 od poziomu 3: ostatnia seria do upadku tam, gdzie tabela autora planu to przewiduje.
+  if (domowa && c.ostatniaSeria) zdania.push('Z planu domowego: ostatnia seria do upadku (RIR ' + c.ostatniaSeria + ')' + (c.serie > 1 ? ', wcześniejsze z zapasem ' + c.rir : '') + '.');
   // Blok 3: ostatnia seria może zejść do RIR 0–1, ale tylko pod warunkiem z planu. Warunek stoi tu dosłownie.
   const upadek = c.ostatniaSeria && stan.plan516 ? stan.plan516.rules.find((r) => r.regula === 'Upadek mięśniowy') : null;
   if (upadek) zdania.push('Z planu: upadek mięśniowy ' + upadek.opis + '.');
   return zdania.length ? html`<div class="hint first">${ikona(pierwszyRaz ? 'cam' : 'info')}<span>${zdania.join(' ')}</span></div>` : nothing;
 }
-function wolneWstawanie(c) { const po = stan.plan.bezpieczenstwo.wolneWstawanie.po; return po.includes(c.id) || po.includes(c.id + ':' + c.wariant) || WOLNE_WSTAWANIE_516.has(c.id); }
+/** Czy pozycja jest na liście (po numerze karty albo po karcie z wariantem). */
+function naLiscie(lista, c) { return !!lista && (lista.includes(c.id) || lista.includes(c.id + ':' + c.wariant)); }
+/** Przysiady i wykroki: dokument wersji domowych każe po nich wstawać powoli, ale nie ma z czego „najpierw usiąść”. */
+function poPrzysiadzie(c) { return !!stan.plan.dom && naLiscie(stan.plan.dom.wolneWstawanie.przysiady, c); }
+function wolneWstawanie(c) {
+  return naLiscie(stan.plan.bezpieczenstwo.wolneWstawanie.po, c) || WOLNE_WSTAWANIE_516.has(c.id)
+    || (!!stan.plan.dom && (naLiscie(stan.plan.dom.wolneWstawanie.lezenie, c) || poPrzysiadzie(c)));
+}
+/** Komunikaty bezpieczeństwa z dokumentu wersji domowych, przed pierwszą serią ćwiczenia robionego w domu: komunikat
+ *  ćwiczenia i, raz na wizytę, komunikat sprzętu. W ciężkiej sesji dochodzi „bez upadku” tam, gdzie plan tak każe. */
+function bezpieczenstwoDomu(w, idx, c, l, przerwa) {
+  if (l.length || przerwa || w.miejsce !== 'dom' || !stan.plan.dom) return nothing;
+  const zdania = bezpieczenstwoPrzedSeria(stan.plan, w.pozycje, w.kolej, idx);
+  if (c.bezUpadku && w.rodzaj !== 'lekka' && !zdania.some((z) => /^Bez upadku/.test(z))) zdania.unshift('Bez upadku: zostaw zapas.');
+  return zdania.length ? html`<div class="hint bezp">${ikona('warn')}<span>${zdania.join(' ')}</span></div>` : nothing;
+}
 function cwiczenie(w) {
   const idx = W.biezacyIdx(w), c = W.biezaca(w), v = W.wartosci(w), l = W.seriePozycji(w, idx), karta = stan.karty[c.id], wn = nazwaWariantu(stan.plan, c.id, c.wariant);
   const m = maszyna(c.id, c.wariant), ost = w.roboczy.ost, poprz = ost && ost.pozycja !== idx ? w.pozycje[ost.pozycja] : null, przerwa = w.roboczy.przerwa;
@@ -156,6 +186,7 @@ function cwiczenie(w) {
       <button class="chip" @click=${() => otworzArkusz({ typ: 'zamien' })}>${ikona('swap', 18)}${w.miejsce !== 'dom' ? 'Zajęta?' : c.slot ? 'Inny wariant' : 'Zamień'}</button>
     </div>
     ${wskazowki(c, m, v, l, przerwa)}
+    ${bezpieczenstwoDomu(w, idx, c, l, przerwa)}
     <div class="sets">${Array.from({ length: c.serie }, (_, i) => { const s = l[i]; return html`<span class="setpill ${s ? 'done' : i === l.length ? 'cur' : ''}">${s ? html`${ikona('check', 14)}${seriaTxt(s)}` : 'seria ' + (i + 1)}</span>`; })}</div>
     ${przerwa ? pierscienPrzerwy(w, c) : kontrolkaSerii(w, c, v)}
     ${powolneWstawanie(c, poprz, l)}

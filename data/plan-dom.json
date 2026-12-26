@@ -1,0 +1,1618 @@
+{
+ "meta": {
+  "zrodlo": "PLAN_wersje_domowe.md",
+  "stanNa": "26.12.2026.",
+  "sha256": "127cc7ad34b164c6b3a43d2dc1eb2451ef6f0523e237f942f48ccc53e65f186f",
+  "opis": "Wersje domowe sesji A, B, L1 i L2: te same sesje, kolejka, poziomy, serie i przerwy co na siłowni; inne ćwiczenia i sprzęt, własny zakres powtórzeń i RIR. Generuje tools/wersje-domowe-z-dokumentu.py."
+ },
+ "sesje": {
+  "A": [
+   {
+    "zamiast": "T09",
+    "partia": "brzuch",
+    "sprzet": "kettlebell lub hantel, mata",
+    "serie": [
+     2,
+     2,
+     3,
+     3
+    ],
+    "przerwaSek": 90,
+    "progresja": "powtórzenia → ciężar (do 18 kg) → ciężar wyżej nad klatką na prostych rękach → pauza 2 s",
+    "opcje": [
+     {
+      "id": "T25",
+      "wariant": "hantel",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       1,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     },
+     {
+      "id": "T25",
+      "wariant": "nogi-krzeslo",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       1,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T01",
+    "partia": "klatka",
+    "sprzet": "mata; hantle",
+    "serie": [
+     2,
+     2,
+     3,
+     3
+    ],
+    "przerwaSek": 120,
+    "progresja": "powtórzenia → pauza 1 s na dole → nogi na krześle → wolne opuszczanie 3 s",
+    "opcje": [
+     {
+      "id": "T15",
+      "wariant": "podloga",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       6,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       4,
+       3,
+       2,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     },
+     {
+      "id": "T31",
+      "wariant": "wyciskanie",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       6,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       4,
+       3,
+       2,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T03",
+    "partia": "najszerszy",
+    "sprzet": "wieża (drążek)",
+    "serie": [
+     2,
+     2,
+     3,
+     3
+    ],
+    "przerwaSek": 120,
+    "progresja": "negatywy → 1–3 pełne powtórzenia + negatywy → pełne serie → nachwyt → wolne opuszczanie 3 s",
+    "opcje": [
+     {
+      "id": "T32",
+      "wariant": "podchwyt",
+      "uwaga": null,
+      "wlasnyZakres": true,
+      "powt": [
+       3,
+       10
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       2,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       null,
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     },
+     {
+      "id": "T33",
+      "wariant": "drazek",
+      "uwaga": "gdy T32 wychodzi na mniej niż 3 powtórzenia",
+      "wlasnyZakres": true,
+      "powt": [
+       3,
+       5
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": "5 s opuszczania",
+      "rir": null,
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": "koniec, gdy opuszczanie < 3 s"
+     }
+    ]
+   },
+   {
+    "zamiast": "T06",
+    "partia": "bok barków",
+    "sprzet": "hantle (lekkie, krok co ok. 1 kg)",
+    "serie": [
+     2,
+     2,
+     3,
+     3
+    ],
+    "przerwaSek": 90,
+    "progresja": "powtórzenia → ciężar → pauza 1 s na górze → wariant leżąc",
+    "opcje": [
+     {
+      "id": "T06",
+      "wariant": "hantle",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       12,
+       25
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       1,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     },
+     {
+      "id": "T06",
+      "wariant": "lezac",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       12,
+       25
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       1,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T07",
+    "partia": "triceps",
+    "sprzet": "hantle, mata",
+    "serie": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "przerwaSek": 90,
+    "progresja": "powtórzenia → ciężar → tempo 3 s → wersja jednorącz",
+    "opcje": [
+     {
+      "id": "T35",
+      "wariant": "hantle",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       2,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     },
+     {
+      "id": "T17",
+      "wariant": "hantel",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       2,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T12",
+    "partia": "nogi przód",
+    "sprzet": "kettlebell; krzesło oparte o ścianę",
+    "serie": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "przerwaSek": 120,
+    "progresja": "powtórzenia → ciężar (do 18 kg) → pauza 2 s na dole → T28 z hantlami",
+    "opcje": [
+     {
+      "id": "T20",
+      "wariant": "kettlebell",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       4,
+       4,
+       3,
+       2
+      ],
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     },
+     {
+      "id": "T28",
+      "wariant": "dom",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       4,
+       4,
+       3,
+       2
+      ],
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     }
+    ]
+   }
+  ],
+  "B": [
+   {
+    "zamiast": "T10",
+    "partia": "brzuch",
+    "sprzet": "wieża; mata",
+    "serie": [
+     2,
+     2,
+     3,
+     3
+    ],
+    "przerwaSek": 90,
+    "progresja": "powtórzenia → pauza 1 s na górze → proste nogi → opuszczanie 3 s",
+    "opcje": [
+     {
+      "id": "T10",
+      "wariant": "wieza",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       15
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       1,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     },
+     {
+      "id": "T24",
+      "wariant": "mata",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       15
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       1,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T11",
+    "partia": "brzuch – stabilizacja",
+    "sprzet": "krótka guma, wieża; kettlebell",
+    "serie": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "przerwaSek": 60,
+    "progresja": "mocniejsza guma → dłuższe utrzymanie (3 s) → stanie bliżej/dalej",
+    "opcje": [
+     {
+      "id": "T11",
+      "wariant": "guma",
+      "uwaga": null,
+      "wlasnyZakres": true,
+      "powt": [
+       10,
+       10
+      ],
+      "czasSek": null,
+      "naStrone": true,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       3,
+       3
+      ],
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     },
+     {
+      "id": "T37",
+      "wariant": "kettlebell",
+      "uwaga": null,
+      "wlasnyZakres": true,
+      "powt": null,
+      "czasSek": [
+       30,
+       30
+      ],
+      "naStrone": true,
+      "tempo": null,
+      "rir": null,
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T02",
+    "partia": "klatka",
+    "sprzet": "hantle, mata",
+    "serie": [
+     2,
+     2,
+     3,
+     3
+    ],
+    "przerwaSek": 90,
+    "progresja": "powtórzenia → ciężar → pauza 1 s w rozciągnięciu",
+    "opcje": [
+     {
+      "id": "T31",
+      "wariant": "rozpietki",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       4,
+       3,
+       2,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     },
+     {
+      "id": "T15",
+      "wariant": "pauza-2s",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       4,
+       3,
+       2,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T04",
+    "partia": "plecy",
+    "sprzet": "kettlebell lub hantel, krzesło",
+    "serie": [
+     2,
+     2,
+     3,
+     3
+    ],
+    "przerwaSek": 120,
+    "progresja": "powtórzenia → ciężar (do 18 kg) → pauza 1 s na górze → tempo 3 s",
+    "opcje": [
+     {
+      "id": "T16",
+      "wariant": "kettlebell",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       8,
+       15
+      ],
+      "czasSek": null,
+      "naStrone": true,
+      "tempo": null,
+      "rir": [
+       4,
+       3,
+       2,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     },
+     {
+      "id": "T16",
+      "wariant": "hantel",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       8,
+       15
+      ],
+      "czasSek": null,
+      "naStrone": true,
+      "tempo": null,
+      "rir": [
+       4,
+       3,
+       2,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T05",
+    "partia": "tył barków",
+    "sprzet": "hantle; krótka guma",
+    "serie": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "przerwaSek": 90,
+    "progresja": "powtórzenia → ciężar → pauza 1 s → mocniejsza guma",
+    "opcje": [
+     {
+      "id": "T05",
+      "wariant": "hantle",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       12,
+       25
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       1,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     },
+     {
+      "id": "T38",
+      "wariant": "guma",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       12,
+       25
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       1,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T08",
+    "partia": "biceps",
+    "sprzet": "hantle",
+    "serie": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "przerwaSek": 90,
+    "progresja": "powtórzenia → ciężar → tempo 3 s w dół",
+    "opcje": [
+     {
+      "id": "T08",
+      "wariant": "hantle",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       1,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     },
+     {
+      "id": "T08",
+      "wariant": "mlotkowy",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       1,
+       1
+      ],
+      "rirZakres": null,
+      "ostatnia": [
+       null,
+       null,
+       "0",
+       "0"
+      ],
+      "bezUpadku": false,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T13",
+    "partia": "nogi przód",
+    "sprzet": "wieża (do podparcia); krzesło",
+    "serie": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "przerwaSek": 90,
+    "progresja": "powtórzenia → większy zakres → wolne opuszczanie 3 s",
+    "opcje": [
+     {
+      "id": "T39",
+      "wariant": "podparcie",
+      "uwaga": "prostowanie nóg nie ma w domu odpowiednika izolowanego; to najbliższy bodziec",
+      "wlasnyZakres": false,
+      "powt": [
+       8,
+       15
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       4,
+       4,
+       3,
+       2
+      ],
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     },
+     {
+      "id": "T28",
+      "wariant": "dom",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       8,
+       15
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       4,
+       4,
+       3,
+       2
+      ],
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T14",
+    "partia": "nogi tył",
+    "sprzet": "ręcznik lub skarpety, gładka podłoga; kettlebell/hantle",
+    "serie": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "przerwaSek": 90,
+    "progresja": "obie nogi → wolny powrót 3 s → jednonóż",
+    "opcje": [
+     {
+      "id": "T40",
+      "wariant": "podloga",
+      "uwaga": "tylko na gładkiej podłodze",
+      "wlasnyZakres": false,
+      "powt": [
+       8,
+       15
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       4,
+       4,
+       3,
+       2
+      ],
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     },
+     {
+      "id": "T27",
+      "wariant": "dom",
+      "uwaga": "inny wzorzec: zawias biodrowy",
+      "wlasnyZakres": false,
+      "powt": [
+       8,
+       15
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       4,
+       4,
+       3,
+       2
+      ],
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     }
+    ]
+   }
+  ],
+  "L1": [
+   {
+    "zamiast": "T09",
+    "partia": "brzuch",
+    "sprzet": "kettlebell lub hantel, mata",
+    "serie": [
+     1,
+     1,
+     2,
+     2
+    ],
+    "przerwaSek": 90,
+    "progresja": "powtórzenia (ciężar jak w A minus 1 krok)",
+    "opcje": [
+     {
+      "id": "T25",
+      "wariant": "hantel",
+      "uwaga": "lżej niż w A",
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       3,
+       3
+      ],
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     },
+     {
+      "id": "T25",
+      "wariant": "nogi-krzeslo",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       3,
+       3
+      ],
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T19",
+    "partia": "brzuch – stabilizacja",
+    "sprzet": "mata",
+    "serie": [
+     1,
+     1,
+     2,
+     2
+    ],
+    "przerwaSek": 45,
+    "progresja": "dłuższe utrzymanie → noga górna uniesiona",
+    "opcje": [
+     {
+      "id": "T19",
+      "wariant": "mata",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": null,
+      "czasSek": [
+       20,
+       40
+      ],
+      "naStrone": true,
+      "tempo": null,
+      "rir": null,
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": "do utraty linii bioder"
+     },
+     {
+      "id": "T18",
+      "wariant": "mata",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       8,
+       10
+      ],
+      "czasSek": null,
+      "naStrone": true,
+      "tempo": null,
+      "rir": null,
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T06",
+    "partia": "bok barków",
+    "sprzet": "hantle",
+    "serie": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "przerwaSek": 90,
+    "progresja": "bez progresji w L (progresja w sesji A)",
+    "opcje": [
+     {
+      "id": "T06",
+      "wariant": "hantle",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       12,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": null,
+      "rirZakres": [
+       3,
+       4
+      ],
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     },
+     {
+      "id": "T06",
+      "wariant": "lezac",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       12,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": null,
+      "rirZakres": [
+       3,
+       4
+      ],
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     }
+    ]
+   }
+  ],
+  "L2": [
+   {
+    "zamiast": "T10",
+    "partia": "brzuch",
+    "sprzet": "wieża; mata",
+    "serie": [
+     1,
+     1,
+     2,
+     2
+    ],
+    "przerwaSek": 90,
+    "progresja": "bez progresji w L (progresja w sesji B)",
+    "opcje": [
+     {
+      "id": "T10",
+      "wariant": "wieza",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       15
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       3,
+       3
+      ],
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     },
+     {
+      "id": "T24",
+      "wariant": "mata",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       10,
+       15
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": [
+       3,
+       3,
+       3,
+       3
+      ],
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T19",
+    "partia": "brzuch – stabilizacja",
+    "sprzet": "mata",
+    "serie": [
+     1,
+     1,
+     2,
+     2
+    ],
+    "przerwaSek": 45,
+    "progresja": "dłuższe utrzymanie",
+    "opcje": [
+     {
+      "id": "T19",
+      "wariant": "mata",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": null,
+      "czasSek": [
+       20,
+       40
+      ],
+      "naStrone": true,
+      "tempo": null,
+      "rir": null,
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": "do utraty linii bioder"
+     },
+     {
+      "id": "T18",
+      "wariant": "mata",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       8,
+       10
+      ],
+      "czasSek": null,
+      "naStrone": true,
+      "tempo": null,
+      "rir": null,
+      "rirZakres": null,
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     }
+    ]
+   },
+   {
+    "zamiast": "T05",
+    "partia": "tył barków",
+    "sprzet": "hantle; krótka guma",
+    "serie": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "przerwaSek": 90,
+    "progresja": "bez progresji w L (progresja w sesji B)",
+    "opcje": [
+     {
+      "id": "T05",
+      "wariant": "hantle",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       12,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": null,
+      "rirZakres": [
+       3,
+       4
+      ],
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     },
+     {
+      "id": "T38",
+      "wariant": "guma",
+      "uwaga": null,
+      "wlasnyZakres": false,
+      "powt": [
+       12,
+       20
+      ],
+      "czasSek": null,
+      "naStrone": false,
+      "tempo": null,
+      "rir": null,
+      "rirZakres": [
+       3,
+       4
+      ],
+      "ostatnia": null,
+      "bezUpadku": true,
+      "koniec": null
+     }
+    ]
+   }
+  ]
+ },
+ "skroconaL": "Wersja skrócona wizyty L w domu: walking pad 15–20 min + 1 seria ćwiczenia nr 1 wizyty (wersja domowa) albo 1 seria T18 Dead bug. Dzień liczy się jako zaliczony.",
+ "progresja": [
+  "powtórzenia do górnej granicy zakresu przy zadanym RIR",
+  "większy ciężar, jeśli sprzęt pozwala (hantle do 10 kg, kettlebell do 18 kg)",
+  "tempo 3 s w dół i pauza 1–2 s w najtrudniejszym punkcie",
+  "trudniejszy wariant (dłuższa dźwignia, jednorącz lub jednonóż, podwyższenie)",
+  "wyższy zakres powtórzeń, do 30, z RIR 0–1 (tylko ćwiczenia z grupy b)"
+ ],
+ "bezUpadku": [
+  "T11",
+  "T17",
+  "T20",
+  "T27",
+  "T28",
+  "T33",
+  "T34",
+  "T35",
+  "T37",
+  "T39",
+  "T40",
+  "T41",
+  "T42"
+ ],
+ "warianty": {
+  "T05": [
+   {
+    "klucz": "hantle",
+    "nazwa": "hantle, w opadzie tułowia",
+    "miejsce": "dom"
+   }
+  ],
+  "T06": [
+   {
+    "klucz": "hantle",
+    "nazwa": "hantle",
+    "miejsce": "dom"
+   },
+   {
+    "klucz": "lezac",
+    "nazwa": "leżąc bokiem na podłodze, jednorącz",
+    "miejsce": "dom"
+   }
+  ],
+  "T08": [
+   {
+    "klucz": "hantle",
+    "nazwa": "hantle",
+    "miejsce": "dom"
+   },
+   {
+    "klucz": "mlotkowy",
+    "nazwa": "hantle, chwyt młotkowy",
+    "miejsce": "dom"
+   }
+  ],
+  "T10": [
+   {
+    "klucz": "wieza",
+    "nazwa": "wieża: oparcie i podpórki",
+    "miejsce": "dom"
+   }
+  ],
+  "T11": [
+   {
+    "klucz": "guma",
+    "nazwa": "krótka guma na słupku wieży",
+    "miejsce": "dom"
+   }
+  ],
+  "T16": [
+   {
+    "klucz": "kettlebell",
+    "nazwa": "kettlebell, oparcie o krzesło",
+    "miejsce": "dom"
+   },
+   {
+    "klucz": "hantel",
+    "nazwa": "hantel, oparcie o krzesło",
+    "miejsce": "dom"
+   }
+  ],
+  "T20": [
+   {
+    "klucz": "kettlebell",
+    "nazwa": "kettlebell przy klatce",
+    "miejsce": "dom"
+   }
+  ],
+  "T23": [
+   {
+    "klucz": "hantel",
+    "nazwa": "kettlebell lub hantel, na podłodze",
+    "miejsce": "dom"
+   }
+  ],
+  "T25": [
+   {
+    "klucz": "hantel",
+    "nazwa": "kettlebell lub hantel na klatce",
+    "miejsce": "dom"
+   },
+   {
+    "klucz": "nogi-krzeslo",
+    "nazwa": "nogi na krześle (90/90)",
+    "miejsce": "dom"
+   }
+  ],
+  "T27": [
+   {
+    "klucz": "dom",
+    "nazwa": "kettlebell lub hantle",
+    "miejsce": "dom"
+   }
+  ],
+  "T28": [
+   {
+    "klucz": "dom",
+    "nazwa": "tylna stopa na krześle",
+    "miejsce": "dom"
+   }
+  ],
+  "T32": [
+   {
+    "klucz": "podchwyt",
+    "nazwa": "drążek wieży, podchwyt",
+    "miejsce": "dom"
+   }
+  ],
+  "T33": [
+   {
+    "klucz": "drazek",
+    "nazwa": "drążek wieży, wejście ze stopnia",
+    "miejsce": "dom"
+   }
+  ],
+  "T34": [
+   {
+    "klucz": "porecze",
+    "nazwa": "poręcze wieży",
+    "miejsce": "dom"
+   }
+  ],
+  "T35": [
+   {
+    "klucz": "hantle",
+    "nazwa": "hantle, na podłodze",
+    "miejsce": "dom"
+   }
+  ],
+  "T36": [
+   {
+    "klucz": "drazek",
+    "nazwa": "drążek wieży",
+    "miejsce": "dom"
+   }
+  ],
+  "T37": [
+   {
+    "klucz": "kettlebell",
+    "nazwa": "kettlebell w jednej ręce",
+    "miejsce": "dom"
+   }
+  ],
+  "T38": [
+   {
+    "klucz": "guma",
+    "nazwa": "krótka guma",
+    "miejsce": "dom"
+   }
+  ],
+  "T39": [
+   {
+    "klucz": "podparcie",
+    "nazwa": "przy słupku wieży",
+    "miejsce": "dom"
+   }
+  ],
+  "T40": [
+   {
+    "klucz": "podloga",
+    "nazwa": "gładka podłoga, ręcznik lub skarpety",
+    "miejsce": "dom"
+   }
+  ],
+  "T41": [
+   {
+    "klucz": "kettlebell",
+    "nazwa": "kettlebell jednorącz",
+    "miejsce": "dom"
+   }
+  ],
+  "T42": [
+   {
+    "klucz": "kettlebell",
+    "nazwa": "kettlebell",
+    "miejsce": "dom"
+   }
+  ]
+ },
+ "sprzet": {
+  "T05:hantle": [
+   "hantle"
+  ],
+  "T06:hantle": [
+   "hantle"
+  ],
+  "T06:lezac": [
+   "hantle"
+  ],
+  "T08:hantle": [
+   "hantle"
+  ],
+  "T08:mlotkowy": [
+   "hantle"
+  ],
+  "T10:wieza": [
+   "wieza"
+  ],
+  "T11:guma": [
+   "guma",
+   "wieza"
+  ],
+  "T15:podloga": [],
+  "T15:pauza-2s": [],
+  "T16:kettlebell": [
+   "kettlebell"
+  ],
+  "T16:hantel": [
+   "hantle"
+  ],
+  "T17:hantel": [
+   "hantle"
+  ],
+  "T18:mata": [],
+  "T19:mata": [],
+  "T20:kettlebell": [
+   "kettlebell"
+  ],
+  "T23:hantel": [
+   "kettlebell",
+   "hantle"
+  ],
+  "T24:mata": [],
+  "T25:hantel": [
+   "kettlebell",
+   "hantle"
+  ],
+  "T25:nogi-krzeslo": [
+   "kettlebell",
+   "hantle"
+  ],
+  "T26:podloga": [],
+  "T27:dom": [
+   "kettlebell",
+   "hantle"
+  ],
+  "T28:dom": [
+   "hantle"
+  ],
+  "T30:krzeslo": [
+   "hantle"
+  ],
+  "T31:wyciskanie": [
+   "hantle"
+  ],
+  "T31:rozpietki": [
+   "hantle"
+  ],
+  "T32:podchwyt": [
+   "wieza"
+  ],
+  "T33:drazek": [
+   "wieza"
+  ],
+  "T34:porecze": [
+   "wieza"
+  ],
+  "T35:hantle": [
+   "hantle"
+  ],
+  "T36:drazek": [
+   "wieza"
+  ],
+  "T37:kettlebell": [
+   "kettlebell"
+  ],
+  "T38:guma": [
+   "guma"
+  ],
+  "T39:podparcie": [
+   "wieza"
+  ],
+  "T40:podloga": [],
+  "T41:kettlebell": [
+   "kettlebell"
+  ],
+  "T42:kettlebell": [
+   "kettlebell"
+  ]
+ },
+ "bezpieczenstwo": {
+  "sprzet": {
+   "hantle": "Przed każdą serią sprawdź, czy zakrętki są dokręcone.",
+   "kettlebell": "Przed każdą serią sprawdź blokadę talerzy. Ćwicz z wolną przestrzenią wokół siebie.",
+   "wieza": "Przed treningiem sprawdź, czy wieża stoi stabilnie i śruby są dokręcone. Maksymalne obciążenie według producenta: 300 kg.",
+   "guma": "Przed serią sprawdź gumę pod kątem pęknięć. Zaczepiaj tylko o słupek wieży, nie o meble. Nie puszczaj napiętej gumy."
+  },
+  "cwiczenia": {
+   "T32": "Wchodź na drążek ze stopnia, nie skacz. Schodź kontrolowanie. W negatywach kończ, gdy nie kontrolujesz opuszczania.",
+   "T33": "Wchodź na drążek ze stopnia, nie skacz. Schodź kontrolowanie. W negatywach kończ, gdy nie kontrolujesz opuszczania.",
+   "T36": "Wchodź na drążek ze stopnia, nie skacz. Schodź kontrolowanie. W negatywach kończ, gdy nie kontrolujesz opuszczania.",
+   "T34": "Bez upadku. Zakres do granicy komfortu barków. Bez odbijania się na dole.",
+   "T41": "Bez upadku. Gdy tracisz kontrolę, opuść kettlebell do barku, nie próbuj go „ratować” nad głową. Nikt nie stoi obok.",
+   "T35": "Bez upadku. Hantle prowadź obok głowy, nie nad twarzą. Odkładaj hantle bokiem na podłogę.",
+   "T17": "Bez upadku. Hantle prowadź obok głowy, nie nad twarzą. Odkładaj hantle bokiem na podłogę.",
+   "T31": "Po serii odłóż hantle bokiem, zanim usiądziesz.",
+   "T20": "Bez upadku.",
+   "T28": "Bez upadku. Krzesło oparte o ścianę.",
+   "T39": "Bez upadku. Trzymaj słupek wieży.",
+   "T27": "Bez upadku. Kończ serię, gdy plecy zaczynają się zaokrąglać.",
+   "T42": "Bez upadku. Kończ serię, gdy plecy zaczynają się zaokrąglać.",
+   "T40": "Tylko na gładkiej podłodze, nie na macie.",
+   "T37": "Wolna trasa, bez przeszkód na podłodze."
+  }
+ },
+ "wolneWstawanie": [
+  "T06:lezac",
+  "T20",
+  "T28",
+  "T35",
+  "T39",
+  "T40"
+ ]
+}

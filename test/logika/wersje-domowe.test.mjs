@@ -1,0 +1,278 @@
+// Domowe wersje sesji A, B, L1 i L2 (dokument autora planu z 26.12.2026): te same sesje, kolejka, poziomy, serie i przerwy
+// co na siłowni; inne ćwiczenia, zakres powtórzeń i RIR. „Dom D” zostaje krótką sesją awaryjną.
+// Uruchomienie: node --test "test/logika/*.test.mjs"
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { plan, plan516, karty, codzienny, podstawowy, puste, ciezka, pelnyTydzienCodzienny } from './pomoc.mjs';
+import { dodajDni } from '../../app/js/logika/czas.js';
+import { planWizyty, sesjaPoId, pozycjeSesji } from '../../app/js/logika/sesja.js';
+import { opcjeDnia, skutekPlanu } from '../../app/js/logika/wybor.js';
+import { literaSesji, wierszDomowy, opcjeDomowe, pozycjaZamiennikaDomowego, kluczPamieci } from '../../app/js/logika/dom14.js';
+import { pozycje516, wariantySlotu } from '../../app/js/logika/plan516.js';
+import { bezObciazenia, wykluczone, wariantyRazem, maMaszyne, nazwa, NAZWY } from '../../app/js/logika/nazwy.js';
+import { pozycjaWKolejce, kolejka as kolejkaSesji } from '../../app/js/logika/harmonogram.js';
+import { kodWizyty, ciezkaDoProgu } from '../../app/js/logika/regularnosc.js';
+
+// Tydzień 1 planu: poniedziałek 21.12.2026 (ciężki, Sesja A), wtorek (L1), środa (Sesja B), czwartek (L2).
+const PON = '2026-12-21', WT = '2026-12-22', SR = '2026-12-23', CZW = '2026-12-24';
+const wDomu = { ...codzienny, miejsce: 'dom' };
+const klucze = (p) => p.pozycje.map((c) => c.id + ':' + c.wariant);
+const idCo = (o) => o.co.map((x) => x.id);
+/** Dane po poniedziałkowej Sesji A: w środę z kolejki wypada Sesja B. */
+function poPoniedzialku(wariant = 'codzienny') { const d = puste(); d.wizyty.push(ciezka(PON, 0, wariant === 'podstawowy' ? { sesja: 'PODST_A' } : {})); return d; }
+/** Dane z pełnymi tygodniami planu od 21.12.2026: `ile` tygodni z kompletem ciężkich sesji (poziom rośnie co tydzień). */
+function poTygodniach(ile) {
+  const dane = puste();
+  for (let i = 0; i < ile; i++) dane.wizyty.push(...pelnyTydzienCodzienny(dodajDni(PON, 7 * i), i % 2, dodajDni));
+  return dane;
+}
+const wszystkieNazwy = wariantyRazem(wariantyRazem(plan.warianty, plan516.warianty), plan.dom.warianty);
+const maNazwe = (id, wariant) => (wszystkieNazwy[id] || []).some((w) => w.klucz === wariant);
+const maKarte = (id) => karty.some((k) => k.id === id);
+
+test('dane: każda pozycja sesji A, B, L1 i L2 w obu wariantach planu ma wersję domową z kartą i nazwą wariantu', () => {
+  for (const id of ['CODZ_A', 'CODZ_B', 'CODZ_L1', 'CODZ_L2', 'PODST_A', 'PODST_B']) {
+    const sesja = sesjaPoId(plan, id);
+    for (const p of sesja.pozycje) {
+      const w = wierszDomowy(plan, id, p.cwiczenie);
+      assert.ok(w, id + ': brak wersji domowej dla ' + p.cwiczenie);
+      assert.ok(w.opcje.length >= 2, id + ' ' + p.cwiczenie + ': wersja i zamiennik');
+      for (const o of w.opcje) {
+        assert.ok(maKarte(o.id), 'karta ' + o.id);
+        assert.ok(maNazwe(o.id, o.wariant), 'nazwa wariantu ' + o.id + ':' + o.wariant);
+        assert.ok(!wykluczone(o.id), 'ćwiczenie wykluczone przez właściciela: ' + o.id);
+        assert.ok(o.powt || o.czasSek, 'cel serii ' + o.id);
+        assert.ok(!maMaszyne({ id: o.id, wariant: o.wariant }), 'sprzęt domowy nie ma ustawienia maszyny: ' + o.id + ':' + o.wariant);
+        assert.ok(o.id + ':' + o.wariant in plan.dom.sprzet, 'sprzęt wariantu ' + o.id + ':' + o.wariant);
+        assert.ok(NAZWY[o.id], 'krótka nazwa ' + o.id);
+      }
+    }
+  }
+  assert.equal(literaSesji('CODZ_L2'), 'L2');
+  assert.equal(literaSesji('PODST_B'), 'B');
+  assert.equal(literaSesji('DOM_D'), null);
+  assert.equal(wierszDomowy(plan, 'DOM_D', 'T15'), null);
+});
+
+test('dane: w danych z dokumentu nie ma imienia właściciela ani znacznika spraw otwartych', () => {
+  const tekst = JSON.stringify(plan.dom) + JSON.stringify(plan516.slots);
+  assert.ok(!/Piotr/.test(tekst));
+  assert.ok(!/DO USTALENIA/.test(tekst));
+});
+
+test('dane planu 5–16: warianty domowe slotów pochodzą z tego samego dokumentu co wersje domowe i mają karty oraz nazwy', () => {
+  assert.equal(plan516.meta.wersjeDomowe.sha256, plan.dom.meta.sha256);
+  for (const [slot, s] of Object.entries(plan516.slots)) {
+    assert.ok(s.dom.length >= 2, slot + ': co najmniej dwa warianty domowe');
+    for (const w of s.dom) {
+      assert.ok(maKarte(w.id) && maNazwe(w.id, w.wariant), slot + ': ' + w.id + ':' + w.wariant);
+      assert.ok(w.id + ':' + w.wariant in plan.dom.sprzet, slot + ': sprzęt ' + w.id + ':' + w.wariant);
+    }
+  }
+  assert.deepEqual(plan516.slots.PL_VERT.dom.map((w) => w.id), ['T32', 'T33', 'T23']);
+  assert.deepEqual(plan516.slots.BRZ_DOL.dom.map((w) => w.id + ':' + w.wariant), ['T10:wieza', 'T36:drazek', 'T24:mata']);
+});
+
+test('dzień ciężki w domu: ta sama Sesja A z kolejki, ćwiczenia i zakresy z tabeli autora planu, serie jak na siłowni', () => {
+  const p = planWizyty(plan, wDomu, puste(), PON, {});
+  assert.deepEqual([p.nazwa, p.sesjaId, p.typ, p.miejsce, p.kolejka, p.zamiast, p.tryb, p.poziom], ['Sesja A', 'CODZ_A', 'ciezka', 'dom', 0, null, 'pelna', 1]);
+  assert.deepEqual(klucze(p), ['T25:hantel', 'T15:podloga', 'T32:podchwyt', 'T06:hantle', 'T35:hantle', 'T20:kettlebell']);
+  const silownia = planWizyty(plan, codzienny, puste(), PON, {});
+  assert.deepEqual(p.pozycje.map((c) => c.serie), silownia.pozycje.map((c) => c.serie));
+  assert.deepEqual(p.pozycje.map((c) => c.przerwa), silownia.pozycje.map((c) => c.przerwa));
+  assert.deepEqual(p.pozycje.map((c) => c.modul), silownia.pozycje.map((c) => c.modul));
+  const [brzuch, pompki, podciaganie, , triceps, przysiad] = p.pozycje;
+  assert.deepEqual([brzuch.powt, brzuch.rir, brzuch.rirTxt, brzuch.ostatniaSeria], [[10, 20], 3, '3', null]);
+  assert.deepEqual([pompki.powt, pompki.rir, pompki.bezObc, pompki.rozgrzewkowa], [[6, 20], 4, true, false]);
+  assert.deepEqual([podciaganie.powt, podciaganie.rir, podciaganie.bezObc], [[3, 10], 3, true]);
+  assert.deepEqual([triceps.powt, triceps.rir, triceps.bezUpadku], [[10, 20], 3, true]);
+  assert.deepEqual([przysiad.powt, przysiad.rir, przysiad.bezUpadku, przysiad.bezObc], [[10, 20], 4, true, false]);
+  // Pozycja pamięta, którą pozycję siłownianą zastępuje: po tym idzie zamiennik i jego zapamiętanie.
+  assert.deepEqual(podciaganie.dom, { sesja: 'A', zamiast: 'T03' });
+  assert.equal(brzuch.rozgrzewkowa, true);
+  // Rozgrzewka: ten sam czas co w sesji, na walking padzie i z jego prędkością z planu.
+  assert.deepEqual(p.rozgrzewka, { co: 'Walking pad', minuty: [10, 15], predkosc: [4, 5.5] });
+  // Wybór siłowni na jeden dzień daje zwykłą Sesję A.
+  assert.deepEqual(klucze(planWizyty(plan, wDomu, puste(), PON, { wybor: { co: 'plan', gdzie: 'silownia' } })).slice(0, 2), ['T09:maszyna', 'T01:maszyna']);
+});
+
+test('dzień ciężki w domu, Sesja B: stabilizacja, strony i ćwiczenia bez dokładanego ciężaru', () => {
+  const p = planWizyty(plan, wDomu, poPoniedzialku(), SR, {});
+  assert.deepEqual([p.nazwa, p.sesjaId, p.kolejka], ['Sesja B', 'CODZ_B', 1]);
+  assert.deepEqual(klucze(p), ['T10:wieza', 'T11:guma', 'T31:rozpietki', 'T16:kettlebell', 'T05:hantle', 'T08:hantle', 'T39:podparcie', 'T40:podloga']);
+  const [kolana, pallof, , wioslo, , , sissy, slizg] = p.pozycje;
+  assert.deepEqual([kolana.bezObc, kolana.powt], [true, [10, 15]]);
+  assert.deepEqual([pallof.powt, pallof.naStrone, pallof.rir, pallof.bezObc], [[10, 10], true, 3, true]);
+  assert.deepEqual([wioslo.powt, wioslo.naStrone, wioslo.bezObc, wioslo.rozgrzewkowa], [[8, 15], true, false, true]);
+  assert.deepEqual([sissy.serie, sissy.bezObc, sissy.bezUpadku], [1, true, true]);
+  assert.equal(sissy.uwagaWariantu, 'prostowanie nóg nie ma w domu odpowiednika izolowanego; to najbliższy bodziec');
+  assert.deepEqual([slizg.serie, slizg.uwagaWariantu], [1, 'tylko na gładkiej podłodze']);
+});
+
+test('od poziomu 3 w domu: niższy RIR i ostatnia seria do upadku tam, gdzie tabela to przewiduje', () => {
+  const p3 = planWizyty(plan, wDomu, poTygodniach(2), dodajDni(PON, 14), {});
+  assert.deepEqual([p3.poziom, p3.nazwa], [3, 'Sesja A']);
+  const [brzuch, pompki, podciaganie, , triceps, przysiad] = p3.pozycje;
+  assert.deepEqual([brzuch.serie, brzuch.rir, brzuch.rirTxt, brzuch.ostatniaSeria], [3, 1, '1, w ostatniej serii 0', '0']);
+  assert.deepEqual([pompki.rir, pompki.rirTxt], [2, '2, w ostatniej serii 0']);
+  // Podciąganie: upadek dopiero na poziomie 4; prostowanie ramion i przysiad nigdy.
+  assert.deepEqual([podciaganie.rir, podciaganie.rirTxt, podciaganie.ostatniaSeria], [2, '2', null]);
+  assert.deepEqual([triceps.rir, triceps.rirTxt, triceps.ostatniaSeria], [2, '2', null]);
+  assert.deepEqual([przysiad.rir, przysiad.ostatniaSeria], [3, null]);
+  const p4 = planWizyty(plan, wDomu, poTygodniach(3), dodajDni(PON, 21), {});
+  assert.deepEqual([p4.poziom, p4.nazwa], [4, 'Sesja B']);
+  const tydzien4 = poTygodniach(3); tydzien4.wizyty.push(ciezka(dodajDni(PON, 21), 1));
+  const a4 = planWizyty(plan, wDomu, tydzien4, dodajDni(PON, 23), {});
+  assert.deepEqual([a4.nazwa, a4.pozycje[2].rirTxt], ['Sesja A', '1, w ostatniej serii 0']);
+});
+
+test('reguła oceny porannej w domu: o serię mniej zdejmuje serię do upadku, a RIR rośnie o 1', () => {
+  const dane = poTygodniach(2), dzien = dodajDni(PON, 14);
+  // Baza z trzech ocen i dzisiejsza o 2 wyższa: korekta „o serię mniej”.
+  for (let i = 3; i >= 1; i--) dane.oceny.push({ dzien: dodajDni(dzien, -i), ocena: 3, flaga: false });
+  dane.oceny.push({ dzien, ocena: 5, flaga: false });
+  const p = planWizyty(plan, wDomu, dane, dzien, {});
+  assert.equal(p.tryb, 'mniej');
+  assert.deepEqual([p.pozycje[0].serie, p.pozycje[0].rir, p.pozycje[0].rirTxt, p.pozycje[0].ostatniaSeria], [2, 2, '2', null]);
+});
+
+test('dzień lekki w domu: domowa wersja wizyty L1 i L2, a nie „walking pad i dead bug”', () => {
+  const l1 = planWizyty(plan, wDomu, puste(), WT, {});
+  assert.deepEqual([l1.nazwa, l1.sesjaId, l1.typ, l1.miejsce, l1.kolejka, l1.zamiast], ['Wizyta L1', 'CODZ_L1', 'lekka', 'dom', null, null]);
+  assert.deepEqual(klucze(l1), ['T25:hantel', 'T19:mata', 'T06:hantle']);
+  const [brzuch, deska, barki] = l1.pozycje;
+  assert.deepEqual([brzuch.serie, brzuch.rir, brzuch.uwagaWariantu, brzuch.ostatniaSeria], [1, 3, 'lżej niż w A', null]);
+  assert.deepEqual([deska.serie, deska.czas, deska.naStrone, deska.rir], [1, [20, 40], true, null]);
+  assert.deepEqual([barki.serie, barki.powt, barki.rirTxt], [2, [12, 20], '3–4']);
+  assert.deepEqual(l1.rozgrzewka, { co: 'Walking pad', minuty: [20, 25], predkosc: [4, 5.5] });
+  const l2 = planWizyty(plan, wDomu, puste(), CZW, {});
+  assert.deepEqual([l2.sesjaId, klucze(l2)], ['CODZ_L2', ['T10:wieza', 'T19:mata', 'T05:hantle']]);
+  // Od poziomu 3 wizyta L ma po 2 serie brzucha, ale nadal bez upadku.
+  const l1p3 = planWizyty(plan, wDomu, poTygodniach(2), dodajDni(WT, 14), {});
+  assert.deepEqual([l1p3.pozycje[0].serie, l1p3.pozycje[0].rirTxt, l1p3.pozycje[0].ostatniaSeria], [2, '3', null]);
+});
+
+test('wersja skrócona w domu: walking pad 15–20 min i jedna seria pierwszego ćwiczenia w wersji domowej', () => {
+  const skrot = planWizyty(plan, wDomu, puste(), WT, { wybor: { co: 'skrot' } });
+  assert.deepEqual([skrot.tryb, skrot.miejsce, skrot.rozgrzewka.co, skrot.rozgrzewka.minuty, klucze(skrot), skrot.pozycje[0].serie], ['skrot', 'dom', 'Walking pad', [15, 20], ['T25:hantel'], 1]);
+  // W wersji skróconej wizyty L plan dopuszcza dead bug zamiast pierwszego ćwiczenia.
+  assert.deepEqual(opcjeDomowe(plan, skrot.pozycje[0], { skroconaL: true }).map((o) => o.id + ':' + o.wariant), ['T25:hantel', 'T25:nogi-krzeslo', 'T18:mata']);
+  const ciezki = planWizyty(plan, wDomu, puste(), PON, { wybor: { co: 'skrot' } });
+  assert.deepEqual([ciezki.tryb, klucze(ciezki), ciezki.rozgrzewka.co], ['skrot', ['T25:hantel'], 'Walking pad']);
+  assert.deepEqual(opcjeDomowe(plan, ciezki.pozycje[0]).map((o) => o.id + ':' + o.wariant), ['T25:hantel', 'T25:nogi-krzeslo']);
+});
+
+test('plan podstawowy w domu: kolejność i liczba serii z planu podstawowego, wersje domowe te same', () => {
+  const u = { ...podstawowy, miejsce: 'dom' };
+  const a = planWizyty(plan, u, puste(), PON, {});
+  assert.deepEqual([a.sesjaId, a.miejsce, a.typ], ['PODST_A', 'dom', 'ciezka']);
+  assert.deepEqual(klucze(a), ['T15:podloga', 'T32:podchwyt', 'T06:hantle', 'T35:hantle', 'T25:hantel', 'T20:kettlebell']);
+  const b = planWizyty(plan, u, poPoniedzialku('podstawowy'), CZW, {});
+  assert.equal(b.sesjaId, 'PODST_B');
+  const silownia = planWizyty(plan, podstawowy, poPoniedzialku('podstawowy'), CZW, {});
+  assert.deepEqual(b.pozycje.map((c) => c.serie), silownia.pozycje.map((c) => c.serie));
+  assert.deepEqual(klucze(b), ['T31:rozpietki', 'T16:kettlebell', 'T05:hantle', 'T08:hantle', 'T10:wieza', 'T11:guma', 'T39:podparcie', 'T40:podloga']);
+  // Wtorek planu podstawowego zostaje walking padem.
+  assert.equal(planWizyty(plan, u, puste(), WT, {}).tryb, 'chod');
+});
+
+test('równoważność: w każdej sesji i na każdym poziomie liczba serii na partię w domu jest taka sama jak na siłowni', () => {
+  for (const u of [codzienny, podstawowy]) for (let tydzien = 0; tydzien < 4; tydzien++) {
+    const dane = poTygodniach(tydzien);
+    if (u.wariant === 'podstawowy') dane.wizyty = dane.wizyty.map((w) => ({ ...w, sesja: w.sesja.replace('CODZ', 'PODST') }));
+    for (let d = 0; d < 7; d++) {
+      const dzien = dodajDni(PON, 7 * tydzien + d);
+      const s = planWizyty(plan, u, dane, dzien, {}), dom = planWizyty(plan, { ...u, miejsce: 'dom' }, dane, dzien, {});
+      const suma = (p) => { const m = {}; for (const c of p.pozycje) m[c.modul] = (m[c.modul] || 0) + c.serie; return m; };
+      assert.deepEqual(suma(dom), suma(s), u.wariant + ' ' + dzien);
+      assert.equal(dom.sesjaId, s.sesjaId, u.wariant + ' ' + dzien);
+    }
+  }
+});
+
+test('zamiennik domowy: lista, pozycja po zamianie i zapamiętany wybór', () => {
+  const p = planWizyty(plan, wDomu, puste(), PON, {}), podciaganie = p.pozycje[2];
+  assert.deepEqual(opcjeDomowe(plan, podciaganie).map((o) => o.id + ':' + o.wariant), ['T32:podchwyt', 'T33:drazek']);
+  const neg = pozycjaZamiennikaDomowego(plan, podciaganie, 'T33:drazek', 1);
+  assert.deepEqual([neg.id, neg.wariant, neg.serie, neg.powt, neg.rir, neg.rirTxt, neg.bezObc, neg.tempo, neg.koniec], ['T33', 'drazek', 2, [3, 5], null, null, true, '5 s opuszczania', 'koniec, gdy opuszczanie < 3 s']);
+  assert.deepEqual(neg.dom, { sesja: 'A', zamiast: 'T03' });
+  assert.equal(neg.uwagaWariantu, 'gdy T32 wychodzi na mniej niż 3 powtórzenia');
+  // Powrót do wersji z planu to ta sama funkcja; nieznany klucz nie daje pozycji.
+  assert.equal(pozycjaZamiennikaDomowego(plan, neg, 'T32:podchwyt', 1).id, 'T32');
+  assert.equal(pozycjaZamiennikaDomowego(plan, podciaganie, 'T01:maszyna', 1), null);
+  assert.equal(pozycjaZamiennikaDomowego(plan, podciaganie, 'T32:podchwyt', 1), null);
+  // Zapamiętany zamiennik wraca przy następnej takiej sesji; w sesji B i przy kluczu, którego już nie ma, zostaje plan.
+  assert.equal(kluczPamieci(podciaganie), 'A:T03');
+  const zPamiecia = planWizyty(plan, wDomu, puste(), PON, { pamiecDom: { 'A:T03': 'T33:drazek', 'A:T09': 'T99:nic', 'B:T10': 'T24:mata' } });
+  assert.deepEqual(klucze(zPamiecia), ['T25:hantel', 'T15:podloga', 'T33:drazek', 'T06:hantle', 'T35:hantle', 'T20:kettlebell']);
+  assert.equal(klucze(planWizyty(plan, wDomu, poPoniedzialku(), SR, { pamiecDom: { 'A:T03': 'T33:drazek', 'B:T10': 'T24:mata' } }))[0], 'T24:mata');
+  // Zamiennik robiony stroną po stronie i spacer na czas.
+  const b = planWizyty(plan, wDomu, poPoniedzialku(), SR, { pamiecDom: { 'B:T11': 'T37:kettlebell', 'B:T13': 'T28:dom' } });
+  assert.deepEqual([b.pozycje[1].czas, b.pozycje[1].naStrone, b.pozycje[1].rir, b.pozycje[1].bezObc], [[30, 30], true, null, false]);
+  assert.deepEqual([b.pozycje[6].id, b.pozycje[6].naStrone, b.pozycje[6].powt], ['T28', true, [8, 15]]);
+});
+
+test('ćwiczenia bez dokładanego ciężaru: masa ciała, guma i wieża; kettlebell i hantle mają ciężar', () => {
+  for (const k of ['T15:podloga', 'T32:podchwyt', 'T33:drazek', 'T34:porecze', 'T36:drazek', 'T38:guma', 'T39:podparcie', 'T40:podloga', 'T11:guma', 'T10:wieza', 'T24:mata']) {
+    const [id, wariant] = k.split(':'); assert.equal(bezObciazenia(id, wariant), true, k);
+  }
+  for (const k of ['T25:hantel', 'T25:nogi-krzeslo', 'T16:kettlebell', 'T37:kettlebell', 'T11:wyciag', 'T20:kettlebell', 'T41:kettlebell']) {
+    const [id, wariant] = k.split(':'); assert.equal(bezObciazenia(id, wariant), false, k);
+  }
+  assert.equal(nazwa({ id: 'T16', wariant: 'kettlebell' }), 'Wiosłowanie kettlebellem');
+  assert.equal(nazwa({ id: 'T32', wariant: 'podchwyt' }), 'Podciąganie na drążku');
+});
+
+test('„Dom D” jako sesja awaryjna: do wyboru w dniu ciężkim, nie zajmuje miejsca w kolejce i nie liczy się do poziomu', () => {
+  const o = opcjeDnia(plan, wDomu, puste(), PON, {});
+  assert.deepEqual(idCo(o), ['plan', 'domd', 'skrot']);
+  assert.deepEqual(o.miejscaDla('domd'), ['dom']);
+  const d = o.plan('domd', 'dom');
+  assert.deepEqual([d.nazwa, d.sesjaId, d.zamiast, d.kolejka, d.awaryjna, d.miejsce, d.typ, d.tryb], ['Dom D', 'DOM_D', 'Sesja A', null, true, 'dom', 'dom', 'pelna']);
+  assert.ok(d.pozycje.length >= 7);
+  assert.match(skutekPlanu(d, o.rezerwa), /Sesja A zostaje następna w kolejce/);
+  // Przy ustawieniu „siłownia” pozycja też jest, a jej miejscem jest dom.
+  const naSilowni = opcjeDnia(plan, codzienny, puste(), PON, { wybor: { co: 'domd' } });
+  assert.deepEqual([idCo(naSilowni).includes('domd'), naSilowni.wybrane], [true, { co: 'domd', gdzie: 'dom' }]);
+  // W dniu lekkim i w dniu walking padu „Dom D” nie ma na liście.
+  assert.ok(!idCo(opcjeDnia(plan, wDomu, puste(), WT, {})).includes('domd'));
+  assert.equal(planWizyty(plan, wDomu, puste(), WT, { wybor: { co: 'domd' } }).sesjaId, 'CODZ_L1');
+  // Zapisana wizyta awaryjna: kratka jak wizyta, ale bez miejsca w kolejce, więc Sesja A zostaje następna.
+  const dane = puste();
+  dane.wizyty.push({ id: 'd1', dzien: PON, rodzaj: 'dom', sesja: 'DOM_D', kolejka: null, stan: 'pelna', zr: 12, ws: 12, miejsce: 'dom' });
+  assert.equal(kodWizyty(dane.wizyty[0]), 'F');
+  assert.equal(ciezkaDoProgu(plan, wDomu, dane.wizyty[0]), false);
+  assert.equal(kolejkaSesji(plan, 'codzienny')[pozycjaWKolejce(plan, 'codzienny', dane, SR, undefined)], 'CODZ_A');
+  assert.equal(planWizyty(plan, wDomu, dane, SR, {}).nazwa, 'Sesja A');
+});
+
+test('plan 5–16 w domu: sesja A bierze pierwsze warianty z nowych list', () => {
+  const kiedy = { blok: 1, tb: 1 };
+  const a = pozycje516(plan516, plan, 'A', kiedy, 'dom', {});
+  assert.deepEqual(a.map((c) => c.id + ':' + c.wariant), ['T25:hantel', 'T15:podloga', 'T32:podchwyt', 'T06:hantle', 'T35:hantle', 'T20:kettlebell']);
+  assert.deepEqual(wariantySlotu(plan516, 'TRICEPS', 'dom').map((w) => w.id), ['T35', 'T17', 'T34', 'T26']);
+  // Ćwiczenia z masą ciała i gumą nie mają pola ciężaru; wiosłowanie kettlebellem jest na stronę.
+  const b = pozycje516(plan516, plan, 'B', kiedy, 'dom', {});
+  const wioslo = b.find((c) => c.slot === 'PL_ROW');
+  assert.deepEqual([wioslo.id + ':' + wioslo.wariant, wioslo.naStrone, wioslo.bezObc], ['T16:kettlebell', true, false]);
+  assert.equal(a.find((c) => c.slot === 'PL_VERT').bezObc, true);
+});
+
+test('plan 5–16 w domu: ćwiczenia z listy „bez upadku” nie dostają dopisku o ostatniej serii, a spacer z kettlebellem jest na czas', () => {
+  const blok3 = { blok: 3, tb: 3 };
+  const a = pozycje516(plan516, plan, 'A', blok3, 'dom', {});
+  const triceps = a.find((c) => c.slot === 'TRICEPS'), barki = a.find((c) => c.slot === 'BARK_BOK');
+  assert.deepEqual([triceps.id, triceps.ostatniaSeria, triceps.rirTxt, triceps.bezUpadku], ['T35', null, String(triceps.rir), true]);
+  assert.deepEqual([barki.id, barki.ostatniaSeria], ['T06', '0–1']);
+  // Na siłowni nic się nie zmienia: prostowanie ramion na wyciągu ma dopisek.
+  assert.equal(pozycje516(plan516, plan, 'A', blok3, 'silownia', {}).find((c) => c.slot === 'TRICEPS').ostatniaSeria, '0–1');
+  const zeStab = Object.entries(plan516.sessions).find(([, s]) => s.pozycje.some((p) => p.slot === 'BRZ_STAB'));
+  const spacer = pozycje516(plan516, plan, zeStab[0], { blok: 1, tb: 1 }, 'dom', { BRZ_STAB: 'T37:kettlebell' }).find((c) => c.slot === 'BRZ_STAB');
+  assert.deepEqual([spacer.id, spacer.czas, spacer.naStrone, spacer.powt, spacer.rir, spacer.bezObc], ['T37', [30, 30], true, null, null, false]);
+});
+
+test('starsze zapisy: sesje „Dom D” i „walking pad i dead bug” z dni sprzed wersji domowych nadal mają swoje pozycje', () => {
+  assert.equal(pozycjeSesji(plan, sesjaPoId(plan, 'DOM_D'), 1, 'codzienny').length, 8);
+  assert.equal(pozycjeSesji(plan, sesjaPoId(plan, 'DOM_L'), 1, 'codzienny').length, 1);
+  assert.equal(kodWizyty({ id: 'x', dzien: PON, rodzaj: 'dom', sesja: 'DOM_L', kolejka: null, stan: 'pelna', zr: 1, ws: 1 }), 'W');
+});

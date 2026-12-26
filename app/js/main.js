@@ -232,8 +232,9 @@ async function start(zachowane = {}) {
         if (hot && hot.snapshot) hot.snapshot(() => ({ dane: baza.dane }));
       }
       const [plan, karty, filmy, wersja, plan516] = pliki;
-      // Ekrany mają jeden spis wariantów sprzętowych: te z planu 1–4 i te, które dopisał plan 5–16.
-      stan.plan = { ...plan, warianty: wariantyRazem(plan.warianty, plan516.warianty) }; stan.plan516 = plan516;
+      // Ekrany mają jeden spis wariantów sprzętowych: te z planu 1–4, te, które dopisał plan 5–16, i nazwy z dokumentu
+      // wersji domowych (nowe warianty oraz nowe opisy tam, gdzie doszedł kettlebell).
+      stan.plan = { ...plan, warianty: wariantyRazem(wariantyRazem(plan.warianty, plan516.warianty), plan.dom ? plan.dom.warianty : null, true) }; stan.plan516 = plan516;
       stan.karty = Object.fromEntries(karty.map((k) => [k.id, k])); stan.filmy = filmy; stan.wersja = wersja;
       stan.wPrzegladarce = !stan.podglad && czyIOS() && !zEkranuGlownego();
       W.domknijZalegle(); sprzatnij();

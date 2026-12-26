@@ -33,6 +33,7 @@ import { superseriaPoSerii, pozycjaWariantu } from './logika/plan516.js';
 import { punktOdniesienia, wartosciStartowe } from './logika/progresja.js';
 import { pozycjaZamiennika, planowa } from './logika/zamienniki.js';
 import { nazwa } from './logika/nazwy.js';
+import { kluczPamieci, pozycjaZamiennikaDomowego, opcjeDomowe } from './logika/dom14.js';
 import { zakres, mala, minutyZ } from './logika/tekst.js';
 import { blokadaEkranu, zwolnijEkran, przygotujDzwiek, sygnal } from './platforma/urzadzenie.js';
 
@@ -91,10 +92,17 @@ export function pamiecWariantow() {
   for (const [k, v] of Object.entries(dane.ustawienia)) if (k.startsWith('w516:') && typeof v === 'string') wynik[k.slice(5)] = v;
   return wynik;
 }
+/** Zapamiętane zamienniki domowe planu 1–4: { 'A:T03': 'T33:drazek' } (klucz: sesja i ćwiczenie siłowniane, które
+ *  pozycja zastępuje). */
+export function pamiecDomowa() {
+  const wynik = {};
+  for (const [k, v] of Object.entries(dane.ustawienia)) if (k.startsWith('wdom:') && typeof v === 'string') wynik[k.slice(5)] = v;
+  return wynik;
+}
 /** Co można dziś wybrać i co jest wybrane (lista do arkusza „Plan na dziś”). */
 export function opcjeNaDzis() {
   const d = dzis();
-  return opcjeDnia(stan.plan, ustawieniaPlanu(), dane, d, { p516: stan.plan516, pamiec: pamiecWariantow(), wybor: wyborDnia(d) });
+  return opcjeDnia(stan.plan, ustawieniaPlanu(), dane, d, { p516: stan.plan516, pamiec: pamiecWariantow(), pamiecDom: pamiecDomowa(), wybor: wyborDnia(d) });
 }
 /** Plan na dziś po wyborze właściciela i po korektach z oceny porannej. */
 export function planNaDzis() { const o = opcjeNaDzis(); return o.plan(o.wybrane.co, o.wybrane.gdzie); }
@@ -271,6 +279,8 @@ export function zacznij() {
       kolejka: p.tryb === 'pelna' || p.tryb === 'mniej' ? p.kolejka : null, zaplanowana: p.zaplanowana,
       tydzien: p.tydzien, poziom: p.poziom, tryb: p.tryb, korekta: p.korekta.rodzaj, zReguly: p.zReguly, naZadanie: p.naZadanie,
       plan: p.generacja, miejsce: p.miejsce, zamiast: p.zamiast || null,
+      // „Dom D” wybrany jako krótka sesja awaryjna zamiast ciężkiej sesji: bez miejsca w kolejce (sesja zostaje następna).
+      ...(p.awaryjna ? { awaryjna: true } : {}),
       // Ciężka sesja z wyboru właściciela (decyzja z 24.12.2026): zapis mówi, że była wybrana ręcznie, a pole `korekta`
       // wyżej, co wynikało tego dnia z oceny porannej. Dzięki temu da się później sprawdzić, jak takie dni się kończyły.
       ...(p.reczna ? { reczna: true } : {}),
@@ -441,6 +451,32 @@ export function zamien(arg) {
   toast(komunikat);
 }
 
+/** Wersja skrócona wizyty lekkiej: plan dopuszcza w niej dead bug zamiast pierwszego ćwiczenia. */
+export function skroconaLekka(w) { return w.tryb === 'skrot' && w.rodzaj === 'lekka'; }
+/** Klucz ustawienia z zapamiętanym zamiennikiem domowym pozycji planu 1–4. */
+export function kluczDomowy(c) { return 'wdom:' + kluczPamieci(c); }
+/** Plan 1–4 w domu: zamiana bieżącego ćwiczenia na zamiennik domowy z tego samego wiersza planu albo powrót do wersji
+ *  z planu („T33:drazek”). Działa na tę wizytę; zapisane serie zostają, a liczba serii i przerwa się nie zmieniają. */
+export function zamienDomowy(kluczNowego) {
+  const w = aktywna(); if (!w) return;
+  const idx = biezacyIdx(w), n = pozycjaZamiennikaDomowego(stan.plan, biezaca(w), kluczNowego, w.poziom, { tryb: w.tryb, skroconaL: skroconaLekka(w) });
+  if (!n) return;
+  const pozycje = w.pozycje.slice(); pozycje[idx] = n;
+  popraw(w, { pozycje, roboczy: { ...w.roboczy, edycja: {} } });
+  stan.arkusz = null;
+  toast('Zamieniono na: ' + mala(nazwa(n)));
+}
+/** Zapamiętuje bieżące ćwiczenie jako stałe dla tej pozycji sesji w domu (np. negatywy zamiast podciągania, dopóki
+ *  podciąganie nie wychodzi) albo cofa zapamiętanie: wtedy następnym razem wraca wersja z planu. */
+export function zapamietajDomowy(wlacz) {
+  const w = aktywna(); if (!w) return;
+  const c = biezaca(w); if (!c.dom) return;
+  // Wersja z planu jest domyślna, więc „zapamiętanie” jej to po prostu usunięcie wcześniejszego wyboru.
+  const pierwsza = opcjeDomowe(stan.plan, c)[0], zPlanu = !!pierwsza && pierwsza.id + ':' + pierwsza.wariant === c.id + ':' + c.wariant;
+  if (wlacz && !zPlanu) { zapiszUstawienie(kluczDomowy(c), c.id + ':' + c.wariant); toast('Zapamiętane dla tej sesji w domu: ' + mala(nazwa(c))); }
+  else { usunUstawienie(kluczDomowy(c)); toast('Następnym razem wraca wersja z planu'); }
+  zmiana();
+}
 /** Klucz ustawienia z zapamiętanym wariantem slotu: osobno dla sesji i miejsca (siłownia, dom). */
 export function kluczWariantu(w, c) { return 'w516:' + w.sesja516 + ':' + c.slot + ':' + w.miejsce; }
 /** Plan 5–16: zamiana bieżącego ćwiczenia na inny wariant tego samego slotu („T29:lawka-skos”). Działa na tę wizytę;

@@ -4,7 +4,11 @@
   "stanNa": "22.12.2026",
   "status": "propozycja do akceptacji",
   "zrodlo": "PLAN_tygodnie_5-16.md",
-  "sha256": "4dde39dcdca61bf5c7351ff0cc7e1b6a59884f100e1d55824da8725f360416b6"
+  "sha256": "4dde39dcdca61bf5c7351ff0cc7e1b6a59884f100e1d55824da8725f360416b6",
+  "wersjeDomowe": {
+   "zrodlo": "PLAN_wersje_domowe.md",
+   "sha256": "127cc7ad34b164c6b3a43d2dc1eb2451ef6f0523e237f942f48ccc53e65f186f"
+  }
  },
  "blocks": [
   {
@@ -57,7 +61,12 @@
     {
      "id": "T15",
      "wariant": "podloga",
-     "uwaga": "potem nogi na podwyższeniu"
+     "uwaga": "nogi na krześle, gdy wychodzi ponad 20 powtórzeń"
+    },
+    {
+     "id": "T34",
+     "wariant": "porecze",
+     "uwaga": "gdy wychodzi co najmniej 6 powtórzeń"
     },
     {
      "id": "T31",
@@ -104,13 +113,17 @@
    ],
    "dom": [
     {
-     "id": "T23",
-     "wariant": "hantel"
+     "id": "T32",
+     "wariant": "podchwyt",
+     "uwaga": "podchwyt, potem nachwyt"
     },
     {
-     "id": "T16",
-     "wariant": "hantel",
-     "uwaga": "łokieć do biodra"
+     "id": "T33",
+     "wariant": "drazek"
+    },
+    {
+     "id": "T23",
+     "wariant": "hantel"
     }
    ]
   },
@@ -134,6 +147,11 @@
    "dom": [
     {
      "id": "T16",
+     "wariant": "kettlebell",
+     "uwaga": "do 18 kg"
+    },
+    {
+     "id": "T16",
      "wariant": "hantel"
     }
    ]
@@ -154,7 +172,11 @@
    "dom": [
     {
      "id": "T05",
-     "wariant": "hantel-dom"
+     "wariant": "hantle"
+    },
+    {
+     "id": "T38",
+     "wariant": "guma"
     }
    ]
   },
@@ -178,7 +200,11 @@
    "dom": [
     {
      "id": "T06",
-     "wariant": "hantel-jednoracz"
+     "wariant": "hantle"
+    },
+    {
+     "id": "T06",
+     "wariant": "lezac"
     }
    ]
   },
@@ -195,6 +221,10 @@
     {
      "id": "T30",
      "wariant": "krzeslo"
+    },
+    {
+     "id": "T41",
+     "wariant": "kettlebell"
     }
    ],
    "doUstalenia": [
@@ -221,7 +251,11 @@
    "dom": [
     {
      "id": "T08",
-     "wariant": "hantel-jednoracz"
+     "wariant": "hantle"
+    },
+    {
+     "id": "T08",
+     "wariant": "mlotkowy"
     }
    ]
   },
@@ -240,8 +274,17 @@
    ],
    "dom": [
     {
+     "id": "T35",
+     "wariant": "hantle"
+    },
+    {
      "id": "T17",
      "wariant": "hantel"
+    },
+    {
+     "id": "T34",
+     "wariant": "porecze",
+     "uwaga": "gdy nie ma ich już w tej sesji jako wyciskania na klatkę"
     },
     {
      "id": "T26",
@@ -265,7 +308,12 @@
    "dom": [
     {
      "id": "T25",
-     "wariant": "hantel"
+     "wariant": "hantel",
+     "uwaga": "kettlebell do 18 kg"
+    },
+    {
+     "id": "T25",
+     "wariant": "nogi-krzeslo"
     }
    ]
   },
@@ -279,6 +327,14 @@
     }
    ],
    "dom": [
+    {
+     "id": "T10",
+     "wariant": "wieza"
+    },
+    {
+     "id": "T36",
+     "wariant": "drazek"
+    },
     {
      "id": "T24",
      "wariant": "mata"
@@ -304,6 +360,14 @@
      "wariant": "mata"
     },
     {
+     "id": "T11",
+     "wariant": "guma"
+    },
+    {
+     "id": "T37",
+     "wariant": "kettlebell"
+    },
+    {
      "id": "T18",
      "wariant": "mata"
     }
@@ -325,11 +389,16 @@
    "dom": [
     {
      "id": "T20",
-     "wariant": "hantel"
+     "wariant": "kettlebell"
     },
     {
      "id": "T28",
-     "wariant": "dom"
+     "wariant": "dom",
+     "uwaga": "z hantlami"
+    },
+    {
+     "id": "T39",
+     "wariant": "podparcie"
     }
    ]
   },
@@ -350,6 +419,15 @@
     {
      "id": "T27",
      "wariant": "dom"
+    },
+    {
+     "id": "T42",
+     "wariant": "kettlebell"
+    },
+    {
+     "id": "T40",
+     "wariant": "podloga",
+     "uwaga": "tylko na gładkiej podłodze"
     }
    ]
   }

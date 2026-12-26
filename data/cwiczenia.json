@@ -1200,5 +1200,318 @@
       }
     ],
     "media": []
+  },
+  {
+    "id": "T32",
+    "name": "Podciąganie na drążku (podchwyt i nachwyt)",
+    "muscles": [
+      "Najszerszy grzbietu",
+      "biceps"
+    ],
+    "place": "Slot PL_VERT.",
+    "setup": "chwyt podchwytem (dłonie do siebie) na szerokość barków; nachwyt nieco szerzej niż barki. Wejdź na drążek ze stopnia lub podstawy wieży, nie skacz.",
+    "steps": [
+      "Z pełnego zwisu ściągnij barki w dół.",
+      "Ciągnij łokcie w stronę bioder, aż broda znajdzie się nad drążkiem.",
+      "Opuszczaj się ok. 2 s do pełnego wyprostu rąk."
+    ],
+    "goodIf": "ciało się nie buja, a każde powtórzenie zaczyna się z pełnego zwisu.",
+    "errors": [
+      {
+        "error": "Bujanie i wymach nogami",
+        "fix": "nogi lekko przed sobą, napięty brzuch."
+      },
+      {
+        "error": "Niepełny zakres (połowa ruchu)",
+        "fix": "mniej powtórzeń, pełny zwis na dole."
+      },
+      {
+        "error": "Barki przy uszach na dole",
+        "fix": "najpierw ściągnij barki w dół."
+      }
+    ],
+    "notes": [],
+    "media": []
+  },
+  {
+    "id": "T33",
+    "name": "Negatywne podciąganie",
+    "muscles": [
+      "Najszerszy grzbietu",
+      "biceps"
+    ],
+    "place": "Slot PL_VERT, gdy T32 < 3 powtórzeń.",
+    "setup": "wejdź na stopień lub krzesło tak, żeby broda była nad drążkiem, chwyt podchwytem.",
+    "steps": [
+      "Zdejmij stopy z podparcia, utrzymując brodę nad drążkiem.",
+      "Opuszczaj się powoli, ok. 5 s, do pełnego zwisu.",
+      "Stań z powrotem na podparciu; nie podciągaj się z dołu."
+    ],
+    "goodIf": "opuszczanie jest równe przez cały zakres.",
+    "errors": [
+      {
+        "error": "Szybkie „spadnięcie” w drugiej połowie",
+        "fix": "zakończ serię, gdy opuszczanie trwa < 3 s."
+      },
+      {
+        "error": "Wskakiwanie zamiast wejścia",
+        "fix": "wyższe podparcie."
+      }
+    ],
+    "notes": [],
+    "media": []
+  },
+  {
+    "id": "T34",
+    "name": "Dipy na poręczach (bez asysty)",
+    "muscles": [
+      "Klatka (dolna część)",
+      "triceps",
+      "przód barków"
+    ],
+    "place": "Sloty KL_PRESS, TRICEPS.",
+    "setup": "chwyć poręcze, wyprostuj ręce, barki w dół, nogi lekko zgięte.",
+    "steps": [
+      "Opuszczaj się ok. 2 s, lekko pochylony do przodu, do momentu, gdy ramiona są mniej więcej równoległe do podłogi albo do granicy komfortu barków.",
+      "Wypchnij się do wyprostu rąk."
+    ],
+    "goodIf": "barki zostają nisko, a w przedniej części barku nie ma bólu.",
+    "errors": [
+      {
+        "error": "Zbyt głębokie zejście, ucisk z przodu barku",
+        "fix": "mniejszy zakres."
+      },
+      {
+        "error": "Barki przy uszach",
+        "fix": "zakończ serię wcześniej."
+      },
+      {
+        "error": "Odbijanie się na dole",
+        "fix": "pauza 1 s."
+      }
+    ],
+    "notes": [],
+    "media": []
+  },
+  {
+    "id": "T35",
+    "name": "Prostowanie ramion leżąc z hantlami (na podłodze)",
+    "muscles": [
+      "Triceps"
+    ],
+    "place": "Slot TRICEPS.",
+    "setup": "leżysz na plecach na macie, kolana ugięte; hantle nad barkami na prostych rękach, chwyt neutralny (dłonie do siebie).",
+    "steps": [
+      "Zginaj łokcie, opuszczając hantle obok głowy (nie nad twarz), ok. 2 s.",
+      "Prostuj łokcie do pełnego wyprostu."
+    ],
+    "goodIf": "ramiona są nieruchome, porusza się tylko przedramię.",
+    "errors": [
+      {
+        "error": "Łokcie rozjeżdżają się na boki",
+        "fix": "lżej, łokcie skierowane w sufit."
+      },
+      {
+        "error": "Ruch ramion (jak pullover)",
+        "fix": "zablokuj ramiona."
+      },
+      {
+        "error": "Hantle nad twarzą",
+        "fix": "prowadź je obok głowy."
+      }
+    ],
+    "notes": [],
+    "media": []
+  },
+  {
+    "id": "T36",
+    "name": "Unoszenie kolan w zwisie na drążku",
+    "muscles": [
+      "Brzuch (dolna część)",
+      "zginacze bioder"
+    ],
+    "place": "Slot BRZ_DOL.",
+    "setup": "zwis na drążku nachwytem, barki lekko ściągnięte w dół.",
+    "steps": [
+      "Unieś kolana do klatki, podwijając miednicę na górze.",
+      "Opuszczaj powoli, bez bujania."
+    ],
+    "goodIf": "ciało się nie buja, a miednica zwija się na górze.",
+    "errors": [
+      {
+        "error": "Bujanie",
+        "fix": "pauza w zwisie przed każdym powtórzeniem."
+      },
+      {
+        "error": "Seria kończy się przez chwyt, nie przez brzuch",
+        "fix": "wróć do T10 na wieży."
+      }
+    ],
+    "notes": [],
+    "media": []
+  },
+  {
+    "id": "T37",
+    "name": "Spacer z kettlebellem w jednej ręce",
+    "muscles": [
+      "Mięśnie skośne",
+      "stabilizacja tułowia",
+      "chwyt"
+    ],
+    "place": "Slot BRZ_STAB.",
+    "setup": "kettlebell w jednej ręce przy boku, stoisz prosto.",
+    "steps": [
+      "idź spokojnym krokiem 20–30 m (lub 30 s w miejscu), utrzymując tułów pionowo; zmień rękę."
+    ],
+    "goodIf": "tułów nie przechyla się w stronę kettlebella, a bark nie opada.",
+    "errors": [
+      {
+        "error": "Przechylanie się",
+        "fix": "lżejszy kettlebell."
+      },
+      {
+        "error": "Ciężar „obija” nogę",
+        "fix": "odsuń rękę minimalnie od ciała."
+      }
+    ],
+    "notes": [],
+    "media": []
+  },
+  {
+    "id": "T38",
+    "name": "Rozciąganie krótkiej gumy przed sobą",
+    "muscles": [
+      "Tył barków",
+      "górna część pleców"
+    ],
+    "place": "Slot BARK_TYL.",
+    "setup": "krótka guma trzymana oburącz przed klatką, ręce prawie proste, chwyt na szerokość barków.",
+    "steps": [
+      "Rozciągnij gumę na boki, aż dotknie klatki; łokcie prawie proste.",
+      "Pauza 1 s, powrót pod kontrolą."
+    ],
+    "goodIf": "pracuje tył barków, a barki nie unoszą się do uszu.",
+    "errors": [
+      {
+        "error": "Zginanie łokci",
+        "fix": "słabsza guma."
+      },
+      {
+        "error": "Wygięcie lędźwi",
+        "fix": "napnij brzuch."
+      }
+    ],
+    "notes": [],
+    "media": []
+  },
+  {
+    "id": "T39",
+    "name": "Przysiad sissy z podparciem",
+    "muscles": [
+      "Czworogłowe uda"
+    ],
+    "place": "Slot NOGI_PRZOD; najbliższy domowy bodziec zamiast T13.",
+    "setup": "stań przy wieży, trzymaj słupek jedną ręką, stopy na szerokość bioder.",
+    "steps": [
+      "Wspinając się na palce, przesuń kolana do przodu i odchyl tułów do tyłu, utrzymując linię kolana–biodra–barki.",
+      "Zejdź tak nisko, jak pozwala kontrola, ok. 2–3 s.",
+      "Wróć, prostując kolana."
+    ],
+    "goodIf": "biodra są wyprostowane, a pracują głównie przednie mięśnie uda.",
+    "errors": [
+      {
+        "error": "Zginanie bioder (zwykły przysiad)",
+        "fix": "biodra do przodu."
+      },
+      {
+        "error": "Ból w kolanach",
+        "fix": "mniejszy zakres albo T28."
+      }
+    ],
+    "notes": [],
+    "media": []
+  },
+  {
+    "id": "T40",
+    "name": "Ślizgowe uginanie nóg leżąc",
+    "muscles": [
+      "Tył uda"
+    ],
+    "place": "Slot NOGI_TYL; domowy odpowiednik T14 (wymaga gładkiej podłogi).",
+    "setup": "leżysz na plecach, pięty na ręczniku lub w skarpetach na gładkiej podłodze, nogi proste.",
+    "steps": [
+      "Unieś biodra.",
+      "Przyciągnij pięty do pośladków, utrzymując biodra w górze.",
+      "Wysuwaj nogi powoli, ok. 3 s, do prostych."
+    ],
+    "goodIf": "biodra nie opadają podczas przyciągania.",
+    "errors": [
+      {
+        "error": "Opadanie bioder",
+        "fix": "mniejszy zakres."
+      },
+      {
+        "error": "Szarpanie przy powrocie",
+        "fix": "wolniej."
+      }
+    ],
+    "notes": [],
+    "media": []
+  },
+  {
+    "id": "T41",
+    "name": "Wyciskanie kettlebella jednorącz nad głowę",
+    "muscles": [
+      "Przód i bok barków",
+      "triceps"
+    ],
+    "place": "Slot BARK_PRESS.",
+    "setup": "kettlebell w pozycji przy barku (rączka w dłoni, kula na przedramieniu), nadgarstek prosty, stopy na szerokość bioder.",
+    "steps": [
+      "Napnij brzuch i pośladki.",
+      "Wypchnij kettlebell nad głowę do pełnego wyprostu, ramię przy uchu.",
+      "Opuszczaj ok. 2 s do pozycji przy barku."
+    ],
+    "goodIf": "tułów się nie wygina, a nadgarstek jest prosty.",
+    "errors": [
+      {
+        "error": "Wygięcie lędźwi",
+        "fix": "lżej, mocniej napięty brzuch."
+      },
+      {
+        "error": "Nadgarstek wygięty do tyłu",
+        "fix": "mocniejszy chwyt, kula wyżej na przedramieniu."
+      }
+    ],
+    "notes": [],
+    "media": []
+  },
+  {
+    "id": "T42",
+    "name": "Martwy ciąg na jednej nodze z kettlebellem",
+    "muscles": [
+      "Tył uda",
+      "pośladki"
+    ],
+    "place": "Slot NOGI_TYL.",
+    "setup": "kettlebell w ręce po stronie nogi wykrocznej, stoisz na jednej nodze, kolano lekko ugięte; druga ręka może trzymać słupek wieży.",
+    "steps": [
+      "Pochylaj tułów, cofając biodro; wolna noga idzie do tyłu w linii z tułowiem.",
+      "Zejdź do mocnego rozciągnięcia z tyłu uda.",
+      "Wróć, wypychając biodro do przodu."
+    ],
+    "goodIf": "biodra zostają równo, a plecy proste.",
+    "errors": [
+      {
+        "error": "Rotacja bioder",
+        "fix": "palce nogi tylnej w dół."
+      },
+      {
+        "error": "Utrata równowagi",
+        "fix": "trzymaj słupek wieży."
+      }
+    ],
+    "notes": [],
+    "media": []
   }
 ]

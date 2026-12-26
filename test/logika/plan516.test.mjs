@@ -8,10 +8,11 @@ import { plan, plan516, karty } from './pomoc.mjs';
 const TYGODNIE = Array.from({ length: 12 }, (_, i) => 5 + i);
 
 test('plan 5–16: każdy wariant slotu ma kartę ćwiczenia i wpis w rejestrze wariantów', () => {
-  const wRejestrze = (id, klucz) => [...(plan.warianty[id] || []), ...(plan516.warianty[id] || [])].some((w) => w.klucz === klucz);
+  // Rejestr wariantów: plan 1–4, plan 5–16 i nazwy z dokumentu wersji domowych.
+  const wRejestrze = (id, klucz) => [...(plan.warianty[id] || []), ...(plan516.warianty[id] || []), ...(plan.dom.warianty[id] || [])].some((w) => w.klucz === klucz);
   assert.equal(Object.keys(plan516.slots).length, 14);
   for (const [sid, s] of Object.entries(plan516.slots)) {
-    assert.ok(s.silownia.length >= 1 && s.dom.length >= 1, sid + ' ma wariant na siłownię i do domu');
+    assert.ok(s.silownia.length >= 1 && s.dom.length >= 2, sid + ' ma wariant na siłownię i co najmniej dwa do domu');
     for (const w of [...s.silownia, ...s.dom]) {
       assert.ok(karty.some((k) => k.id === w.id), sid + ': brak karty ' + w.id);
       assert.ok(wRejestrze(w.id, w.wariant), sid + ': brak wariantu ' + w.id + ':' + w.wariant + ' w rejestrze');
@@ -95,7 +96,13 @@ test('karty T23–T31: komplet opisów; film mają T27–T30, a T23–T26 i T31 
     assert.equal(film.length, n >= 27 && n <= 30 ? 1 : 0, 'T' + n + ': film');
     assert.doesNotMatch(JSON.stringify(k), /DO USTALENIA/, 'T' + n + ': znacznik otwartej sprawy nie trafia na kartę');
   }
-  assert.equal(karty.length, 31);
+  // Karty T32–T42 doszły z dokumentu wersji domowych.
+  assert.equal(karty.length, 42);
+  for (let n = 32; n <= 42; n++) {
+    const k = karty.find((x) => x.id === 'T' + n);
+    assert.ok(k && k.name && k.setup && k.steps.length >= 1 && k.goodIf && k.errors.length >= 2, 'T' + n + ': ustawienie, wykonanie, „dobrze, jeśli” i błędy');
+    assert.doesNotMatch(JSON.stringify(k), /DO USTALENIA|Piotr/, 'T' + n);
+  }
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -166,8 +173,13 @@ test('sesja w domu: te same sloty, serie i RIR, warianty domowe i zakres powtór
   const sil = pozycje516(plan516, plan, 'A', kiedy(5), 'silownia'), dom = pozycje516(plan516, plan, 'A', kiedy(5), 'dom');
   assert.deepEqual(dom.map((c) => [c.slot, c.serie, c.rir]), sil.map((c) => [c.slot, c.serie, c.rir]));
   assert.deepEqual(klucze(sil), ['T09:maszyna', 'T01:maszyna', 'T03:wyciag', 'T06:maszyna', 'T07:wyciag', 'T12:suwnica']);
-  assert.deepEqual(klucze(dom), ['T25:hantel', 'T15:podloga', 'T23:hantel', 'T06:hantel-jednoracz', 'T17:hantel', 'T20:hantel']);
+  assert.deepEqual(klucze(dom), ['T25:hantel', 'T15:podloga', 'T32:podchwyt', 'T06:hantle', 'T35:hantle', 'T20:kettlebell']);
   assert.ok(dom.every((c) => c.miejsce === 'dom') && sil.every((c) => c.miejsce === 'silownia'));
+  // Podciąganie ma zakres z dokumentu wersji domowych (3–10), a nie ogólny zakres domowy; negatywy mają 3–5 opuszczeń
+  // i warunek końca serii zamiast RIR.
+  assert.deepEqual(dom.find((c) => c.slot === 'PL_VERT').powt, [3, 10]);
+  const neg = pozycje516(plan516, plan, 'A', kiedy(5), 'dom', { PL_VERT: 'T33:drazek' }).find((c) => c.slot === 'PL_VERT');
+  assert.deepEqual([neg.id, neg.powt, neg.rir, neg.rirTxt, neg.tempo, neg.koniec, neg.serie], ['T33', [3, 5], null, null, '5 s opuszczania', 'koniec, gdy opuszczanie < 3 s', dom.find((c) => c.slot === 'PL_VERT').serie]);
   // Siłownia: zakres z kategorii. Dom: od dolnej granicy kategorii (nie mniej niż 8) do 30.
   assert.deepEqual(sil.find((c) => c.slot === 'KL_PRESS').powt, [8, 12]);
   assert.deepEqual(dom.find((c) => c.slot === 'KL_PRESS').powt, [8, 30]);
@@ -175,7 +187,8 @@ test('sesja w domu: te same sloty, serie i RIR, warianty domowe i zakres powtór
   assert.deepEqual(pozycje516(plan516, plan, 'A', kiedy(9), 'dom').find((c) => c.slot === 'KL_PRESS').powt, [8, 30], 'blok 2: 6–10 na siłowni, w domu od 8');
   // Ćwiczenia bez dokładanego ciężaru i jednostronne są oznaczone, żeby zapis serii pytał o właściwe rzeczy.
   assert.equal(dom.find((c) => c.id === 'T15').bezObc, true);
-  assert.equal(dom.find((c) => c.id === 'T06').naStrone, true);
+  assert.equal(dom.find((c) => c.id === 'T06').naStrone, false, 'wznosy z dwoma hantlami idą oburącz');
+  assert.equal(pozycje516(plan516, plan, 'A', kiedy(5), 'dom', { BARK_BOK: 'T06:lezac' }).find((c) => c.slot === 'BARK_BOK').naStrone, true);
   assert.equal(sil.find((c) => c.id === 'T06').naStrone, false);
 });
 
@@ -235,14 +248,16 @@ test('dwie sesje rdzenia nie wypadają dzień po dniu: po rdzeniu wczoraj dziś 
 test('sesja C bierze inne warianty niż A, a biceps i triceps tworzą w niej superserię', () => {
   const c = pozycje516(plan516, plan, 'C', kiedy(5), 'silownia'), cDom = pozycje516(plan516, plan, 'C', kiedy(5), 'dom');
   assert.deepEqual(klucze(c), ['T09:wyciag-kleczac', 'T29:lawka-skos', 'T03:talerze', 'T30:lawka-pion', 'T06:maszyna', 'T08:maszyna', 'T07:wyciag']);
-  assert.deepEqual(klucze(cDom), ['T25:hantel', 'T31:wyciskanie', 'T16:hantel', 'T30:krzeslo', 'T06:hantel-jednoracz', 'T08:hantel-jednoracz', 'T17:hantel']);
+  // W domu klatka ma w C inny wariant niż w A (wyciskanie hantli zamiast pompek); podciąganie zostaje, a uwaga sesji
+  // każe wziąć inny chwyt.
+  assert.deepEqual(klucze(cDom), ['T25:hantel', 'T31:wyciskanie', 'T32:podchwyt', 'T30:krzeslo', 'T06:hantle', 'T08:hantle', 'T35:hantle']);
   const bi = c.findIndex((x) => x.slot === 'BICEPS'), tri = c.findIndex((x) => x.slot === 'TRICEPS');
   assert.deepEqual(c[bi].superseria, { z: tri, pierwsza: true, przerwa: 60 });
   assert.deepEqual(c[tri].superseria, { z: bi, pierwsza: false, przerwa: 90 });
   assert.equal(pozycje516(plan516, plan, 'A', kiedy(5), 'silownia').some((x) => x.superseria), false);
   // Uwaga z planu jest przy pozycji; wariant slotu z dopiskiem przenosi dopisek.
   assert.match(c.find((x) => x.slot === 'KL_PRESS').uwaga, /inny wariant niż w A/);
-  assert.match(cDom.find((x) => x.slot === 'PL_VERT').uwaga, /łokieć do biodra/);
+  assert.match(cDom.find((x) => x.slot === 'PL_VERT').uwaga, /inny chwyt lub maszyna niż w A; podchwyt, potem nachwyt/);
 });
 
 test('wariant wybrany wcześniej w slocie zostaje; nieznany albo z innego slotu jest pomijany', () => {
@@ -252,11 +267,11 @@ test('wariant wybrany wcześniej w slocie zostaje; nieznany albo z innego slotu 
   assert.equal(c.find((x) => x.slot === 'BICEPS').id, 'T08');
   // Na siłowni wolno wziąć wariant domowy slotu (reguła równoważności 5); w domu wariantu siłownianego nie ma.
   assert.equal(klucze(pozycje516(plan516, plan, 'A', kiedy(5), 'silownia', { PL_VERT: 'T23:hantel' }))[2], 'T23:hantel');
-  assert.equal(klucze(pozycje516(plan516, plan, 'A', kiedy(5), 'dom', { PL_VERT: 'T03:wyciag' }))[2], 'T23:hantel');
-  assert.deepEqual(wariantySlotu(plan516, 'PL_VERT', 'silownia').map((w) => w.id + ':' + w.wariant), ['T03:wyciag', 'T03:talerze', 'T23:hantel', 'T16:hantel']);
-  assert.deepEqual(wariantySlotu(plan516, 'PL_VERT', 'dom').map((w) => w.id + ':' + w.wariant), ['T23:hantel', 'T16:hantel']);
+  assert.equal(klucze(pozycje516(plan516, plan, 'A', kiedy(5), 'dom', { PL_VERT: 'T03:wyciag' }))[2], 'T32:podchwyt');
+  assert.deepEqual(wariantySlotu(plan516, 'PL_VERT', 'silownia').map((w) => w.id + ':' + w.wariant), ['T03:wyciag', 'T03:talerze', 'T32:podchwyt', 'T33:drazek', 'T23:hantel']);
+  assert.deepEqual(wariantySlotu(plan516, 'PL_VERT', 'dom').map((w) => w.id + ':' + w.wariant), ['T32:podchwyt', 'T33:drazek', 'T23:hantel']);
   // Ten sam wariant bywa na liście siłownianej i domowej slotu (deska bokiem): na siłowni pokazuje się raz.
-  assert.deepEqual(wariantySlotu(plan516, 'BRZ_STAB', 'silownia').map((w) => w.id + ':' + w.wariant), ['T11:wyciag', 'T19:mata', 'T18:mata']);
+  assert.deepEqual(wariantySlotu(plan516, 'BRZ_STAB', 'silownia').map((w) => w.id + ':' + w.wariant), ['T11:wyciag', 'T19:mata', 'T11:guma', 'T37:kettlebell', 'T18:mata']);
   for (const slot of Object.keys(plan516.slots)) { const k = wariantySlotu(plan516, slot, 'silownia').map((w) => w.id + ':' + w.wariant); assert.equal(new Set(k).size, k.length, slot); }
 });
 
@@ -299,7 +314,7 @@ test('zamiana wariantu w slocie: nowe ćwiczenie bierze własny zakres, a liczb�
   // Na siłowni wolno wziąć wariant domowy slotu. Ćwiczenie bez ciężaru (pompki) nie ma czym dobrać obciążenia, więc dostaje
   // zakres domowy do 30 i nie ma serii rozgrzewkowej; wariant domowy z hantlem zostaje przy zakresie siłownianym.
   const pompki = pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'silownia', klatka, 'T15:podloga');
-  assert.deepEqual([pompki.id, pompki.powt, pompki.bezObc, pompki.rozgrzewkowa, pompki.uwaga], ['T15', [8, 30], true, false, 'domyślnie T01; potem nogi na podwyższeniu']);
+  assert.deepEqual([pompki.id, pompki.powt, pompki.bezObc, pompki.rozgrzewkowa, pompki.uwaga], ['T15', [8, 30], true, false, 'domyślnie T01; nogi na krześle, gdy wychodzi ponad 20 powtórzeń']);
   assert.deepEqual(pozycjaWariantu(plan516, plan, 'A', kiedy(5), 'silownia', klatka, 'T31:wyciskanie').powt, [8, 12]);
   assert.deepEqual(pozycje516(plan516, plan, 'B', kiedy(5), 'silownia').find((c) => c.id === 'T10').powt, plan516.categories['1'].ABS.powt, 'unoszenie kolan to wariant siłowniany: zakres kategorii');
   // W domu: pompki → wyciskanie hantli na podłodze; dochodzi seria rozgrzewkowa, bo pojawia się ciężar.
@@ -366,8 +381,17 @@ test('ekrany mają jeden spis wariantów sprzętowych: plan 1–4 i warianty dop
   assert.equal(plan.warianty.T29, undefined);
   assert.deepEqual(wariantyRazem(razem, plan516.warianty).T15.map((w) => w.klucz), razem.T15.map((w) => w.klucz));
   assert.deepEqual(wariantyRazem(plan.warianty, null), plan.warianty);
+  // Trzecie źródło to nazwy z dokumentu wersji domowych: dopisują nowe warianty i nadpisują opis tam, gdzie doszedł
+  // kettlebell. Bez nadpisywania opis zostaje stary.
+  const zDomem = wariantyRazem(razem, plan.dom.warianty, true);
+  assert.equal(nazwaWariantu({ warianty: razem }, 'T23', 'hantel'), 'hantel ciężki, na podłodze');
+  assert.equal(nazwaWariantu({ warianty: zDomem }, 'T23', 'hantel'), 'kettlebell lub hantel, na podłodze');
+  assert.equal(nazwaWariantu({ warianty: wariantyRazem(razem, plan.dom.warianty) }, 'T23', 'hantel'), 'hantel ciężki, na podłodze');
+  assert.equal(nazwaWariantu({ warianty: zDomem }, 'T32', 'podchwyt'), 'drążek wieży, podchwyt');
+  assert.equal(zDomem.T16.filter((w) => w.klucz === 'hantel').length, 1, 'nadpisany wariant nie pojawia się dwa razy');
+  assert.equal(nazwaWariantu(plan, 'T23', 'hantel'), '', 'dane wejściowe zostają bez zmian');
   // Każdy wariant używany przez sloty ma w spisie opis do pokazania na ekranie.
-  for (const [slot, s] of Object.entries(plan516.slots)) for (const w of [...s.silownia, ...s.dom]) assert.ok(nazwaWariantu({ warianty: razem }, w.id, w.wariant), slot + ' ' + w.id + ':' + w.wariant);
+  for (const [slot, s] of Object.entries(plan516.slots)) for (const w of [...s.silownia, ...s.dom]) assert.ok(nazwaWariantu({ warianty: zDomem }, w.id, w.wariant), slot + ' ' + w.id + ':' + w.wariant);
 });
 
 test('kratka siatki: sesja planu 5–16 zrobiona w domu liczy się jak wizyta (decyzja właściciela z 26.12.2026)', () => {
@@ -439,7 +463,8 @@ import { WYKLUCZONE, wykluczone } from '../../app/js/logika/nazwy.js';
 test('ćwiczenia z asystą są wykluczone decyzją właściciela: nie ma ich wśród wariantów slotu', () => {
   assert.deepEqual([...WYKLUCZONE], ['T22']);
   assert.deepEqual([wykluczone('T22'), wykluczone('T07')], [true, false]);
-  assert.deepEqual(wariantySlotu(plan516, 'TRICEPS', 'silownia').map((w) => w.id + ':' + w.wariant), ['T07:wyciag', 'T17:hantel', 'T26:podloga']);
+  // Dipy na poręczach bez asysty (T34) to inne ćwiczenie niż dipy z asystą (T22) i zostają na liście.
+  assert.deepEqual(wariantySlotu(plan516, 'TRICEPS', 'silownia').map((w) => w.id + ':' + w.wariant), ['T07:wyciag', 'T35:hantle', 'T17:hantel', 'T34:porecze', 'T26:podloga']);
   for (const slot of Object.keys(plan516.slots)) for (const miejsce of ['silownia', 'dom']) {
     assert.equal(wariantySlotu(plan516, slot, miejsce).some((w) => wykluczone(w.id)), false, slot + ' ' + miejsce);
   }

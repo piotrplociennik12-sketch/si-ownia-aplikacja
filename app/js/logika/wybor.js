@@ -42,8 +42,11 @@ export function skutekPlanu(p, rezerwa, jutro = null) {
     // Dzień bez sesji wybrany zamiast wizyty lekkiej, która przeszła z wczoraj: plan nie każe jej nadrabiać.
     zdania.push(p.pominieta + ' przepada: plan nie każe jej nadrabiać', 'Dzień nie będzie oznaczony jako opuszczony');
   } else if (p.tryb === 'pelna' || p.tryb === 'mniej') {
-    if (p.generacja === '1-4' && p.miejsce === 'dom' && p.zamiast) {
-      zdania.push(p.kolejka != null ? p.nazwa + ' liczy się jak sesja z kolejki: następna ciężka sesja będzie kolejną w kolejności' : 'Dzień zaliczony; w siatce ma kratkę walking padu');
+    if (p.awaryjna) {
+      // „Dom D” jako krótka sesja awaryjna: dzień jest zaliczony, ale ciężka sesja z kolejki nie jest zrobiona.
+      zdania.push('Krótka sesja na dzień bez czasu: dzień zaliczony', p.zamiast + ' zostaje następna w kolejce i nie liczy się do poziomu planu');
+    } else if (p.generacja === '1-4' && p.miejsce === 'dom' && p.kolejka != null) {
+      zdania.push('To ta sama sesja w wersji domowej: ta sama liczba serii i przerwy, ćwiczenia i zakresy z planu domowego');
     } else if (p.generacja === '5-16') {
       if (p.miejsce === 'dom') zdania.push('To ta sama sesja z wariantami domowymi: te same serie i RIR, powtórzenia do 30');
     }
@@ -63,9 +66,9 @@ function wZdaniu(p) {
 }
 
 /** Co można dziś wybrać.
- *  `opcje`: { p516, pamiec, wybor } jak w planWizyty; `wybor` to zapis właściciela na ten dzień (albo brak).
+ *  `opcje`: { p516, pamiec, pamiecDom, wybor } jak w planWizyty; `wybor` to zapis właściciela na ten dzień (albo brak).
  *  Wynik:
- *    co        lista planów na dziś: [{ id: 'plan' | 'ciezka' | 'skrot' | 'chod' | 'wolne', dostepna, powod }]; pozycja niedostępna ma powód;
+ *    co        lista planów na dziś: [{ id: 'plan' | 'ciezka' | 'domd' | 'skrot' | 'chod' | 'wolne', dostepna, powod }]; pozycja niedostępna ma powód;
  *    miejsca   miejsca, między którymi dziś jest jakikolwiek wybór (w dniu wolnym z planu ma je tylko ciężka sesja);
  *    miejscaDla(co)  miejsca dla jednej pozycji listy (walking pad jest tylko w domu, sesję można zrobić tu i tu);
  *    wybrane   { co, gdzie }: zapis właściciela sprowadzony do tego, co dziś jest dostępne (domyślnie plan z harmonogramu
@@ -79,7 +82,7 @@ export function opcjeDnia(plan, u, dane, dzien, opcje = {}) {
   const gotowe = new Map();
   const zrob = (co, gdzie) => {
     const k = co + '|' + gdzie;
-    if (!gotowe.has(k)) gotowe.set(k, planWizyty(plan, u, dane, dzien, { p516: opcje.p516, pamiec: opcje.pamiec, wybor: { co, gdzie } }));
+    if (!gotowe.has(k)) gotowe.set(k, planWizyty(plan, u, dane, dzien, { p516: opcje.p516, pamiec: opcje.pamiec, pamiecDom: opcje.pamiecDom, wybor: { co, gdzie } }));
     return gotowe.get(k);
   };
   const zPlanu = zrob('plan', 'silownia'), rezerwa = rezerwaSkrotu(dane, dzien);
@@ -87,7 +90,7 @@ export function opcjeDnia(plan, u, dane, dzien, opcje = {}) {
   // silnik, który jutro ułoży dzień: plan jutra bez dzisiejszej sesji i z nią (udawany zapis wizyty) porównane nazwą.
   const jutroPo = (p) => {
     if (!p.reczna || p.kolejka == null) return null;
-    const jutro = dodajDni(dzien, 1), o = { p516: opcje.p516, pamiec: opcje.pamiec };
+    const jutro = dodajDni(dzien, 1), o = { p516: opcje.p516, pamiec: opcje.pamiec, pamiecDom: opcje.pamiecDom };
     const dzisiejsza = { id: '~dzis', dzien, plan: p.generacja, sesja: p.sesjaId, kolejka: p.kolejka, stan: 'pelna', zr: 1, ws: 1 };
     const bez = planWizyty(plan, u, dane, jutro, o), po = planWizyty(plan, u, { ...dane, wizyty: [...dane.wizyty, dzisiejsza] }, jutro, o);
     return bez.kolejka != null && po.kolejka == null ? wZdaniu(po) : null;
@@ -104,6 +107,9 @@ export function opcjeDnia(plan, u, dane, dzien, opcje = {}) {
   const zCwiczeniami = zPlanu.typ === 'ciezka' || zPlanu.typ === 'lekka' || zPlanu.typ === 'dom';
   const co = [{ id: 'plan', dostepna: true, powod: null }];
   if (ciezka) co.push({ id: 'ciezka', dostepna: true, powod: null });
+  // „Dom D” jako krótka sesja awaryjna (dokument wersji domowych, decyzja 4): w dniu ciężkim planu 1–4, zawsze w domu.
+  // Gdy reguła oceny porannej już skróciła dzień, nie ma czego zastępować krótszą sesją.
+  if (!regulaSkraca && zrob('domd', 'dom').awaryjna === true) co.push({ id: 'domd', dostepna: true, powod: null });
   if (zCwiczeniami && !regulaSkraca) {
     const jest = rezerwa.uzyte < rezerwa.limit;
     co.push({ id: 'skrot', dostepna: jest, powod: jest ? null : 'Rezerwa wersji skróconej na ten tydzień jest wykorzystana (' + rezerwa.uzyte + ' z ' + rezerwa.limit + ').' });
